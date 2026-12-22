@@ -150,7 +150,7 @@ final class PinWindowInteractionTests: XCTestCase {
         )
         toolbar.layoutSubtreeIfNeeded()
         let buttons = toolbar.subviews.compactMap { $0 as? NSButton }
-        let labels = buttons.compactMap { $0.accessibilityLabel() }
+        let labels = buttons.map { $0.accessibilityLabel() ?? "" }
         let copyButton = try XCTUnwrap(
             buttons.first { $0.accessibilityLabel() == L10n.pinToolbarCopy }
         )
@@ -162,10 +162,10 @@ final class PinWindowInteractionTests: XCTestCase {
 
         copyButton.performClick(nil)
 
-        XCTAssertEqual(buttons.count, 6)
-        XCTAssertTrue(labels.contains(L10n.pinToolbarCopy))
-        XCTAssertTrue(labels.contains(L10n.pinToolbarDrag))
-        XCTAssertFalse(labels.contains("Move pinned image"))
+        let expectedLabels = [L10n.pinToolbarClose, L10n.pinToolbarDrag,
+                              L10n.pinToolbarEdit, L10n.pinToolbarCopy, "100%"]
+        XCTAssertEqual(labels.sorted(), expectedLabels.sorted())
+        XCTAssertTrue(buttons.allSatisfy { !$0.isHidden })
         XCTAssertEqual(closeButton.frame.size, copyButton.frame.size)
         XCTAssertEqual(closeButton.contentTintColor, .systemRed)
         let closeBackground = try XCTUnwrap(closeButton.layer?.backgroundColor)

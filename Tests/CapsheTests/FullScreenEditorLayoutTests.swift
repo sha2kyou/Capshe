@@ -272,32 +272,45 @@ final class FullScreenEditorLayoutTests: XCTestCase {
     }
 
     @MainActor
-    func testFullScreenToolbarKeepsEveryButtonInsideANarrowDisplay() throws {
+    func testFullScreenToolbarScalesOnlyWhenNeededAndKeepsEveryButtonVisible() throws {
         _ = NSApplication.shared
-        let bounds = NSRect(x: 8, y: 24, width: 1_024, height: 768)
-        let host = NSView(frame: NSRect(origin: .zero, size: NSSize(width: bounds.maxX, height: bounds.maxY)))
         let layout = ToolbarLayout.default
         let primary = ToolbarView(items: layout.primary, orientation: .horizontal)
         let side = ToolbarView(items: layout.side, orientation: .vertical)
+        let host = NSView()
         host.addSubview(primary)
         host.addSubview(side)
 
-        let frames = EditorToolbarPlacement.fullScreenToolbarFrames(
-            in: bounds, primarySize: primary.preferredSize, sideSize: side.preferredSize
-        )
-        primary.setPresentationFrame(try XCTUnwrap(frames.primary))
-        side.setPresentationFrame(try XCTUnwrap(frames.side))
+        // Exercise both layouts even when the default set of tools changes.
+        let preferredWidth = primary.preferredSize.width
+        let narrowWidth = floor(preferredWidth * 0.75)
+        let wideWidth = max(1_024, preferredWidth + 64)
+        for width in [narrowWidth, wideWidth] {
+            let bounds = NSRect(x: 8, y: 24, width: width, height: 768)
+            host.setFrameSize(NSSize(width: bounds.maxX, height: bounds.maxY))
+            let frames = EditorToolbarPlacement.fullScreenToolbarFrames(
+                in: bounds, primarySize: primary.preferredSize, sideSize: side.preferredSize
+            )
+            primary.setPresentationFrame(try XCTUnwrap(frames.primary))
+            side.setPresentationFrame(try XCTUnwrap(frames.side))
 
-        XCTAssertGreaterThan(primary.preferredSize.width, bounds.width)
-        XCTAssertLessThan(primary.frame.width, primary.preferredSize.width)
-        XCTAssertEqual(side.frame.size, side.preferredSize)
-        XCTAssertFalse(primary.frame.intersects(side.frame))
-        for toolbar in [primary, side] {
-            XCTAssertTrue(bounds.contains(toolbar.frame))
-            for button in toolbar.subviews {
-                let frameInHost = toolbar.convert(button.frame, to: host)
-                XCTAssertTrue(toolbar.frame.contains(frameInHost))
-                XCTAssertGreaterThan(frameInHost.width, 0)
+            if width == narrowWidth {
+                XCTAssertLessThan(primary.frame.width, preferredWidth)
+                XCTAssertEqual(primary.frame.height / primary.preferredSize.height,
+                               primary.frame.width / preferredWidth, accuracy: 0.001)
+            } else {
+                XCTAssertEqual(primary.frame.size, primary.preferredSize)
+            }
+            XCTAssertEqual(side.frame.size, side.preferredSize)
+            XCTAssertFalse(primary.frame.intersects(side.frame))
+            for toolbar in [primary, side] {
+                XCTAssertTrue(bounds.contains(toolbar.frame))
+                for button in toolbar.subviews {
+                    let frameInHost = toolbar.convert(button.frame, to: host)
+                    XCTAssertTrue(toolbar.frame.contains(frameInHost))
+                    XCTAssertGreaterThan(frameInHost.width, 0)
+                    XCTAssertGreaterThan(frameInHost.height, 0)
+                }
             }
         }
     }

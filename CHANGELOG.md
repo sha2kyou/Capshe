@@ -2,16 +2,20 @@
 
 This changelog covers **Capshe**. Entries through 1.7.31 document the original capcap project.
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
-and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+Capshe uses calendar versions (year.month.day). The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
+
+## [2026.12.22] - 2026-12-22
 
 ### Changed
 - Capshe requires macOS 26 or later and uses a native AppKit settings window.
 - Crop screenshots and opened images directly in the editor.
 - Capshe installs alongside capcap with separate preferences, screenshot history and sharing controls.
 - Updates, downloads and feedback now use sha2kyou/Capshe.
+
+### Removed
+- Removed scrolling capture, translation, OCR, QR code scanning, screenshot beautification, image insertion and the screen color picker.
 
 ## [1.7.31] - 2026-12-20
 

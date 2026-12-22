@@ -10,9 +10,18 @@
   <a href="README.ru.md">Русский</a> · <a href="README.vi.md">Tiếng Việt</a>
 </p>
 
+## Homebrew でインストールする
+
+macOS 26 以降が必要です。リリースが [sha2kyou/tap](https://github.com/sha2kyou/homebrew-tap) に反映されたら、ターミナルで次のコマンドを実行します。
+
+```bash
+brew tap sha2kyou/tap
+brew install --cask sha2kyou/tap/capshe
+```
+
 ## ソースからビルドして起動する
 
-macOS 26 以降と Xcode 26+ が必要です。ターミナルで次のコマンドを実行します。
+Xcode 26 以降をインストールし、ターミナルで次のコマンドを実行します。
 
 ```bash
 git clone https://github.com/sha2kyou/Capshe.git

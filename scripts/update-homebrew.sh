@@ -27,13 +27,15 @@ cask "$cask" do
 end
 EOF
 
-# Use the current file SHA on updates so a simultaneous edit fails cleanly.
-path="repos/$tap/contents/Casks"
-sha="$(gh api "$path" --jq ".[] | select(.name == \"$cask.rb\") | .sha")"
+# The first PUT creates Casks/ as well. Existing files require their current SHA.
+path="repos/$tap/contents/Casks/$cask.rb"
 args=()
-if [[ -n "$sha" ]]; then
+if sha="$(gh api "$path" --jq '.sha' 2>&1)"; then
   args+=(-f "sha=$sha")
+elif [[ "$sha" != *"(HTTP 404)"* ]]; then
+  printf '%s\n' "$sha" >&2
+  exit 1
 fi
-gh api --method PUT "$path/$cask.rb" --silent \
+gh api --method PUT "$path" --silent \
   -f "message=Update $product to $version" \
   -f "content=$(base64 -w 0 "$cask.rb")" "${args[@]}"

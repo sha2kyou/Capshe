@@ -64,9 +64,9 @@ Le microphone est facultatif et sert à enregistrer votre voix. Au premier usage
 
 - **Enregistrer l’écran** — Sélectionnez une zone, puis lancez l’enregistrement au format MP4 ou GIF.
 - **Modifier une image existante.** Dans les réglages, attribuez un raccourci distinct à « Modifier l'image sélectionnée ». Sélectionnez une seule image dans le Finder et utilisez ce raccourci pour ouvrir l’éditeur.
-- **Garder une image sous les yeux.** Épinglez une capture au-dessus des autres fenêtres ou retrouvez-la dans l’historique pour la copier à nouveau.
+- **Épingler une capture.** Gardez une capture au-dessus des autres fenêtres pour la consulter facilement.
 
-L’historique reste sur votre Mac. Lorsque vous téléversez une image, Capshe l’envoie au service de votre choix.
+Lorsque vous téléversez une image, Capshe l’envoie au service de votre choix.
 
 ---
 

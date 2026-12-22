@@ -15,18 +15,6 @@
 "pinAcrossSpacesHint" = "开启后新贴图会出现在所有桌面与全屏空间";
 "showCopyToast" = "复制成功后显示提示";
 "showCopyToastHint" = "关闭后不再弹出已添加到剪贴板的提示，错误提示不受影响";
-"historyCacheToggleLabel" = "缓存截图";
-"historyCacheToggleHint" = "保存最近截图和上传结果，便于从历史面板快速再次复制";
-"clipboardTextCacheToggleLabel" = "记录剪贴板文本与文件";
-"clipboardTextCacheToggleHint" = "保存文本和源文件引用，不复制文件副本";
-"clipboardTextHistoryLimitLabel" = "文本 / 文件历史数量";
-"historyCacheLabel" = "图片与媒体历史数量";
-"historyPanelDisplayModeLabel" = "历史面板显示方式";
-"historyPanelDisplayModeHint" = "选择通过弹窗或刘海查看历史记录";
-"historyPanelDialogMode" = "弹窗";
-"historyPanelDialogModeHint" = "通过菜单或快捷键打开横向预览面板";
-"historyPanelNotchMode" = "刘海";
-"historyPanelNotchModeHint" = "悬停或点击屏幕顶部刘海展开，移出后自动收起";
 "countdownLabel" = "倒计时秒数";
 "countdownHint" = "按住 ⌥ Option 后双击 ⌘ 或按截图快捷键，先弹出倒计时再截图，按 Esc 取消";
 "countdownSecondsSuffix" = "秒";
@@ -89,10 +77,6 @@
 /* Save-to-file shortcut (editor save) */
 "fileSaveShortcutHeader" = "保存到文件";
 "fileSaveShortcutHint" = "在编辑器内按下后，把截图保存为 PNG 到设置的截图保存路径。默认 ⌘S";
-"previousHistoryImageShortcutHeader" = "上一张历史截图";
-"nextHistoryImageShortcutHeader" = "下一张历史截图";
-"historyPanelShortcutHeader" = "历史面板";
-"historyPanelShortcutDefaultDisplay" = "未设置";
 
 /* Shortcut conflict */
 "shortcutConflictTitle" = "快捷键已被占用";
@@ -104,9 +88,6 @@
 "shortcutConflictClipboardTextPin" = "该按键组合已被钉起剪贴板文本快捷键占用，请换一个";
 "shortcutConflictClipboard" = "该按键组合已被复制到剪贴板快捷键占用，请换一个";
 "shortcutConflictFileSave" = "该按键组合已被保存到文件快捷键占用，请换一个";
-"shortcutConflictPreviousHistoryImage" = "该按键组合已被上一张历史截图快捷键占用，请换一个";
-"shortcutConflictNextHistoryImage" = "该按键组合已被下一张历史截图快捷键占用，请换一个";
-"shortcutConflictHistoryPanel" = "该按键组合已被历史面板快捷键占用，请换一个";
 "shortcutConflictSelectedImageEdit" = "该按键组合已被编辑选中图片快捷键占用，请换一个";
 "shortcutConflictClipboardImageEdit" = "该按键组合已被编辑剪贴板图片快捷键占用，请换一个";
 "shortcutConflictRecord" = "该按键组合已被录制快捷键占用，请换一个";
@@ -118,63 +99,6 @@
 "record" = "录制";
 "settings" = "设置";
 "quitApp" = "退出 Capshe";
-"historyMenu" = "历史";
-"historyClear" = "清除历史";
-"historyCleared" = "历史已清除";
-"historyShowInFinder" = "在 Finder 中显示";
-"historyPanelLock" = "锁定历史面板";
-"historyPanelUnlock" = "解锁历史面板";
-"historyPanelFavorite" = "收藏";
-"historyPanelUnfavorite" = "取消收藏";
-"historyPanelItemFavorited" = "已收藏";
-"historyPanelItemUnfavorited" = "已取消收藏";
-"historyPanelMenu" = "历史面板";
-"historyPanelDeleteAll" = "删除全部历史";
-"historyPanelDeleteSelectedOne" = "删除%d个项目";
-"historyPanelDeleteSelected" = "删除%d个项目";
-"historyPanelDeletedSelectedOne" = "已删除%d个项目";
-"historyPanelDeletedSelected" = "已删除%d个项目";
-"historyPanelFavoriteFailed" = "无法更改收藏";
-"historyDeletedSkippingFavorites" = "已删除 %d 个项目，跳过 %d 个收藏";
-"historyPanelFilterAll" = "全部";
-"historyPanelFilterScreenshots" = "截图";
-"historyPanelFilterGIF" = "GIF";
-"historyPanelFilterMP4" = "MP4";
-"historyPanelFilterText" = "文本";
-"historyPanelSearchTextAndFiles" = "搜索文本和文件";
-"historyPanelSearchText" = "搜索文本";
-"historyPanelClearSearch" = "清空搜索";
-"historyPanelSearchNoResults" = "没有匹配的历史";
-"historyPreviewCopyText" = "复制文本";
-"historyPreviewOriginalText" = "原文";
-"historyPanelCopyHint" = "点击复制";
-"historyPanelCopyDragHint" = "点击复制 · 拖拽到应用";
-"historyPanelCopyMarkdownLink" = "复制 MD 链接";
-"historyPanelCopyPath" = "复制绝对路径";
-"historyPanelCopyPlainLink" = "复制普通链接";
-"historyPanelEmpty" = "暂无历史";
-"historyPanelShortcutGuide" = "快捷键说明";
-"historyPanelShortcutGuideHide" = "返回历史";
-"historyPanelShortcutKeyClick" = "单击";
-"historyPanelShortcutKeyDrag" = "拖拽";
-"historyPanelShortcutKeySpace" = "空格";
-"historyPanelShortcutSearch" = "搜索或关闭搜索";
-"historyPanelShortcutSwitchFilter" = "切换分类";
-"historyPanelShortcutSwitchItem" = "切换上一个或下一个条目";
-"historyPanelShortcutToggleSelection" = "单个选择或取消选择";
-"historyPanelShortcutRangeSelection" = "范围选择";
-"historyPanelShortcutSelectAll" = "全选当前结果";
-"historyPanelShortcutCancel" = "退出搜索或清除当前状态";
-"historyPanelShortcutCopyItem" = "复制项目";
-"historyPanelShortcutDragItem" = "拖拽图片或视频到其他应用";
-"historyPanelShortcutOpenPreview" = "预览悬停的图片或文本";
-"historyPanelShortcutBrowsePreview" = "切换上一个或下一个预览";
-"historyPanelShortcutClosePreview" = "关闭预览";
-"historyPanelShortcutCopyPreview" = "复制预览内容";
-"historyPanelShortcutEditImage" = "编辑图片";
-"historyPanelShortcutPinImage" = "贴图";
-"historyPanelShortcutUploadImage" = "上传图片";
-"historyPanelShortcutToggleGuide" = "显示或隐藏快捷键说明";
 
 /* Cursor chip */
 "dragToQuickPin" = "点击窗口或框选区域并直接钉图";
@@ -384,7 +308,7 @@
 "uploadSavedToast" = "已保存配置";
 "uploadCurrentDefault" = "当前默认";
 "uploadMarkdownToggleTitle" = "复制为 Markdown 链接";
-"uploadMarkdownToggleSubtitle" = "开启后上传完成自动复制 Markdown 图片格式（![](链接)），关闭则复制普通 URL。历史面板中，点击云图片按此设置复制，也可用悬浮按钮选择 MD 或普通链接";
+"uploadMarkdownToggleSubtitle" = "开启后上传完成自动复制 Markdown 图片格式（![](链接)），关闭则复制普通 URL";
 "filenameRuleTitle" = "文件名规则";
 "filenameRuleSubtitle" = "控制图片上传、图片保存默认名和录制保存默认名。扩展名会自动添加";
 "filenameRulePresetLabel" = "预设";
@@ -576,37 +500,10 @@
 "finderUploadReadFailed" = "无法读取文件 %@";
 "finderUploadCompleted" = "已上传 %d 个文件并复制链接";
 
-"historyNotchTriggerLabel" = "刘海触发方式";
-"historyNotchTriggerHover" = "鼠标悬停打开";
-"historyNotchTriggerClick" = "鼠标点击打开";
-
 /* General settings categories */
 "settingsGeneralBasic" = "基础";
 "settingsGeneralCapture" = "截图与贴图";
 "settingsGeneralRecording" = "录制";
-"settingsGeneralHistory" = "历史记录";
 "settingsGeneralFiles" = "文件与输出";
 
-"historyPreviewTextSaveFailed" = "文本保存失败，请重试";
-
 "windowCapturePreparing" = "正在准备截图";
-
-"historyPanelFilterFiles" = "文件";
-
-"historyPanelFolder" = "文件夹";
-
-"historyPanelSearchFiles" = "搜索文件名和路径";
-
-"historyPanelSourceUnavailable" = "源文件不可用";
-
-"historyPanelSourceUnavailableHint" = "部分源文件已删除、离线或尚未下载";
-
-"historyFilePreviewPrevious" = "上一个文件";
-
-"historyFilePreviewNext" = "下一个文件";
-
-"historyFilePreviewLoading" = "正在加载预览";
-
-"historyFilePreviewRetry" = "重新检查";
-
-"historyFilePreviewUnavailable" = "此文件无法预览";

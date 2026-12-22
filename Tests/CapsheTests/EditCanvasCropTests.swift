@@ -96,7 +96,7 @@ final class EditCanvasCropTests: XCTestCase {
         }
     }
 
-    func testEmptyOutsideAndUnchangedCropsLeaveImageAndHistoryUntouched() throws {
+    func testEmptyOutsideAndUnchangedCropsLeaveImageAndUndoStackUntouched() throws {
         let image = try makeImage()
         let canvas = EditCanvasView(frame: NSRect(origin: .zero, size: image.size))
         XCTAssertFalse(canvas.cropPreviewImage(to: NSRect(x: 0, y: 0, width: 40, height: 40)))

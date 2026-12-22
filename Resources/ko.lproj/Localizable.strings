@@ -15,18 +15,6 @@
 "pinAcrossSpacesHint" = "켜면 새 고정 이미지가 모든 데스크톱과 전체 화면 Space에 표시됩니다";
 "showCopyToast" = "복사 확인 알림 표시";
 "showCopyToastHint" = "끄면 클립보드에 복사할 때 알림이 표시되지 않습니다";
-"historyCacheToggleLabel" = "스크린샷 캐시";
-"historyCacheToggleHint" = "최근 스크린샷, 업로드 결과를 저장해 기록 패널에서 빠르게 다시 복사할 수 있습니다";
-"clipboardTextCacheToggleLabel" = "클립보드 텍스트 및 파일 기록";
-"clipboardTextCacheToggleHint" = "파일을 복제하지 않고 텍스트와 원본 파일 참조 저장";
-"clipboardTextHistoryLimitLabel" = "텍스트 / 파일 기록 한도";
-"historyCacheLabel" = "이미지와 미디어 기록 한도";
-"historyPanelDisplayModeLabel" = "기록 패널 표시 방식";
-"historyPanelDisplayModeHint" = "팝업 또는 노치로 기록 보기";
-"historyPanelDialogMode" = "팝업";
-"historyPanelDialogModeHint" = "메뉴 또는 단축키로 가로 미리보기 패널 열기";
-"historyPanelNotchMode" = "노치";
-"historyPanelNotchModeHint" = "상단 노치에 마우스를 올리거나 클릭하여 열고 벗어나면 자동으로 숨김";
 "countdownLabel" = "카운트다운 초";
 "countdownHint" = "⌥ Option 을 누른 채 ⌘ 를 두 번 누르거나 스크린샷 단축키를 누르면 캡처 전에 카운트다운이 시작되며 Esc 로 취소";
 "countdownSecondsSuffix" = "초";
@@ -89,10 +77,6 @@
 /* Save-to-file shortcut (editor save) */
 "fileSaveShortcutHeader" = "파일로 저장";
 "fileSaveShortcutHint" = "편집기에서 누르면 설정된 스크린샷 폴더에 PNG로 저장합니다. 기본값은 ⌘S입니다";
-"previousHistoryImageShortcutHeader" = "이전 기록 스크린샷";
-"nextHistoryImageShortcutHeader" = "다음 기록 스크린샷";
-"historyPanelShortcutHeader" = "기록 패널";
-"historyPanelShortcutDefaultDisplay" = "설정 안 됨";
 
 /* Shortcut conflict */
 "shortcutConflictTitle" = "단축키가 이미 사용 중입니다";
@@ -104,9 +88,6 @@
 "shortcutConflictClipboardTextPin" = "이 키 조합은 이미 클립보드 텍스트 고정 단축키에 사용되고 있습니다. 다른 조합을 선택하세요";
 "shortcutConflictClipboard" = "이 키 조합은 이미 클립보드에 복사 단축키에 사용되고 있습니다. 다른 조합을 선택하세요";
 "shortcutConflictFileSave" = "이 키 조합은 이미 파일로 저장 단축키에 사용되고 있습니다. 다른 조합을 선택하세요";
-"shortcutConflictPreviousHistoryImage" = "이 키 조합은 이미 이전 기록 스크린샷 단축키에 사용되고 있습니다. 다른 조합을 선택하세요";
-"shortcutConflictNextHistoryImage" = "이 키 조합은 이미 다음 기록 스크린샷 단축키에 사용되고 있습니다. 다른 조합을 선택하세요";
-"shortcutConflictHistoryPanel" = "이 키 조합은 이미 기록 패널 단축키에 사용되고 있습니다. 다른 조합을 선택하세요";
 "shortcutConflictSelectedImageEdit" = "이 키 조합은 이미 선택 이미지 편집 단축키에 사용되고 있습니다. 다른 조합을 선택하세요";
 "shortcutConflictClipboardImageEdit" = "이 키 조합은 이미 클립보드 이미지 편집 단축키에 사용되고 있습니다. 다른 조합을 선택하세요";
 "shortcutConflictRecord" = "이 키 조합은 이미 녹화 단축키에 사용되고 있습니다. 다른 조합을 선택하세요";
@@ -118,63 +99,6 @@
 "record" = "녹화";
 "settings" = "설정";
 "quitApp" = "Capshe 종료";
-"historyMenu" = "기록";
-"historyClear" = "기록 지우기";
-"historyCleared" = "기록 지움";
-"historyShowInFinder" = "Finder에 표시";
-"historyPanelLock" = "히스토리 패널 잠그기";
-"historyPanelUnlock" = "히스토리 패널 잠금 해제";
-"historyPanelFavorite" = "즐겨찾기";
-"historyPanelUnfavorite" = "즐겨찾기에서 제거";
-"historyPanelItemFavorited" = "즐겨찾기에 추가됨";
-"historyPanelItemUnfavorited" = "즐겨찾기에서 제거됨";
-"historyPanelMenu" = "기록 패널";
-"historyPanelDeleteAll" = "모든 기록 삭제";
-"historyPanelDeleteSelectedOne" = "항목 %d개 삭제";
-"historyPanelDeleteSelected" = "항목 %d개 삭제";
-"historyPanelDeletedSelectedOne" = "항목 %d개 삭제됨";
-"historyPanelDeletedSelected" = "항목 %d개 삭제됨";
-"historyPanelFavoriteFailed" = "즐겨찾기를 변경할 수 없습니다";
-"historyDeletedSkippingFavorites" = "항목 %d개 삭제, 즐겨찾기 %d개 건너뜀";
-"historyPanelFilterAll" = "전체";
-"historyPanelFilterScreenshots" = "스크린샷";
-"historyPanelFilterGIF" = "GIF";
-"historyPanelFilterMP4" = "MP4";
-"historyPanelFilterText" = "텍스트";
-"historyPanelSearchTextAndFiles" = "텍스트 및 파일 검색";
-"historyPanelSearchText" = "텍스트 검색";
-"historyPanelClearSearch" = "검색 지우기";
-"historyPanelSearchNoResults" = "일치하는 기록 없음";
-"historyPreviewCopyText" = "텍스트 복사";
-"historyPreviewOriginalText" = "원문";
-"historyPanelCopyHint" = "클릭해 복사";
-"historyPanelCopyDragHint" = "클릭해 복사 · 앱으로 드래그";
-"historyPanelCopyMarkdownLink" = "MD 링크 복사";
-"historyPanelCopyPath" = "절대 경로 복사";
-"historyPanelCopyPlainLink" = "일반 링크 복사";
-"historyPanelEmpty" = "기록 없음";
-"historyPanelShortcutGuide" = "키보드 단축키";
-"historyPanelShortcutGuideHide" = "기록으로 돌아가기";
-"historyPanelShortcutKeyClick" = "클릭";
-"historyPanelShortcutKeyDrag" = "드래그";
-"historyPanelShortcutKeySpace" = "스페이스";
-"historyPanelShortcutSearch" = "검색 시작 또는 종료";
-"historyPanelShortcutSwitchFilter" = "카테고리 전환";
-"historyPanelShortcutSwitchItem" = "이전 또는 다음 항목으로 전환";
-"historyPanelShortcutToggleSelection" = "항목 하나 선택 또는 해제";
-"historyPanelShortcutRangeSelection" = "범위 선택";
-"historyPanelShortcutSelectAll" = "표시된 항목 모두 선택";
-"historyPanelShortcutCancel" = "검색 종료 또는 현재 상태 해제";
-"historyPanelShortcutCopyItem" = "항목 복사";
-"historyPanelShortcutDragItem" = "이미지나 동영상을 다른 앱으로 드래그";
-"historyPanelShortcutOpenPreview" = "가리킨 이미지나 텍스트 미리보기";
-"historyPanelShortcutBrowsePreview" = "이전 또는 다음 미리보기 보기";
-"historyPanelShortcutClosePreview" = "미리보기 닫기";
-"historyPanelShortcutCopyPreview" = "미리보기 내용 복사";
-"historyPanelShortcutEditImage" = "이미지 편집";
-"historyPanelShortcutPinImage" = "이미지 고정";
-"historyPanelShortcutUploadImage" = "이미지 업로드";
-"historyPanelShortcutToggleGuide" = "키보드 단축키 표시 또는 숨기기";
 
 /* Cursor chip */
 "dragToQuickPin" = "창을 클릭하거나 영역을 드래그해 바로 고정";
@@ -384,7 +308,7 @@
 "uploadSavedToast" = "설정이 저장됨";
 "uploadCurrentDefault" = "현재 기본값";
 "uploadMarkdownToggleTitle" = "Markdown 링크로 복사";
-"uploadMarkdownToggleSubtitle" = "켜면 업로드 후 Markdown 이미지 태그(![](url))를 복사하고, 끄면 일반 URL을 복사합니다. 기록 패널에서 클라우드 이미지는 클릭 시 이 설정을 따르며, 호버 버튼으로 MD 또는 일반 링크를 선택할 수 있습니다";
+"uploadMarkdownToggleSubtitle" = "켜면 업로드 후 Markdown 이미지 태그(![](url))를 복사하고, 끄면 일반 URL을 복사합니다";
 "filenameRuleTitle" = "파일 이름 규칙";
 "filenameRuleSubtitle" = "이미지 업로드, 이미지 저장 기본 이름, 녹화 저장 기본 이름을 제어합니다. 확장자는 자동으로 추가됩니다";
 "filenameRulePresetLabel" = "프리셋";
@@ -576,37 +500,10 @@
 "finderUploadReadFailed" = "파일을 읽을 수 없음 %@";
 "finderUploadCompleted" = "%d개 파일을 업로드하고 링크를 복사함";
 
-"historyNotchTriggerLabel" = "노치 활성화 방식";
-"historyNotchTriggerHover" = "마우스를 올려 열기";
-"historyNotchTriggerClick" = "클릭하여 열기";
-
 /* General settings categories */
 "settingsGeneralBasic" = "기본";
 "settingsGeneralCapture" = "캡처 및 고정";
 "settingsGeneralRecording" = "녹화";
-"settingsGeneralHistory" = "기록";
 "settingsGeneralFiles" = "파일 및 출력";
 
-"historyPreviewTextSaveFailed" = "텍스트를 저장하지 못했습니다, 다시 시도해 주세요";
-
 "windowCapturePreparing" = "스크린샷 준비 중";
-
-"historyPanelFilterFiles" = "파일";
-
-"historyPanelFolder" = "폴더";
-
-"historyPanelSearchFiles" = "파일 이름 및 경로 검색";
-
-"historyPanelSourceUnavailable" = "원본 파일을 사용할 수 없음";
-
-"historyPanelSourceUnavailableHint" = "일부 원본 파일이 삭제되었거나 오프라인이거나 다운로드되지 않음";
-
-"historyFilePreviewPrevious" = "이전 파일";
-
-"historyFilePreviewNext" = "다음 파일";
-
-"historyFilePreviewLoading" = "미리보기 로드 중";
-
-"historyFilePreviewRetry" = "다시 확인";
-
-"historyFilePreviewUnavailable" = "이 파일을 미리 볼 수 없음";

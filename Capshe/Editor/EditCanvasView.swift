@@ -248,8 +248,8 @@ class EditCanvasView: NSView {
     /// for true multi-selection, without disrupting normal drawing flows.
     var onMultiSelectionChanged: ((Bool) -> Void)?
     /// Fired whenever undo / redo availability changes so toolbar buttons can
-    /// reflect the real history state instead of acting as no-op controls.
-    var onHistoryStateChanged: ((Bool, Bool) -> Void)?
+    /// reflect the current undo and redo state instead of acting as no-op controls.
+    var onUndoRedoStateChanged: ((Bool, Bool) -> Void)?
     /// Fired after the emoji tool stamps a sticker so the controller can clear
     /// the pending emoji without leaving the tool.
     var onEmojiStamped: (() -> Void)?
@@ -511,7 +511,7 @@ class EditCanvasView: NSView {
         fileprivate let presentationScale: CGFloat
     }
 
-    /// History snapshot. Annotations are value-typed (struct) so a plain
+    /// Undo snapshot. Annotations are value-typed (struct) so a plain
     /// array copy is a deep copy of the editor's logical state. The number
     /// counter is included so undo/redo also restores the next-badge value.
     fileprivate struct EditorSnapshot {
@@ -585,7 +585,7 @@ class EditCanvasView: NSView {
         redoStack = state.redoStack
         setSelectedIndexes(state.selectedIndexes, primary: state.primarySelectedIndex)
         needsDisplay = true
-        notifyHistoryStateChanged()
+        notifyUndoRedoStateChanged()
         refreshCursorAtCurrentLocation()
     }
 
@@ -650,7 +650,7 @@ class EditCanvasView: NSView {
     private func recordUndo() {
         undoStack.append(currentSnapshot())
         redoStack.removeAll()
-        notifyHistoryStateChanged()
+        notifyUndoRedoStateChanged()
     }
 
     /// Stash current state for a drag-style operation. Pair with
@@ -665,7 +665,7 @@ class EditCanvasView: NSView {
         pendingSnapshot = nil
         undoStack.append(snap)
         redoStack.removeAll()
-        notifyHistoryStateChanged()
+        notifyUndoRedoStateChanged()
     }
 
     private func discardPendingUndo() {
@@ -678,7 +678,7 @@ class EditCanvasView: NSView {
         redoStack.append(currentSnapshot())
         apply(prev)
         needsDisplay = true
-        notifyHistoryStateChanged()
+        notifyUndoRedoStateChanged()
         refreshCursorAtCurrentLocation()
         return true
     }
@@ -689,13 +689,13 @@ class EditCanvasView: NSView {
         undoStack.append(currentSnapshot())
         apply(next)
         needsDisplay = true
-        notifyHistoryStateChanged()
+        notifyUndoRedoStateChanged()
         refreshCursorAtCurrentLocation()
         return true
     }
 
-    private func notifyHistoryStateChanged() {
-        onHistoryStateChanged?(canUndo, canRedo)
+    private func notifyUndoRedoStateChanged() {
+        onUndoRedoStateChanged?(canUndo, canRedo)
     }
 
     @discardableResult
@@ -2077,7 +2077,7 @@ class EditCanvasView: NSView {
         needsDisplay = true
     }
 
-    /// 裁剪只替换底图并平移当前标注，历史快照保留原坐标以便完整撤销
+    /// 裁剪只替换底图并平移当前标注，撤销快照保留原坐标以便完整撤销
     @discardableResult
     func cropPreviewImage(to displayedRect: NSRect) -> Bool {
         guard let image = previewImage else { return false }
@@ -2127,7 +2127,7 @@ class EditCanvasView: NSView {
     /// Keep annotations anchored to the same screen content when the capture
     /// viewport moves or its minimum edges are resized. Annotation geometry is
     /// stored in canvas-local coordinates, so a viewport-origin change needs
-    /// the inverse translation. Apply the same translation to history snapshots
+    /// the inverse translation. Apply the same translation to undo and redo snapshots
     /// so undo/redo cannot restore geometry from the previous viewport origin.
     func preserveAnnotationScreenPositions(
         from oldViewport: NSRect,

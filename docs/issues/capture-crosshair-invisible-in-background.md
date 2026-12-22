@@ -56,8 +56,7 @@ if presetImage == nil, suspendedDraft == nil {
    `onRequestFocusReturn` triggers `focusRestorer.restore()`, returning
    focus to the original app.
 
-3. This pattern is already used throughout the codebase for the
-   settings window, editor, translation panel, and history panel.
+3. The settings window and editor already use this pattern.
 
 ### Supporting Infrastructure (Retained)
 

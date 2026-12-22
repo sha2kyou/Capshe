@@ -268,7 +268,7 @@ class EditWindowController {
 
     private var isFullScreenImageEditor: Bool { canvasView?.hasPreviewImage == true }
 
-    var blocksHistoryNavigation: Bool {
+    var blocksEditSuspension: Bool {
         isWaitingForWindowCaptureOutput || isCropping
     }
 
@@ -444,8 +444,8 @@ class EditWindowController {
                 self?.selectTool(.none)
             }
         }
-        canvas.onHistoryStateChanged = { [weak self] canUndo, canRedo in
-            self?.updateHistoryButtons(canUndo: canUndo, canRedo: canRedo)
+        canvas.onUndoRedoStateChanged = { [weak self] canUndo, canRedo in
+            self?.updateUndoRedoButtons(canUndo: canUndo, canRedo: canRedo)
         }
         canvas.onImageRotationChanged = { [weak self] in
             self?.layoutRotatedImage()
@@ -484,7 +484,7 @@ class EditWindowController {
         // handles and toolbar, even while its precise silhouette is pending.
         repositionFloatingChrome()
         updateEditorInteractionState()
-        updateHistoryButtons(canUndo: canvas.canUndo, canRedo: canvas.canRedo)
+        updateUndoRedoButtons(canUndo: canvas.canUndo, canRedo: canvas.canRedo)
         bringEditorToFront()
     }
 
@@ -631,7 +631,7 @@ class EditWindowController {
         [toolbarView, sideToolbarView].compactMap { $0 }
     }
 
-    private func updateHistoryButtons(canUndo: Bool, canRedo: Bool) {
+    private func updateUndoRedoButtons(canUndo: Bool, canRedo: Bool) {
         toolbars.forEach {
             $0.setUndoEnabled(canUndo)
             $0.setRedoEnabled(canRedo)
@@ -2276,7 +2276,7 @@ class EditWindowController {
         repositionFloatingChrome()
         updateCanvasScrollAvailability()
         updateEditorInteractionState()
-        updateHistoryButtons(canUndo: canvasView?.canUndo == true, canRedo: canvasView?.canRedo == true)
+        updateUndoRedoButtons(canUndo: canvasView?.canUndo == true, canRedo: canvasView?.canRedo == true)
         attachWindowCapturePreparation(state.windowCapturePreparation)
     }
 

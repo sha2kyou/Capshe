@@ -34,7 +34,7 @@ final class EditCanvasViewportTranslationTests: XCTestCase {
         XCTAssertEqual(unchanged.rect, original.rect)
     }
 
-    func testUndoRedoHistoryUsesTranslatedViewportCoordinates() throws {
+    func testUndoRedoUsesTranslatedViewportCoordinates() throws {
         let canvas = EditCanvasView(frame: NSRect(x: 0, y: 0, width: 320, height: 240))
         XCTAssertTrue(canvas.insertEmoji("🎯"))
         canvas.mutateSelectedAnnotationAtomic {

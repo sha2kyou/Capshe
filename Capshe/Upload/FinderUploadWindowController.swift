@@ -487,14 +487,14 @@ final class FinderUploadWindowController: NSWindowController,
 
         DispatchQueue.global(qos: .userInitiated).async { [weak self, weak item] in
             guard let self, let item else { return }
-            let result: Result<(Data, String, UTType?), Error>
+            let result: Result<(Data, String), Error>
             do {
                 let values = try item.url.resourceValues(forKeys: [.contentTypeKey, .isRegularFileKey])
                 guard values.isRegularFile == true else {
                     throw CocoaError(.fileReadUnsupportedScheme)
                 }
                 let data = try Data(contentsOf: item.url, options: .mappedIfSafe)
-                result = .success((data, values.contentType?.preferredMIMEType ?? "application/octet-stream", values.contentType))
+                result = .success((data, values.contentType?.preferredMIMEType ?? "application/octet-stream"))
             } catch {
                 result = .failure(error)
             }
@@ -509,7 +509,7 @@ final class FinderUploadWindowController: NSWindowController,
                     self.reload(item)
                     self.upload(items: uploadItems, index: index + 1, provider: provider, config: config)
 
-                case .success(let (data, contentType, uniformType)):
+                case .success(let (data, contentType)):
                     provider.upload(
                         data: data,
                         fileName: item.displayName,
@@ -526,10 +526,6 @@ final class FinderUploadWindowController: NSWindowController,
                             case .success(let url):
                                 item.state = .succeeded(url)
                                 item.isSelected = false
-                                if uniformType?.conforms(to: .image) == true,
-                                   let image = NSImage(data: data) {
-                                    HistoryManager.shared.add(image: image, cloudURL: url)
-                                }
                             case .failure(let error):
                                 let message = (error as? UploadError)?.errorDescription
                                     ?? error.localizedDescription
@@ -576,8 +572,7 @@ final class FinderUploadWindowController: NSWindowController,
         let text = urls.map { url in
             asMarkdown ? "![](\(url.absoluteString))" : url.absoluteString
         }.joined(separator: "\n")
-        NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString(text, forType: .string)
+        ClipboardManager.copyToClipboard(text: text)
     }
 
     private func showErrorLog(_ lines: [String]) {

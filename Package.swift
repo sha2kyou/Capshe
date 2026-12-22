@@ -18,12 +18,9 @@ let package = Package(
             linkerSettings: [
                 .linkedFramework("AppKit"),
                 .linkedFramework("AVFoundation"),
-                .linkedFramework("AVKit"),
                 .linkedFramework("ScreenCaptureKit"),
                 .linkedFramework("CoreImage"),
                 .linkedFramework("ImageIO"),
-                .linkedFramework("QuickLookThumbnailing"),
-                .linkedFramework("QuickLookUI"),
                 .linkedFramework("UniformTypeIdentifiers"),
                 .linkedFramework("Carbon"),
                 .linkedFramework("VideoToolbox"),

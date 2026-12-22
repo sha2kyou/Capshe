@@ -15,18 +15,6 @@
 "pinAcrossSpacesHint" = "Les nouvelles images épinglées apparaissent sur chaque bureau et espace plein écran";
 "showCopyToast" = "Afficher la confirmation de copie";
 "showCopyToastHint" = "Désactivez pour masquer la notification de copie dans le presse-papiers";
-"historyCacheToggleLabel" = "Mettre les captures en cache";
-"historyCacheToggleHint" = "Enregistre les captures récentes et les liens téléversés pour les recopier depuis le panneau d'historique";
-"clipboardTextCacheToggleLabel" = "Enregistrer le texte et les fichiers du presse-papiers";
-"clipboardTextCacheToggleHint" = "Conserver le texte et les références aux fichiers sans les copier";
-"clipboardTextHistoryLimitLabel" = "Limite de l’historique texte / fichiers";
-"historyCacheLabel" = "Limite de l’historique des images et médias";
-"historyPanelDisplayModeLabel" = "Affichage du panneau d'historique";
-"historyPanelDisplayModeHint" = "Choisir Dialogue ou Encoche pour l'historique";
-"historyPanelDialogMode" = "Dialogue";
-"historyPanelDialogModeHint" = "Ouvre un panneau d'aperçus horizontaux depuis le menu ou le raccourci";
-"historyPanelNotchMode" = "Encoche";
-"historyPanelNotchModeHint" = "Ouvrez l’encoche en haut au survol ou au clic, quittez pour masquer";
 "countdownLabel" = "Secondes du compte à rebours";
 "countdownHint" = "Maintenez ⌥ Option puis double-appuyez sur ⌘ ou utilisez le raccourci de capture pour lancer un compte à rebours avant la capture, Échap pour annuler";
 "countdownSecondsSuffix" = "s";
@@ -89,10 +77,6 @@
 /* Save-to-file shortcut (editor save) */
 "fileSaveShortcutHeader" = "Enregistrer dans un fichier";
 "fileSaveShortcutHint" = "Appuyez dessus dans l'éditeur pour enregistrer la capture en PNG dans le dossier de captures configuré. ⌘S par défaut";
-"previousHistoryImageShortcutHeader" = "Capture précédente de l'historique";
-"nextHistoryImageShortcutHeader" = "Capture suivante de l'historique";
-"historyPanelShortcutHeader" = "Panneau d'historique";
-"historyPanelShortcutDefaultDisplay" = "Non défini";
 
 /* Shortcut conflict */
 "shortcutConflictTitle" = "Raccourci déjà utilisé";
@@ -104,9 +88,6 @@
 "shortcutConflictClipboardTextPin" = "Cette combinaison de touches est déjà utilisée par le raccourci d'épinglage du texte du presse-papiers. Veuillez en choisir une autre";
 "shortcutConflictClipboard" = "Cette combinaison de touches est déjà utilisée par le raccourci de copie dans le presse-papiers. Veuillez en choisir une autre";
 "shortcutConflictFileSave" = "Cette combinaison de touches est déjà utilisée par le raccourci d'enregistrement dans un fichier. Veuillez en choisir une autre";
-"shortcutConflictPreviousHistoryImage" = "Cette combinaison de touches est déjà utilisée par le raccourci Capture précédente de l'historique. Veuillez en choisir une autre";
-"shortcutConflictNextHistoryImage" = "Cette combinaison de touches est déjà utilisée par le raccourci Capture suivante de l'historique. Veuillez en choisir une autre";
-"shortcutConflictHistoryPanel" = "Cette combinaison de touches est déjà utilisée par le raccourci Panneau d'historique. Veuillez en choisir une autre";
 "shortcutConflictSelectedImageEdit" = "Cette combinaison de touches est déjà utilisée par le raccourci Modifier l'image sélectionnée. Veuillez en choisir une autre";
 "shortcutConflictClipboardImageEdit" = "Cette combinaison de touches est déjà utilisée par le raccourci Modifier l'image du presse-papiers. Veuillez en choisir une autre";
 "shortcutConflictRecord" = "Cette combinaison de touches est déjà utilisée par le raccourci Enregistrer. Veuillez en choisir une autre";
@@ -118,63 +99,6 @@
 "record" = "Enregistrer";
 "settings" = "Réglages";
 "quitApp" = "Quitter Capshe";
-"historyMenu" = "Historique";
-"historyClear" = "Effacer l'historique";
-"historyCleared" = "Historique effacé";
-"historyShowInFinder" = "Afficher dans le Finder";
-"historyPanelLock" = "Verrouiller le panneau d’historique";
-"historyPanelUnlock" = "Déverrouiller le panneau d’historique";
-"historyPanelFavorite" = "Ajouter aux favoris";
-"historyPanelUnfavorite" = "Retirer des favoris";
-"historyPanelItemFavorited" = "Ajouté aux favoris";
-"historyPanelItemUnfavorited" = "Retiré des favoris";
-"historyPanelMenu" = "Panneau d'historique";
-"historyPanelDeleteAll" = "Supprimer tout l'historique";
-"historyPanelDeleteSelectedOne" = "Supprimer %d élément";
-"historyPanelDeleteSelected" = "Supprimer %d éléments";
-"historyPanelDeletedSelectedOne" = "%d élément supprimé";
-"historyPanelDeletedSelected" = "%d éléments supprimés";
-"historyPanelFavoriteFailed" = "Impossible de modifier les favoris";
-"historyDeletedSkippingFavorites" = "Éléments supprimés : %d, favoris ignorés : %d";
-"historyPanelFilterAll" = "Tout";
-"historyPanelFilterScreenshots" = "Captures";
-"historyPanelFilterGIF" = "GIF";
-"historyPanelFilterMP4" = "MP4";
-"historyPanelFilterText" = "Texte";
-"historyPanelSearchTextAndFiles" = "Rechercher texte et fichiers";
-"historyPanelSearchText" = "Rechercher du texte";
-"historyPanelClearSearch" = "Effacer la recherche";
-"historyPanelSearchNoResults" = "Aucun historique correspondant";
-"historyPreviewCopyText" = "Copier le texte";
-"historyPreviewOriginalText" = "Texte original";
-"historyPanelCopyHint" = "Cliquez pour copier";
-"historyPanelCopyDragHint" = "Cliquez pour copier · faites glisser vers une app";
-"historyPanelCopyMarkdownLink" = "Copier le lien MD";
-"historyPanelCopyPath" = "Copier le chemin absolu";
-"historyPanelCopyPlainLink" = "Copier l'URL simple";
-"historyPanelEmpty" = "Aucun historique";
-"historyPanelShortcutGuide" = "Raccourcis clavier";
-"historyPanelShortcutGuideHide" = "Retour à l’historique";
-"historyPanelShortcutKeyClick" = "Cliquer";
-"historyPanelShortcutKeyDrag" = "Glisser";
-"historyPanelShortcutKeySpace" = "Espace";
-"historyPanelShortcutSearch" = "Rechercher ou fermer la recherche";
-"historyPanelShortcutSwitchFilter" = "Changer de catégorie";
-"historyPanelShortcutSwitchItem" = "Passer à l’élément précédent ou suivant";
-"historyPanelShortcutToggleSelection" = "Sélectionner ou désélectionner un élément";
-"historyPanelShortcutRangeSelection" = "Sélectionner une plage";
-"historyPanelShortcutSelectAll" = "Sélectionner tous les éléments visibles";
-"historyPanelShortcutCancel" = "Quitter la recherche ou effacer l’état actuel";
-"historyPanelShortcutCopyItem" = "Copier l’élément";
-"historyPanelShortcutDragItem" = "Glisser l’image ou la vidéo vers une autre app";
-"historyPanelShortcutOpenPreview" = "Prévisualiser l’image ou le texte survolé";
-"historyPanelShortcutBrowsePreview" = "Parcourir l’aperçu précédent ou suivant";
-"historyPanelShortcutClosePreview" = "Fermer l’aperçu";
-"historyPanelShortcutCopyPreview" = "Copier le contenu de l’aperçu";
-"historyPanelShortcutEditImage" = "Modifier l’image";
-"historyPanelShortcutPinImage" = "Épingler l’image";
-"historyPanelShortcutUploadImage" = "Téléverser l’image";
-"historyPanelShortcutToggleGuide" = "Afficher ou masquer les raccourcis clavier";
 
 /* Cursor chip */
 "dragToQuickPin" = "Cliquez sur une fenêtre ou sélectionnez une zone pour l’épingler directement";
@@ -384,7 +308,7 @@
 "uploadSavedToast" = "Configuration enregistrée";
 "uploadCurrentDefault" = "Défaut actuel";
 "uploadMarkdownToggleTitle" = "Copier en lien Markdown";
-"uploadMarkdownToggleSubtitle" = "Si activé, copie une balise d'image Markdown (![](url)) après l'envoi ; sinon, copie une URL simple. Dans le panneau Historique, le clic sur une image cloud suit ce réglage, avec des boutons au survol pour MD ou URL simple";
+"uploadMarkdownToggleSubtitle" = "Si activé, copie une balise d'image Markdown (![](url)) après l'envoi ; sinon, copie une URL simple";
 "filenameRuleTitle" = "Règles de nom de fichier";
 "filenameRuleSubtitle" = "Contrôle les téléversements d'image, les noms par défaut des images enregistrées et ceux des enregistrements. Les extensions sont ajoutées automatiquement";
 "filenameRulePresetLabel" = "Préréglage";
@@ -576,37 +500,10 @@
 "finderUploadReadFailed" = "Impossible de lire le fichier %@";
 "finderUploadCompleted" = "%d fichiers téléversés et liens copiés";
 
-"historyNotchTriggerLabel" = "Activation de l’encoche";
-"historyNotchTriggerHover" = "Ouvrir au survol";
-"historyNotchTriggerClick" = "Ouvrir au clic";
-
 /* General settings categories */
 "settingsGeneralBasic" = "Général";
 "settingsGeneralCapture" = "Capture et épingles";
 "settingsGeneralRecording" = "Enregistrement";
-"settingsGeneralHistory" = "Historique";
 "settingsGeneralFiles" = "Fichiers et sortie";
 
-"historyPreviewTextSaveFailed" = "Impossible d’enregistrer le texte, veuillez réessayer";
-
 "windowCapturePreparing" = "Préparation de la capture";
-
-"historyPanelFilterFiles" = "Fichiers";
-
-"historyPanelFolder" = "Dossier";
-
-"historyPanelSearchFiles" = "Rechercher les noms et chemins de fichiers";
-
-"historyPanelSourceUnavailable" = "Source indisponible";
-
-"historyPanelSourceUnavailableHint" = "Certains fichiers sources sont supprimés, hors ligne ou non téléchargés";
-
-"historyFilePreviewPrevious" = "Fichier précédent";
-
-"historyFilePreviewNext" = "Fichier suivant";
-
-"historyFilePreviewLoading" = "Chargement de l’aperçu";
-
-"historyFilePreviewRetry" = "Vérifier à nouveau";
-
-"historyFilePreviewUnavailable" = "Aperçu indisponible pour ce fichier";

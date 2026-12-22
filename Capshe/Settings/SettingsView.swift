@@ -18,7 +18,6 @@ final class SettingsView: NSView {
     private lazy var formBottom = scroll.bottomAnchor.constraint(equalTo: safeAreaLayoutGuide.bottomAnchor)
     private lazy var startupBottom = scroll.bottomAnchor.constraint(equalTo: launchDivider.topAnchor)
     private var handlers: [ObjectIdentifier: (NSControl) -> Void] = [:]
-    private var tab: SettingsTab = .general
     private weak var toolbarPane: ToolbarSettingsPane?
     private var uploadPane: UploadSettingsPane?
     private weak var shortcutsPane: ShortcutSettingsPane?
@@ -63,8 +62,6 @@ final class SettingsView: NSView {
         ])
         NotificationCenter.default.addObserver(self, selector: #selector(refreshUpdateRow),
                                                name: .updateStateDidChange, object: nil)
-        NotificationCenter.default.addObserver(self, selector: #selector(screenParametersChanged),
-                                               name: NSApplication.didChangeScreenParametersNotification, object: nil)
     }
 
     required init?(coder: NSCoder) { nil }
@@ -91,7 +88,6 @@ final class SettingsView: NSView {
 
     func display(_ section: SettingsTab) {
         resetForm()
-        tab = section
         launchButton.title = L10n.launchApp
         launchButton.keyEquivalent = isStartup ? "\r" : ""
         launchButton.isHidden = !isStartup
@@ -104,7 +100,6 @@ final class SettingsView: NSView {
         case .general: general()
         case .capture: capture()
         case .recording: recording()
-        case .history: history()
         case .files: files()
         case .permissions: permissions()
         case .about: about()
@@ -130,10 +125,6 @@ final class SettingsView: NSView {
         layoutSubtreeIfNeeded()
         scroll.contentView.scroll(to: .zero)
         scroll.reflectScrolledClipView(scroll.contentView)
-    }
-
-    @objc private func screenParametersChanged() {
-        if tab == .history, window?.isVisible == true { display(.history) }
     }
 
     private func append(_ view: NSView) {
@@ -241,7 +232,7 @@ final class SettingsView: NSView {
     }
 
     private func slider(_ title: String, _ value: Int, _ range: ClosedRange<Int>,
-                        step: Int = 1, suffix: String = "", hint: String? = nil,
+                        suffix: String = "", hint: String? = nil,
                         changed: @escaping (Int) -> Void) -> (row: NSView, slider: NSSlider) {
         let control = NSSlider(value: Double(value), minValue: Double(range.lowerBound),
                                maxValue: Double(range.upperBound), target: nil, action: nil)
@@ -251,10 +242,6 @@ final class SettingsView: NSView {
         label.alignment = .right
         label.font = .monospacedDigitSystemFont(ofSize: 12, weight: .regular)
         label.widthAnchor.constraint(greaterThanOrEqualToConstant: 42).isActive = true
-        if step > 1 {
-            control.numberOfTickMarks = (range.upperBound - range.lowerBound) / step + 1
-            control.allowsTickMarkValuesOnly = true
-        }
         bind(control) { sender in
             let value = Int(sender.doubleValue.rounded())
             sender.doubleValue = Double(value)
@@ -339,44 +326,6 @@ final class SettingsView: NSView {
             Defaults.recordingSavePreference = formats[$0]
         }
         group(row(L10n.recordingSaveFormatSettingLabel, format), sound, mic, row(L10n.recordingMicrophoneDeviceLabel, microphone))
-    }
-
-    private func history() {
-        let media = slider(L10n.historyCacheLabel, Defaults.historyCacheLimit,
-                           Defaults.historyCacheMin...Defaults.historyCacheMax, step: Defaults.historyCacheStep) {
-            Defaults.historyCacheLimit = $0
-        }
-        let text = slider(L10n.clipboardTextHistoryLimitLabel, Defaults.clipboardTextHistoryLimit,
-                          Defaults.clipboardTextHistoryLimitMin...Defaults.clipboardTextHistoryLimitMax,
-                          step: Defaults.clipboardTextHistoryLimitStep) { Defaults.clipboardTextHistoryLimit = $0 }
-        let options = [L10n.historyPanelDialogMode, L10n.historyPanelNotchMode]
-        let triggers = Defaults.HistoryNotchTriggerMode.allCases
-        let trigger = popup(triggers.map(\.localizedTitle), triggers.firstIndex(of: Defaults.historyNotchTriggerMode) ?? 0) {
-            Defaults.historyNotchTriggerMode = triggers[$0]
-        }
-        let mode = popup(options, Defaults.historyPanelNotchEnabled ? 1 : 0) { index in
-            if index == 1 { Defaults.historyPanelNotchEnabled = true }
-            else { Defaults.historyPanelDialogEnabled = true }
-            trigger.isEnabled = Defaults.historyPanelNotchEnabled
-        }
-        mode.item(at: 1)?.isEnabled = Defaults.historyPanelNotchAvailable
-        let update = {
-            media.slider.isEnabled = Defaults.historyCacheEnabled
-            text.slider.isEnabled = Defaults.clipboardTextCacheEnabled
-            mode.isEnabled = Defaults.isHistoryCacheAvailable
-            trigger.isEnabled = mode.isEnabled && Defaults.historyPanelNotchEnabled && Defaults.historyPanelNotchAvailable
-        }
-        update()
-        group(toggle(L10n.historyCacheToggleLabel, Defaults.historyCacheEnabled, hint: L10n.historyCacheToggleHint) {
-            Defaults.historyCacheEnabled = $0.state == .on
-            update()
-        }, media.row)
-        group(toggle(L10n.clipboardTextCacheToggleLabel, Defaults.clipboardTextCacheEnabled, hint: L10n.clipboardTextCacheToggleHint) {
-            Defaults.clipboardTextCacheEnabled = $0.state == .on
-            update()
-        }, text.row)
-        group(row(L10n.historyPanelDisplayModeLabel, mode, hint: L10n.historyPanelDisplayModeHint),
-              row(L10n.historyNotchTriggerLabel, trigger, hint: L10n.historyPanelNotchModeHint))
     }
 
     private func files() {

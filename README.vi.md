@@ -64,9 +64,9 @@ Chỉ cần quyền truy cập mic khi ghi âm từ mic. macOS có thể yêu c�
 
 - **Quay màn hình** — Chọn một vùng và nhấn nút quay để lưu video dưới dạng MP4 hoặc GIF.
 - **Chỉnh sửa ảnh có sẵn.** Trong phần cài đặt, gán phím tắt riêng cho mục **Chỉnh sửa ảnh đã chọn**. Chọn một ảnh trong Finder rồi nhấn phím tắt đó để mở trình chỉnh sửa.
-- **Xem lại và sử dụng ảnh.** Ghim ảnh chụp lên trên các cửa sổ khác hoặc tìm trong lịch sử để sao chép lại.
+- **Ghim ảnh chụp.** Giữ ảnh chụp phía trên các cửa sổ khác để tiện đối chiếu.
 
-Lịch sử được lưu trên máy Mac. Khi bạn tải ảnh lên, Capshe gửi ảnh đến dịch vụ bạn chọn.
+Khi bạn tải ảnh lên, Capshe gửi ảnh đến dịch vụ bạn chọn.
 
 ---
 

@@ -18,7 +18,6 @@ The magnifier is **always enabled** during screenshot selection — there is no 
 - Preserve existing behaviors: click-on-window capture, drag-to-select, Esc-cancel.
 - Keep the lens alive during drag-to-select (so the user can see magnification at the drag endpoint for precise selection).
 - Show the lens while resizing or moving an existing selection rectangle via its adjustment handles.
-- Stay in sync with the existing `ColorPickerRunner` history behavior so picking colors updates `HistoryManager` and `Defaults.lastPickedColorHex` (gated by `Defaults.historyCacheEnabled`).
 
 ## Non-Goals
 
@@ -35,7 +34,7 @@ The magnifier is **always enabled** during screenshot selection — there is no 
 2. `OverlayWindowController` presents the overlay. The cursor switches to the standard crosshair immediately (via `NSCursor.crosshair.push()` + `NSApp.activate`). A `MagnifierLensPanelWindow` is created and replaces the "drag to screenshot" cursor chip.
 3. Mouse moves: lens position follows the cursor; the magnified area, coordinates, and HEX/RGB value update live.
 4. `F` (no modifiers): toggles between HEX and RGB display. Key-repeat events are ignored so holding the key cannot cycle the format repeatedly. The new state persists for the current session and resets to HEX on the next overlay activation.
-5. `⌘+C`: copies the currently displayed value (HEX → `#RRGGBB`, RGB → `rgb(r, g, b)`) to the clipboard, shows the existing `L10n.colorCopied` toast, and updates `HistoryManager` + `Defaults.lastPickedColorHex` if `Defaults.historyCacheEnabled` is true. The ratio row and the optional shortcut rows remain visible for the entire overlay session — they do not fade out.
+5. `⌘+C`: copies the currently displayed value (HEX → `#RRGGBB`, RGB → `rgb(r, g, b)`) to the clipboard and shows the existing `L10n.colorCopied` toast. The ratio row and the optional shortcut rows remain visible for the entire overlay session — they do not fade out.
 6. `R`: cycles the fixed aspect-ratio mode through the same path as the legacy cursor chip. The lens ratio row updates immediately so replacing the chip does not hide ratio state.
 7. Click without drag: still triggers window-selection capture (existing behavior). The lens does not consume the click.
 8. Mouse down + drag: lens stays visible while the user draws the selection rectangle, then dismisses when selection completes.
@@ -96,7 +95,7 @@ Earlier iterations tried two approaches that did **not** work and have been remo
 | Mouse move | Updates lens content | Updates lens content | Updates lens content |
 | Click (no drag) | Window-selection capture (unchanged) | — | — |
 | Drag | Lens stays visible, selection starts | Lens stays visible, selection updates | Move/resize selection (lens visible) |
-| `⌘+C` | Copy current format; toast; history | Copy current format; toast; history | Copy current format; toast; history |
+| `⌘+C` | Copy the current format and show a toast | Copy the current format and show a toast | Copy the current format and show a toast |
 | `F` | Toggle HEX ↔ RGB for this session | Toggle HEX ↔ RGB for this session | Toggle HEX ↔ RGB for this session |
 | `Esc` | Cancel overlay | Cancel overlay | Cancel overlay |
 

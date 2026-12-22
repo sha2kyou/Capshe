@@ -60,13 +60,6 @@ enum AppLanguage: String, CaseIterable {
 
 extension Notification.Name {
     static let languageDidChange = Notification.Name("capshe.languageDidChange")
-    static let historyCacheEnabledDidChange = Notification.Name("capshe.historyCacheEnabledDidChange")
-    static let clipboardTextCacheEnabledDidChange = Notification.Name("capshe.clipboardTextCacheEnabledDidChange")
-    static let historyCacheLimitDidChange = Notification.Name("capshe.historyCacheLimitDidChange")
-    static let clipboardTextHistoryLimitDidChange = Notification.Name("capshe.clipboardTextHistoryLimitDidChange")
-    static let historyDidUpdate = Notification.Name("capshe.historyDidUpdate")
-    static let recordingSaveDirectoryDidChange = Notification.Name("capshe.recordingSaveDirectoryDidChange")
-    static let historyPanelDisplayModesDidChange = Notification.Name("capshe.historyPanelDisplayModesDidChange")
     static let hotkeyDidChange = Notification.Name("capshe.hotkeyDidChange")
     static let editorShortcutsDidChange = Notification.Name("capshe.editorShortcutsDidChange")
 }
@@ -90,21 +83,6 @@ enum L10n {
     static var pinAcrossSpacesHint: String { s("pinAcrossSpacesHint") }
     static var showCopyToast: String { s("showCopyToast") }
     static var showCopyToastHint: String { s("showCopyToastHint") }
-    static var historyCacheToggleLabel: String { s("historyCacheToggleLabel") }
-    static var historyCacheToggleHint: String { s("historyCacheToggleHint") }
-    static var clipboardTextCacheToggleLabel: String { s("clipboardTextCacheToggleLabel") }
-    static var clipboardTextCacheToggleHint: String { s("clipboardTextCacheToggleHint") }
-    static var clipboardTextHistoryLimitLabel: String { s("clipboardTextHistoryLimitLabel") }
-    static var historyCacheLabel: String { s("historyCacheLabel") }
-    static var historyPanelDisplayModeLabel: String { s("historyPanelDisplayModeLabel") }
-    static var historyPanelDisplayModeHint: String { s("historyPanelDisplayModeHint") }
-    static var historyPanelDialogMode: String { s("historyPanelDialogMode") }
-    static var historyPanelDialogModeHint: String { s("historyPanelDialogModeHint") }
-    static var historyPanelNotchMode: String { s("historyPanelNotchMode") }
-    static var historyPanelNotchModeHint: String { s("historyPanelNotchModeHint") }
-    static var historyNotchTriggerLabel: String { s("historyNotchTriggerLabel") }
-    static var historyNotchTriggerHover: String { s("historyNotchTriggerHover") }
-    static var historyNotchTriggerClick: String { s("historyNotchTriggerClick") }
     static var countdownLabel: String { s("countdownLabel") }
     static var countdownHint: String { s("countdownHint") }
     static var countdownSecondsSuffix: String { s("countdownSecondsSuffix") }
@@ -202,12 +180,6 @@ enum L10n {
     static var clipboardShortcutHint: String { s("clipboardShortcutHint") }
     static var clipboardShortcutDefaultDisplay: String { s("clipboardShortcutDefaultDisplay") }
 
-    // History navigation shortcuts (editor)
-    static var previousHistoryImageShortcutHeader: String { s("previousHistoryImageShortcutHeader") }
-    static var nextHistoryImageShortcutHeader: String { s("nextHistoryImageShortcutHeader") }
-    static var historyPanelShortcutHeader: String { s("historyPanelShortcutHeader") }
-    static var historyPanelShortcutDefaultDisplay: String { s("historyPanelShortcutDefaultDisplay") }
-
     // Save-to-file shortcut (editor save)
     static var fileSaveShortcutHeader: String { s("fileSaveShortcutHeader") }
     static var fileSaveShortcutHint: String { s("fileSaveShortcutHint") }
@@ -222,9 +194,6 @@ enum L10n {
     static var shortcutConflictClipboardTextPin: String { s("shortcutConflictClipboardTextPin") }
     static var shortcutConflictClipboard: String { s("shortcutConflictClipboard") }
     static var shortcutConflictFileSave: String { s("shortcutConflictFileSave") }
-    static var shortcutConflictPreviousHistoryImage: String { s("shortcutConflictPreviousHistoryImage") }
-    static var shortcutConflictNextHistoryImage: String { s("shortcutConflictNextHistoryImage") }
-    static var shortcutConflictHistoryPanel: String { s("shortcutConflictHistoryPanel") }
     static var shortcutConflictSelectedImageEdit: String { s("shortcutConflictSelectedImageEdit") }
     static var shortcutConflictClipboardImageEdit: String { s("shortcutConflictClipboardImageEdit") }
     static var shortcutConflictRecord: String { s("shortcutConflictRecord") }
@@ -240,80 +209,6 @@ enum L10n {
     static var uploadFilesMenu: String { s("uploadFilesMenu") }
     static var settings: String { s("settings") }
     static var quitApp: String { s("quitApp") }
-    static var historyMenu: String { s("historyMenu") }
-    static var historyClear: String { s("historyClear") }
-    static var historyCleared: String { s("historyCleared") }
-    static var historyShowInFinder: String { s("historyShowInFinder") }
-    static var historyPanelLock: String { s("historyPanelLock") }
-    static var historyPanelUnlock: String { s("historyPanelUnlock") }
-    static var historyPanelMenu: String { s("historyPanelMenu") }
-    static var historyPanelDeleteAll: String { s("historyPanelDeleteAll") }
-    static func historyPanelDeleteSelected(_ count: Int) -> String {
-        let key = count == 1 ? "historyPanelDeleteSelectedOne" : "historyPanelDeleteSelected"
-        return String(format: s(key), count)
-    }
-    static func historyPanelDeletedSelected(_ count: Int) -> String {
-        let key = count == 1 ? "historyPanelDeletedSelectedOne" : "historyPanelDeletedSelected"
-        return String(format: s(key), count)
-    }
-    static var historyPanelFavorite: String { s("historyPanelFavorite") }
-    static var historyPanelUnfavorite: String { s("historyPanelUnfavorite") }
-    static var historyPanelItemFavorited: String { s("historyPanelItemFavorited") }
-    static var historyPanelItemUnfavorited: String { s("historyPanelItemUnfavorited") }
-    static var historyPanelFavoriteFailed: String { s("historyPanelFavoriteFailed") }
-    static func historyDeletedSkippingFavorites(removed: Int, skipped: Int) -> String {
-        String(format: s("historyDeletedSkippingFavorites"), removed, skipped)
-    }
-    static var historyPanelFilterAll: String { s("historyPanelFilterAll") }
-    static var historyPanelFilterScreenshots: String { s("historyPanelFilterScreenshots") }
-    static var historyPanelFilterGIF: String { s("historyPanelFilterGIF") }
-    static var historyPanelFilterMP4: String { s("historyPanelFilterMP4") }
-    static var historyPanelFilterText: String { s("historyPanelFilterText") }
-    static var historyPanelFilterFiles: String { s("historyPanelFilterFiles") }
-    static var historyPanelFolder: String { s("historyPanelFolder") }
-    static var historyPanelSearchFiles: String { s("historyPanelSearchFiles") }
-    static var historyPanelSourceUnavailable: String { s("historyPanelSourceUnavailable") }
-    static var historyPanelSourceUnavailableHint: String { s("historyPanelSourceUnavailableHint") }
-    static var historyFilePreviewPrevious: String { s("historyFilePreviewPrevious") }
-    static var historyFilePreviewNext: String { s("historyFilePreviewNext") }
-    static var historyFilePreviewLoading: String { s("historyFilePreviewLoading") }
-    static var historyFilePreviewRetry: String { s("historyFilePreviewRetry") }
-    static var historyFilePreviewUnavailable: String { s("historyFilePreviewUnavailable") }
-    static var historyPanelSearchTextAndFiles: String { s("historyPanelSearchTextAndFiles") }
-    static var historyPanelSearchText: String { s("historyPanelSearchText") }
-    static var historyPanelClearSearch: String { s("historyPanelClearSearch") }
-    static var historyPanelSearchNoResults: String { s("historyPanelSearchNoResults") }
-    static var historyPreviewTextSaveFailed: String { s("historyPreviewTextSaveFailed") }
-    static var historyPreviewCopyText: String { s("historyPreviewCopyText") }
-    static var historyPreviewOriginalText: String { s("historyPreviewOriginalText") }
-    static var historyPanelCopyHint: String { s("historyPanelCopyHint") }
-    static var historyPanelCopyDragHint: String { s("historyPanelCopyDragHint") }
-    static var historyPanelCopyMarkdownLink: String { s("historyPanelCopyMarkdownLink") }
-    static var historyPanelCopyPath: String { s("historyPanelCopyPath") }
-    static var historyPanelCopyPlainLink: String { s("historyPanelCopyPlainLink") }
-    static var historyPanelEmpty: String { s("historyPanelEmpty") }
-    static var historyPanelShortcutGuide: String { s("historyPanelShortcutGuide") }
-    static var historyPanelShortcutGuideHide: String { s("historyPanelShortcutGuideHide") }
-    static var historyPanelShortcutKeyClick: String { s("historyPanelShortcutKeyClick") }
-    static var historyPanelShortcutKeyDrag: String { s("historyPanelShortcutKeyDrag") }
-    static var historyPanelShortcutKeySpace: String { s("historyPanelShortcutKeySpace") }
-    static var historyPanelShortcutSearch: String { s("historyPanelShortcutSearch") }
-    static var historyPanelShortcutSwitchFilter: String { s("historyPanelShortcutSwitchFilter") }
-    static var historyPanelShortcutSwitchItem: String { s("historyPanelShortcutSwitchItem") }
-    static var historyPanelShortcutToggleSelection: String { s("historyPanelShortcutToggleSelection") }
-    static var historyPanelShortcutRangeSelection: String { s("historyPanelShortcutRangeSelection") }
-    static var historyPanelShortcutSelectAll: String { s("historyPanelShortcutSelectAll") }
-    static var historyPanelShortcutCancel: String { s("historyPanelShortcutCancel") }
-    static var historyPanelShortcutCopyItem: String { s("historyPanelShortcutCopyItem") }
-    static var historyPanelShortcutDragItem: String { s("historyPanelShortcutDragItem") }
-    static var historyPanelShortcutOpenPreview: String { s("historyPanelShortcutOpenPreview") }
-    static var historyPanelShortcutBrowsePreview: String { s("historyPanelShortcutBrowsePreview") }
-    static var historyPanelShortcutClosePreview: String { s("historyPanelShortcutClosePreview") }
-    static var historyPanelShortcutCopyPreview: String { s("historyPanelShortcutCopyPreview") }
-    static var historyPanelShortcutEditImage: String { s("historyPanelShortcutEditImage") }
-    static var historyPanelShortcutPinImage: String { s("historyPanelShortcutPinImage") }
-    static var historyPanelShortcutUploadImage: String { s("historyPanelShortcutUploadImage") }
-    static var historyPanelShortcutToggleGuide: String { s("historyPanelShortcutToggleGuide") }
 
     // Cursor chip
     static var dragToScreenshot: String { s("dragToScreenshot") }
@@ -454,7 +349,6 @@ enum L10n {
     static var settingsGeneralBasic: String { s("settingsGeneralBasic") }
     static var settingsGeneralCapture: String { s("settingsGeneralCapture") }
     static var settingsGeneralRecording: String { s("settingsGeneralRecording") }
-    static var settingsGeneralHistory: String { s("settingsGeneralHistory") }
     static var settingsGeneralFiles: String { s("settingsGeneralFiles") }
     static var settingsTabShortcuts: String { s("settingsTabShortcuts") }
     static var settingsTabPermissions: String { s("settingsTabPermissions") }
@@ -912,9 +806,6 @@ struct Defaults {
         clearFullScreenScreenshotHotkey()
         clearClipboardHotkey()
         clearFileSaveHotkey()
-        clearPreviousHistoryImageHotkey()
-        clearNextHistoryImageHotkey()
-        clearHistoryPanelHotkey()
     }
 
     // Custom image-edit hotkeys. They are global Carbon hotkeys with no
@@ -1210,12 +1101,7 @@ struct Defaults {
             )
         }
         set {
-            let normalized = newValue.standardizedFileURL
-            let oldValue = recordingSaveDirectory
-            defaults.set(normalized.path, forKey: "recordingSaveDirectory")
-            if oldValue != normalized {
-                NotificationCenter.default.post(name: .recordingSaveDirectoryDidChange, object: nil)
-            }
+            defaults.set(newValue.standardizedFileURL.path, forKey: "recordingSaveDirectory")
         }
     }
 
@@ -1376,71 +1262,6 @@ struct Defaults {
     static func clearFileSaveHotkey() {
         defaults.removeObject(forKey: "fileSaveHotkeyKeyCode")
         defaults.removeObject(forKey: "fileSaveHotkeyModifiers")
-    }
-
-    // History navigation hotkeys used inside the editor overlay. Defaults are
-    // comma for previous and period for next. Like clipboard/save editor
-    // hotkeys, bare keys are allowed because matching is local to the editor.
-
-    static var previousHistoryImageHotkeyKeyCode: Int {
-        get { defaults.integer(forKey: "previousHistoryImageHotkeyKeyCode") }
-        set { defaults.set(newValue, forKey: "previousHistoryImageHotkeyKeyCode") }
-    }
-
-    static var previousHistoryImageHotkeyModifiers: Int {
-        get { defaults.integer(forKey: "previousHistoryImageHotkeyModifiers") }
-        set { defaults.set(newValue, forKey: "previousHistoryImageHotkeyModifiers") }
-    }
-
-    static var hasCustomPreviousHistoryImageHotkey: Bool {
-        defaults.object(forKey: "previousHistoryImageHotkeyKeyCode") != nil
-    }
-
-    static func clearPreviousHistoryImageHotkey() {
-        defaults.removeObject(forKey: "previousHistoryImageHotkeyKeyCode")
-        defaults.removeObject(forKey: "previousHistoryImageHotkeyModifiers")
-    }
-
-    static var nextHistoryImageHotkeyKeyCode: Int {
-        get { defaults.integer(forKey: "nextHistoryImageHotkeyKeyCode") }
-        set { defaults.set(newValue, forKey: "nextHistoryImageHotkeyKeyCode") }
-    }
-
-    static var nextHistoryImageHotkeyModifiers: Int {
-        get { defaults.integer(forKey: "nextHistoryImageHotkeyModifiers") }
-        set { defaults.set(newValue, forKey: "nextHistoryImageHotkeyModifiers") }
-    }
-
-    static var hasCustomNextHistoryImageHotkey: Bool {
-        defaults.object(forKey: "nextHistoryImageHotkeyKeyCode") != nil
-    }
-
-    static func clearNextHistoryImageHotkey() {
-        defaults.removeObject(forKey: "nextHistoryImageHotkeyKeyCode")
-        defaults.removeObject(forKey: "nextHistoryImageHotkeyModifiers")
-    }
-
-    // History panel shortcut. Defaults to unset; users can opt in from
-    // Settings. The global hotkey opens the dialog mode when enabled, or the
-    // notch mode when dialog mode is disabled.
-
-    static var historyPanelHotkeyKeyCode: Int {
-        get { defaults.integer(forKey: "historyPanelHotkeyKeyCode") }
-        set { defaults.set(newValue, forKey: "historyPanelHotkeyKeyCode") }
-    }
-
-    static var historyPanelHotkeyModifiers: Int {
-        get { defaults.integer(forKey: "historyPanelHotkeyModifiers") }
-        set { defaults.set(newValue, forKey: "historyPanelHotkeyModifiers") }
-    }
-
-    static var hasCustomHistoryPanelHotkey: Bool {
-        defaults.object(forKey: "historyPanelHotkeyKeyCode") != nil
-    }
-
-    static func clearHistoryPanelHotkey() {
-        defaults.removeObject(forKey: "historyPanelHotkeyKeyCode")
-        defaults.removeObject(forKey: "historyPanelHotkeyModifiers")
     }
 
     static var penColor: Int {
@@ -1716,29 +1537,6 @@ struct Defaults {
         return min(16.0, max(1.0, value))
     }
 
-    static let historyCacheMin: Int = 10
-    static let historyCacheMax: Int = 200
-    static let historyCacheStep: Int = 10
-    static let clipboardTextHistoryLimitMin: Int = 50
-    static let clipboardTextHistoryLimitMax: Int = 500
-    static let clipboardTextHistoryLimitStep: Int = 50
-
-    static var historyCacheEnabled: Bool {
-        get {
-            if defaults.object(forKey: "historyCacheEnabled") == nil {
-                return true
-            }
-            return defaults.bool(forKey: "historyCacheEnabled")
-        }
-        set {
-            let oldValue = historyCacheEnabled
-            defaults.set(newValue, forKey: "historyCacheEnabled")
-            if oldValue != newValue {
-                NotificationCenter.default.post(name: .historyCacheEnabledDidChange, object: nil)
-            }
-        }
-    }
-
     /// Background color used in dark mode (when `magnifierLensPanelFollowSystemAppearance` is on).
     /// Stored as 0–1 RGBA components. Default: black with 80% alpha.
     static var magnifierLensPanelDarkBackgroundRed: Double {
@@ -1900,43 +1698,6 @@ struct Defaults {
         set { defaults.set(min(30, max(1, newValue)), forKey: "magnifierLensPanelCrosshairWidth") }
     }
 
-    static var clipboardTextCacheEnabled: Bool {
-        get {
-            if defaults.object(forKey: "clipboardTextCacheEnabled") == nil {
-                return false
-            }
-            return defaults.bool(forKey: "clipboardTextCacheEnabled")
-        }
-        set {
-            let oldValue = clipboardTextCacheEnabled
-            defaults.set(newValue, forKey: "clipboardTextCacheEnabled")
-            if oldValue != newValue {
-                NotificationCenter.default.post(name: .clipboardTextCacheEnabledDidChange, object: nil)
-            }
-        }
-    }
-
-    static var clipboardTextHistoryLimit: Int {
-        get {
-            if defaults.object(forKey: "clipboardTextHistoryLimit") == nil {
-                return 100
-            }
-            let value = defaults.integer(forKey: "clipboardTextHistoryLimit")
-            return normalizedClipboardTextHistoryLimit(value)
-        }
-        set {
-            defaults.set(
-                normalizedClipboardTextHistoryLimit(newValue),
-                forKey: "clipboardTextHistoryLimit"
-            )
-            NotificationCenter.default.post(name: .clipboardTextHistoryLimitDidChange, object: nil)
-        }
-    }
-
-    static var isHistoryCacheAvailable: Bool {
-        historyCacheEnabled || clipboardTextCacheEnabled || HistoryManager.shared.hasFavoriteEntries()
-    }
-
     static let countdownSecondsMin: Int = 3
     static let countdownSecondsMax: Int = 10
 
@@ -1954,110 +1715,6 @@ struct Defaults {
         }
     }
 
-    static var historyCacheLimit: Int {
-        get {
-            if defaults.object(forKey: "historyCacheLimit") == nil {
-                return 10
-            }
-            let val = defaults.integer(forKey: "historyCacheLimit")
-            return normalizedHistoryCacheLimit(val)
-        }
-        set {
-            defaults.set(normalizedHistoryCacheLimit(newValue), forKey: "historyCacheLimit")
-            NotificationCenter.default.post(name: .historyCacheLimitDidChange, object: nil)
-        }
-    }
-
-    private static func normalizedHistoryCacheLimit(_ value: Int) -> Int {
-        let clamped = min(max(value, historyCacheMin), historyCacheMax)
-        let offset = clamped - historyCacheMin
-        let snapped = historyCacheMin + ((offset + historyCacheStep / 2) / historyCacheStep) * historyCacheStep
-        return min(max(snapped, historyCacheMin), historyCacheMax)
-    }
-
-    private static func normalizedClipboardTextHistoryLimit(_ value: Int) -> Int {
-        let clamped = min(max(value, clipboardTextHistoryLimitMin), clipboardTextHistoryLimitMax)
-        let offset = clamped - clipboardTextHistoryLimitMin
-        let snapped = clipboardTextHistoryLimitMin
-            + ((offset + clipboardTextHistoryLimitStep / 2) / clipboardTextHistoryLimitStep)
-            * clipboardTextHistoryLimitStep
-        return min(max(snapped, clipboardTextHistoryLimitMin), clipboardTextHistoryLimitMax)
-    }
-
-    enum HistoryNotchTriggerMode: String, CaseIterable {
-        case hover
-        case click
-
-        var localizedTitle: String {
-            switch self {
-            case .hover: return L10n.historyNotchTriggerHover
-            case .click: return L10n.historyNotchTriggerClick
-            }
-        }
-    }
-
-    static var historyNotchTriggerMode: HistoryNotchTriggerMode {
-        get {
-            HistoryNotchTriggerMode(rawValue: defaults.string(forKey: "historyNotchTriggerMode") ?? "") ?? .hover
-        }
-        set { defaults.set(newValue.rawValue, forKey: "historyNotchTriggerMode") }
-    }
-
-    static var historyPanelDialogEnabled: Bool {
-        get {
-            historyPanelDisplayMode == .dialog
-        }
-        set {
-            if newValue {
-                setHistoryPanelDisplayMode(.dialog)
-            }
-        }
-    }
-
-    static var historyPanelNotchEnabled: Bool {
-        get {
-            historyPanelDisplayMode == .notch
-        }
-        set {
-            if newValue {
-                setHistoryPanelDisplayMode(historyPanelNotchAvailable ? .notch : .dialog)
-            }
-        }
-    }
-
-    static var historyPanelNotchAvailable: Bool {
-        DisplayCapabilities.supportsHistoryPanelNotch
-    }
-
-    private enum HistoryPanelDisplayMode {
-        case dialog
-        case notch
-    }
-
-    private static var historyPanelDisplayMode: HistoryPanelDisplayMode {
-        let hasDialog = defaults.object(forKey: "historyPanelDialogEnabled") != nil
-        let hasNotch = defaults.object(forKey: "historyPanelNotchEnabled") != nil
-        guard hasDialog || hasNotch else {
-            return historyPanelNotchAvailable ? .notch : .dialog
-        }
-
-        let dialog = hasDialog ? defaults.bool(forKey: "historyPanelDialogEnabled") : false
-        let notch = hasNotch ? defaults.bool(forKey: "historyPanelNotchEnabled") : false
-        if dialog { return .dialog }
-        if notch, historyPanelNotchAvailable { return .notch }
-        return .dialog
-    }
-
-    private static func setHistoryPanelDisplayMode(_ mode: HistoryPanelDisplayMode) {
-        let mode = mode == .notch && !historyPanelNotchAvailable ? .dialog : mode
-        let oldMode = historyPanelDisplayMode
-        defaults.set(mode == .dialog, forKey: "historyPanelDialogEnabled")
-        defaults.set(mode == .notch, forKey: "historyPanelNotchEnabled")
-        if oldMode != mode {
-            NotificationCenter.default.post(name: .historyPanelDisplayModesDidChange, object: nil)
-        }
-    }
-
     static var showMenuBar: Bool {
         get {
             if defaults.object(forKey: "showMenuBar") == nil {
@@ -2071,7 +1728,7 @@ struct Defaults {
     }
 
     /// Whether the "copied to clipboard" toast is shown after a successful
-    /// image copy (screenshot confirmation, history, pin, and merge copies).
+    /// image copy (screenshot confirmation, pin, and merge copies).
     /// Error toasts are unaffected.
     static var showCopyToast: Bool {
         get {

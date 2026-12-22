@@ -6,7 +6,6 @@ enum SettingsTab: CaseIterable {
     case toolbar
     case capture
     case recording
-    case history
     case files
     case upload
     case permissions
@@ -18,7 +17,6 @@ enum SettingsTab: CaseIterable {
         case .shortcuts: return L10n.settingsTabShortcuts
         case .capture: return L10n.settingsGeneralCapture
         case .recording: return L10n.settingsGeneralRecording
-        case .history: return L10n.settingsGeneralHistory
         case .files: return L10n.settingsGeneralFiles
         case .toolbar: return L10n.settingsTabToolbar
         case .upload: return L10n.settingsTabUpload
@@ -33,7 +31,6 @@ enum SettingsTab: CaseIterable {
         case .shortcuts: return "keyboard"
         case .capture: return "crop"
         case .recording: return "record.circle"
-        case .history: return "clock"
         case .files: return "doc"
         case .toolbar: return "slider.horizontal.3"
         case .upload: return "icloud.and.arrow.up.fill"

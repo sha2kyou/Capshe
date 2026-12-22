@@ -19,7 +19,6 @@ The first version uses a separate `Capshe/ImageMerge/` module instead of embeddi
 - Support manual adjustment after template layout: drag to reorder, select one image, move it within its template slot, and resize it proportionally.
 - Support merge parameters for spacing, outer margin, transparent or solid background, background color, and image corner radius.
 - Output the rendered merge as PNG through copy, save, or continue editing.
-- Add copied merge outputs to History; do not add direct save outputs to History.
 - Reuse the existing editor when the user chooses to continue editing.
 
 ## Non-Goals
@@ -39,8 +38,8 @@ The global shortcut is added as a dedicated shortcut slot in Settings. When fire
 
 The workbench has three output actions:
 
-- Copy: render the current merge, copy it to the clipboard, add it to History, and show the normal copied toast.
-- Save: render the current merge and write a PNG to a user-selected file path. This does not add a History entry.
+- Copy: render the current merge, copy it to the clipboard, and show the normal copied toast.
+- Save: render the current merge and write a PNG to a user-selected file path.
 - Continue Editing: render the current merge and open it in the existing editor as an image-edit source. From there, annotation, beautify, upload, pin, save, and confirm/copy all follow the existing editor behavior.
 
 Closing the workbench discards unsaved merge state.
@@ -152,8 +151,8 @@ Manual verification should cover:
 - Reordering updates layout.
 - Per-image move and proportional scale affect preview and output.
 - Spacing, margin, transparent background, solid background color, and image corner radius affect preview and output.
-- Copy writes PNG data to the clipboard and adds a History entry.
-- Save writes a PNG and does not add a History entry.
+- Copy writes PNG data to the clipboard.
+- Save writes a PNG.
 - Continue Editing opens the existing editor with the merged image.
-- Existing screenshot, record, image edit, clipboard edit, upload, pin, and History flows still behave normally.
+- Existing screenshot, record, image edit, clipboard edit, upload, and pin flows still behave normally.
 

@@ -1,6 +1,6 @@
 # 发布 Capshe
 
-Capshe 的发布仓库是 [sha2kyou/Capshe](https://github.com/sha2kyou/Capshe)。应用和分享扩展分别使用 `io.github.sha2kyou.capshe` 和 `io.github.sha2kyou.capshe.ShareExtension`。安装包为 `Capshe.app`，偏好设置和历史记录与原版分开保存。
+Capshe 的发布仓库是 [sha2kyou/Capshe](https://github.com/sha2kyou/Capshe)。应用和分享扩展分别使用 `io.github.sha2kyou.capshe` 和 `io.github.sha2kyou.capshe.ShareExtension`。安装包为 `Capshe.app`，偏好设置与原版分开保存。
 
 ## 首次配置
 

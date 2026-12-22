@@ -15,18 +15,6 @@
 "pinAcrossSpacesHint" = "New pinned images appear on every desktop and full-screen Space";
 "showCopyToast" = "Show Copy Confirmation";
 "showCopyToastHint" = "Show the toast after an image or file is copied to the clipboard";
-"historyCacheToggleLabel" = "Cache Screenshots";
-"historyCacheToggleHint" = "Store recent screenshots and upload links for quick reuse from the history panel";
-"clipboardTextCacheToggleLabel" = "Record Clipboard Text and Files";
-"clipboardTextCacheToggleHint" = "Keep text and source file references without copying files";
-"clipboardTextHistoryLimitLabel" = "Text / File History Limit";
-"historyCacheLabel" = "Image and Media History Limit";
-"historyPanelDisplayModeLabel" = "History Panel Display";
-"historyPanelDisplayModeHint" = "Choose Dialog or Notch for history";
-"historyPanelDialogMode" = "Dialog";
-"historyPanelDialogModeHint" = "Open a horizontal preview panel from the menu or shortcut";
-"historyPanelNotchMode" = "Notch";
-"historyPanelNotchModeHint" = "Open at the top notch by hovering or clicking, leave to hide";
 "countdownLabel" = "Countdown Seconds";
 "countdownHint" = "Hold ⌥ Option then double-tap ⌘ or press the screenshot shortcut to start a countdown before capture, Esc cancels";
 "countdownSecondsSuffix" = "s";
@@ -89,10 +77,6 @@
 /* Save-to-file shortcut (editor save) */
 "fileSaveShortcutHeader" = "Save to File";
 "fileSaveShortcutHint" = "Pressed inside the editor to save the screenshot as a PNG in the configured screenshot folder. Defaults to ⌘S";
-"previousHistoryImageShortcutHeader" = "Previous History Screenshot";
-"nextHistoryImageShortcutHeader" = "Next History Screenshot";
-"historyPanelShortcutHeader" = "History Panel";
-"historyPanelShortcutDefaultDisplay" = "Not Set";
 
 /* Shortcut conflict */
 "shortcutConflictTitle" = "Shortcut Already in Use";
@@ -104,9 +88,6 @@
 "shortcutConflictClipboardTextPin" = "This key combination is already used by the Pin Clipboard Text shortcut. Please choose a different one";
 "shortcutConflictClipboard" = "This key combination is already used by the Copy to Clipboard shortcut. Please choose a different one";
 "shortcutConflictFileSave" = "This key combination is already used by the Save to File shortcut. Please choose a different one";
-"shortcutConflictPreviousHistoryImage" = "This key combination is already used by the Previous History Screenshot shortcut. Please choose a different one";
-"shortcutConflictNextHistoryImage" = "This key combination is already used by the Next History Screenshot shortcut. Please choose a different one";
-"shortcutConflictHistoryPanel" = "This key combination is already used by the History Panel shortcut. Please choose a different one";
 "shortcutConflictSelectedImageEdit" = "This key combination is already used by the Edit Selected Image shortcut. Please choose a different one";
 "shortcutConflictClipboardImageEdit" = "This key combination is already used by the Edit Clipboard Image shortcut. Please choose a different one";
 "shortcutConflictRecord" = "This key combination is already used by the Record shortcut. Please choose a different one";
@@ -118,63 +99,6 @@
 "record" = "Record";
 "settings" = "Settings";
 "quitApp" = "Quit Capshe";
-"historyMenu" = "History";
-"historyClear" = "Clear History";
-"historyCleared" = "History cleared";
-"historyShowInFinder" = "Show in Finder";
-"historyPanelLock" = "Lock History Panel";
-"historyPanelUnlock" = "Unlock History Panel";
-"historyPanelFavorite" = "Favorite";
-"historyPanelUnfavorite" = "Remove from Favorites";
-"historyPanelItemFavorited" = "Added to favorites";
-"historyPanelItemUnfavorited" = "Removed from favorites";
-"historyPanelMenu" = "History Panel";
-"historyPanelDeleteAll" = "Delete All History";
-"historyPanelDeleteSelectedOne" = "Delete %d Item";
-"historyPanelDeleteSelected" = "Delete %d Items";
-"historyPanelDeletedSelectedOne" = "Deleted %d Item";
-"historyPanelDeletedSelected" = "Deleted %d Items";
-"historyPanelFavoriteFailed" = "Could not change favorite";
-"historyDeletedSkippingFavorites" = "Items deleted: %d, favorites skipped: %d";
-"historyPanelFilterAll" = "All";
-"historyPanelFilterScreenshots" = "Screenshots";
-"historyPanelFilterGIF" = "GIF";
-"historyPanelFilterMP4" = "MP4";
-"historyPanelFilterText" = "Text";
-"historyPanelSearchTextAndFiles" = "Search text and files";
-"historyPanelSearchText" = "Search text";
-"historyPanelClearSearch" = "Clear search";
-"historyPanelSearchNoResults" = "No matching history";
-"historyPreviewCopyText" = "Copy Text";
-"historyPreviewOriginalText" = "Original Text";
-"historyPanelCopyHint" = "Click to copy";
-"historyPanelCopyDragHint" = "Click to copy · drag into an app";
-"historyPanelCopyMarkdownLink" = "Copy MD link";
-"historyPanelCopyPath" = "Copy absolute path";
-"historyPanelCopyPlainLink" = "Copy plain link";
-"historyPanelEmpty" = "No history yet";
-"historyPanelShortcutGuide" = "Keyboard shortcuts";
-"historyPanelShortcutGuideHide" = "Show history";
-"historyPanelShortcutKeyClick" = "Click";
-"historyPanelShortcutKeyDrag" = "Drag";
-"historyPanelShortcutKeySpace" = "Space";
-"historyPanelShortcutSearch" = "Search or close search";
-"historyPanelShortcutSwitchFilter" = "Switch categories";
-"historyPanelShortcutSwitchItem" = "Switch to the previous or next item";
-"historyPanelShortcutToggleSelection" = "Select or deselect one item";
-"historyPanelShortcutRangeSelection" = "Select a range";
-"historyPanelShortcutSelectAll" = "Select all visible items";
-"historyPanelShortcutCancel" = "Exit search or clear current state";
-"historyPanelShortcutCopyItem" = "Copy item";
-"historyPanelShortcutDragItem" = "Drag image or video to another app";
-"historyPanelShortcutOpenPreview" = "Preview hovered image or text";
-"historyPanelShortcutBrowsePreview" = "Browse previous or next preview";
-"historyPanelShortcutClosePreview" = "Close preview";
-"historyPanelShortcutCopyPreview" = "Copy preview content";
-"historyPanelShortcutEditImage" = "Edit image";
-"historyPanelShortcutPinImage" = "Pin image";
-"historyPanelShortcutUploadImage" = "Upload image";
-"historyPanelShortcutToggleGuide" = "Show or hide keyboard shortcuts";
 
 /* Cursor chip */
 "dragToQuickPin" = "Click a window or drag to pin the selection";
@@ -384,7 +308,7 @@
 "uploadSavedToast" = "Config saved";
 "uploadCurrentDefault" = "Current default";
 "uploadMarkdownToggleTitle" = "Copy as Markdown link";
-"uploadMarkdownToggleSubtitle" = "When on, copies a Markdown image tag (![](url)) after upload; when off, copies a plain URL. In History Panel, cloud images follow this setting on click, with hover buttons for MD or plain links";
+"uploadMarkdownToggleSubtitle" = "When on, copies a Markdown image tag (![](url)) after upload; when off, copies a plain URL";
 "filenameRuleTitle" = "File name rules";
 "filenameRuleSubtitle" = "Controls image uploads, image save defaults, and recording save defaults. Extensions are added automatically";
 "filenameRulePresetLabel" = "Preset";
@@ -576,37 +500,10 @@
 "finderUploadReadFailed" = "Cannot read file %@";
 "finderUploadCompleted" = "Uploaded %d files and copied links";
 
-"historyNotchTriggerLabel" = "Notch activation";
-"historyNotchTriggerHover" = "Open on hover";
-"historyNotchTriggerClick" = "Open on click";
-
 /* General settings categories */
 "settingsGeneralBasic" = "Basics";
 "settingsGeneralCapture" = "Capture & Pin";
 "settingsGeneralRecording" = "Recording";
-"settingsGeneralHistory" = "History";
 "settingsGeneralFiles" = "Files & Output";
 
-"historyPreviewTextSaveFailed" = "Unable to save text, please try again";
-
 "windowCapturePreparing" = "Preparing screenshot";
-
-"historyPanelFilterFiles" = "Files";
-
-"historyPanelFolder" = "Folder";
-
-"historyPanelSearchFiles" = "Search file names and paths";
-
-"historyPanelSourceUnavailable" = "Source unavailable";
-
-"historyPanelSourceUnavailableHint" = "Some source files are deleted, offline, or not downloaded";
-
-"historyFilePreviewPrevious" = "Previous file";
-
-"historyFilePreviewNext" = "Next file";
-
-"historyFilePreviewLoading" = "Loading preview";
-
-"historyFilePreviewRetry" = "Check again";
-
-"historyFilePreviewUnavailable" = "Preview unavailable for this file";

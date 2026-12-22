@@ -57,8 +57,8 @@ workdir=$(mktemp -d)
 "$CAPSHE" agent run --window-id 12345 --spec marks.json --out result.png --shot-out raw.png
 ```
 
-All headless commands avoid opening the editor, changing the clipboard, or adding
-history entries. Return the final PNG file to the user and inspect it before
+Headless commands leave the editor closed and the clipboard unchanged.
+Return the final PNG file to the user and inspect it before
 claiming correct visual placement. Validation is structural/renderability checking,
 not proof that the annotation identifies the intended content.
 

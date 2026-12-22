@@ -6,6 +6,9 @@ Capshe uses calendar versions (year.month.day). The format is based on [Keep a C
 
 ## [Unreleased]
 
+### Removed
+- Removed screenshot and clipboard history, including the notch panel, history shortcuts and background clipboard monitoring.
+
 ## [2026.12.22] - 2026-12-22
 
 ### Changed

@@ -1,7 +1,7 @@
 import AppKit
 import Carbon
 
-/// A single event monitor records global shortcuts and local file and history actions.
+/// A single event monitor records global shortcuts and local copy and save actions.
 final class ShortcutSettingsPane: NSView {
     private struct Binding {
         let slot: HotkeyManager.HotkeySlot
@@ -13,7 +13,7 @@ final class ShortcutSettingsPane: NSView {
 
         var requiresModifier: Bool {
             switch slot {
-            case .clipboard, .fileSave, .previousHistoryImage, .nextHistoryImage: return false
+            case .clipboard, .fileSave: return false
             default: return true
             }
         }
@@ -87,12 +87,6 @@ final class ShortcutSettingsPane: NSView {
                 Defaults.imageMergeHotkeyKeyCode = $0
                 Defaults.imageMergeHotkeyModifiers = $1
             },
-            Binding(slot: .historyPanel, title: L10n.historyPanelShortcutHeader,
-                    value: HotkeyManager.currentHistoryPanelDisplayString() ?? L10n.historyPanelShortcutDefaultDisplay,
-                    customized: Defaults.hasCustomHistoryPanelHotkey, clear: Defaults.clearHistoryPanelHotkey) {
-                Defaults.historyPanelHotkeyKeyCode = $0
-                Defaults.historyPanelHotkeyModifiers = $1
-            },
             Binding(slot: .clipboard, title: L10n.clipboardShortcutHeader,
                     value: HotkeyManager.currentClipboardDisplayString() ?? L10n.clipboardShortcutDefaultDisplay,
                     customized: Defaults.hasCustomClipboardHotkey, clear: Defaults.clearClipboardHotkey) {
@@ -104,19 +98,7 @@ final class ShortcutSettingsPane: NSView {
                     customized: Defaults.hasCustomFileSaveHotkey, clear: Defaults.clearFileSaveHotkey) {
                 Defaults.fileSaveHotkeyKeyCode = $0
                 Defaults.fileSaveHotkeyModifiers = $1
-            },
-            Binding(slot: .previousHistoryImage, title: L10n.previousHistoryImageShortcutHeader,
-                    value: HotkeyManager.currentPreviousHistoryImageDisplayString(),
-                    customized: Defaults.hasCustomPreviousHistoryImageHotkey, clear: Defaults.clearPreviousHistoryImageHotkey) {
-                Defaults.previousHistoryImageHotkeyKeyCode = $0
-                Defaults.previousHistoryImageHotkeyModifiers = $1
-            },
-            Binding(slot: .nextHistoryImage, title: L10n.nextHistoryImageShortcutHeader,
-                    value: HotkeyManager.currentNextHistoryImageDisplayString(),
-                    customized: Defaults.hasCustomNextHistoryImageHotkey, clear: Defaults.clearNextHistoryImageHotkey) {
-                Defaults.nextHistoryImageHotkeyKeyCode = $0
-                Defaults.nextHistoryImageHotkeyModifiers = $1
-            },
+            }
         ]
     }
 

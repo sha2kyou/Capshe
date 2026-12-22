@@ -87,10 +87,11 @@ final class FixedImageCropRendererTests: XCTestCase {
         var completedImage: NSImage?
         let controller = OverlayWindowController(
             presetImage: image,
-            presetSource: .pin
-        ) { output in
-            completedImage = output
-        }
+            presetSource: .pin,
+            // Verify export geometry without writing to the user's clipboard.
+            outputHandler: { _, _, _, finish in finish(.success) },
+            onComplete: { completedImage = $0 }
+        )
         controller.activate()
         defer { controller.cancel() }
 

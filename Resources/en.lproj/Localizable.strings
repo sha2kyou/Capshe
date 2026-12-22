@@ -296,6 +296,7 @@
 "uploadingTitle" = "Uploading";
 "uploadCopied" = "Image URL copied";
 "uploadCopiedMarkdown" = "Markdown link copied";
+"uploadLinkCopyFailed" = "Image uploaded, but the link could not be copied";
 "uploadNoProvider" = "Configure an uploader in Settings first";
 "uploadFailedPrefix" = "Upload failed";
 
@@ -445,6 +446,7 @@
 "screenshotQualityCompressingSave" = "Compressing before save";
 "screenshotQualityCompressingClipboard" = "Compressing before copy";
 "screenshotCompressionFailed" = "Image compression failed";
+"screenshotCopyFailed" = "Copy failed. Try again or save the image";
 
 /* Save paths */
 "savePathTitle" = "Save paths";

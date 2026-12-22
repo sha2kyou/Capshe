@@ -296,6 +296,7 @@
 "uploadingTitle" = "Envoi en cours";
 "uploadCopied" = "URL de l'image copiée";
 "uploadCopiedMarkdown" = "Lien Markdown copié";
+"uploadLinkCopyFailed" = "Image envoyée, mais impossible de copier le lien";
 "uploadNoProvider" = "Configurez d'abord un hébergeur dans les réglages";
 "uploadFailedPrefix" = "Échec de l'envoi";
 
@@ -445,6 +446,7 @@
 "screenshotQualityCompressingSave" = "Compression avant l'enregistrement";
 "screenshotQualityCompressingClipboard" = "Compression avant la copie";
 "screenshotCompressionFailed" = "Échec de la compression de l'image";
+"screenshotCopyFailed" = "Échec de la copie. Réessayez ou enregistrez l’image";
 
 /* Save paths */
 "savePathTitle" = "Emplacements d'enregistrement";

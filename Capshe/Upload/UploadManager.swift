@@ -10,19 +10,19 @@ final class UploadManager {
 
     private init() {}
 
-    func upload(image: NSImage, on screen: NSScreen?) {
-        guard !inFlight else { return }
-        guard let kind = Defaults.defaultUploadProviderKind else {
-            ToastWindow.show(message: L10n.uploadNoProvider, on: screen)
+    func upload(image: NSImage, on screen: NSScreen, completion: @escaping EditorOutput.Completion) {
+        guard !inFlight else {
+            completion(.failure(L10n.uploadingTitle))
             return
         }
-        guard let config = ProviderConfigStore.load(kind: kind) else {
-            ToastWindow.show(message: L10n.uploadNoProvider, on: screen)
+        guard let kind = Defaults.defaultUploadProviderKind,
+              let config = ProviderConfigStore.load(kind: kind) else {
+            completion(.failure(L10n.uploadNoProvider))
             return
         }
         let providerType = Uploaders.provider(for: kind)
         if let err = providerType.validate(config) {
-            ToastWindow.show(message: err, on: screen)
+            completion(.failure(err))
             return
         }
         inFlight = true
@@ -40,7 +40,7 @@ final class UploadManager {
             switch result {
             case .failure:
                 self.inFlight = false
-                ToastWindow.show(message: L10n.screenshotCompressionFailed, on: screen, duration: 3.0)
+                completion(.failure(L10n.screenshotCompressionFailed))
             case .success(let output):
                 let fileName = FilenameTemplate.imageFileName(
                     for: image,
@@ -71,7 +71,11 @@ final class UploadManager {
                             let copyText = asMarkdown
                                 ? "![](\(url.absoluteString))"
                                 : url.absoluteString
-                            ClipboardManager.copyToClipboard(text: copyText)
+                            guard ClipboardManager.copyToClipboard(text: copyText) else {
+                                completion(.failure(L10n.uploadLinkCopyFailed))
+                                return
+                            }
+                            completion(.success)
                             ToastWindow.show(
                                 message: asMarkdown ? L10n.uploadCopiedMarkdown : L10n.uploadCopied,
                                 on: screen
@@ -79,7 +83,7 @@ final class UploadManager {
                         case .failure(let err):
                             let msg = (err as? UploadError)?.errorDescription
                                 ?? err.localizedDescription
-                            ToastWindow.show(message: "\(L10n.uploadFailedPrefix) \(msg)", on: screen)
+                            completion(.failure("\(L10n.uploadFailedPrefix) \(msg)"))
                         }
                     }
                 )

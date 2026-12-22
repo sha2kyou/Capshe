@@ -296,6 +296,7 @@
 "uploadingTitle" = "Đang tải lên";
 "uploadCopied" = "Đã sao chép URL ảnh";
 "uploadCopiedMarkdown" = "Đã sao chép liên kết Markdown";
+"uploadLinkCopyFailed" = "Đã tải ảnh lên nhưng không thể sao chép liên kết";
 "uploadNoProvider" = "Hãy cấu hình dịch vụ tải lên trong Cài đặt trước";
 "uploadFailedPrefix" = "Tải lên thất bại";
 
@@ -445,6 +446,7 @@
 "screenshotQualityCompressingSave" = "Đang nén trước khi lưu";
 "screenshotQualityCompressingClipboard" = "Đang nén trước khi sao chép";
 "screenshotCompressionFailed" = "Nén ảnh thất bại";
+"screenshotCopyFailed" = "Sao chép thất bại. Hãy thử lại hoặc lưu ảnh";
 
 /* Save paths */
 "savePathTitle" = "Đường dẫn lưu";

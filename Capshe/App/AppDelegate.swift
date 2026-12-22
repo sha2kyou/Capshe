@@ -687,26 +687,9 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         applyHotkeyState()
     }
 
-    private func handleEditCompletion(_ finalImage: NSImage?) {
-        if let finalImage = finalImage {
-            let quality = Defaults.screenshotClipboardQuality
-            if quality.usesLossyCompression {
-                ToastWindow.show(message: L10n.screenshotQualityCompressingClipboard, duration: 600)
-            }
-            ImageOutputEncoder.encodeClipboardAsync(image: finalImage, quality: quality) { result in
-                if quality.usesLossyCompression {
-                    ToastWindow.dismiss()
-                }
-                switch result {
-                case .failure:
-                    ToastWindow.show(message: L10n.screenshotCompressionFailed, duration: 3.0)
-                case .success(let output):
-                    ClipboardManager.copyToClipboard(imageOutput: output)
-                    if Defaults.showCopyToast {
-                        ToastWindow.show()
-                    }
-                }
-            }
+    private func handleEditCompletion(_ copiedImage: NSImage?) {
+        if copiedImage != nil, Defaults.showCopyToast {
+            ToastWindow.show()
         }
         overlayController = nil
         applyHotkeyState()

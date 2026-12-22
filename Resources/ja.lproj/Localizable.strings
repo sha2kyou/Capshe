@@ -296,6 +296,7 @@
 "uploadingTitle" = "アップロード中";
 "uploadCopied" = "画像 URL をコピーしました";
 "uploadCopiedMarkdown" = "Markdown リンクをコピーしました";
+"uploadLinkCopyFailed" = "画像をアップロードしましたが、リンクをコピーできませんでした";
 "uploadNoProvider" = "先に設定で画像ホストを構成してください";
 "uploadFailedPrefix" = "アップロードに失敗";
 
@@ -445,6 +446,7 @@
 "screenshotQualityCompressingSave" = "圧縮して保存中";
 "screenshotQualityCompressingClipboard" = "圧縮してコピー中";
 "screenshotCompressionFailed" = "画像の圧縮に失敗";
+"screenshotCopyFailed" = "コピーできませんでした。再試行するか画像を保存してください";
 
 /* Save paths */
 "savePathTitle" = "保存先";

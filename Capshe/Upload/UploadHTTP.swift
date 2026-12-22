@@ -50,8 +50,14 @@ final class UploadHTTPClient: NSObject, URLSessionTaskDelegate, URLSessionDataDe
         let cb = completion
         let data = receivedData
         let response = task.response as? HTTPURLResponse
-        DispatchQueue.main.async { [weak self] in
-            defer { self?.session.finishTasksAndInvalidate() }
+        // Provider callbacks keep this client alive during delivery. Release
+        // the stored closures so a completed request cannot retain an edit.
+        completion = nil
+        progress = nil
+        self.task = nil
+        receivedData = Data()
+        session.finishTasksAndInvalidate()
+        DispatchQueue.main.async {
             if let error {
                 cb?(.failure(UploadError.network(error.localizedDescription)))
                 return

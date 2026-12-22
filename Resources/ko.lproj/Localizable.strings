@@ -296,6 +296,7 @@
 "uploadingTitle" = "업로드 중";
 "uploadCopied" = "이미지 URL이 복사됨";
 "uploadCopiedMarkdown" = "Markdown 링크가 복사됨";
+"uploadLinkCopyFailed" = "이미지를 업로드했지만 링크를 복사하지 못했습니다";
 "uploadNoProvider" = "먼저 설정에서 이미지 호스트를 구성하세요";
 "uploadFailedPrefix" = "업로드 실패";
 
@@ -445,6 +446,7 @@
 "screenshotQualityCompressingSave" = "압축 후 저장 중";
 "screenshotQualityCompressingClipboard" = "압축 후 복사 중";
 "screenshotCompressionFailed" = "이미지 압축 실패";
+"screenshotCopyFailed" = "복사에 실패했습니다. 다시 시도하거나 이미지를 저장하세요";
 
 /* Save paths */
 "savePathTitle" = "저장 경로";

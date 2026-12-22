@@ -6,6 +6,9 @@ Capshe uses calendar versions (year.month.day). The format is based on [Keep a C
 
 ## [Unreleased]
 
+### Fixed
+- Keep the current edit open if copying or uploading fails so you can retry or save the image. If compression fails during a copy, Capshe tries the original image quality once.
+
 ### Removed
 - Removed screenshot and clipboard history, including the notch panel, history shortcuts and background clipboard monitoring.
 

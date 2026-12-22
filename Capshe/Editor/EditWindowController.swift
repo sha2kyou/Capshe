@@ -224,6 +224,9 @@ class EditWindowController {
     private var selectionRect: NSRect
     private var selectionViewRect: NSRect
     private let onComplete: (NSImage?) -> Void
+    private let outputHandler: EditorOutput.Handler
+    private var pendingOutputID: UUID?
+    var isSubmittingOutput: Bool { pendingOutputID != nil }
     private let onRecordingSelection: ((NSRect, NSScreen) -> Void)?
     private let onRequestFocusReturn: (() -> Void)?
     private var activeTool: EditTool = .none
@@ -269,7 +272,7 @@ class EditWindowController {
     private var isFullScreenImageEditor: Bool { canvasView?.hasPreviewImage == true }
 
     var blocksEditSuspension: Bool {
-        isWaitingForWindowCaptureOutput || isCropping
+        isSubmittingOutput || isWaitingForWindowCaptureOutput || isCropping
     }
 
     private var shouldShowSelectionChrome: Bool {
@@ -344,6 +347,7 @@ class EditWindowController {
         onRecordingSelection: ((NSRect, NSScreen) -> Void)? = nil,
         onRequestFocusReturn: (() -> Void)? = nil,
         keepsHostWindowAcrossSpaces: Bool = false,
+        outputHandler: @escaping EditorOutput.Handler = EditorOutput.perform,
         onComplete: @escaping (NSImage?) -> Void
     ) {
         self.captureRect = captureRect
@@ -366,6 +370,7 @@ class EditWindowController {
         self.isWindowCapture = isWindowCapture
         self.onRecordingSelection = onRecordingSelection
         self.onRequestFocusReturn = onRequestFocusReturn
+        self.outputHandler = outputHandler
         self.onComplete = onComplete
     }
 
@@ -529,6 +534,7 @@ class EditWindowController {
         _ item: ToolbarItemID,
         togglesSelectedTool: Bool
     ) -> Bool {
+        if isSubmittingOutput { return true }
         if isWaitingForWindowCaptureOutput {
             if item == .close { close() }
             return true
@@ -560,7 +566,7 @@ class EditWindowController {
             save()
         case .upload:
             guard Defaults.hasUsableUploadProvider else { return false }
-            upload()
+            submit(.upload)
         case .pin:
             pin()
         case .record:
@@ -569,7 +575,7 @@ class EditWindowController {
         case .close:
             close()
         case .confirm:
-            confirm()
+            submit(.clipboard)
         case .moveSelection:
             return false
         case .rectangle, .ellipse, .arrow, .line, .pen, .marker, .spotlight,
@@ -1861,16 +1867,6 @@ class EditWindowController {
         }
     }
 
-    private func upload() {
-        guard !deferUntilWindowCaptureReady(.upload) else { return }
-        canvasView?.commitActiveTextEditing()
-        guard let finalImage = currentCompositeImage() else { return }
-        let targetScreen = screen
-        tearDown()
-        onComplete(nil)
-        UploadManager.shared.upload(image: finalImage, on: targetScreen)
-    }
-
     private func pin() {
         guard !deferUntilWindowCaptureReady(.pin) else { return }
         canvasView?.commitActiveTextEditing()
@@ -1994,16 +1990,16 @@ class EditWindowController {
     }
 
     func confirmFromKeyboard() {
-        guard !isWaitingForWindowCaptureOutput else { return }
+        guard !isSubmittingOutput, !isWaitingForWindowCaptureOutput else { return }
         if isCropping {
             guard confirmCrop() else { return }
         }
-        confirm()
+        submit(.clipboard)
     }
 
     @discardableResult
     func pinFromKeyboard() -> Bool {
-        guard !isWaitingForWindowCaptureOutput else { return true }
+        guard !isSubmittingOutput, !isWaitingForWindowCaptureOutput else { return true }
         if isCropping, !confirmCrop() { return false }
         pin()
         return true
@@ -2063,7 +2059,7 @@ class EditWindowController {
     }
 
     func saveFromKeyboard() {
-        guard !isWaitingForWindowCaptureOutput else { return }
+        guard !isSubmittingOutput, !isWaitingForWindowCaptureOutput else { return }
         if isCropping {
             guard confirmCrop() else { return }
         }
@@ -2152,18 +2148,36 @@ class EditWindowController {
         return true
     }
 
-    private func confirm() {
-        guard !deferUntilWindowCaptureReady(.confirm) else { return }
+    /// Keep the live canvas, crop and undo stack until the requested output succeeds.
+    /// The window is hidden while the encoder or uploader is running.
+    func submit(_ destination: EditorOutput) {
+        guard !isSubmittingOutput, !isWaitingForWindowCaptureOutput,
+              !deferUntilWindowCaptureReady(destination == .clipboard ? .confirm : .upload) else { return }
         canvasView?.commitActiveTextEditing()
-        guard let finalImage = currentCompositeImage() else {
-            tearDown()
-            onComplete(nil)
-            requestFocusReturn()
+        guard let image = currentCompositeImage() else {
+            ToastWindow.show(message: L10n.screenshotCompressionFailed, on: screen)
             return
         }
-        tearDown()
-        onComplete(finalImage)
-        requestFocusReturn()
+
+        let id = UUID()
+        pendingOutputID = id
+        let copiedImage = destination == .clipboard ? image : nil
+        ToolTipWindow.hide()
+        dismissEmojiPopover()
+        hostSelectionView?.window?.orderOut(nil)
+        outputHandler(destination, image, screen) { [weak self] outcome in
+            guard let self, self.pendingOutputID == id else { return }
+            self.pendingOutputID = nil
+            switch outcome {
+            case .success:
+                self.tearDown()
+                self.onComplete(copiedImage)
+                if copiedImage != nil { self.requestFocusReturn() }
+            case .failure(let message):
+                self.bringEditorToFront()
+                ToastWindow.show(message: message, on: self.screen, duration: 3.0)
+            }
+        }
     }
 
     private func requestFocusReturn() {
@@ -2171,6 +2185,7 @@ class EditWindowController {
     }
 
     func tearDown() {
+        pendingOutputID = nil
         detachWindowCapturePreparation()
         pendingWindowCaptureAction = nil
         if let alert = windowCaptureWaitAlert {

@@ -296,6 +296,7 @@
 "uploadingTitle" = "Загрузка";
 "uploadCopied" = "URL изображения скопирован";
 "uploadCopiedMarkdown" = "Ссылка Markdown скопирована";
+"uploadLinkCopyFailed" = "Изображение загружено, но скопировать ссылку не удалось";
 "uploadNoProvider" = "Сначала настройте хостинг в настройках";
 "uploadFailedPrefix" = "Не удалось загрузить";
 
@@ -445,6 +446,7 @@
 "screenshotQualityCompressingSave" = "Сжатие перед сохранением";
 "screenshotQualityCompressingClipboard" = "Сжатие перед копированием";
 "screenshotCompressionFailed" = "Не удалось сжать изображение";
+"screenshotCopyFailed" = "Не удалось скопировать. Повторите попытку или сохраните изображение";
 
 /* Save paths */
 "savePathTitle" = "Пути сохранения";

@@ -69,6 +69,7 @@ class OverlayWindowController {
     private var rightMouseLocalMonitor: Any?
     private var rightMouseGlobalMonitor: Any?
     private var editController: EditWindowController?
+    private var outputHandler: EditorOutput.Handler = EditorOutput.perform
     private var activeSelectionView: SelectionView?
     private var activeScreen: NSScreen?
     private var activeEditorContext: ActiveEditorContext?
@@ -264,6 +265,7 @@ class OverlayWindowController {
         keepsEditorAcrossSpaces: Bool = false,
         onRequestFocusReturn: (() -> Void)? = nil,
         onSuspend: ((SuspendedEditDraft) -> Void)? = nil,
+        outputHandler: @escaping EditorOutput.Handler = EditorOutput.perform,
         onComplete: @escaping (NSImage?) -> Void
     ) {
         self.presetImage = presetImage
@@ -296,6 +298,7 @@ class OverlayWindowController {
         self.onRecordingSelection = nil
         self.onRequestFocusReturn = onRequestFocusReturn
         self.onSuspend = onSuspend
+        self.outputHandler = outputHandler
         self.onComplete = onComplete
     }
 
@@ -716,6 +719,7 @@ class OverlayWindowController {
         }
 
         escLocalMonitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .keyUp]) { [weak self] event in
+            if self?.editController?.isSubmittingOutput == true { return event }
             if event.type == .keyUp {
                 return self?.editController?.handleSelectionMoveKey(event) == true ? nil : event
             }
@@ -765,6 +769,7 @@ class OverlayWindowController {
             return event
         }
         leftMouseLocalMonitor = NSEvent.addLocalMonitorForEvents(matching: .leftMouseDown) { [weak self] event in
+            if self?.editController?.isSubmittingOutput == true { return event }
             if self?.editController?.isWaitingForWindowCaptureOutput == true { return event }
             guard self?.editController?.handleCanvasConfirmDoubleClick(event) == true else {
                 return event
@@ -773,6 +778,7 @@ class OverlayWindowController {
             return nil
         }
         escGlobalMonitor = NSEvent.addGlobalMonitorForEvents(matching: .keyDown) { [weak self] event in
+            if self?.editController?.isSubmittingOutput == true { return }
             if self?.editController?.isTextEditing == true {
                 return
             }
@@ -789,6 +795,7 @@ class OverlayWindowController {
             self?.refreshMagnifierLensPanelContent()
         }
         rightMouseLocalMonitor = NSEvent.addLocalMonitorForEvents(matching: .rightMouseDown) { [weak self] event in
+            if self?.editController?.isSubmittingOutput == true { return event }
             if self?.editController?.isTextEditing == true {
                 return event
             }
@@ -797,6 +804,7 @@ class OverlayWindowController {
             return nil
         }
         rightMouseGlobalMonitor = NSEvent.addGlobalMonitorForEvents(matching: .rightMouseDown) { [weak self] _ in
+            if self?.editController?.isSubmittingOutput == true { return }
             if self?.editController?.isTextEditing == true {
                 return
             }
@@ -1764,7 +1772,8 @@ extension OverlayWindowController: SelectionViewDelegate {
             isWindowCapture: isWindowCapture,
             onRecordingSelection: onRecordingSelection,
             onRequestFocusReturn: onRequestFocusReturn,
-            keepsHostWindowAcrossSpaces: keepsEditorAcrossSpaces
+            keepsHostWindowAcrossSpaces: keepsEditorAcrossSpaces,
+            outputHandler: outputHandler
         ) { [weak self] finalImage in
             self?.tearDown()
             self?.onComplete(finalImage)

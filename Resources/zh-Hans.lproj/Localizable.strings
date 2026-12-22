@@ -296,6 +296,7 @@
 "uploadingTitle" = "上传中";
 "uploadCopied" = "已复制图片链接";
 "uploadCopiedMarkdown" = "已复制 Markdown 链接";
+"uploadLinkCopyFailed" = "图片已上传，但链接复制失败";
 "uploadNoProvider" = "请先在设置中配置图床";
 "uploadFailedPrefix" = "上传失败";
 
@@ -445,6 +446,7 @@
 "screenshotQualityCompressingSave" = "正在压缩后保存";
 "screenshotQualityCompressingClipboard" = "正在压缩后复制";
 "screenshotCompressionFailed" = "图片压缩失败";
+"screenshotCopyFailed" = "复制失败，请重试或保存图片";
 
 /* Save paths */
 "savePathTitle" = "保存路径";

@@ -296,6 +296,7 @@
 "uploadingTitle" = "上傳中";
 "uploadCopied" = "已複製圖片網址";
 "uploadCopiedMarkdown" = "已複製 Markdown 連結";
+"uploadLinkCopyFailed" = "圖片已上傳，但連結複製失敗";
 "uploadNoProvider" = "請先在設定中設定上傳服務";
 "uploadFailedPrefix" = "上傳失敗";
 
@@ -445,6 +446,7 @@
 "screenshotQualityCompressingSave" = "正在壓縮後儲存";
 "screenshotQualityCompressingClipboard" = "正在壓縮後複製";
 "screenshotCompressionFailed" = "圖片壓縮失敗";
+"screenshotCopyFailed" = "複製失敗，請重試或儲存圖片";
 
 /* Save paths */
 "savePathTitle" = "儲存路徑";

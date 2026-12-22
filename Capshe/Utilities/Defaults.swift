@@ -116,6 +116,7 @@ enum L10n {
     static var screenshotQualityCompressingSave: String { s("screenshotQualityCompressingSave") }
     static var screenshotQualityCompressingClipboard: String { s("screenshotQualityCompressingClipboard") }
     static var screenshotCompressionFailed: String { s("screenshotCompressionFailed") }
+    static var screenshotCopyFailed: String { s("screenshotCopyFailed") }
 
     // Screenshot shortcut
     static var shortcutHeader: String { s("shortcutHeader") }
@@ -475,6 +476,7 @@ enum L10n {
     static var uploadingTitle: String { s("uploadingTitle") }
     static var uploadCopied: String { s("uploadCopied") }
     static var uploadCopiedMarkdown: String { s("uploadCopiedMarkdown") }
+    static var uploadLinkCopyFailed: String { s("uploadLinkCopyFailed") }
     static var uploadNoProvider: String { s("uploadNoProvider") }
     static var uploadFailedPrefix: String { s("uploadFailedPrefix") }
 

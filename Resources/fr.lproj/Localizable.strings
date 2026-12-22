@@ -188,16 +188,6 @@
 
 /* Toast */
 "copiedToClipboard" = "Copié dans le presse-papiers";
-"mergedLongScreenshot" = "Capture longue fusionnée";
-"autoScrollPermissionNeeded" = "La capture défilante nécessite l'autorisation Accessibilité — autorisez Capshe dans Réglages Système → Confidentialité et sécurité → Accessibilité";
-"cropLongScreenshotHint" = "Faites glisser les bords haut/bas pour rogner — appuyez sur Entrée ou touchez ✓";
-"scrollCaptureHint" = "Défilement automatique · Espace : défilement manuel · Échap : annuler · Autre touche ou Terminer : arrêter";
-"scrollCaptureManualHint" = "Défilez manuellement · Espace : défilement auto · Échap : annuler · Autre touche ou Terminer : arrêter";
-"scrollCaptureManualHintNoKeyboard" = "Faites défiler, puis cliquez sur Terminer";
-"scrollCaptureFailed" = "Impossible de capturer la zone défilante, veuillez réessayer";
-"scrollCaptureIncomplete" = "Une partie du contenu peut manquer · Vous pouvez rogner la partie capturée";
-"scrollCaptureLimitReached" = "La limite de capture est atteinte, la partie capturée est conservée";
-"scrollCaptureUnavailable" = "Impossible de capturer la zone de défilement";
 "finderEditExitHint" = "Édition depuis le Finder. Appuyez sur X pour quitter l'édition";
 "clipboardEditExitHint" = "Édition depuis le presse-papiers. Appuyez sur X pour quitter l'édition";
 "pinEditExitHint" = "Édition de l'image épinglée. Appuyez sur X pour quitter";
@@ -248,7 +238,6 @@
 "tipUndo" = "Annuler";
 "tipRedo" = "Rétablir";
 "tipMoveSelection" = "Déplacer la sélection";
-"tipScrollCapture" = "Capture longue";
 "tipCrop" = "Recadrer l’image";
 "imageCropHint" = "Faites glisser les coins ou les bords pour recadrer, puis appuyez sur Entrée ou cliquez sur la coche pour confirmer";
 "tipRotate" = "Rotation";
@@ -259,7 +248,7 @@
 "tipRecord" = "Enregistrer";
 "tipCancel" = "Annuler";
 "tipConfirm" = "Copier dans le presse-papiers";
-"tipScrollCropConfirm" = "Confirmer le recadrage";
+"tipCropConfirm" = "Confirmer le recadrage";
 
 "textStrokeEffect" = "Contour";
 "textCalloutEffect" = "Annotation";
@@ -276,9 +265,6 @@
 "arrowStyleDoubleEnded" = "Flèche à deux pointes";
 "arrowStyleLine" = "Flèche linéaire";
 "arrowStyleDotTail" = "Flèche à base ronde";
-"scrollCaptureAutoScroll" = "Défilement automatique";
-"scrollCaptureAutoScrolling" = "Défilement automatique en cours";
-"scrollCaptureFinish" = "Terminer";
 
 /* Language */
 "languageHeader" = "Langue";

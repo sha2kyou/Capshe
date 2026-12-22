@@ -36,7 +36,6 @@ let package = Package(
                 .linkedFramework("AVFoundation"),
                 .linkedFramework("AVKit"),
                 .linkedFramework("ScreenCaptureKit"),
-                .linkedFramework("Vision"),
                 .linkedFramework("CoreImage"),
                 .linkedFramework("ImageIO"),
                 .linkedFramework("QuickLookThumbnailing"),

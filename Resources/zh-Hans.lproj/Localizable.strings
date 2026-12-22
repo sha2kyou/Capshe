@@ -188,16 +188,6 @@
 
 /* Toast */
 "copiedToClipboard" = "已添加到剪贴板";
-"mergedLongScreenshot" = "已合并长截图";
-"autoScrollPermissionNeeded" = "长截图需要辅助功能权限，请在系统设置 → 隐私与安全性 → 辅助功能中授权 Capshe";
-"cropLongScreenshotHint" = "拖动上下边裁剪长图，回车或点对勾确认";
-"scrollCaptureHint" = "自动滚动中，空格切换手动，Esc 取消，其他键或点击完成结束";
-"scrollCaptureManualHint" = "手动滚动页面，空格切换自动，Esc 取消，其他键或点击完成结束";
-"scrollCaptureManualHintNoKeyboard" = "手动滚动页面，点击完成结束";
-"scrollCaptureFailed" = "无法捕获滚动区域，请重试";
-"scrollCaptureIncomplete" = "部分内容可能未拼入，可裁剪已截取的部分";
-"scrollCaptureLimitReached" = "已达到长截图上限，已保留成功捕获的部分";
-"scrollCaptureUnavailable" = "无法截取滚动区域";
 "finderEditExitHint" = "从访达编辑，按 X 退出编辑";
 "clipboardEditExitHint" = "从剪贴板编辑，按 X 退出编辑";
 "pinEditExitHint" = "正在编辑钉图，按 X 退出编辑";
@@ -248,7 +238,6 @@
 "tipUndo" = "撤销";
 "tipRedo" = "恢复撤销";
 "tipMoveSelection" = "移动选区";
-"tipScrollCapture" = "长截图";
 "tipCrop" = "图片裁剪";
 "imageCropHint" = "拖动四角或边缘调整裁剪范围，按回车或点对勾确认";
 "tipRotate" = "旋转";
@@ -259,7 +248,7 @@
 "tipRecord" = "录制";
 "tipCancel" = "取消";
 "tipConfirm" = "复制到剪贴板";
-"tipScrollCropConfirm" = "确认裁剪";
+"tipCropConfirm" = "确认裁剪";
 
 "textStrokeEffect" = "描边";
 "textCalloutEffect" = "标注";
@@ -276,9 +265,6 @@
 "arrowStyleDoubleEnded" = "双向箭头";
 "arrowStyleLine" = "线条箭头";
 "arrowStyleDotTail" = "圆点箭头";
-"scrollCaptureAutoScroll" = "自动滚动";
-"scrollCaptureAutoScrolling" = "自动滚动中";
-"scrollCaptureFinish" = "完成";
 
 /* Language */
 "languageHeader" = "语言";

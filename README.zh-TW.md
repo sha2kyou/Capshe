@@ -2,7 +2,7 @@
 
 <p align="center"><img src="Resources/Assets.xcassets/AppIcon.appiconset/icon_128.png" width="80" alt="" /></p>
 <h1 align="center">Capshe</h1>
-<p align="center">macOS 選單列截圖工具，支援標註、捲動截圖與螢幕錄製。</p>
+<p align="center">macOS 選單列截圖工具，支援標註與螢幕錄製。</p>
 
 <p align="center">
   <a href="README.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.en.md">English</a> ·
@@ -31,7 +31,7 @@ open build/Capshe.app
 
 ## 更多用法
 
-- **捲動截圖與錄影**　選取區域後啟用捲動截圖，捲動頁面時即可預覽拼接結果。也可以將選取區域錄製為 MP4 或 GIF。
+- **螢幕錄製**　選取區域後按下錄製按鈕，即可將錄影儲存為 MP4 或 GIF。
 - **編輯現有圖片**　在設定中為「編輯所選圖片」指定獨立的快速鍵。在 Finder 中選取一張圖片，按下這組快速鍵即可編輯。
 - **釘選與歷史記錄**　將截圖釘選在其他視窗上方，方便對照。需要再次複製時，可以在歷史記錄中搜尋。
 
@@ -41,4 +41,4 @@ open build/Capshe.app
 
 [回報問題](https://github.com/sha2kyou/Capshe/issues) · [更新記錄](CHANGELOG.md) · [Agent Tools](capshe-agent-tools/README.md) · [發佈與簽署](RELEASING.md)
 
-第三方授權 · [PermissionFlow](ThirdParty/PermissionFlow/LICENSE) · [ScrollSnap](ThirdParty/ScrollSnap/LICENSE) ([改編說明](ThirdParty/ScrollSnap/README.md))
+第三方授權 · [PermissionFlow](ThirdParty/PermissionFlow/LICENSE)

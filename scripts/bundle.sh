@@ -138,7 +138,6 @@ cp -R "$PERMISSION_FLOW_BUNDLE" "$RESOURCES/"
 # Include the original app and dependency licenses in every distribution.
 cp LICENSE "$RESOURCES/Capshe-LICENSE.txt"
 cp "ThirdParty/PermissionFlow/LICENSE" "$RESOURCES/PermissionFlow-LICENSE.txt"
-cp "ThirdParty/ScrollSnap/LICENSE" "$RESOURCES/ScrollSnap-LICENSE.txt"
 
 # Code signing
 # -----------------------------------------------------------------------------

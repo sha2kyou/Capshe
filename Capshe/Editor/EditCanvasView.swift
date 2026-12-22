@@ -15,7 +15,6 @@ enum EditTool {
     case numbered
     case text
     case emoji
-    case scrollCapture
 }
 
 class EditCanvasView: NSView {
@@ -628,7 +627,7 @@ class EditCanvasView: NSView {
 
     private func apply(_ snapshot: EditorSnapshot) {
         let rotationChanged = imageRotation != snapshot.imageRotation
-        // 进入长图编辑前的标注快照不替换底图，裁剪快照则同时恢复图片与逻辑尺寸
+        // Only crop snapshots carry a replacement image and canvas size.
         let imageChanged = snapshot.previewImage != nil && previewImage !== snapshot.previewImage
         annotations = snapshot.annotations
         numberCounter = snapshot.numberCounter
@@ -1256,7 +1255,7 @@ class EditCanvasView: NSView {
         guard activeTool != .none else { return }
 
         switch activeTool {
-        case .none, .scrollCapture, .eraser:
+        case .none, .eraser:
             return
 
         case .emoji:
@@ -1366,7 +1365,7 @@ class EditCanvasView: NSView {
         guard activeTool != .none else { return }
 
         switch activeTool {
-        case .none, .scrollCapture, .numbered, .text, .eraser, .emoji:
+        case .none, .numbered, .text, .eraser, .emoji:
             return
 
         case .pen:
@@ -1491,7 +1490,7 @@ class EditCanvasView: NSView {
         guard activeTool != .none else { return }
 
         switch activeTool {
-        case .none, .scrollCapture, .numbered, .text, .eraser, .emoji:
+        case .none, .numbered, .text, .eraser, .emoji:
             return
 
         case .pen:

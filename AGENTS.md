@@ -115,7 +115,7 @@ incomplete Computer Use observations as a limitation, not as proof that an
 Apply Build & Run above to changes in these files.
 
 - `Capshe/Editor/EditWindowController.swift` owns editor session wiring,
-  toolbar callbacks, scroll capture, crop mode, and output actions. Keep tool
+  toolbar callbacks, crop mode, and output actions. Keep tool
   state changes paired with toolbar/sub-toolbar updates.
 - `Capshe/Editor/EditCanvasView.swift` owns annotation state, mouse handling,
   selection chrome, undo/redo, and export compositing. Preserve value-typed

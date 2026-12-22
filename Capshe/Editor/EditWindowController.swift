@@ -12,96 +12,6 @@ enum EditorToolbarPlacement {
                width: rect.width, height: rect.height)
     }
 
-    static func scrollCaptureControlRect(referenceRect: NSRect, in bounds: NSRect, size: NSSize) -> NSRect {
-        // 选区放不下控件时沿用外侧工具栏位置，避免整块正文都被按钮覆盖
-        if referenceRect.width < size.width + 16 || referenceRect.height < size.height + 16 {
-            return primaryToolbarRect(referenceRect: referenceRect, in: bounds, size: size, topSafeInset: 0)
-        }
-        let x = max(bounds.minX + edgeMargin, min(referenceRect.midX - size.width / 2,
-                                                   bounds.maxX - size.width - edgeMargin))
-        let y = max(bounds.minY + edgeMargin, min(referenceRect.minY + 12,
-                                                   min(referenceRect.maxY - size.height,
-                                                       bounds.maxY - size.height - edgeMargin)))
-        return NSRect(origin: NSPoint(x: x, y: y), size: size)
-    }
-
-    static func scrollCaptureHintRect(referenceRect: NSRect, in bounds: NSRect,
-                                      size: NSSize, avoiding controls: NSRect) -> NSRect? {
-        let safe = bounds.insetBy(dx: edgeMargin, dy: edgeMargin)
-        let x = max(safe.minX, min(referenceRect.midX - size.width / 2, safe.maxX - size.width))
-        let inside = NSRect(x: x, y: referenceRect.maxY - 12 - size.height,
-                            width: size.width, height: size.height)
-        var candidates = referenceRect.contains(inside) ? [inside] : []
-        // 矮选区无法上下并排时，把提示移到外侧，并始终保留按钮周围的间距
-        candidates += [referenceRect.maxY + edgeMargin,
-                       referenceRect.minY - edgeMargin - size.height,
-                       controls.maxY + edgeMargin,
-                       controls.minY - edgeMargin - size.height,
-                       safe.maxY - size.height, safe.minY].map {
-            NSRect(x: x, y: $0, width: size.width, height: size.height)
-        }
-        return candidates.first {
-            safe.contains($0) && !$0.intersects(controls.insetBy(dx: -edgeMargin, dy: -edgeMargin))
-        }
-    }
-
-    static func scrollCapturePreviewRect(referenceRect: NSRect, in bounds: NSRect,
-                                         size: NSSize, avoiding obstacles: [NSRect]) -> NSRect? {
-        let safe = bounds.insetBy(dx: edgeMargin, dy: edgeMargin)
-        guard safe.width > 0, safe.height > 0, size.width > 0, size.height > 0 else { return nil }
-        let blocked = obstacles.map { $0.insetBy(dx: -edgeMargin, dy: -edgeMargin) }.sorted {
-            ($0.minX, $0.minY, $0.width, $0.height) < ($1.minX, $1.minY, $1.width, $1.height)
-        }
-        let y = max(safe.minY, min(referenceRect.maxY - size.height, safe.maxY - size.height))
-        // 先保留选区两侧的完整预览；空间紧张时再寻找其他不挡操作的位置
-        if let preferred = [referenceRect.maxX + 12, referenceRect.minX - size.width - 12].map({
-            NSRect(x: $0, y: y, width: size.width, height: size.height)
-        }).first(where: { candidate in
-            safe.contains(candidate) && !blocked.contains { candidate.intersects($0) }
-        }) { return preferred }
-
-        var available = [safe]
-        for obstacle in blocked {
-            available = available.flatMap { area -> [NSRect] in
-                guard area.intersects(obstacle) else { return [area] }
-                let cut = area.intersection(obstacle)
-                // 保留障碍物四周的完整长条，避免无谓切碎可容纳较大预览的区域
-                return [
-                    NSRect(x: area.minX, y: area.minY, width: cut.minX - area.minX, height: area.height),
-                    NSRect(x: cut.maxX, y: area.minY, width: area.maxX - cut.maxX, height: area.height),
-                    NSRect(x: area.minX, y: area.minY, width: area.width, height: cut.minY - area.minY),
-                    NSRect(x: area.minX, y: cut.maxY, width: area.width, height: area.maxY - cut.maxY)
-                ].filter { $0.width > 0 && $0.height > 0 }
-            }
-        }
-        let candidates = available.flatMap { area -> [(frame: NSRect, scale: CGFloat, coversSelection: Bool, distance: CGFloat)] in
-            let scale = min(1, area.width / size.width, area.height / size.height)
-            let width = min(area.width, size.width * scale)
-            let height = min(area.height, size.height * scale)
-            let x = max(area.minX, min(referenceRect.maxX + 12, area.maxX - width))
-            let y = max(area.minY, min(referenceRect.maxY - height, area.maxY - height))
-            let origins = [NSPoint(x: x, y: y),
-                           NSPoint(x: referenceRect.minX - width - edgeMargin, y: y),
-                           NSPoint(x: referenceRect.maxX + edgeMargin, y: y),
-                           NSPoint(x: x, y: referenceRect.minY - height - edgeMargin),
-                           NSPoint(x: x, y: referenceRect.maxY + edgeMargin)]
-            return origins.map { NSRect(origin: $0, size: NSSize(width: width, height: height)) }
-                .filter { area.contains($0) }.map { frame in
-                    let dx = max(0, referenceRect.minX - frame.maxX, frame.minX - referenceRect.maxX)
-                    let dy = max(0, referenceRect.minY - frame.maxY, frame.minY - referenceRect.maxY)
-                    return (frame, scale, frame.intersects(referenceRect), dx * dx + dy * dy)
-                }
-        }
-        // 同尺寸先放选区外；完全同分时固定按上方、左方排序，避免跳位
-        return candidates.max {
-            if $0.scale != $1.scale { return $0.scale < $1.scale }
-            if $0.coversSelection != $1.coversSelection { return $0.coversSelection }
-            if $0.distance != $1.distance { return $0.distance > $1.distance }
-            if $0.frame.minY != $1.frame.minY { return $0.frame.minY < $1.frame.minY }
-            return $0.frame.minX > $1.frame.minX
-        }?.frame
-    }
-
     static func primaryToolbarRect(
         referenceRect: NSRect,
         in bounds: NSRect,
@@ -329,7 +239,7 @@ class EditWindowController {
 
     /// Image-edit mode: when set, this image replaces the screen-capture
     /// pipeline as the editor's base image (no live capture, no preSnapshot
-    /// crop). Also disables scroll capture, which is a screen-only concept.
+    /// crop).
     private var overrideBaseImage: NSImage?
     private var overrideBaseImageCropRect: NSRect?
     private var croppedOverrideBaseImage: NSImage?
@@ -350,60 +260,34 @@ class EditWindowController {
     var isWaitingForWindowCaptureOutput: Bool { windowCaptureWaitAlert != nil }
     private let keepsHostWindowAcrossSpaces: Bool
 
-    // Scroll capture state
-    private var scrollCapturer: ScrollCapturer?
-    private var scrollCaptureSessionID: UUID?
-    private var isScrollCapturing = false
-    private var isScrollCaptureFinalizing = false
-    private var scrollCaptureControlWindow: ScrollCaptureControlWindow?
-    private var scrollPreviewWindow: ScrollPreviewWindow?
-    /// Persistent finish hint shown inside the selection during scroll
-    /// capture. Excluded from the capture so it never appears in
-    /// the stitched long screenshot.
-    private var scrollCaptureHintWindow: ScrollCaptureHintWindow?
-    private var autoScroller: AutoScroller?
-    private var manualScrollCaptureTimer: DispatchSourceTimer?
-    private var scrollCaptureKeyState = ScrollCaptureKeyState()
-    private var scrollCaptureModeSwitchTap: CFMachPort?
-    private var scrollCaptureModeSwitchSource: CFRunLoopSource?
-
     // 裁剪直接覆盖同一张编辑画布，工具栏始终保留在全屏工作区
     private var isCropping = false
-    private var scrollCropView: ScrollCropView?
+    private var cropOverlay: ImageCropView?
     private var scrollOriginBeforeCrop: NSPoint?
+    private var stateBeforeCrop: RestorableState?
 
     private var isFullScreenImageEditor: Bool { canvasView?.hasPreviewImage == true }
 
     var blocksHistoryNavigation: Bool {
-        isWaitingForWindowCaptureOutput || isScrollCaptureBusy || isCropping
-    }
-
-    private var isScrollCaptureBusy: Bool {
-        isScrollCapturing || isScrollCaptureFinalizing
+        isWaitingForWindowCaptureOutput || isCropping
     }
 
     private var shouldShowSelectionChrome: Bool {
         Self.shouldShowSelectionChrome(
             hasPreviewImage: canvasView?.hasPreviewImage == true,
-            isScrollCaptureBusy: isScrollCaptureBusy,
             isCropping: isCropping
         )
     }
 
     static func shouldShowSelectionChrome(
         hasPreviewImage: Bool,
-        isScrollCaptureBusy: Bool,
         isCropping: Bool
     ) -> Bool {
-        !hasPreviewImage && !isScrollCaptureBusy && !isCropping
+        !hasPreviewImage && !isCropping
     }
 
     private var isLiveScreenCaptureSession: Bool {
         overrideBaseImage == nil && onRecordingSelection != nil
-    }
-
-    private var isScrollCaptureAllowed: Bool {
-        isLiveScreenCaptureSession && !isWindowCapture
     }
 
     struct RestorableState {
@@ -445,10 +329,6 @@ class EditWindowController {
 
     var isTextEditing: Bool {
         canvasView?.isTextEditing == true
-    }
-
-    deinit {
-        removeScrollCaptureModeSwitchMonitor()
     }
 
     init(
@@ -672,8 +552,6 @@ class EditWindowController {
             _ = canvasView?.undo()
         case .redo:
             _ = canvasView?.redo()
-        case .scrollCapture:
-            toggleScrollCapture()
         case .crop:
             enterCropMode()
         case .rotate:
@@ -686,7 +564,7 @@ class EditWindowController {
         case .pin:
             pin()
         case .record:
-            guard onRecordingSelection != nil else { return false }
+            guard isLiveScreenCaptureSession, !isFullScreenImageEditor else { return false }
             record()
         case .close:
             close()
@@ -764,12 +642,9 @@ class EditWindowController {
     }
 
     private func updateCaptureActionAvailability() {
-        let scrollCaptureEnabled = isScrollCaptureAllowed && !isScrollCaptureBusy && canvasView?.hasPreviewImage != true
-        let recordingEnabled = isLiveScreenCaptureSession && !isScrollCaptureBusy && !isFullScreenImageEditor
+        let recordingEnabled = isLiveScreenCaptureSession && !isFullScreenImageEditor
         toolbars.forEach {
-            $0.setScrollCaptureEnabled(scrollCaptureEnabled)
-            $0.setEnabled(isFullScreenImageEditor && !isScrollCaptureBusy, for: .crop)
-            $0.setEnabled(!isFullScreenImageEditor && !isScrollCaptureBusy, for: .moveSelection)
+            $0.setEnabled(!isFullScreenImageEditor, for: .moveSelection)
             $0.setRecordingEnabled(recordingEnabled)
         }
     }
@@ -1519,7 +1394,7 @@ class EditWindowController {
     // MARK: - Image Rotation
 
     private func showRotationSubToolbar() {
-        guard !isScrollCaptureBusy, !isCropping,
+        guard !isCropping,
               let hostSelectionView, let toolbarFrame = subToolbarAnchorFrame else { return }
         if subToolbarView is RotationSubToolbar {
             showSubToolbar(for: activeTool)
@@ -1538,7 +1413,7 @@ class EditWindowController {
     }
 
     private func rotateImage(clockwise: Bool) {
-        guard !isScrollCaptureBusy, !isCropping, let canvasView else { return }
+        guard !isCropping, let canvasView else { return }
         canvasView.commitActiveTextEditing()
         // A screen selection becomes a fixed image at the first rotation.
         // Never recapture the desktop underneath the rotated document.
@@ -1675,7 +1550,7 @@ class EditWindowController {
         } else {
             resetCanvasScrollPosition()
         }
-        if let cropView = scrollCropView {
+        if let cropView = cropOverlay {
             // 选区层放在滚动视口外，圆点可跨过图像边缘且不被视口裁掉
             cropView.frame = hostSelectionView.bounds
             cropView.imageRect = canvasView.convert(canvasView.bounds, to: hostSelectionView)
@@ -1746,364 +1621,31 @@ class EditWindowController {
         }
     }
 
-    // MARK: - Scroll Capture
-
-    private func toggleScrollCapture() {
-        // Scroll capture only makes sense for live screen content; in
-        // image-edit mode or clicked-window captures there's nothing to scroll.
-        guard isScrollCaptureAllowed else { return }
-        guard !isScrollCaptureFinalizing else { return }
-        if canvasView?.hasPreviewImage == true { return }
-        if isScrollCapturing {
-            stopScrollCapture()
-        } else {
-            startScrollCapture()
-        }
-    }
-
-    private var manualScrollCaptureHint: String {
-        // 无法拦截空格时不承诺快捷键，仍可通过按钮开始或结束截图
-        scrollCaptureModeSwitchTap != nil ? L10n.scrollCaptureManualHint : L10n.scrollCaptureManualHintNoKeyboard
-    }
-
-    private func startScrollCapture() {
-        guard isScrollCaptureAllowed else { return }
-        guard !isScrollCaptureBusy else { return }
-        guard canvasView?.hasPreviewImage != true else { return }
-        canvasView?.commitActiveTextEditing()
-
-        isScrollCapturing = true
-        scrollCaptureSessionID = UUID()
-        scrollCaptureKeyState = ScrollCaptureKeyState(modifiers: NSEvent.modifierFlags)
-        installScrollCaptureModeSwitchMonitor()
-        activeTool = .none
-        canvasView?.activeTool = .none
-        toolbars.forEach { $0.updateSelection(tool: .none) }
-        dismissEmojiPopover()
-        subToolbarView?.removeFromSuperview()
-        subToolbarView = nil
-        toolbars.forEach { $0.setScrollCaptureActive(true) }
-        hostSelectionView?.scrollCaptureActive = true
-        updateEditorInteractionState()
-        // 在后台首帧开始前提交选区外观，避免旧边框进入捕获画面
-        hostSelectionView?.display()
-        CATransaction.flush()
-
-        // 提示窗口始终排除在采集之外，收尾补帧也沿用同一排除列表
-        showScrollCaptureControl()
-        let hintWindow = ScrollCaptureHintWindow(text: manualScrollCaptureHint)
-        scrollCaptureHintWindow = hintWindow
-        updateScrollCaptureHint(manualScrollCaptureHint)
-        let previewWindow = ScrollPreviewWindow()
-        scrollPreviewWindow = previewWindow
-
-        let capturer = ScrollCapturer(
-            rect: captureRect,
-            screen: screen,
-            // Exclude the entire selection overlay, not just the hint. Its
-            // dimming cutout can leave antialiased pixels at capture edges,
-            // which become horizontal bands when frame bottoms are stitched.
-            excludingWindowNumbers: Self.scrollCaptureExcludedWindowNumbers(
-                selectionWindow: hostSelectionView?.window,
-                hintWindow: hintWindow,
-                controlWindow: scrollCaptureControlWindow,
-                previewWindow: previewWindow
-            )
-        )
-        capturer.onPreviewUpdated = { [weak self, weak capturer] image in
-            guard let self, self.scrollCapturer === capturer else { return }
-            self.updateScrollPreview(image)
-        }
-        scrollCapturer = capturer
-        toolbars.forEach { $0.isHidden = true }
-        // The overlay stays click-through so scroll input reaches the page
-        // underneath. Automatic mode drops the user's input through
-        // AutoScroller's event tap; manual mode intentionally lets it pass.
-        hostSelectionView?.window?.ignoresMouseEvents = true
-        NSApp.deactivate()
-        capturer.start { [weak self, weak capturer] started in
-            guard let self, let capturer, self.isScrollCapturing,
-                  self.scrollCapturer === capturer else { return }
-            guard started else {
-                self.stopScrollCapture()
-                return
-            }
-            self.startManualScrollCapture(capturer: capturer)
-            self.scrollCaptureControlWindow?.setAutomatic(false, enabled: true)
-        }
-    }
-
-    private func toggleAutomaticScrollCapture() {
-        guard isScrollCapturing, let capturer = scrollCapturer else { return }
-        if let scroller = autoScroller {
-            scroller.stop()
-            autoScroller = nil
-            startManualScrollCapture(capturer: capturer)
-            scrollCaptureControlWindow?.setAutomatic(false, enabled: true)
-            updateScrollCaptureHint(manualScrollCaptureHint)
-        } else {
-            // 首帧完成前不启动自动滚动，避免丢失选区顶部；授权失败保留当前手动会话
-            guard manualScrollCaptureTimer != nil else { return }
-            guard AutoScroller.isPermitted else {
-                ToastWindow.show(message: L10n.autoScrollPermissionNeeded, on: screen)
-                return
-            }
-            stopManualScrollCapture()
-            scrollCaptureControlWindow?.setAutomatic(true, enabled: false)
-            let hint = scrollCaptureModeSwitchTap != nil ? L10n.scrollCaptureHint : L10n.scrollCaptureAutoScrolling
-            updateScrollCaptureHint(hint)
-            startAutoScroll(capturer: capturer)
-        }
-    }
-
-    func handleScrollCaptureKeyEvent(_ event: NSEvent) -> Bool {
-        guard isScrollCaptureBusy else { return false }
-        if event.type == .keyDown, Int(event.keyCode) == kVK_Escape {
-            // 采集和收尾阶段都允许取消；清理会话后，迟到的拼接结果会被丢弃
-            close()
-            return true
-        }
-        if ScrollCaptureKeyState.isModeSwitchKey(event) {
-            // 长按只吞掉重复事件；首帧未就绪或正在收尾时也不能重新启动
-            if event.type == .keyDown, !event.isARepeat, isScrollCapturing {
-                toggleAutomaticScrollCapture()
-            }
-            return true
-        }
-        guard scrollCaptureKeyState.isFinishKey(event) else { return false }
-        if isScrollCapturing { stopScrollCapture() }
-        // 收尾期间继续消费按键，避免同一次按键触发取消整个选区或直接保存
-        return true
-    }
-
-    private func installScrollCaptureModeSwitchMonitor() {
-        removeScrollCaptureModeSwitchMonitor()
-        guard AutoScroller.isPermitted else { return }
-        let mask = [CGEventType.keyDown, .keyUp].reduce(CGEventMask(0)) {
-            $0 | (CGEventMask(1) << $1.rawValue)
-        }
-        guard let tap = CGEvent.tapCreate(
-            tap: .cgSessionEventTap, place: .headInsertEventTap, options: .defaultTap,
-            eventsOfInterest: mask,
-            callback: { _, type, event, refcon in
-                let passthrough = Unmanaged.passUnretained(event)
-                guard let refcon else { return passthrough }
-                let controller = Unmanaged<EditWindowController>.fromOpaque(refcon).takeUnretainedValue()
-                if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
-                    if let tap = controller.scrollCaptureModeSwitchTap {
-                        CGEvent.tapEnable(tap: tap, enable: true)
-                    }
-                    return passthrough
-                }
-                guard let keyEvent = NSEvent(cgEvent: event),
-                      ScrollCaptureKeyState.isModeSwitchKey(keyEvent),
-                      controller.isScrollCaptureBusy else { return passthrough }
-                if type == .keyDown, !keyEvent.isARepeat {
-                    let sessionID = controller.scrollCaptureSessionID
-                    DispatchQueue.main.async { [weak controller] in
-                        guard let controller, controller.scrollCaptureSessionID == sessionID else { return }
-                        _ = controller.handleScrollCaptureKeyEvent(keyEvent)
-                    }
-                }
-                // 同时吞掉按下、重复和释放，底层网页不能因此额外翻页
-                return nil
-            },
-            userInfo: Unmanaged.passUnretained(self).toOpaque()
-        ) else { return }
-        let source = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, tap, 0)
-        scrollCaptureModeSwitchTap = tap
-        scrollCaptureModeSwitchSource = source
-        CFRunLoopAddSource(CFRunLoopGetMain(), source, .commonModes)
-        CGEvent.tapEnable(tap: tap, enable: true)
-    }
-
-    private func removeScrollCaptureModeSwitchMonitor() {
-        if let tap = scrollCaptureModeSwitchTap {
-            CGEvent.tapEnable(tap: tap, enable: false)
-            CFMachPortInvalidate(tap)
-        }
-        if let source = scrollCaptureModeSwitchSource {
-            CFRunLoopRemoveSource(CFRunLoopGetMain(), source, .commonModes)
-        }
-        scrollCaptureModeSwitchTap = nil
-        scrollCaptureModeSwitchSource = nil
-    }
-
-    static func scrollCaptureExcludedWindowNumbers(
-        selectionWindow: NSWindow?,
-        hintWindow: NSWindow,
-        controlWindow: NSWindow?,
-        previewWindow: NSWindow
-    ) -> [CGWindowID] {
-        [selectionWindow, hintWindow, controlWindow, previewWindow].compactMap { window in
-            guard let window, window.windowNumber > 0 else { return nil }
-            return CGWindowID(window.windowNumber)
-        }
-    }
-
-    static func scrollCaptureEventPoint(in rect: CGRect, avoiding controls: CGRect?) -> CGPoint {
-        let center = CGPoint(x: rect.midX, y: rect.midY)
-        guard let controls, controls.contains(center) else { return center }
-        // 控制条在选区内时，滚轮应投递到旁边的正文，不能投给 Capshe 自己的按钮
-        return [
-            CGPoint(x: controls.minX - 4, y: center.y),
-            CGPoint(x: controls.maxX + 4, y: center.y),
-            CGPoint(x: center.x, y: controls.minY - 4),
-            CGPoint(x: center.x, y: controls.maxY + 4)
-        ].first { rect.contains($0) && !controls.contains($0) } ?? center
-    }
-
-    /// 连续小步滚动与后台抓帧独立运行，停止按钮仍可由鼠标直接访问
-    private func startAutoScroll(capturer: ScrollCapturer) {
-        // 每秒移动约六成视口，同时保留慢机的未确认位移上限
-        let speed = max(80, min(480, selectionRect.height * 0.6))
-        let interactiveRect = scrollCaptureControlWindow.map { control in
-            CGRect(
-                x: captureRect.minX + control.frame.minX - selectionRect.minX,
-                y: captureRect.minY + selectionRect.maxY - control.frame.maxY,
-                width: control.frame.width,
-                height: control.frame.height
-            )
-        }
-        let center = Self.scrollCaptureEventPoint(in: captureRect, avoiding: interactiveRect)
-        let sessionID = scrollCaptureSessionID
-
-        let scroller = AutoScroller(
-            centerPoint: center,
-            blockingRect: captureRect,
-            interactiveRect: interactiveRect,
-            speedPointsPerSecond: speed,
-            onKeyPressed: { [weak self] event in
-                // 按键排队期间可能已进入收尾，但不能影响后来启动的截图会话
-                guard let self, self.scrollCaptureSessionID == sessionID else { return }
-                _ = self.handleScrollCaptureKeyEvent(event)
-            }
-        )
-        autoScroller = scroller
-        scroller.start(
-            captureStep: {
-                switch capturer.captureSynchronously(waitForStability: false) {
-                case .appended: return .progressed
-                case .revisited: return .revisited
-                case .noNewContent: return .stalled
-                case .retry: return .retry
-                case .atFrameLimit: return .finished
-                }
-            },
-            onFinished: { [weak self, weak capturer] reason in
-                guard let self, self.isScrollCapturing else { return }
-                guard self.scrollCapturer === capturer else { return }
-                self.stopScrollCapture(incomplete: reason == .failed)
-            }
-        )
-    }
-
-    /// Samples the selected region while the user scrolls manually. Duplicate
-    /// frames are ignored by `ScrollCapturer`, so steady polling gives the user
-    /// a forgiving capture window without adding a second stitching path.
-    private func startManualScrollCapture(capturer: ScrollCapturer) {
-        let timer = DispatchSource.makeTimerSource(
-            queue: DispatchQueue(label: "capshe.manual-scroll-capture", qos: .userInitiated)
-        )
-        manualScrollCaptureTimer = timer
-        timer.schedule(deadline: .now() + 0.25, repeating: 0.25, leeway: .milliseconds(80))
-        timer.setEventHandler { [weak self, weak capturer] in
-            guard let capturer else { return }
-            // 手动滚动直接采样，不等待逐像素静止，降低快速滚动漏帧概率
-            if capturer.captureSynchronously(waitForStability: false) == .atFrameLimit {
-                DispatchQueue.main.async { [weak self, weak capturer] in
-                    guard let self, self.scrollCapturer === capturer, self.isScrollCapturing else { return }
-                    self.stopScrollCapture()
-                }
-            }
-        }
-        timer.resume()
-    }
-
-    private func stopManualScrollCapture() {
-        manualScrollCaptureTimer?.setEventHandler {}
-        manualScrollCaptureTimer?.cancel()
-        manualScrollCaptureTimer = nil
-    }
-
-    private func stopScrollCapture(incomplete: Bool = false) {
-        guard isScrollCapturing else { return }
-        isScrollCapturing = false
-        isScrollCaptureFinalizing = true
-        removeScrollCaptureModeSwitchMonitor()
-        autoScroller?.stop()
-        autoScroller = nil
-        stopManualScrollCapture()
-        let finishingCapturer = scrollCapturer
-        finishingCapturer?.onPreviewUpdated = nil
-        scrollCapturer = nil
-        scrollCaptureControlWindow?.dismiss()
-        scrollCaptureControlWindow = nil
-        scrollPreviewWindow?.dismiss()
-        scrollPreviewWindow = nil
-        scrollCaptureHintWindow?.dismiss()
-        scrollCaptureHintWindow = nil
-        hostSelectionView?.window?.ignoresMouseEvents = false
-
-        guard let finishingCapturer else {
-            finishScrollCapture(stitchedImage: nil)
-            return
-        }
-        let sessionID = scrollCaptureSessionID
-        finishingCapturer.stopAndStitch { [weak self] result in
-            guard let self, self.scrollCaptureSessionID == sessionID else { return }
-            self.finishScrollCapture(stitchedImage: result.image, isIncomplete: result.isIncomplete || incomplete)
-            if result.image != nil, result.reachedFrameLimit {
-                ToastWindow.show(message: L10n.scrollCaptureLimitReached, on: self.screen, duration: 5)
-            } else if result.image != nil, result.isIncomplete || incomplete {
-                ToastWindow.show(message: L10n.scrollCaptureIncomplete, on: self.screen, duration: 5)
-            }
-        }
-    }
-
-    private func finishScrollCapture(stitchedImage: NSImage?, isIncomplete: Bool = false) {
-        guard isScrollCaptureFinalizing else { return }
-        isScrollCaptureFinalizing = false
-        scrollCaptureSessionID = nil
-        hostSelectionView?.scrollCaptureActive = false
-        hostSelectionView?.needsDisplay = true
-        toolbars.forEach { $0.setScrollCaptureActive(false) }
-        defer {
-            updateEditorInteractionState()
-            updateCaptureActionAvailability()
-        }
-
-        guard let stitchedImage else {
-            toolbars.forEach { $0.isHidden = false }
-            bringEditorToFront()
-            ToastWindow.show(message: L10n.scrollCaptureFailed, on: screen)
-            return
-        }
-
-        // 拼接完成即可编辑；裁剪由工具栏按需进入，避免强制多走一步
-        loadScrollCaptureImageIntoEditor(stitchedImage)
-        toolbars.forEach { $0.isHidden = false }
-        bringEditorToFront()
-        ToastWindow.show(message: isIncomplete ? L10n.scrollCaptureIncomplete : L10n.mergedLongScreenshot, on: screen)
-    }
-
     // MARK: - Crop Mode
 
     /// 裁剪预览包含已有标注，保留独立标注图层
     private func enterCropMode() {
-        guard !isScrollCaptureBusy, !isCropping,
-              let canvasView, let image = canvasView.previewImage,
-              let hostSelectionView, let scrollView = canvasScrollView else { return }
+        guard !isCropping, !deferUntilWindowCaptureReady(.crop),
+              let canvasView, let hostSelectionView, let scrollView = canvasScrollView else { return }
         canvasView.commitActiveTextEditing()
+        // Use the full-resolution backing pixels while keeping the annotation coordinate space.
+        if !canvasView.hasPreviewImage {
+            guard let source = canvasView.resolveBaseImageForEditing(),
+                  let pixels = source.cgImagePreservingBacking(),
+                  let state = restorableState() else { return }
+            stateBeforeCrop = state
+            canvasView.loadPreviewImage(NSImage(cgImage: pixels, size: canvasView.bounds.size))
+        }
+        guard let image = canvasView.previewImage else { return }
 
         selectTool(.none)
-        scrollOriginBeforeCrop = canvasScrollView?.contentView.bounds.origin
+        scrollOriginBeforeCrop = scrollView.contentView.bounds.origin
         isCropping = true
         toolbars.forEach { $0.setActive(true, for: .crop) }
         // 裁剪时显示完整图像，四角和四边的控制点才能同时留在可视区
         layoutFullScreenImageEditor()
 
-        let cropView = ScrollCropView(
+        let cropView = ImageCropView(
             frame: hostSelectionView.bounds,
             image: image,
             rotation: canvasView.imageRotation,
@@ -2111,7 +1653,7 @@ class EditWindowController {
         )
         // 覆盖图片但位于工具栏下方，保持裁剪操作按钮可点击
         hostSelectionView.addSubview(cropView, positioned: .above, relativeTo: scrollView)
-        scrollCropView = cropView
+        cropOverlay = cropView
 
         showCropControl()
         bringEditorToFront()
@@ -2120,19 +1662,22 @@ class EditWindowController {
 
     @discardableResult
     private func confirmCrop() -> Bool {
-        guard isCropping, let cropView = scrollCropView else {
+        guard isCropping, let cropView = cropOverlay else {
             exitCropMode()
             return false
         }
 
         let cropRect = cropView.cropRect
-        // 旧遮罩仍按裁剪前的整张图定位，先撤下再重排，避免它覆盖缩小后的画布
+        if let canvasView, cropRect == NSRect(origin: .zero, size: canvasView.imageRotation.orientedSize(canvasView.bounds.size)) {
+            exitCropMode()
+            return true
+        }
         cropView.removeFromSuperview()
-        scrollCropView = nil
+        cropOverlay = nil
         isCropping = false
         guard canvasView?.cropPreviewImage(to: cropRect) == true else {
             isCropping = true
-            scrollCropView = cropView
+            cropOverlay = cropView
             layoutFullScreenImageEditor()
             hostSelectionView?.addSubview(cropView, positioned: .above, relativeTo: canvasScrollView)
             return false
@@ -2144,11 +1689,6 @@ class EditWindowController {
         return true
     }
 
-    private func loadScrollCaptureImageIntoEditor(_ image: NSImage) {
-        canvasView?.loadPreviewImage(image)
-        layoutFullScreenImageEditor()
-    }
-
     private static func sizeLabelText(for size: NSSize) -> String? {
         guard size.width > 0, size.height > 0 else { return nil }
         return "\(Int(size.width.rounded())) x \(Int(size.height.rounded()))"
@@ -2158,14 +1698,25 @@ class EditWindowController {
         let scrollOrigin = restoringScrollPosition ? scrollOriginBeforeCrop : nil
         scrollOriginBeforeCrop = nil
         isCropping = false
-        scrollCropView?.removeFromSuperview()
-        scrollCropView = nil
-        if subToolbarView is ScrollCropControlView {
+        cropOverlay?.removeFromSuperview()
+        cropOverlay = nil
+        if subToolbarView is ImageCropControlView {
             subToolbarView?.removeFromSuperview()
             subToolbarView = nil
         }
         toolbars.forEach { $0.setActive(false, for: .crop) }
-        layoutFullScreenImageEditor(preservingScrollOrigin: scrollOrigin)
+        if restoringScrollPosition, let previous = stateBeforeCrop {
+            stateBeforeCrop = nil
+            restoreState(previous)
+            updateCaptureActionAvailability()
+            if let scrollOrigin, let scroll = canvasScrollView {
+                scroll.contentView.scroll(to: scrollOrigin)
+                scroll.reflectScrolledClipView(scroll.contentView)
+            }
+        } else {
+            stateBeforeCrop = nil
+            layoutFullScreenImageEditor(preservingScrollOrigin: scrollOrigin)
+        }
         bringEditorToFront()
     }
 
@@ -2178,7 +1729,7 @@ class EditWindowController {
 
     private func showCropControl() {
         guard let hostSelectionView, let toolbarFrame = subToolbarAnchorFrame else { return }
-        let control = ScrollCropControlView(
+        let control = ImageCropControlView(
             frame: subToolbarRect(width: 96, height: 44, toolbarFrame: toolbarFrame, in: hostSelectionView.bounds),
             onConfirm: { [weak self] in _ = self?.confirmCrop() },
             onCancel: { [weak self] in _ = self?.cancelCrop() }
@@ -2332,7 +1883,6 @@ class EditWindowController {
     }
 
     private func record() {
-        guard !isFullScreenImageEditor else { return }
         guard let onRecordingSelection else { return }
         canvasView?.commitActiveTextEditing()
         let rect = selectionRect
@@ -2445,14 +1995,6 @@ class EditWindowController {
 
     func confirmFromKeyboard() {
         guard !isWaitingForWindowCaptureOutput else { return }
-        // 截图时快捷键只结束采集；同页编辑时先应用裁剪，再执行用户的输出动作
-        if isScrollCaptureFinalizing {
-            return
-        }
-        if isScrollCapturing {
-            stopScrollCapture()
-            return
-        }
         if isCropping {
             guard confirmCrop() else { return }
         }
@@ -2462,7 +2004,6 @@ class EditWindowController {
     @discardableResult
     func pinFromKeyboard() -> Bool {
         guard !isWaitingForWindowCaptureOutput else { return true }
-        guard !isScrollCaptureBusy else { return false }
         if isCropping, !confirmCrop() { return false }
         pin()
         return true
@@ -2475,8 +2016,7 @@ class EditWindowController {
     func handleCanvasConfirmDoubleClick(_ event: NSEvent) -> Bool {
         guard let canvasView, let hostSelectionView else { return false }
 
-        guard !isScrollCaptureBusy,
-              !isCropping,
+        guard !isCropping,
               event.modifierFlags.intersection([.command, .shift]).isEmpty,
               hostSelectionView.selectionLocked,
               hostSelectionView.selectionInteractionEnabled,
@@ -2522,17 +2062,8 @@ class EditWindowController {
         )
     }
 
-    /// Save-to-file (⌘S) entry point — mirrors `confirmFromKeyboard`'s phased
-    /// behavior so the hotkey works regardless of which stage the editor is in.
     func saveFromKeyboard() {
         guard !isWaitingForWindowCaptureOutput else { return }
-        if isScrollCaptureFinalizing {
-            return
-        }
-        if isScrollCapturing {
-            stopScrollCapture()
-            return
-        }
         if isCropping {
             guard confirmCrop() else { return }
         }
@@ -2558,22 +2089,22 @@ class EditWindowController {
     }
 
     func undoFromKeyboard(for event: NSEvent) -> Bool {
-        guard !isScrollCaptureBusy, !isCropping else { return false }
+        guard !isCropping else { return false }
         return canvasView?.undoFromKeyboard(for: event) ?? false
     }
 
     func redoFromKeyboard(for event: NSEvent) -> Bool {
-        guard !isScrollCaptureBusy, !isCropping else { return false }
+        guard !isCropping else { return false }
         return canvasView?.redoFromKeyboard(for: event) ?? false
     }
 
     func handleAnnotationClipboardShortcutFromKeyboard(for event: NSEvent) -> Bool {
-        guard !isScrollCaptureBusy, !isCropping else { return false }
+        guard !isCropping else { return false }
         return canvasView?.handleAnnotationClipboardShortcutFromKeyboard(for: event) ?? false
     }
 
     func nudgeSelectedAnnotationFromKeyboard(for event: NSEvent) -> Bool {
-        guard !isScrollCaptureBusy, !isCropping else { return false }
+        guard !isCropping else { return false }
         if let view = subToolbarView as? SpotlightSubToolbar,
            event.window?.firstResponder === view.slider {
             return false
@@ -2582,12 +2113,11 @@ class EditWindowController {
     }
 
     func deleteSelectedAnnotationFromKeyboard(for event: NSEvent) -> Bool {
-        guard !isScrollCaptureBusy, !isCropping else { return false }
+        guard !isCropping else { return false }
         return canvasView?.deleteSelectedAnnotationFromKeyboard(for: event) ?? false
     }
 
     func handleEditorShortcutFromKeyboard(for event: NSEvent) -> Bool {
-        guard !isScrollCaptureBusy else { return false }
         guard let shortcut = EditorShortcutRegistry.action(matching: event) else { return false }
 
         switch shortcut {
@@ -2648,30 +2178,16 @@ class EditWindowController {
             alert.window.sheetParent?.endSheet(alert.window, returnCode: .cancel)
         }
         moveSelectionStartRect = nil
-        isScrollCapturing = false
-        isScrollCaptureFinalizing = false
-        scrollCaptureSessionID = nil
-        removeScrollCaptureModeSwitchMonitor()
-        autoScroller?.stop()
-        autoScroller = nil
-        stopManualScrollCapture()
-        scrollCapturer?.onPreviewUpdated = nil
-        scrollCapturer = nil
         isCropping = false
+        stateBeforeCrop = nil
         scrollOriginBeforeCrop = nil
-        scrollCropView?.removeFromSuperview()
-        scrollCropView = nil
+        cropOverlay?.removeFromSuperview()
+        cropOverlay = nil
         fullScreenBackgroundView?.removeFromSuperview()
         fullScreenBackgroundView = nil
-        scrollCaptureControlWindow?.dismiss()
-        scrollCaptureControlWindow = nil
-        scrollPreviewWindow?.dismiss()
-        scrollPreviewWindow = nil
-        scrollCaptureHintWindow?.dismiss()
-        scrollCaptureHintWindow = nil
-        hostSelectionView?.window?.ignoresMouseEvents = false
         canvasScrollView?.removeFromSuperview()
         canvasScrollView = nil
+        canvasDocumentView = nil
         canvasView?.discardPotentialConfirmDoubleClick()
         canvasView = nil
         selectionChromeOverlay?.removeFromSuperview()
@@ -2680,7 +2196,6 @@ class EditWindowController {
         hostSelectionView?.sizeLabelAvoidanceRects = []
         hostSelectionView?.annotationToolActive = false
         hostSelectionView?.selectionInteractionEnabled = true
-        hostSelectionView?.scrollCaptureActive = false
         toolbars.forEach { $0.isHidden = false; $0.removeFromSuperview() }
         toolbarView = nil
         sideToolbarView = nil
@@ -2706,6 +2221,7 @@ class EditWindowController {
     }
 
     func restorableState() -> RestorableState? {
+        if let stateBeforeCrop { return stateBeforeCrop }
         guard let canvasView else { return nil }
         return RestorableState(
             canvasState: canvasView.restorableState(),
@@ -2806,48 +2322,13 @@ class EditWindowController {
         return windowBaseImage ?? WindowEffects.roundedCorners(image)
     }
 
-    private func updateScrollPreview(_ image: NSImage) {
-        guard isScrollCapturing else { return }
-        scrollPreviewWindow?.updatePreview(image)
-        positionScrollPreview()
-    }
-
-    private func updateScrollCaptureHint(_ text: String) {
-        guard let controls = scrollCaptureControlWindow else { return }
-        scrollCaptureHintWindow?.updateText(text, in: selectionRect,
-                                            screenRect: screen.visibleFrame, avoiding: controls.frame)
-        positionScrollPreview()
-    }
-
-    private func positionScrollPreview() {
-        let windows: [NSWindow?] = [scrollCaptureControlWindow, scrollCaptureHintWindow]
-        let obstacles = windows.compactMap { window -> NSRect? in
-            guard let window, window.isVisible else { return nil }
-            return window.frame
-        }
-        scrollPreviewWindow?.position(anchorRect: selectionRect, screenRect: screen.visibleFrame,
-                                       avoiding: obstacles)
-    }
-
-    private func showScrollCaptureControl() {
-        let controlWindow = ScrollCaptureControlWindow(
-            selectionRect: selectionRect,
-            screenRect: screen.visibleFrame,
-            onToggleAutomatic: { [weak self] in self?.toggleAutomaticScrollCapture() },
-            onFinish: { [weak self] in self?.stopScrollCapture() }
-        )
-        scrollCaptureControlWindow = controlWindow
-        controlWindow.orderFrontRegardless()
-    }
-
     private func updateEditorInteractionState() {
         let hasPreview = canvasView?.hasPreviewImage == true
         let hasFixedImage = overrideBaseImage != nil
-        let isBlocked = isScrollCaptureBusy || isCropping
-        canvasView?.isHoverTrackingEnabled = !isBlocked
+        canvasView?.isHoverTrackingEnabled = !isCropping
         // 浮层只接管缩放点、边框和空格拖动，保留普通拖动的绘制、框选与标注调整。
-        hostSelectionView?.annotationToolActive = !isBlocked
-        hostSelectionView?.selectionInteractionEnabled = !(isBlocked || hasPreview)
+        hostSelectionView?.annotationToolActive = !isCropping
+        hostSelectionView?.selectionInteractionEnabled = !isCropping && !hasPreview
         canvasScrollView?.isInteractionEnabled = (activeTool != .none) || hasPreview || hasFixedImage
         updateSelectionChromePresentation()
         hostSelectionView?.needsDisplay = true
@@ -2932,7 +2413,7 @@ final class EditorScrollView: NSScrollView {
 
     override func scrollWheel(with event: NSEvent) {
         // Screen-backed annotations must stay aligned with the frozen desktop.
-        // Only a taller, self-contained image (such as a scroll capture) pans.
+        // Only self-contained images taller than the viewport pan.
         guard let canvas = editorCanvasView,
               canvas.hasPreviewImage || canvas.overrideBaseImage != nil,
               let documentView,
@@ -2941,8 +2422,8 @@ final class EditorScrollView: NSScrollView {
     }
 
     weak var editorCanvasView: EditCanvasView?
-    /// When `true`, every viewport click is captured (drawing tools, long
-    /// screenshot preview). When `false` the scroll view
+    /// Drawing tools and fixed images capture viewport clicks.
+    /// When disabled the scroll view
     /// only forwards clicks claimed by the canvas (including empty space
     /// for marquee selection), leaving the surrounding viewport available
     /// to SelectionView and its resize handles.
@@ -3093,8 +2574,6 @@ class ToolbarView: NSView {
     /// Frame of an item's button in this toolbar's coordinate space.
 
     // Convenience wrappers so callers don't repeat the id literals.
-    func setScrollCaptureActive(_ active: Bool) { setActive(active, for: .scrollCapture) }
-    func setScrollCaptureEnabled(_ enabled: Bool) { setEnabled(enabled, for: .scrollCapture) }
     func setUndoEnabled(_ enabled: Bool) { setEnabled(enabled, for: .undo) }
     func setRedoEnabled(_ enabled: Bool) { setEnabled(enabled, for: .redo) }
     func setRecordingEnabled(_ enabled: Bool) {
@@ -3391,236 +2870,6 @@ final class MoveSelectionDragHandle: NSView {
     }
 }
 
-/// 提示独立成窗以排除在截图外，位置会避让控制条并限制在当前屏幕内
-private final class ScrollCaptureHintWindow: NSPanel {
-    private let label = NSTextField(labelWithString: "")
-    private let horizontalPadding: CGFloat = 14
-    private let verticalPadding: CGFloat = 8
-
-    init(text: String) {
-        super.init(
-            contentRect: NSRect(x: 0, y: 0, width: 10, height: 10),
-            styleMask: [.borderless, .nonactivatingPanel],
-            backing: .buffered,
-            defer: false
-        )
-
-        level = .screenSaver + 3
-        isOpaque = false
-        backgroundColor = .clear
-        hasShadow = true
-        ignoresMouseEvents = true
-        hidesOnDeactivate = false
-        collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
-
-        let container = AdaptiveChromeSurfaceView(style: .floating, cornerRadius: 8)
-
-        label.stringValue = text
-        label.font = NSFont.systemFont(ofSize: 13, weight: .medium)
-        label.textColor = .labelColor
-        label.alignment = .center
-        label.maximumNumberOfLines = 0
-        label.lineBreakMode = .byWordWrapping
-        label.cell?.usesSingleLineMode = false
-        label.cell?.wraps = true
-        label.cell?.isScrollable = false
-        container.addSubview(label)
-        contentView = container
-    }
-
-    func present(in selectionRect: NSRect, screenRect: NSRect, avoiding controls: NSRect) {
-        let maxTextWidth = max(1, min(520, screenRect.width - 16) - horizontalPadding * 2)
-        // NSTextField 两侧还有内部留白，测量时扣除它，避免换行后末行被裁切
-        let textBounds = (label.stringValue as NSString).boundingRect(
-            with: NSSize(width: max(1, maxTextWidth - 4), height: .greatestFiniteMagnitude),
-            options: [.usesLineFragmentOrigin, .usesFontLeading],
-            attributes: [.font: label.font!]
-        )
-        let textSize = NSSize(width: min(maxTextWidth, ceil(textBounds.width) + 4),
-                              height: ceil(textBounds.height) + 2)
-        let size = NSSize(width: textSize.width + horizontalPadding * 2,
-                          height: textSize.height + verticalPadding * 2)
-        guard let frame = EditorToolbarPlacement.scrollCaptureHintRect(
-            referenceRect: selectionRect, in: screenRect, size: size, avoiding: controls
-        ) else {
-            // 显示区域连两块控件都容不下时，优先保留可结束截图的按钮
-            orderOut(nil)
-            return
-        }
-        contentView?.frame = NSRect(origin: .zero, size: size)
-        label.frame = NSRect(origin: NSPoint(x: horizontalPadding, y: verticalPadding), size: textSize)
-        setFrame(frame, display: true)
-        orderFrontRegardless()
-    }
-
-    func updateText(_ text: String, in selectionRect: NSRect, screenRect: NSRect, avoiding controls: NSRect) {
-        label.stringValue = text
-        present(in: selectionRect, screenRect: screenRect, avoiding: controls)
-    }
-
-    func dismiss() {
-        orderOut(nil)
-        contentView = nil
-    }
-}
-
-private final class ScrollCaptureControlWindow: NSPanel {
-    private let controls: ScrollCaptureControlView
-
-    init(selectionRect: NSRect, screenRect: NSRect,
-         onToggleAutomatic: @escaping () -> Void, onFinish: @escaping () -> Void) {
-        controls = ScrollCaptureControlView(
-            // 小选区允许把控制条放在外侧，不为迁就选区宽度而隐藏按钮文字
-            maximumWidth: screenRect.width - 16,
-            onToggleAutomatic: onToggleAutomatic,
-            onFinish: onFinish
-        )
-        let windowRect = EditorToolbarPlacement.scrollCaptureControlRect(
-            referenceRect: selectionRect, in: screenRect, size: controls.frame.size
-        )
-
-        super.init(
-            contentRect: windowRect,
-            styleMask: [.borderless, .nonactivatingPanel],
-            backing: .buffered,
-            defer: false
-        )
-
-        level = .screenSaver + 4
-        isOpaque = false
-        backgroundColor = .clear
-        hasShadow = true
-        ignoresMouseEvents = false
-        hidesOnDeactivate = false
-        collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
-
-        contentView = controls
-    }
-
-    func setAutomatic(_ automatic: Bool, enabled: Bool) {
-        controls.setAutomatic(automatic, enabled: enabled)
-    }
-
-    func dismiss() {
-        orderOut(nil)
-        contentView = nil
-    }
-}
-
-private final class ScrollCaptureControlView: NSView {
-    private let automaticButton = NSButton(title: "", target: nil, action: nil)
-    private let finishButton = NSButton(title: "", target: nil, action: nil)
-    private let automaticStatusLabel = NSTextField(labelWithString: "")
-    private let automaticStatusIcon = NSImageView()
-    private let onToggleAutomatic: () -> Void
-    private let onFinish: () -> Void
-    private var compact = false
-    private var isAutomatic = false
-
-    init(maximumWidth: CGFloat, onToggleAutomatic: @escaping () -> Void, onFinish: @escaping () -> Void) {
-        self.onToggleAutomatic = onToggleAutomatic
-        self.onFinish = onFinish
-        super.init(frame: .zero)
-
-        for button in [automaticButton, finishButton] {
-            // 普通 push 样式固定绘制高度，使用可伸缩样式让视觉与 44 点点击区一致
-            button.bezelStyle = .flexiblePush
-            button.controlSize = .large
-            button.font = NSFont.systemFont(ofSize: 14, weight: .semibold)
-            button.symbolConfiguration = NSImage.SymbolConfiguration(pointSize: 14, weight: .semibold)
-            button.imagePosition = .imageLeading
-            button.target = self
-            addSubview(button)
-        }
-        let attributes: [NSAttributedString.Key: Any] = [.font: automaticButton.font!]
-        let automaticWidth = ceil(max(
-            (L10n.scrollCaptureAutoScroll as NSString).size(withAttributes: attributes).width,
-            (L10n.scrollCaptureAutoScrolling as NSString).size(withAttributes: attributes).width
-        )) + 56
-        let finishWidth = max(88, ceil((L10n.scrollCaptureFinish as NSString).size(withAttributes: attributes).width) + 48)
-        // 两种滚动状态共用宽度，避免文字切换时控制条左右跳动
-        let primaryWidth = max(148, automaticWidth)
-        compact = primaryWidth + finishWidth + 30 > maximumWidth
-        let leftWidth: CGFloat = compact ? 44 : primaryWidth
-        let rightWidth: CGFloat = compact ? 44 : finishWidth
-        setFrameSize(NSSize(width: leftWidth + rightWidth + 30, height: 64))
-        automaticButton.frame = NSRect(x: 10, y: 10, width: leftWidth, height: 44)
-        finishButton.frame = NSRect(x: leftWidth + 20, y: 10, width: rightWidth, height: 44)
-
-        // 两种状态共用文字和图标，固定左边距与基线，不随标题长度重新居中
-        automaticStatusLabel.font = automaticButton.font
-        automaticStatusLabel.textColor = .white
-        automaticStatusLabel.alignment = .left
-        automaticStatusLabel.frame = NSRect(x: 54, y: 22, width: max(0, leftWidth - 52), height: 20)
-        automaticStatusIcon.symbolConfiguration = automaticButton.symbolConfiguration
-        automaticStatusIcon.contentTintColor = .white
-        automaticStatusIcon.frame = NSRect(x: compact ? 24 : 26, y: 24, width: 16, height: 16)
-        automaticStatusIcon.setAccessibilityElement(false)
-        addSubview(automaticStatusLabel)
-        addSubview(automaticStatusIcon)
-
-        automaticButton.action = #selector(toggleAutomatic)
-        // 手动采集用蓝色操作按钮，与自动采集的绿色状态背景区分
-        automaticButton.bezelColor = NSColor(calibratedRed: 0.08, green: 0.36, blue: 0.76, alpha: 1)
-        automaticButton.setAccessibilityIdentifier("capshe.scroll.automatic")
-        finishButton.action = #selector(finish)
-        finishButton.title = compact ? "" : L10n.scrollCaptureFinish
-        finishButton.image = NSImage(systemSymbolName: "checkmark", accessibilityDescription: nil)
-        finishButton.toolTip = L10n.scrollCaptureFinish
-        finishButton.setAccessibilityLabel(L10n.scrollCaptureFinish)
-        finishButton.setAccessibilityIdentifier("capshe.scroll.finish")
-        setAutomatic(false, enabled: false)
-    }
-
-    required init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
-    }
-
-    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
-
-    override func hitTest(_ point: NSPoint) -> NSView? {
-        let hit = super.hitTest(point)
-        // 共享内容位于按钮之上，手动模式的点击仍交给原生按钮处理
-        if !isAutomatic, hit === automaticStatusLabel || hit === automaticStatusIcon {
-            return automaticButton
-        }
-        return hit
-    }
-
-    func setAutomatic(_ automatic: Bool, enabled: Bool) {
-        isAutomatic = automatic
-        let title = automatic ? L10n.scrollCaptureAutoScrolling : L10n.scrollCaptureAutoScroll
-        automaticButton.toolTip = title
-        automaticButton.setAccessibilityLabel(title)
-        automaticButton.isEnabled = enabled && !automatic
-        automaticButton.isHidden = automatic
-        automaticStatusLabel.stringValue = title
-        automaticStatusLabel.isHidden = compact
-        automaticStatusLabel.setAccessibilityElement(automatic && !compact)
-        let contentColor: NSColor = automatic || enabled ? .white : .secondaryLabelColor
-        automaticStatusLabel.textColor = contentColor
-        automaticStatusIcon.contentTintColor = contentColor
-        automaticStatusIcon.image = NSImage(systemSymbolName: automatic ? "arrow.down" : "play.fill",
-                                            accessibilityDescription: nil)
-        automaticStatusIcon.setAccessibilityLabel(title)
-        automaticStatusIcon.setAccessibilityElement(automatic && compact)
-        needsDisplay = true
-    }
-
-    @objc private func toggleAutomatic() { onToggleAutomatic() }
-    @objc private func finish() { onFinish() }
-
-    override func draw(_ dirtyRect: NSRect) {
-        let path = NSBezierPath(roundedRect: bounds.insetBy(dx: 2, dy: 2), xRadius: 18, yRadius: 18)
-        AdaptiveChrome.toolbarBackground.setFill()
-        path.fill()
-        if isAutomatic {
-            (accentGreen.blended(withFraction: 0.4, of: .black) ?? accentGreen).setFill()
-            NSBezierPath(roundedRect: automaticButton.frame, xRadius: 22, yRadius: 22).fill()
-        }
-    }
-}
-
 private final class RotationSubToolbar: NSView {
     var onRotate: ((Bool) -> Void)?
 
@@ -3656,7 +2905,7 @@ private final class RotationSubToolbar: NSView {
 // MARK: - Crop Controls
 
 /// 裁剪操作使用同一编辑页的属性工具栏，不再打开独立浮窗
-private final class ScrollCropControlView: NSView {
+private final class ImageCropControlView: NSView {
     private let onConfirm: () -> Void
     private let onCancel: () -> Void
 
@@ -3690,7 +2939,7 @@ private final class ScrollCropControlView: NSView {
             normalColor: accentGreen,
             selectedColor: accentGreen
         )
-        button.hoverTip = L10n.tipScrollCropConfirm
+        button.hoverTip = L10n.tipCropConfirm
         button.target = self
         button.action = #selector(confirmTapped)
         addSubview(button)
@@ -3708,82 +2957,6 @@ private final class ScrollCropControlView: NSView {
         let path = NSBezierPath(roundedRect: bounds.insetBy(dx: 2, dy: 2), xRadius: 8, yRadius: 8)
         AdaptiveChrome.toolbarBackground.setFill()
         path.fill()
-    }
-}
-
-// MARK: - Scroll Preview Window
-
-private final class ScrollPreviewWindow: NSPanel {
-    private let imageView = NSImageView()
-    private let maxPreviewWidth: CGFloat = 120
-    private let maxPreviewHeight: CGFloat = 400
-    private let contentInset: CGFloat = 4
-
-    init() {
-        let initialRect = NSRect(
-            x: 0,
-            y: 0,
-            width: maxPreviewWidth + contentInset * 2,
-            height: maxPreviewHeight + contentInset * 2
-        )
-        super.init(
-            contentRect: initialRect,
-            styleMask: [.borderless, .nonactivatingPanel],
-            backing: .buffered,
-            defer: false
-        )
-        level = .screenSaver + 3
-        isOpaque = false
-        backgroundColor = .clear
-        hasShadow = true
-        ignoresMouseEvents = true
-        hidesOnDeactivate = false
-        collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
-
-        let containerRect = NSRect(origin: .zero, size: initialRect.size)
-        let container = AdaptiveChromeSurfaceView(
-            style: .floating,
-            cornerRadius: 8,
-            borderWidth: 0.5
-        )
-        container.frame = containerRect
-        container.autoresizingMask = [.width, .height]
-
-        imageView.imageScaling = .scaleProportionallyUpOrDown
-        imageView.imageAlignment = .alignTop
-        imageView.frame = containerRect.insetBy(dx: contentInset, dy: contentInset)
-        imageView.autoresizingMask = [.width, .height]
-        container.addSubview(imageView)
-
-        contentView = container
-    }
-
-    func updatePreview(_ image: NSImage) {
-        imageView.image = image
-    }
-
-    func position(anchorRect: NSRect, screenRect: NSRect, avoiding obstacles: [NSRect]) {
-        guard imageView.image != nil else { return }
-        let size = NSSize(width: maxPreviewWidth + contentInset * 2,
-                          height: maxPreviewHeight + contentInset * 2)
-        guard let frame = EditorToolbarPlacement.scrollCapturePreviewRect(
-            referenceRect: anchorRect, in: screenRect, size: size, avoiding: obstacles
-        ) else {
-            // 只有屏幕可用区域被完全占用时才收起，普通小选区会换位或等比缩小
-            orderOut(nil)
-            return
-        }
-        setFrame(frame, display: true)
-
-        if !isVisible {
-            orderFrontRegardless()
-        }
-    }
-
-    func dismiss() {
-        orderOut(nil)
-        imageView.image = nil
-        contentView = nil
     }
 }
 

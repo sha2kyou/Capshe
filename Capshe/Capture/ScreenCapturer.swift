@@ -2,49 +2,13 @@ import AppKit
 import ScreenCaptureKit
 
 struct ScreenCapturer {
-    /// 一轮滚动只枚举一次窗口；新增提示窗口改变排除列表时才刷新，避免漏截排除规则
-    final class ContentSession: @unchecked Sendable {
-        // 超时帧的后台任务可能晚返回，缓存读写和结束标记必须同步
-        private let lock = NSLock()
-        private var content: SCShareableContent?
-        private var excludedWindowNumbers: [CGWindowID] = []
-        private var isFinished = false
-
-        func cachedContent(excluding windowNumbers: [CGWindowID]) throws -> SCShareableContent? {
-            lock.lock()
-            defer { lock.unlock() }
-            guard !isFinished else { throw CancellationError() }
-            return excludedWindowNumbers == windowNumbers ? content : nil
-        }
-
-        func store(_ content: SCShareableContent, excluding windowNumbers: [CGWindowID]) throws {
-            lock.lock()
-            defer { lock.unlock() }
-            guard !isFinished else { throw CancellationError() }
-            self.content = content
-            excludedWindowNumbers = windowNumbers
-        }
-
-        func finish() {
-            lock.lock()
-            defer { lock.unlock() }
-            isFinished = true
-            content = nil
-        }
-    }
-
-    /// - Parameter excludingWindowNumbers: window numbers (`NSWindow.windowNumber`)
-    ///   to omit from the capture — used so Capshe's own scroll-capture chrome
-    ///   (e.g. the on-screen hint toast) is never baked into a captured frame.
     static func capture(
         rect: CGRect,
         screen: NSScreen,
-        excludingWindowNumbers: [CGWindowID] = [],
-        contentSession: ContentSession? = nil,
         timeout: TimeInterval? = nil
     ) -> NSImage? {
         guard rect.width > 0, rect.height > 0 else { return nil }
-        let excludedWindowNumbers = effectiveExcludedWindowNumbers(excludingWindowNumbers)
+        let excludedWindowNumbers = ToastWindow.captureExcludedWindowNumbers
         let requestedDisplayID = screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? CGDirectDisplayID
         let screenScale = screen.backingScaleFactor
 
@@ -60,8 +24,7 @@ struct ScreenCapturer {
                     rect: rect,
                     requestedDisplayID: requestedDisplayID,
                     screenScale: screenScale,
-                    excludingWindowNumbers: excludedWindowNumbers,
-                    contentSession: contentSession
+                    excludingWindowNumbers: excludedWindowNumbers
                 )
                 resultBox.set(image)
             } catch {}
@@ -78,13 +41,6 @@ struct ScreenCapturer {
             semaphore.wait()
         }
         return resultBox.get()
-    }
-
-    private static func effectiveExcludedWindowNumbers(_ windowNumbers: [CGWindowID]) -> [CGWindowID] {
-        var seen = Set<CGWindowID>()
-        return (windowNumbers + ToastWindow.captureExcludedWindowNumbers).filter { windowNumber in
-            windowNumber > 0 && seen.insert(windowNumber).inserted
-        }
     }
 
     /// Synchronous bridge retained for the headless agent command, which runs
@@ -174,18 +130,9 @@ struct ScreenCapturer {
         rect: CGRect,
         requestedDisplayID: CGDirectDisplayID?,
         screenScale: CGFloat,
-        excludingWindowNumbers: [CGWindowID],
-        contentSession: ContentSession?
+        excludingWindowNumbers: [CGWindowID]
     ) async throws -> NSImage? {
-        let content: SCShareableContent
-        if let cached = try contentSession?.cachedContent(excluding: excludingWindowNumbers) {
-            content = cached
-        } else {
-            content = try await SCShareableContent.current
-            // 超时的枚举不能在后台完成后继续抓屏，结束的会话也不能重新填入缓存
-            try Task.checkCancellation()
-            try contentSession?.store(content, excluding: excludingWindowNumbers)
-        }
+        let content = try await SCShareableContent.current
         try Task.checkCancellation()
         let excludedWindows = excludingWindowNumbers.isEmpty
             ? []
@@ -291,12 +238,7 @@ struct ScreenCapturer {
         CGFloat(max(pixelWidth, 0)) / max(scale, 1)
     }
 
-    /// Display-region stream configuration used by region and scrolling captures.
-    /// `captureResolution` is `.best` so a Retina display records native pixels.
-    /// The ScreenCaptureKit default `.automatic` captures nominal pixels and
-    /// scales them into the 2x buffer, which softens scrolling screenshots
-    /// (issue #180). The returned image is still tagged with the requested
-    /// point size; only the backing pixels change.
+    /// Capture the display region at native resolution, preserving its point size.
     static func makeDisplayCaptureConfiguration(
         rect: CGRect,
         localRect: CGRect,

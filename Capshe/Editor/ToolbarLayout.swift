@@ -21,7 +21,6 @@ enum ToolbarItemID: String, Codable, CaseIterable {
     case undo
     case redo
     case moveSelection
-    case scrollCapture
     case crop
     case rotate
 
@@ -40,7 +39,7 @@ extension ToolbarItemID {
     enum Kind {
         /// Annotation tool — selecting it toggles an `EditTool`.
         case toggleTool
-        /// Has an on/off state but is not an `EditTool` (scroll capture).
+        /// Toggles an option such as crop or rotation.
         case toggleAction
         /// Fires once on click, no persistent state.
         case momentary
@@ -52,7 +51,7 @@ extension ToolbarItemID {
         switch self {
         case .rectangle, .ellipse, .arrow, .line, .pen, .marker, .spotlight, .mosaic, .eraser, .magnifier, .numbered, .text, .emoji:
             return .toggleTool
-        case .scrollCapture, .crop, .rotate:
+        case .crop, .rotate:
             return .toggleAction
         case .moveSelection:
             return .dragHandle
@@ -100,7 +99,6 @@ extension ToolbarItemID {
         case .undo:          return "arrow.uturn.backward"
         case .redo:          return "arrow.uturn.forward"
         case .moveSelection: return "arrow.up.and.down.and.arrow.left.and.right"
-        case .scrollCapture: return "viewfinder"
         case .crop:          return "crop"
         case .rotate:        return "rotate.left"
 
@@ -118,24 +116,6 @@ extension ToolbarItemID {
             return nil
         }
         let config = NSImage.SymbolConfiguration(pointSize: pointSize, weight: .medium)
-        if self == .scrollCapture,
-           let frame = base.withSymbolConfiguration(config),
-           let chevrons = NSImage(systemSymbolName: "chevron.down.2", accessibilityDescription: nil)?
-            .withSymbolConfiguration(NSImage.SymbolConfiguration(pointSize: pointSize * 0.55, weight: .medium)) {
-            // 组合原生符号保留矢量与模板着色，工具栏和布局设置共用同一图标
-            let image = NSImage(size: frame.size, flipped: false) { rect in
-                frame.draw(in: rect)
-                chevrons.draw(in: NSRect(
-                    x: rect.midX - chevrons.size.width / 2,
-                    y: rect.midY - chevrons.size.height / 2,
-                    width: chevrons.size.width,
-                    height: chevrons.size.height
-                ))
-                return true
-            }
-            image.isTemplate = true
-            return image
-        }
         let locale: Locale? = switch self {
         case .text: Locale(identifier: "en")
         default: nil
@@ -162,7 +142,6 @@ extension ToolbarItemID {
         case .undo:          return L10n.tipUndo
         case .redo:          return L10n.tipRedo
         case .moveSelection: return L10n.tipMoveSelection
-        case .scrollCapture: return L10n.tipScrollCapture
         case .crop:          return L10n.tipCrop
         case .rotate:        return L10n.tipRotate
 
@@ -227,7 +206,7 @@ struct ToolbarLayout: Codable, Equatable {
                 .rectangle, .ellipse, .line, .arrow, .pen, .marker, .spotlight, .mosaic, .eraser, .numbered, .text, .emoji,
                 .magnifier, .crop, .rotate, .undo, .redo, .moveSelection,
             ],
-            side: [.scrollCapture, .upload, .save, .pin, .record, .close, .confirm],
+            side: [.upload, .save, .pin, .record, .close, .confirm],
             hidden: []
         )
     }

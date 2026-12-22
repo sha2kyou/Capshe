@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - Capshe requires macOS 26 or later and uses a native AppKit settings window.
+- Crop screenshots and opened images directly in the editor.
 - Capshe installs alongside capcap with separate preferences, screenshot history and sharing controls.
 - Updates, downloads and feedback now use sha2kyou/Capshe.
 

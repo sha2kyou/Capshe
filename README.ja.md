@@ -2,7 +2,7 @@
 
 <p align="center"><img src="Resources/Assets.xcassets/AppIcon.appiconset/icon_128.png" width="80" alt="" /></p>
 <h1 align="center">Capshe</h1>
-<p align="center">macOS のメニューバーから、スクリーンショットの撮影・注釈、スクロール撮影、画面収録ができます。</p>
+<p align="center">macOS のメニューバーから、スクリーンショットの撮影・注釈、画面収録ができます。</p>
 
 <p align="center">
   <a href="README.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.en.md">English</a> ·
@@ -31,7 +31,7 @@ open build/Capshe.app
 
 ## その他の使い方
 
-- **スクロール撮影と画面収録**　範囲を選んでスクロール撮影を開始すると、スクロールしながら連結後の画像を確認できます。選択範囲を MP4 や GIF で収録することもできます。
+- **画面収録**　範囲を選択して収録ボタンをクリックすると、MP4 または GIF で保存できます。
 - **既存の画像を編集**　設定の「選択画像を編集」に専用のショートカットを割り当てます。Finder で画像を 1 枚選び、そのショートカットを押すとエディタが開きます。
 - **画像の参照と再利用**　スクリーンショットをほかのウインドウの手前に固定したり、履歴から検索して再度コピーしたりできます。
 
@@ -41,4 +41,4 @@ open build/Capshe.app
 
 [問題を報告](https://github.com/sha2kyou/Capshe/issues) · [変更履歴](CHANGELOG.md) · [Agent Tools](capshe-agent-tools/README.md) · [リリースと署名](RELEASING.md)
 
-サードパーティのライセンス · [PermissionFlow](ThirdParty/PermissionFlow/LICENSE) · [ScrollSnap](ThirdParty/ScrollSnap/LICENSE) ([変更点](ThirdParty/ScrollSnap/README.md))
+サードパーティのライセンス · [PermissionFlow](ThirdParty/PermissionFlow/LICENSE)

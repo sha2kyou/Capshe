@@ -157,8 +157,7 @@ the final PNG. Use `presentation.inputToOutputOffset` to convert coordinates.
 
 ## GUI operation when needed
 
-The CLI produces flattened PNGs. Use the app to upload files, capture scrolling
-pages or record video. `open -a /Applications/Capshe.app image.png`
+The CLI produces flattened PNGs. Use the app to upload files or record video. `open -a /Applications/Capshe.app image.png`
 opens an image for editing, with the existing marks flattened into that image.
 
 Lock Computer Use to `/Applications/Capshe.app`. Editor controls expose stable

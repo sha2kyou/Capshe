@@ -52,35 +52,6 @@ final class OverlayPresentationTests: XCTestCase {
         super.tearDown()
     }
 
-    func testScrollCaptureExcludesItsFourWindowsThroughoutFinalization() {
-        _ = NSApplication.shared
-        let selectionWindow = NSPanel(
-            contentRect: NSRect(x: 0, y: 0, width: 400, height: 300),
-            styleMask: .borderless, backing: .buffered, defer: false
-        )
-        let hintWindow = NSPanel(
-            contentRect: NSRect(x: 0, y: 0, width: 100, height: 30),
-            styleMask: .borderless, backing: .buffered, defer: false
-        )
-        let controlWindow = NSPanel(contentRect: hintWindow.frame, styleMask: .borderless, backing: .buffered, defer: false)
-        let previewWindow = NSPanel(contentRect: hintWindow.frame, styleMask: .borderless, backing: .buffered, defer: false)
-        let selection = SelectionView(frame: selectionWindow.contentView!.bounds)
-        selectionWindow.contentView = selection
-        selection.scrollCaptureActive = true
-
-        let excluded = EditWindowController.scrollCaptureExcludedWindowNumbers(
-            selectionWindow: selection.window, hintWindow: hintWindow, controlWindow: controlWindow, previewWindow: previewWindow
-        )
-        let windowNumbers = [selectionWindow, hintWindow, controlWindow, previewWindow].map(\.windowNumber)
-        XCTAssertTrue(windowNumbers.allSatisfy { $0 > 0 })
-        XCTAssertEqual(Set(excluded.map(Int.init)), Set(windowNumbers))
-
-        selection.scrollCaptureActive = false
-        XCTAssertEqual(excluded, EditWindowController.scrollCaptureExcludedWindowNumbers(
-            selectionWindow: selection.window, hintWindow: hintWindow, controlWindow: controlWindow, previewWindow: previewWindow
-        ))
-    }
-
     func testReenablingSelectionInteractionInvalidatesHandleDisplay() {
         let selectionView = DisplayInvalidationTrackingSelectionView(
             frame: NSRect(x: 0, y: 0, width: 500, height: 400)
@@ -123,33 +94,22 @@ final class OverlayPresentationTests: XCTestCase {
         XCTAssertTrue(selectionView.selectionInteractionEnabled)
     }
 
-    func testSelectionChromeIsHiddenThroughoutScrollCaptureLifecycle() {
+    func testSelectionChromeIsHiddenWhileCroppingOrPreviewingAnImage() {
         XCTAssertTrue(
             EditWindowController.shouldShowSelectionChrome(
                 hasPreviewImage: false,
-                isScrollCaptureBusy: false,
                 isCropping: false
             )
         )
         XCTAssertFalse(
             EditWindowController.shouldShowSelectionChrome(
                 hasPreviewImage: false,
-                isScrollCaptureBusy: true,
-                isCropping: false
-            ),
-            "The green dashed border and handles must not be captured in scroll frames"
-        )
-        XCTAssertFalse(
-            EditWindowController.shouldShowSelectionChrome(
-                hasPreviewImage: false,
-                isScrollCaptureBusy: false,
                 isCropping: true
             )
         )
         XCTAssertFalse(
             EditWindowController.shouldShowSelectionChrome(
                 hasPreviewImage: true,
-                isScrollCaptureBusy: false,
                 isCropping: false
             )
         )

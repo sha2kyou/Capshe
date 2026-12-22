@@ -113,7 +113,7 @@ final class FullScreenEditorLayoutTests: XCTestCase {
                 $0.hoverTip == L10n.tipCrop
             })
             cropButton.performClick(nil)
-            let firstCropView = try XCTUnwrap(host.subviews.compactMap { $0 as? ScrollCropView }.first)
+            let firstCropView = try XCTUnwrap(host.subviews.compactMap { $0 as? ImageCropView }.first)
             let imageRect = canvas.convert(canvas.bounds, to: host)
             // AppKit 会把滚动视口吸附到实际屏幕像素，允许半个逻辑点以内的显示取整
             XCTAssertEqual(firstCropView.imageRect.minX, imageRect.minX, accuracy: 0.5)
@@ -183,7 +183,7 @@ final class FullScreenEditorLayoutTests: XCTestCase {
             XCTAssertTrue(canvas.insertEmoji("🎯"))
             let annotationBeforeCrop = try XCTUnwrap(canvas.selectedAnnotation as? EmojiAnnotation)
             cropButton.performClick(nil)
-            let cropView = try XCTUnwrap(host.subviews.compactMap { $0 as? ScrollCropView }.first)
+            let cropView = try XCTUnwrap(host.subviews.compactMap { $0 as? ImageCropView }.first)
             for handle in cropView.handleRects {
                 XCTAssertTrue(cropView.visibleRect.insetBy(dx: -0.5, dy: -0.5).contains(handle))
             }
@@ -204,7 +204,7 @@ final class FullScreenEditorLayoutTests: XCTestCase {
             XCTAssertLessThan(expectedCrop.width, image.size.width)
             XCTAssertLessThan(expectedCrop.height, image.size.height)
             let confirm = try XCTUnwrap(host.subviews.flatMap(\.subviews).compactMap { $0 as? ToolButton }.first {
-                $0.hoverTip == L10n.tipScrollCropConfirm
+                $0.hoverTip == L10n.tipCropConfirm
             })
             confirm.performClick(nil)
             host.layoutSubtreeIfNeeded()

@@ -188,16 +188,6 @@
 
 /* Toast */
 "copiedToClipboard" = "已複製到剪貼簿";
-"mergedLongScreenshot" = "已合併長截圖";
-"autoScrollPermissionNeeded" = "長截圖需要「輔助使用」權限，請在「系統設定 → 隱私權與安全性 → 輔助使用」中允許 Capshe";
-"cropLongScreenshotHint" = "拖曳上下邊緣裁切長截圖，按 Enter 或點一下 ✓ 確認";
-"scrollCaptureHint" = "自動捲動中，空格切換手動，Esc 取消，其他按鍵或點一下完成結束";
-"scrollCaptureManualHint" = "手動捲動頁面，空格切換自動，Esc 取消，其他按鍵或點一下完成結束";
-"scrollCaptureManualHintNoKeyboard" = "手動捲動頁面，點一下完成結束";
-"scrollCaptureFailed" = "無法擷取捲動區域，請重試";
-"scrollCaptureIncomplete" = "部分內容可能未拼入，可裁切已擷取的部分";
-"scrollCaptureLimitReached" = "已達長截圖上限，已保留成功擷取的部分";
-"scrollCaptureUnavailable" = "無法擷取捲動區域";
 "finderEditExitHint" = "正在編輯 Finder 圖片。按 X 結束編輯";
 "clipboardEditExitHint" = "正在編輯剪貼簿圖片。按 X 結束編輯";
 "pinEditExitHint" = "正在編輯釘圖。按 X 結束編輯";
@@ -248,7 +238,6 @@
 "tipUndo" = "復原";
 "tipRedo" = "重做";
 "tipMoveSelection" = "移動選取範圍";
-"tipScrollCapture" = "長截圖";
 "tipCrop" = "圖片裁切";
 "imageCropHint" = "拖曳四角或邊緣調整裁切範圍，按 Enter 或點擊勾號確認";
 "tipRotate" = "旋轉";
@@ -259,7 +248,7 @@
 "tipRecord" = "錄製";
 "tipCancel" = "取消";
 "tipConfirm" = "複製到剪貼簿";
-"tipScrollCropConfirm" = "確認裁切";
+"tipCropConfirm" = "確認裁切";
 
 "textStrokeEffect" = "描邊";
 "textCalloutEffect" = "標註";
@@ -276,9 +265,6 @@
 "arrowStyleDoubleEnded" = "雙向箭頭";
 "arrowStyleLine" = "線條箭頭";
 "arrowStyleDotTail" = "圓點箭頭";
-"scrollCaptureAutoScroll" = "自動捲動";
-"scrollCaptureAutoScrolling" = "自動捲動中";
-"scrollCaptureFinish" = "完成";
 
 /* Language */
 "languageHeader" = "語言";

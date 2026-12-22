@@ -745,8 +745,7 @@ class OverlayWindowController {
             chipWindow?.show()
         }
 
-        escLocalMonitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .keyUp, .flagsChanged]) { [weak self] event in
-            if self?.editController?.handleScrollCaptureKeyEvent(event) == true { return nil }
+        escLocalMonitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .keyUp]) { [weak self] event in
             if event.type == .keyUp {
                 return self?.editController?.handleSelectionMoveKey(event) == true ? nil : event
             }
@@ -806,11 +805,7 @@ class OverlayWindowController {
             self?.editController?.confirmFromKeyboard()
             return nil
         }
-        escGlobalMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.keyDown, .flagsChanged]) { [weak self] event in
-            // 全局 monitor 不能吞键；空格只由可拦截事件的会话 tap 或本地监听处理
-            if !ScrollCaptureKeyState.isModeSwitchKey(event),
-               self?.editController?.handleScrollCaptureKeyEvent(event) == true { return }
-            guard event.type == .keyDown else { return }
+        escGlobalMonitor = NSEvent.addGlobalMonitorForEvents(matching: .keyDown) { [weak self] event in
             if self?.editController?.isTextEditing == true {
                 return
             }

@@ -188,16 +188,6 @@
 
 /* Toast */
 "copiedToClipboard" = "Đã sao chép vào clipboard";
-"mergedLongScreenshot" = "Đã ghép ảnh chụp dài";
-"autoScrollPermissionNeeded" = "Chụp cuộn cần quyền Trợ năng — hãy cấp quyền cho Capshe trong Cài đặt hệ thống → Quyền riêng tư & Bảo mật → Trợ năng";
-"cropLongScreenshotHint" = "Kéo cạnh trên/dưới để cắt — nhấn Enter hoặc bấm ✓";
-"scrollCaptureHint" = "Đang cuộn tự động · Phím cách để chuyển sang thủ công · Esc để hủy · Phím khác hoặc Hoàn tất để kết thúc";
-"scrollCaptureManualHint" = "Cuộn thủ công · Phím cách để cuộn tự động · Esc để hủy · Phím khác hoặc Hoàn tất để kết thúc";
-"scrollCaptureManualHintNoKeyboard" = "Cuộn trang thủ công, rồi bấm Hoàn tất để kết thúc";
-"scrollCaptureFailed" = "Không thể chụp vùng cuộn, vui lòng thử lại";
-"scrollCaptureIncomplete" = "Ảnh có thể thiếu một phần nội dung · Bạn có thể cắt phần đã chụp";
-"scrollCaptureLimitReached" = "Đã đạt giới hạn chụp, phần đã chụp được giữ lại";
-"scrollCaptureUnavailable" = "Không thể chụp vùng cuộn";
 "finderEditExitHint" = "Đang chỉnh sửa từ Finder. Nhấn X để thoát chỉnh sửa";
 "clipboardEditExitHint" = "Đang chỉnh sửa từ clipboard. Nhấn X để thoát chỉnh sửa";
 "pinEditExitHint" = "Đang sửa ảnh đã ghim. Nhấn X để thoát chỉnh sửa";
@@ -248,7 +238,6 @@
 "tipUndo" = "Hoàn tác";
 "tipRedo" = "Làm lại";
 "tipMoveSelection" = "Di chuyển vùng chọn";
-"tipScrollCapture" = "Chụp cuộn";
 "tipCrop" = "Cắt ảnh";
 "imageCropHint" = "Kéo góc hoặc cạnh để chỉnh vùng cắt, rồi nhấn Enter hoặc bấm dấu tích để xác nhận";
 "tipRotate" = "Xoay";
@@ -259,7 +248,7 @@
 "tipRecord" = "Ghi màn hình";
 "tipCancel" = "Hủy";
 "tipConfirm" = "Sao chép vào clipboard";
-"tipScrollCropConfirm" = "Xác nhận cắt";
+"tipCropConfirm" = "Xác nhận cắt";
 
 "textStrokeEffect" = "Viền chữ";
 "textCalloutEffect" = "Chú thích";
@@ -276,9 +265,6 @@
 "arrowStyleDoubleEnded" = "Mũi tên hai đầu";
 "arrowStyleLine" = "Mũi tên nét";
 "arrowStyleDotTail" = "Mũi tên đuôi chấm";
-"scrollCaptureAutoScroll" = "Cuộn tự động";
-"scrollCaptureAutoScrolling" = "Đang cuộn tự động";
-"scrollCaptureFinish" = "Hoàn tất";
 
 /* Language */
 "languageHeader" = "Ngôn ngữ";

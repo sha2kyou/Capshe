@@ -2,7 +2,7 @@
 
 <p align="center"><img src="Resources/Assets.xcassets/AppIcon.appiconset/icon_128.png" width="80" alt="" /></p>
 <h1 align="center">Capshe</h1>
-<p align="center">Ứng dụng trên thanh menu macOS để chụp, chú thích, chụp cuộn và quay màn hình.</p>
+<p align="center">Ứng dụng trên thanh menu macOS để chụp, chú thích và quay màn hình.</p>
 
 <p align="center">
   <a href="README.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.en.md">English</a> ·
@@ -31,7 +31,7 @@ Khi mở lần đầu, hãy cấp cho Capshe quyền **Ghi màn hình** để ch
 
 ## Các cách sử dụng khác
 
-- **Chụp cuộn và quay màn hình.** Chọn một vùng và bắt đầu chụp cuộn để xem trước ảnh ghép khi cuộn trang. Bạn cũng có thể quay vùng đã chọn dưới dạng MP4 hoặc GIF.
+- **Quay màn hình** — Chọn một vùng và nhấn nút quay để lưu video dưới dạng MP4 hoặc GIF.
 - **Chỉnh sửa ảnh có sẵn.** Trong phần cài đặt, gán phím tắt riêng cho mục **Chỉnh sửa ảnh đã chọn**. Chọn một ảnh trong Finder rồi nhấn phím tắt đó để mở trình chỉnh sửa.
 - **Xem lại và sử dụng ảnh.** Ghim ảnh chụp lên trên các cửa sổ khác hoặc tìm trong lịch sử để sao chép lại.
 
@@ -41,4 +41,4 @@ Lịch sử được lưu trên máy Mac. Khi bạn tải ảnh lên, Capshe g�
 
 [Báo lỗi](https://github.com/sha2kyou/Capshe/issues) · [Nhật ký thay đổi](CHANGELOG.md) · [Agent Tools](capshe-agent-tools/README.md) · [Phát hành và ký ứng dụng](RELEASING.md)
 
-Giấy phép bên thứ ba · [PermissionFlow](ThirdParty/PermissionFlow/LICENSE) · [ScrollSnap](ThirdParty/ScrollSnap/LICENSE) ([Ghi chú điều chỉnh](ThirdParty/ScrollSnap/README.md))
+Giấy phép bên thứ ba · [PermissionFlow](ThirdParty/PermissionFlow/LICENSE)

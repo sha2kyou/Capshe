@@ -331,16 +331,6 @@ enum L10n {
 
     // Toast
     static var copiedToClipboard: String { s("copiedToClipboard") }
-    static var mergedLongScreenshot: String { s("mergedLongScreenshot") }
-    static var autoScrollPermissionNeeded: String { s("autoScrollPermissionNeeded") }
-    static var cropLongScreenshotHint: String { s("cropLongScreenshotHint") }
-    static var scrollCaptureHint: String { s("scrollCaptureHint") }
-    static var scrollCaptureManualHint: String { s("scrollCaptureManualHint") }
-    static var scrollCaptureManualHintNoKeyboard: String { s("scrollCaptureManualHintNoKeyboard") }
-    static var scrollCaptureFailed: String { s("scrollCaptureFailed") }
-    static var scrollCaptureIncomplete: String { s("scrollCaptureIncomplete") }
-    static var scrollCaptureLimitReached: String { s("scrollCaptureLimitReached") }
-    static var scrollCaptureUnavailable: String { s("scrollCaptureUnavailable") }
     static var finderEditExitHint: String { s("finderEditExitHint") }
     static var clipboardEditExitHint: String { s("clipboardEditExitHint") }
     static var pinEditExitHint: String { s("pinEditExitHint") }
@@ -427,7 +417,6 @@ enum L10n {
     static var tipUndo: String { s("tipUndo") }
     static var tipRedo: String { s("tipRedo") }
     static var tipMoveSelection: String { s("tipMoveSelection") }
-    static var tipScrollCapture: String { s("tipScrollCapture") }
     static var tipCrop: String { s("tipCrop") }
     static var imageCropHint: String { s("imageCropHint") }
     static var tipRotate: String { s("tipRotate") }
@@ -439,7 +428,7 @@ enum L10n {
     static var windowCapturePreparing: String { s("windowCapturePreparing") }
     static var tipCancel: String { s("tipCancel") }
     static var tipConfirm: String { s("tipConfirm") }
-    static var tipScrollCropConfirm: String { s("tipScrollCropConfirm") }
+    static var tipCropConfirm: String { s("tipCropConfirm") }
     // Text tool
     static var textStrokeEffect: String { s("textStrokeEffect") }
     static var textCalloutEffect: String { s("textCalloutEffect") }
@@ -458,10 +447,6 @@ enum L10n {
     static var arrowStyleDoubleEnded: String { s("arrowStyleDoubleEnded") }
     static var arrowStyleLine: String { s("arrowStyleLine") }
     static var arrowStyleDotTail: String { s("arrowStyleDotTail") }
-
-    static var scrollCaptureAutoScroll: String { s("scrollCaptureAutoScroll") }
-    static var scrollCaptureAutoScrolling: String { s("scrollCaptureAutoScrolling") }
-    static var scrollCaptureFinish: String { s("scrollCaptureFinish") }
 
     // Language
     static var languageHeader: String { s("languageHeader") }

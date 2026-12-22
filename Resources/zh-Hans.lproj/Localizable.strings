@@ -199,6 +199,16 @@
 "settingsTabUpload" = "图床";
 "settingsTabAbout" = "关于";
 "settingsTabToolbar" = "工具栏";
+"settingsAudio" = "音频";
+"settingsRequired" = "必需权限";
+"settingsOptional" = "可选权限";
+"settingsCaptureShortcuts" = "截图与录制";
+"settingsPinShortcuts" = "贴图";
+"settingsImageShortcuts" = "图片与文件";
+"settingsEditorShortcuts" = "编辑器内";
+"settingsProviders" = "图床服务";
+"settingsShowSecret" = "显示密钥";
+"settingsHideSecret" = "隐藏密钥";
 "settingsQuit" = "退出应用";
 
 "toolbarSettingsPrimaryTitle" = "主工具栏";

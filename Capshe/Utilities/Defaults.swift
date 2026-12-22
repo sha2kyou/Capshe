@@ -356,6 +356,16 @@ enum L10n {
     static var settingsTabUpload: String { s("settingsTabUpload") }
     static var settingsTabAbout: String { s("settingsTabAbout") }
     static var settingsTabToolbar: String { s("settingsTabToolbar") }
+    static var settingsAudio: String { s("settingsAudio") }
+    static var settingsRequired: String { s("settingsRequired") }
+    static var settingsOptional: String { s("settingsOptional") }
+    static var settingsCaptureShortcuts: String { s("settingsCaptureShortcuts") }
+    static var settingsPinShortcuts: String { s("settingsPinShortcuts") }
+    static var settingsImageShortcuts: String { s("settingsImageShortcuts") }
+    static var settingsEditorShortcuts: String { s("settingsEditorShortcuts") }
+    static var settingsProviders: String { s("settingsProviders") }
+    static var settingsShowSecret: String { s("settingsShowSecret") }
+    static var settingsHideSecret: String { s("settingsHideSecret") }
     static var settingsQuit: String { s("settingsQuit") }
 
     // Toolbar settings

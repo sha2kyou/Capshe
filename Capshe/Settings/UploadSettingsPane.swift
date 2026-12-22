@@ -1,163 +1,264 @@
-import AppKit
+import SwiftUI
 
-/// 图床配置卡片，放在设置的上传页中
-final class UploadSettingsPane: NSView {
-    private var defaultBadges: [UploadProviderKind: NSTextField] = [:]
-    private var setDefaultButtons: [UploadProviderKind: NSButton] = [:]
-    private var providerCards: [UploadProviderKind: ProviderCard] = [:]
-    private let markdownSwitch = NSSwitch()
-    private let markdownTitleLabel = NSTextField(wrappingLabelWithString: "")
-    private let markdownSubtitleLabel = NSTextField(wrappingLabelWithString: "")
-
-    init() {
-        super.init(frame: .zero)
-        translatesAutoresizingMaskIntoConstraints = false
-        buildUI()
-        NotificationCenter.default.addObserver(
-            self,
-            selector: #selector(onProvidersChanged),
-            name: .uploadProvidersDidChange,
-            object: nil
-        )
-        NotificationCenter.default.addObserver(
-            self,
-            selector: #selector(onLanguageChanged),
-            name: .languageDidChange,
-            object: nil
-        )
+/// Keep unsaved fields through navigation, but never beyond the lifetime of the window.
+@MainActor @Observable
+final class UploadSettingsModel {
+    fileprivate let drafts = UploadProviderKind.allCases.map { ProviderDraft(kind: $0) }
+    var defaultKind = Defaults.defaultUploadProviderKind
+    var markdown = Defaults.copyUploadAsMarkdown {
+        didSet { Defaults.copyUploadAsMarkdown = markdown }
     }
+}
 
-    required init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
-    }
+struct UploadSettingsPane: View {
+    @Bindable var model: UploadSettingsModel
 
-    deinit { NotificationCenter.default.removeObserver(self) }
-
-    private func buildUI() {
-        let stack = NSStackView()
-        stack.orientation = .vertical
-        stack.alignment = .leading
-        stack.spacing = 12
-        stack.translatesAutoresizingMaskIntoConstraints = false
-        addSubview(stack)
-
-        let markdownCard = buildMarkdownCard()
-        stack.addArrangedSubview(markdownCard)
-        markdownCard.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
-
-        for kind in UploadProviderKind.allCases {
-            let card = ProviderCard(kind: kind, fields: Self.fields(for: kind))
-            card.translatesAutoresizingMaskIntoConstraints = false
-            card.onSetDefault = { [weak self] k in self?.setDefault(k) }
-            providerCards[kind] = card
-            defaultBadges[kind] = card.defaultBadge
-            setDefaultButtons[kind] = card.setDefaultButton
-            stack.addArrangedSubview(card)
-            card.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
+    var body: some View {
+        Section {
+            Toggle(isOn: $model.markdown) {
+                SettingLabel(L10n.uploadMarkdownToggleTitle, L10n.uploadMarkdownToggleSubtitle)
+            }
         }
+        Section(L10n.settingsProviders) {
+            ForEach(model.drafts, id: \.kind) { draft in
+                ProviderSettings(draft: draft, isDefault: draft.kind == model.defaultKind)
+            }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .uploadProvidersDidChange)) { _ in
+            model.defaultKind = Defaults.defaultUploadProviderKind
+        }
+    }
+}
 
-        NSLayoutConstraint.activate([
-            stack.topAnchor.constraint(equalTo: topAnchor),
-            stack.leadingAnchor.constraint(equalTo: leadingAnchor),
-            stack.trailingAnchor.constraint(equalTo: trailingAnchor),
-            stack.bottomAnchor.constraint(equalTo: bottomAnchor),
-        ])
+private struct ProviderSettings: View {
+    @Bindable var draft: ProviderDraft
+    let isDefault: Bool
 
-        refreshDefaultIndicators()
+    var body: some View {
+        DisclosureGroup(isExpanded: $draft.expanded) {
+            if draft.kind == .custom {
+                Picker(L10n.uploadPresetLabel, selection: Binding(get: { draft.preset }, set: draft.changePreset)) {
+                    ForEach(CustomUploadPreset.allCases, id: \.self) { Text($0.displayName).tag($0) }
+                }
+            }
+            ForEach(draft.visibleFields, id: \.key) { field in
+                ProviderInput(field: field, value: Binding(get: { draft.values[field.key] ?? "" },
+                                                           set: { draft.change(field.key, to: $0) }))
+            }
+            if draft.kind == .custom {
+                Text(draft.preset == .other ? L10n.uploadCustomOtherHint : L10n.uploadCustomPresetHint)
+                    .font(.subheadline).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            actions
+            if !draft.log.isEmpty { messages }
+        } label: {
+            HStack {
+                Text(draft.kind.displayName)
+                if isDefault {
+                    Text(L10n.uploadCurrentDefault).font(.subheadline).foregroundStyle(.tint)
+                }
+                Spacer()
+                Toggle(draft.kind.displayName, isOn: Binding(get: { draft.enabled }, set: draft.setEnabled))
+                    .labelsHidden()
+            }
+        }
     }
 
-    /// Card with the "copy as Markdown link" switch, shown above the provider
-    /// cards. Controls whether a successful upload copies `![](url)` or a raw URL.
-    private func buildMarkdownCard() -> NSView {
-        let card = NSBox()
-        card.titlePosition = .noTitle
-        card.contentViewMargins = .zero
-        card.translatesAutoresizingMaskIntoConstraints = false
-
-        markdownTitleLabel.stringValue = L10n.uploadMarkdownToggleTitle
-        markdownTitleLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-        markdownTitleLabel.textColor = NSColor.labelColor
-
-        markdownSubtitleLabel.stringValue = L10n.uploadMarkdownToggleSubtitle
-        markdownSubtitleLabel.font = NSFont.systemFont(ofSize: NSFont.smallSystemFontSize)
-        markdownSubtitleLabel.textColor = NSColor.secondaryLabelColor
-        markdownSubtitleLabel.maximumNumberOfLines = 0
-        // Let the label wrap to the card width instead of widening the window.
-        markdownSubtitleLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-
-        let textStack = NSStackView(views: [markdownTitleLabel, markdownSubtitleLabel])
-        textStack.orientation = .vertical
-        textStack.alignment = .leading
-        textStack.spacing = 3
-        textStack.translatesAutoresizingMaskIntoConstraints = false
-
-        markdownSwitch.setAccessibilityLabel(L10n.uploadMarkdownToggleTitle)
-        markdownSwitch.state = Defaults.copyUploadAsMarkdown ? .on : .off
-        markdownSwitch.target = self
-        markdownSwitch.action = #selector(markdownSwitchToggled)
-        markdownSwitch.translatesAutoresizingMaskIntoConstraints = false
-
-        card.contentView?.addSubview(textStack)
-        card.contentView?.addSubview(markdownSwitch)
-
-        NSLayoutConstraint.activate([
-            textStack.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 16),
-            textStack.topAnchor.constraint(equalTo: card.topAnchor, constant: 12),
-            textStack.bottomAnchor.constraint(equalTo: card.bottomAnchor, constant: -12),
-            textStack.trailingAnchor.constraint(equalTo: markdownSwitch.leadingAnchor, constant: -12),
-
-            markdownSwitch.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -16),
-            markdownSwitch.centerYAnchor.constraint(equalTo: textStack.centerYAnchor),
-
-            // Pin the wrapping subtitle to the stack's definite width so it
-            // wraps to multiple lines instead of forcing the window wider.
-            markdownTitleLabel.widthAnchor.constraint(equalTo: textStack.widthAnchor),
-            markdownSubtitleLabel.widthAnchor.constraint(equalTo: textStack.widthAnchor),
-        ])
-        return card
+    private var actions: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Text(draft.status.title).foregroundStyle(Color(nsColor: draft.status.color))
+                if draft.status == .testing { ProgressView().controlSize(.small) }
+                Spacer()
+                Button(L10n.uploadSetDefaultButton, action: draft.setDefault)
+                    .disabled(!draft.enabled || isDefault || !draft.usable)
+            }
+            HStack {
+                Button(L10n.uploadClearButton, role: .destructive, action: draft.clear)
+                Spacer()
+                if draft.kind == .custom {
+                    Button(L10n.uploadTestUploadButton, action: draft.runValidation)
+                        .disabled(draft.status == .testing)
+                }
+                Button(L10n.uploadSaveButton, action: draft.save)
+            }
+        }
+        .padding(.vertical, 4)
     }
 
-    @objc private func markdownSwitchToggled() {
-        Defaults.copyUploadAsMarkdown = markdownSwitch.state == .on
+    private var messages: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 3) {
+                ForEach(draft.log) { entry in
+                    HStack(alignment: .firstTextBaseline) {
+                        Text(entry.date, style: .time).foregroundStyle(.secondary)
+                        Text(verbatim: entry.message).foregroundStyle(entry.color)
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .defaultScrollAnchor(.bottom)
+        .font(.caption.monospaced())
+        .textSelection(.enabled)
+        .frame(maxHeight: 120)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+private struct ProviderInput: View {
+    let field: ProviderField
+    @Binding var value: String
+    @State private var revealed = false
+    @FocusState private var editing: Bool
+
+    private var multiline: Bool { field.key == "headers" || field.key == "formFields" }
+
+    var body: some View {
+        LabeledContent(field.label) {
+            HStack {
+                Group {
+                    if field.secure && !revealed {
+                        SecureField(field.label, text: $value, prompt: Text(field.placeholder))
+                    } else if multiline {
+                        TextEditor(text: $value)
+                            .frame(height: 64)
+                            .accessibilityLabel(field.label)
+                            .help(field.placeholder)
+                    } else {
+                        TextField(field.label, text: $value, prompt: Text(field.placeholder))
+                    }
+                }
+                .focused($editing)
+                .labelsHidden()
+                .textFieldStyle(.roundedBorder)
+                .autocorrectionDisabled()
+                if field.secure {
+                    Button {
+                        revealed.toggle()
+                        editing = true
+                    } label: {
+                        Image(systemName: revealed ? "eye.slash" : "eye")
+                    }
+                    .buttonStyle(.borderless)
+                    .accessibilityLabel(revealed ? L10n.settingsHideSecret : L10n.settingsShowSecret)
+                }
+            }
+            .frame(maxWidth: 340)
+        }
+    }
+}
+
+@MainActor @Observable
+private final class ProviderDraft {
+    let kind: UploadProviderKind
+    var expanded: Bool
+    private(set) var enabled: Bool
+    private(set) var values: [String: String]
+    private(set) var preset: CustomUploadPreset
+    private(set) var status: TestStatus = .untested
+    private(set) var log: [LogEntry] = []
+    @ObservationIgnored private var pendingTestToken: UUID?
+
+    init(kind: UploadProviderKind) {
+        self.kind = kind
+        let active = ProviderConfigStore.isEnabled(kind: kind)
+        enabled = active
+        expanded = active
+        let config = ProviderConfigStore.load(kind: kind)
+        values = config?.fields ?? [:]
+        preset = config.flatMap { CustomUploadPreset.selected(in: $0) } ?? .zipline
     }
 
-    private func setDefault(_ kind: UploadProviderKind) {
-        // Persist whatever the user has typed before flipping the default.
-        providerCards[kind]?.persistFields()
+    var visibleFields: [ProviderField] {
+        let fields = Self.fields(for: kind)
+        guard kind == .custom else { return fields }
+        switch preset {
+        case .zipline, .easyImages:
+            return fields.filter { $0.key == preset.siteKey || $0.key == preset.tokenKey }
+        case .other:
+            return fields.filter { ["endpoint", "fileField", "headers", "formFields", "responsePath"].contains($0.key) }
+        }
+    }
+
+    private var config: ProviderConfig {
+        var fields = values.mapValues { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.value.isEmpty }
+        if kind == .custom { fields["preset"] = preset.rawValue }
+        return ProviderConfig(kind: kind, fields: fields)
+    }
+
+    var usable: Bool { Uploaders.provider(for: kind).validate(config) == nil }
+
+    private func persistFields() {
+        ProviderConfigStore.save(config)
+    }
+
+    func change(_ key: String, to value: String) {
+        values[key] = value
+        invalidateTest()
+    }
+
+    func changePreset(_ next: CustomUploadPreset) {
+        preset = next
+        persistFields()
+        invalidateTest()
+        log.removeAll()
+    }
+
+    private func invalidateTest() {
+        pendingTestToken = nil
+        status = .untested
+    }
+
+    func setDefault() {
+        guard enabled, usable else { return }
+        persistFields()
         Defaults.defaultUploadProviderKind = kind
-        refreshDefaultIndicators()
     }
 
-    /// Wipes the in-memory log of every card. Called by SettingsView when the
-    /// user navigates away from the Upload tab.
-    func clearLogs() {
-        for card in providerCards.values { card.clearLogs() }
-    }
-
-    @objc private func onProvidersChanged() {
-        refreshDefaultIndicators()
-    }
-
-    @objc private func onLanguageChanged() {
-        markdownTitleLabel.stringValue = L10n.uploadMarkdownToggleTitle
-        markdownSubtitleLabel.stringValue = L10n.uploadMarkdownToggleSubtitle
-        markdownSwitch.setAccessibilityLabel(L10n.uploadMarkdownToggleTitle)
-        for (kind, card) in providerCards {
-            card.refreshLocalization(fields: Self.fields(for: kind))
+    func setEnabled(_ on: Bool) {
+        enabled = on
+        ProviderConfigStore.setEnabled(on, kind: kind)
+        invalidateTest()
+        if !on {
+            expanded = false
+            append(.info, L10n.uploadLogProviderDisabled)
+        } else if kind == .custom {
+            expanded = true
+            persistFields()
+        } else {
+            if !usable { expanded = true }
+            runValidation()
         }
     }
 
-    private func refreshDefaultIndicators() {
-        let current = Defaults.defaultUploadProviderKind
-        for kind in UploadProviderKind.allCases {
-            let isDefault = kind == current
-            defaultBadges[kind]?.isHidden = !isDefault
-            let usable = ProviderConfigStore.isUsable(kind: kind)
-            setDefaultButtons[kind]?.isEnabled = usable && !isDefault
+    func save() {
+        persistFields()
+        append(.info, L10n.uploadLogConfigSaved)
+        if kind == .custom {
+            invalidateTest()
+        } else {
+            runValidation()
         }
     }
 
-    fileprivate static func fields(for kind: UploadProviderKind) -> [ProviderField] {
+    func clear() {
+        let wasDefault = Defaults.defaultUploadProviderKind == kind
+        values.removeAll()
+        ProviderConfigStore.clear(kind: kind)
+        if wasDefault { Defaults.defaultUploadProviderKind = nil }
+        invalidateTest()
+        log.removeAll()
+        append(.info, L10n.uploadLogConfigCleared)
+    }
+
+    private func append(_ level: LogEntry.Level, _ message: String) {
+        log.append(LogEntry(level: level, message: message))
+    }
+
+    static func fields(for kind: UploadProviderKind) -> [ProviderField] {
         switch kind {
         case .tencent:
             return [
@@ -249,6 +350,86 @@ final class UploadSettingsPane: NSView {
             ]
         }
     }
+
+    func runValidation() {
+        pendingTestToken = nil
+        persistFields()
+        let cfg = ProviderConfigStore.load(kind: kind) ?? ProviderConfig(kind: kind, fields: [:])
+
+        let missing = requiredKeys(for: kind).filter { cfg.nonEmpty($0) == nil }
+        if !missing.isEmpty {
+            status = .invalid
+            append(.error, L10n.uploadLogMissingFields(missing))
+            return
+        }
+        if let err = Uploaders.provider(for: kind).validate(cfg) {
+            status = .invalid
+            append(.error, err)
+            return
+        }
+
+        guard let png = Self.tinyTestPNG() else {
+            status = .invalid
+            append(.error, L10n.uploadTestImageFailed)
+            return
+        }
+
+        status = .testing
+        append(.info, L10n.uploadLogStartingTest)
+        let token = UUID()
+        pendingTestToken = token
+
+        Uploaders.provider(for: kind).upload(
+            data: png,
+            fileName: "capshe-config-test.png",
+            contentType: "image/png",
+            config: cfg,
+            progress: { _ in }
+        ) { [weak self] result in
+            guard let self else { return }
+            // Drop late results from a superseded run.
+            guard self.pendingTestToken == token else { return }
+            self.pendingTestToken = nil
+            switch result {
+            case .success(let url):
+                self.status = .valid
+                self.append(.success, L10n.uploadLogTestSucceeded(url.absoluteString))
+            case .failure(let err):
+                self.status = .invalid
+                self.append(.error, L10n.uploadLogTestFailed(err.localizedDescription))
+            }
+        }
+    }
+
+    /// Tiny 1×1 transparent PNG (~70 bytes). Generated on demand so the bundle
+    /// stays free of binary blobs.
+    private static func tinyTestPNG() -> Data? {
+        let rep = NSBitmapImageRep(
+            bitmapDataPlanes: nil,
+            pixelsWide: 1, pixelsHigh: 1,
+            bitsPerSample: 8, samplesPerPixel: 4,
+            hasAlpha: true, isPlanar: false,
+            colorSpaceName: .deviceRGB,
+            bytesPerRow: 0, bitsPerPixel: 0
+        )
+        return rep?.representation(using: .png, properties: [:])
+    }
+}
+
+private struct LogEntry: Identifiable {
+    enum Level { case info, success, error }
+    let id = UUID()
+    let date = Date()
+    let level: Level
+    let message: String
+
+    var color: Color {
+        switch level {
+        case .info: .primary
+        case .success: .green
+        case .error: .orange
+        }
+    }
 }
 
 // MARK: - Field model
@@ -298,732 +479,5 @@ private enum TestStatus {
         case .valid:    return NSColor.systemGreen
         case .invalid:  return NSColor.systemOrange
         }
-    }
-}
-
-// MARK: - Per-provider card
-
-private final class ProviderCard: NSBox {
-    let kind: UploadProviderKind
-    let defaultBadge = NSTextField(labelWithString: "")
-    let setDefaultButton = NSButton(title: L10n.uploadSetDefaultButton, target: nil, action: nil)
-    let enableSwitch = NSSwitch()
-
-    var onSetDefault: ((UploadProviderKind) -> Void)?
-
-    private let fields: [ProviderField]
-    private var inputs: [String: any ProviderFieldInput] = [:]
-    private var fieldLabels: [String: NSTextField] = [:]
-    private var fieldRows: [String: NSView] = [:]
-    private let presetPopup = NSPopUpButton()
-    private let presetLabel = NSTextField(wrappingLabelWithString: "")
-    private let customHint = NSTextField(wrappingLabelWithString: "")
-    private var customPreset: CustomUploadPreset
-    private let titleLabel = NSTextField(labelWithString: "")
-    private let saveButton = NSButton(title: "", target: nil, action: nil)
-    private let testButton = NSButton(title: "", target: nil, action: nil)
-    private let clearButton = NSButton(title: "", target: nil, action: nil)
-    private let statusLabel = NSTextField(labelWithString: "")
-    private let logView = LogView()
-    private let disclosure = NSButton()
-    private lazy var bodyStack = buildBodyStack()
-    private var status: TestStatus = .untested {
-        didSet { updateStatus() }
-    }
-    private var pendingTestToken: UUID?
-
-    private func updateStatus() {
-        statusLabel.stringValue = status.title
-        statusLabel.textColor = status.color
-        statusLabel.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
-    }
-
-    init(kind: UploadProviderKind, fields: [ProviderField]) {
-        self.kind = kind
-        self.fields = fields
-        self.customPreset = ProviderConfigStore.load(kind: kind).flatMap {
-            CustomUploadPreset.selected(in: $0)
-        } ?? .zipline
-        super.init(frame: .zero)
-        titlePosition = .noTitle
-        contentViewMargins = .zero
-        buildUI()
-        loadFromStore()
-        enableSwitch.state = ProviderConfigStore.isEnabled(kind: kind) ? .on : .off
-        setExpanded(enableSwitch.state == .on)
-        updateStatus()
-    }
-
-    required init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
-    }
-
-    private func buildUI() {
-        let header = buildHeader()
-        let stack = NSStackView(views: [header, bodyStack])
-        stack.orientation = .vertical
-        stack.alignment = .leading
-        stack.spacing = 10
-        stack.detachesHiddenViews = true
-        stack.translatesAutoresizingMaskIntoConstraints = false
-        contentView?.addSubview(stack)
-        NSLayoutConstraint.activate([
-            stack.topAnchor.constraint(equalTo: topAnchor, constant: 12),
-            stack.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 16),
-            stack.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -16),
-            stack.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -12),
-            header.widthAnchor.constraint(equalTo: stack.widthAnchor),
-            bodyStack.widthAnchor.constraint(equalTo: stack.widthAnchor)
-        ])
-    }
-
-    private func buildHeader() -> NSView {
-        titleLabel.stringValue = kind.displayName
-        titleLabel.font = NSFont.systemFont(ofSize: 13, weight: .semibold)
-        titleLabel.textColor = NSColor.labelColor
-        titleLabel.translatesAutoresizingMaskIntoConstraints = false
-
-        defaultBadge.stringValue = L10n.uploadCurrentDefault
-        defaultBadge.font = .systemFont(ofSize: NSFont.smallSystemFontSize, weight: .medium)
-        defaultBadge.textColor = .controlAccentColor
-        defaultBadge.isHidden = true
-
-        disclosure.title = ""
-        disclosure.setButtonType(.onOff)
-        disclosure.bezelStyle = .disclosure
-        disclosure.target = self
-        disclosure.action = #selector(toggleExpanded)
-        disclosure.setAccessibilityLabel(kind.displayName)
-        enableSwitch.setAccessibilityLabel(kind.displayName)
-        enableSwitch.target = self
-        enableSwitch.action = #selector(switchToggled)
-        enableSwitch.translatesAutoresizingMaskIntoConstraints = false
-
-        let header = NSStackView(views: [disclosure, titleLabel, defaultBadge, spacer(), enableSwitch])
-        header.orientation = .horizontal
-        header.alignment = .centerY
-        header.spacing = 8
-        header.translatesAutoresizingMaskIntoConstraints = false
-
-        return header
-    }
-
-    private func buildBodyStack() -> NSStackView {
-        let stack = NSStackView()
-        stack.orientation = .vertical
-        stack.alignment = .leading
-        stack.spacing = 10
-        stack.detachesHiddenViews = true
-        stack.translatesAutoresizingMaskIntoConstraints = false
-
-        if kind == .custom {
-            presetLabel.stringValue = L10n.uploadPresetLabel
-            presetLabel.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
-            presetLabel.textColor = NSColor.secondaryLabelColor
-            presetLabel.alignment = .right
-            presetLabel.widthAnchor.constraint(equalToConstant: 144).isActive = true
-            presetPopup.addItems(withTitles: CustomUploadPreset.allCases.map(\.displayName))
-            presetPopup.selectItem(at: CustomUploadPreset.allCases.firstIndex(of: customPreset) ?? 0)
-            presetPopup.target = self
-            presetPopup.action = #selector(presetChanged)
-            let row = NSStackView(views: [presetLabel, presetPopup])
-            row.orientation = .horizontal
-            row.alignment = .centerY
-            row.spacing = 10
-            stack.addArrangedSubview(row)
-            row.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
-            presetPopup.widthAnchor.constraint(greaterThanOrEqualToConstant: 220).isActive = true
-        }
-
-        for f in fields {
-            let row = NSStackView()
-            row.orientation = .horizontal
-            row.alignment = .centerY
-            row.spacing = 10
-            row.translatesAutoresizingMaskIntoConstraints = false
-
-            let label = NSTextField(wrappingLabelWithString: f.label)
-            label.font = NSFont.systemFont(ofSize: NSFont.smallSystemFontSize)
-            label.textColor = NSColor.secondaryLabelColor
-            label.alignment = .right
-            label.translatesAutoresizingMaskIntoConstraints = false
-            label.widthAnchor.constraint(equalToConstant: 144).isActive = true
-            row.addArrangedSubview(label)
-            fieldLabels[f.key] = label
-
-            let input: any ProviderFieldInput = f.secure
-                ? RevealableSecureField(multiline: f.key == "headers" || f.key == "formFields")
-                : PasteableTextField()
-            input.placeholderString = f.placeholder
-            input.font = NSFont.systemFont(ofSize: 12)
-            input.translatesAutoresizingMaskIntoConstraints = false
-            inputs[f.key] = input
-            row.addArrangedSubview(input)
-
-            stack.addArrangedSubview(row)
-            fieldRows[f.key] = row
-            row.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
-            input.widthAnchor.constraint(greaterThanOrEqualToConstant: 220).isActive = true
-        }
-
-        if kind == .custom {
-            customHint.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
-            customHint.textColor = NSColor.secondaryLabelColor
-            customHint.maximumNumberOfLines = 0
-            customHint.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-            stack.addArrangedSubview(customHint)
-            customHint.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
-            updateCustomFields()
-        }
-
-        saveButton.title = L10n.uploadSaveButton
-        saveButton.target = self
-        saveButton.action = #selector(saveTapped)
-        saveButton.bezelStyle = .rounded
-        saveButton.controlSize = .small
-
-        testButton.title = L10n.uploadTestUploadButton
-        testButton.target = self
-        testButton.action = #selector(testTapped)
-        testButton.bezelStyle = .rounded
-        testButton.controlSize = .small
-
-        clearButton.title = L10n.uploadClearButton
-        clearButton.target = self
-        clearButton.action = #selector(clearTapped)
-        clearButton.bezelStyle = .rounded
-        clearButton.controlSize = .small
-
-        setDefaultButton.bezelStyle = .rounded
-        setDefaultButton.controlSize = .small
-        setDefaultButton.target = self
-        setDefaultButton.action = #selector(setDefaultTapped)
-
-        // 自定义卡片多一个测试按钮，分行放置以免长语言文案挤宽设置窗口
-        if kind == .custom {
-            stack.addArrangedSubview(statusLabel)
-            let actions = NSStackView(views: [clearButton, saveButton, testButton])
-            actions.orientation = .horizontal
-            actions.spacing = 8
-            stack.addArrangedSubview(actions)
-        }
-        let footer = NSStackView(views: kind == .custom
-            ? [spacer(), setDefaultButton]
-            : [statusLabel, spacer(), clearButton, saveButton, setDefaultButton])
-        footer.orientation = .horizontal
-        footer.alignment = .centerY
-        footer.spacing = 8
-        footer.translatesAutoresizingMaskIntoConstraints = false
-
-        stack.addArrangedSubview(footer)
-        footer.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
-
-        // Log area at the very bottom.
-        stack.addArrangedSubview(logView)
-        logView.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
-        logView.heightAnchor.constraint(equalToConstant: 120).isActive = true
-
-        return stack
-    }
-
-    private func spacer() -> NSView {
-        let v = NSView()
-        v.translatesAutoresizingMaskIntoConstraints = false
-        v.setContentHuggingPriority(.init(1), for: .horizontal)
-        v.setContentCompressionResistancePriority(.init(1), for: .horizontal)
-        return v
-    }
-
-    private func loadFromStore() {
-        guard let cfg = ProviderConfigStore.load(kind: kind) else { return }
-        for (k, field) in inputs {
-            field.stringValue = cfg.fields[k] ?? ""
-        }
-    }
-
-    private func updateCustomFields() {
-        guard kind == .custom else { return }
-        let visibleKeys: Set<String>
-        switch customPreset {
-        case .zipline: visibleKeys = ["ziplineURL", "ziplineToken"]
-        case .easyImages: visibleKeys = ["easyImagesURL", "easyImagesToken"]
-        case .other: visibleKeys = ["endpoint", "fileField", "headers", "formFields", "responsePath"]
-        }
-        for (key, row) in fieldRows {
-            row.isHidden = !visibleKeys.contains(key)
-        }
-        customHint.stringValue = customPreset == .other
-            ? L10n.uploadCustomOtherHint : L10n.uploadCustomPresetHint
-    }
-
-    @objc private func presetChanged() {
-        let index = presetPopup.indexOfSelectedItem
-        guard CustomUploadPreset.allCases.indices.contains(index) else { return }
-        customPreset = CustomUploadPreset.allCases[index]
-        updateCustomFields()
-        // 各预设使用独立字段，切换图床不会清空另一套地址或 Token
-        persistFields()
-        pendingTestToken = nil
-        status = .untested
-        logView.clear()
-    }
-
-    /// Force the current text-field values into UserDefaults without touching the
-    /// status label. Used right before flipping the default so freshly typed
-    /// values count as "saved".
-    func persistFields() {
-        var dict: [String: String] = [:]
-        for (k, field) in inputs {
-            let v = field.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
-            if !v.isEmpty { dict[k] = v }
-        }
-        if kind == .custom { dict["preset"] = customPreset.rawValue }
-        ProviderConfigStore.save(ProviderConfig(kind: kind, fields: dict))
-    }
-
-    private func hasMissingRequiredFields() -> Bool {
-        requiredKeys(for: kind).contains { key in
-            guard let value = inputs[key]?.stringValue.trimmingCharacters(in: .whitespacesAndNewlines) else {
-                return true
-            }
-            return value.isEmpty
-        }
-    }
-
-    private func setExpanded(_ expanded: Bool) {
-        disclosure.state = expanded ? .on : .off
-        bodyStack.isHidden = !expanded
-    }
-
-    @objc private func toggleExpanded() {
-        setExpanded(disclosure.state == .on)
-    }
-
-    @objc private func switchToggled() {
-        let on = enableSwitch.state == .on
-        ProviderConfigStore.setEnabled(on, kind: kind)
-        if on {
-            if kind == .custom {
-                setExpanded(true)
-                persistFields()
-                pendingTestToken = nil
-                status = .untested
-                return
-            }
-            if hasMissingRequiredFields() {
-                setExpanded(true)
-            }
-            runValidation()
-        } else {
-            // Cancel any in-flight test result so it doesn't paint a stale state.
-            pendingTestToken = nil
-            status = .untested
-            logView.append(.info, L10n.uploadLogProviderDisabled)
-            setExpanded(false)
-        }
-    }
-
-    @objc private func saveTapped() {
-        persistFields()
-        logView.append(.info, L10n.uploadLogConfigSaved)
-        if kind == .custom {
-            // 保存草稿不发起网络请求，完整性校验交给显式测试或实际上传
-            pendingTestToken = nil
-            status = .untested
-            return
-        }
-        runValidation()
-    }
-
-    @objc private func testTapped() {
-        runValidation()
-    }
-
-    @objc private func clearTapped() {
-        for (_, field) in inputs { field.stringValue = "" }
-        ProviderConfigStore.clear(kind: kind)
-        if Defaults.defaultUploadProviderKind == kind {
-            Defaults.defaultUploadProviderKind = nil
-        }
-        pendingTestToken = nil
-        status = .untested
-        logView.append(.info, L10n.uploadLogConfigCleared)
-    }
-
-    @objc private func setDefaultTapped() {
-        onSetDefault?(kind)
-    }
-
-    func clearLogs() {
-        logView.clear()
-    }
-
-    /// Re-renders all language-bound text without rebuilding the view tree, so
-    /// switching app language while the Upload tab is mounted updates labels
-    /// in place. Field placeholders are intentionally fixed strings.
-    func refreshLocalization(fields: [ProviderField]) {
-        titleLabel.stringValue = kind.displayName
-        defaultBadge.stringValue = L10n.uploadCurrentDefault
-        disclosure.setAccessibilityLabel(kind.displayName)
-        enableSwitch.setAccessibilityLabel(kind.displayName)
-        setDefaultButton.title = L10n.uploadSetDefaultButton
-        saveButton.title = L10n.uploadSaveButton
-        testButton.title = L10n.uploadTestUploadButton
-        clearButton.title = L10n.uploadClearButton
-        for f in fields {
-            fieldLabels[f.key]?.stringValue = f.label
-        }
-        if kind == .custom {
-            presetLabel.stringValue = L10n.uploadPresetLabel
-            presetPopup.removeAllItems()
-            presetPopup.addItems(withTitles: CustomUploadPreset.allCases.map(\.displayName))
-            presetPopup.selectItem(at: CustomUploadPreset.allCases.firstIndex(of: customPreset) ?? 0)
-            updateCustomFields()
-        }
-        updateStatus()
-    }
-
-    /// 显式测试会先保存配置，再校验并上传一张测试图片
-    private func runValidation() {
-        pendingTestToken = nil
-        persistFields()
-        let cfg = ProviderConfigStore.load(kind: kind) ?? ProviderConfig(kind: kind, fields: [:])
-
-        let missing = requiredKeys(for: kind).filter { cfg.nonEmpty($0) == nil }
-        if !missing.isEmpty {
-            status = .invalid
-            logView.append(.error, L10n.uploadLogMissingFields(missing))
-            return
-        }
-        if let err = Uploaders.provider(for: kind).validate(cfg) {
-            status = .invalid
-            logView.append(.error, err)
-            return
-        }
-
-        guard let png = Self.tinyTestPNG() else {
-            status = .invalid
-            logView.append(.error, L10n.uploadTestImageFailed)
-            return
-        }
-
-        status = .testing
-        logView.append(.info, L10n.uploadLogStartingTest)
-        let token = UUID()
-        pendingTestToken = token
-
-        Uploaders.provider(for: kind).upload(
-            data: png,
-            fileName: "capshe-config-test.png",
-            contentType: "image/png",
-            config: cfg,
-            progress: { _ in }
-        ) { [weak self] result in
-            guard let self else { return }
-            // Drop late results from a superseded run.
-            guard self.pendingTestToken == token else { return }
-            self.pendingTestToken = nil
-            switch result {
-            case .success(let url):
-                self.status = .valid
-                self.logView.append(.success, L10n.uploadLogTestSucceeded(url.absoluteString))
-            case .failure(let err):
-                self.status = .invalid
-                self.logView.append(.error, L10n.uploadLogTestFailed(err.localizedDescription))
-            }
-        }
-    }
-
-    /// Tiny 1×1 transparent PNG (~70 bytes). Generated on demand so the bundle
-    /// stays free of binary blobs.
-    private static func tinyTestPNG() -> Data? {
-        let rep = NSBitmapImageRep(
-            bitmapDataPlanes: nil,
-            pixelsWide: 1, pixelsHigh: 1,
-            bitsPerSample: 8, samplesPerPixel: 4,
-            hasAlpha: true, isPlanar: false,
-            colorSpaceName: .deviceRGB,
-            bytesPerRow: 0, bitsPerPixel: 0
-        )
-        return rep?.representation(using: .png, properties: [:])
-    }
-}
-
-// MARK: - Log view
-
-private enum LogLevel {
-    case info, success, error
-
-    var color: NSColor {
-        switch self {
-        case .info:    return NSColor.labelColor
-        case .success: return NSColor.systemGreen
-        case .error:   return NSColor.systemOrange
-        }
-    }
-}
-
-private final class LogView: NSView {
-    private let scrollView = NSScrollView()
-    private let textView = NSTextView()
-    private let formatter: DateFormatter = {
-        let f = DateFormatter()
-        f.dateFormat = "HH:mm:ss"
-        return f
-    }()
-
-    init() {
-        super.init(frame: .zero)
-        translatesAutoresizingMaskIntoConstraints = false
-
-        scrollView.translatesAutoresizingMaskIntoConstraints = false
-        scrollView.hasVerticalScroller = true
-        scrollView.drawsBackground = false
-        scrollView.borderType = .bezelBorder
-        scrollView.autohidesScrollers = true
-        addSubview(scrollView)
-
-        textView.isEditable = false
-        textView.isSelectable = true
-        textView.drawsBackground = false
-        textView.textContainerInset = NSSize(width: 8, height: 6)
-        textView.font = NSFont.monospacedSystemFont(ofSize: 11, weight: .regular)
-        textView.textColor = NSColor.labelColor
-        textView.isVerticallyResizable = true
-        textView.isHorizontallyResizable = false
-        textView.autoresizingMask = [.width]
-        textView.textContainer?.widthTracksTextView = true
-        textView.textContainer?.containerSize = NSSize(
-            width: 0,
-            height: CGFloat.greatestFiniteMagnitude
-        )
-        scrollView.documentView = textView
-
-        NSLayoutConstraint.activate([
-            scrollView.topAnchor.constraint(equalTo: topAnchor),
-            scrollView.leadingAnchor.constraint(equalTo: leadingAnchor),
-            scrollView.trailingAnchor.constraint(equalTo: trailingAnchor),
-            scrollView.bottomAnchor.constraint(equalTo: bottomAnchor),
-        ])
-    }
-
-    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
-
-    func clear() {
-        textView.textStorage?.setAttributedString(NSAttributedString(string: ""))
-    }
-
-    func append(_ level: LogLevel, _ message: String) {
-        let ts = formatter.string(from: Date())
-        let prefix = "[\(ts)] "
-        let storage = textView.textStorage
-        let leadingNewline = (storage?.length ?? 0) > 0 ? "\n" : ""
-
-        let prefixAttr = NSAttributedString(
-            string: leadingNewline + prefix,
-            attributes: [
-                .font: NSFont.monospacedSystemFont(ofSize: 11, weight: .regular),
-                .foregroundColor: NSColor.secondaryLabelColor,
-            ]
-        )
-        let bodyAttr = NSAttributedString(
-            string: message,
-            attributes: [
-                .font: NSFont.monospacedSystemFont(ofSize: 11, weight: .regular),
-                .foregroundColor: level.color,
-            ]
-        )
-        storage?.append(prefixAttr)
-        storage?.append(bodyAttr)
-        textView.scrollRangeToVisible(NSRange(location: storage?.length ?? 0, length: 0))
-    }
-}
-
-// MARK: - Provider field input
-
-/// Common surface for the row's input view so secret rows (with reveal toggle)
-/// and plain rows can both live in the same `inputs` map.
-protocol ProviderFieldInput: NSView {
-    var stringValue: String { get set }
-    var placeholderString: String? { get set }
-    var font: NSFont? { get set }
-}
-
-extension NSTextField: ProviderFieldInput {}
-
-/// Secure input that shows a small eye button on the right; clicking it swaps
-/// to a plain field so the user can read back the value they typed.
-final class RevealableSecureField: NSView, ProviderFieldInput, NSTextFieldDelegate {
-    private let secureField = PasteableSecureTextField()
-    private let plainField = PasteableTextField()
-    private let toggleButton = NSButton()
-    private var isRevealed = false
-    private let multiline: Bool
-
-    var stringValue: String {
-        get { (isRevealed ? plainField : secureField).stringValue }
-        set {
-            secureField.stringValue = newValue
-            plainField.stringValue = newValue
-        }
-    }
-
-    var placeholderString: String? {
-        get { secureField.placeholderString }
-        set {
-            secureField.placeholderString = newValue
-            plainField.placeholderString = newValue
-        }
-    }
-
-    var font: NSFont? {
-        get { secureField.font }
-        set {
-            secureField.font = newValue
-            plainField.font = newValue
-        }
-    }
-
-    init(multiline: Bool = false) {
-        self.multiline = multiline
-        super.init(frame: .zero)
-        translatesAutoresizingMaskIntoConstraints = false
-
-        for f in [secureField, plainField] {
-            f.translatesAutoresizingMaskIntoConstraints = false
-            f.delegate = self
-            if multiline {
-                f.usesSingleLineMode = false
-                f.cell?.isScrollable = false
-                f.cell?.wraps = true
-                f.lineBreakMode = .byWordWrapping
-                f.maximumNumberOfLines = 0
-            }
-            addSubview(f)
-        }
-        plainField.isHidden = true
-
-        toggleButton.image = NSImage(systemSymbolName: "eye", accessibilityDescription: "Show secret")
-        toggleButton.imagePosition = .imageOnly
-        toggleButton.isBordered = false
-        toggleButton.bezelStyle = .accessoryBarAction
-        toggleButton.contentTintColor = NSColor.secondaryLabelColor
-        toggleButton.target = self
-        toggleButton.action = #selector(toggleReveal)
-        toggleButton.refusesFirstResponder = true
-        toggleButton.translatesAutoresizingMaskIntoConstraints = false
-        addSubview(toggleButton)
-
-        NSLayoutConstraint.activate([
-            secureField.leadingAnchor.constraint(equalTo: leadingAnchor),
-            secureField.topAnchor.constraint(equalTo: topAnchor),
-            secureField.bottomAnchor.constraint(equalTo: bottomAnchor),
-            secureField.trailingAnchor.constraint(equalTo: toggleButton.leadingAnchor, constant: -6),
-
-            plainField.leadingAnchor.constraint(equalTo: secureField.leadingAnchor),
-            plainField.trailingAnchor.constraint(equalTo: secureField.trailingAnchor),
-            plainField.topAnchor.constraint(equalTo: secureField.topAnchor),
-            plainField.bottomAnchor.constraint(equalTo: secureField.bottomAnchor),
-
-            toggleButton.trailingAnchor.constraint(equalTo: trailingAnchor),
-            toggleButton.centerYAnchor.constraint(equalTo: centerYAnchor),
-            toggleButton.widthAnchor.constraint(equalToConstant: 22),
-            toggleButton.heightAnchor.constraint(equalToConstant: 18),
-        ])
-        if multiline {
-            heightAnchor.constraint(equalToConstant: 66).isActive = true
-        }
-    }
-
-    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
-
-    @objc private func toggleReveal() {
-        isRevealed.toggle()
-        secureField.isHidden = isRevealed
-        plainField.isHidden = !isRevealed
-        let symbol = isRevealed ? "eye.slash" : "eye"
-        toggleButton.image = NSImage(
-            systemSymbolName: symbol,
-            accessibilityDescription: isRevealed ? "Hide secret" : "Show secret"
-        )
-
-        // If the user was editing the field, transfer focus + caret to the
-        // newly visible one so they can keep typing without re-clicking.
-        guard let win = window else { return }
-        let wasFirstResponder = (win.firstResponder as? NSText)?.delegate as? NSTextField === (isRevealed ? secureField : plainField)
-        if wasFirstResponder {
-            let target = isRevealed ? plainField : secureField
-            win.makeFirstResponder(target)
-            if let editor = target.currentEditor() {
-                editor.selectedRange = NSRange(location: target.stringValue.count, length: 0)
-            }
-        }
-    }
-
-    // Keep the two fields in sync so toggling at any moment shows the latest value.
-    func controlTextDidChange(_ obj: Notification) {
-        guard let src = obj.object as? NSTextField else { return }
-        if src === secureField {
-            plainField.stringValue = secureField.stringValue
-        } else if src === plainField {
-            secureField.stringValue = plainField.stringValue
-        }
-    }
-
-    func control(_ control: NSControl, textView: NSTextView, doCommandBy commandSelector: Selector) -> Bool {
-        guard multiline, commandSelector == #selector(NSResponder.insertNewline(_:)) else { return false }
-        // 字段编辑器默认用回车结束编辑，这两类配置需要保留回车作为参数分隔符
-        textView.insertNewlineIgnoringFieldEditor(nil)
-        return true
-    }
-}
-
-// MARK: - Pasteable text fields
-
-// Capshe is an LSUIElement app with no main menu, so the standard Edit-menu
-// key equivalents that normally route Cmd+X/C/V/A to the field editor never
-// fire. These subclasses handle the shortcuts directly via the responder chain.
-
-private func dispatchEditingShortcut(_ event: NSEvent) -> Bool {
-    guard event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .command else {
-        return false
-    }
-    let action: Selector
-    switch event.charactersIgnoringModifiers {
-    case "x": action = #selector(NSText.cut(_:))
-    case "c": action = #selector(NSText.copy(_:))
-    case "v": action = #selector(NSText.paste(_:))
-    case "a": action = #selector(NSText.selectAll(_:))
-    default: return false
-    }
-    return NSApp.sendAction(action, to: nil, from: nil)
-}
-
-final class PasteableTextField: NSTextField {
-    var onFocus: ((PasteableTextField) -> Void)?
-
-    override func mouseDown(with event: NSEvent) {
-        onFocus?(self)
-        super.mouseDown(with: event)
-    }
-
-    override func becomeFirstResponder() -> Bool {
-        let didBecome = super.becomeFirstResponder()
-        if didBecome {
-            onFocus?(self)
-        }
-        return didBecome
-    }
-
-    override func performKeyEquivalent(with event: NSEvent) -> Bool {
-        if dispatchEditingShortcut(event) { return true }
-        return super.performKeyEquivalent(with: event)
-    }
-}
-
-private final class PasteableSecureTextField: NSSecureTextField {
-    override func performKeyEquivalent(with event: NSEvent) -> Bool {
-        if dispatchEditingShortcut(event) { return true }
-        return super.performKeyEquivalent(with: event)
     }
 }

@@ -1,370 +1,218 @@
-import AppKit
-import Carbon
+import SwiftUI
 
-/// Which toolbar a grid section maps to in `ToolbarLayout`.
 enum ToolbarSection {
-    case primary
-    case side
-    case hidden
+    case primary, side, hidden
 }
 
-/// Settings tab for customizing the editor toolbars. Shows a live preview of
-/// the editor with the current layout, plus three drag-and-drop grids for
-/// assigning tools to the main toolbar, the side toolbar, or hiding them.
-final class ToolbarSettingsPane: NSView {
-    /// Layout currently shown in the grids and preview. Drag edits persist
-    /// immediately, so the settings page has no separate apply step.
-    private var workingLayout: ToolbarLayout = Defaults.toolbarLayout
+/// SwiftUI owns the form. The preview and drag surfaces use the editor's
+/// icons, coordinate system and existing cross-grid drag handling.
+struct ToolbarSettingsPane: View {
+    let recorder: SettingsShortcutRecorder
+    @State private var editor: ToolbarEditor
+    @State private var shortcuts = ToolbarSettingsPane.currentShortcuts()
 
-    private let preview = ToolbarLayoutPreviewView()
-    private var previewHeightConstraint: NSLayoutConstraint!
-    private var primaryGrid: ToolbarSlotGridView!
-    private var sideGrid: ToolbarSlotGridView!
-    private var hiddenGrid: ToolbarSlotGridView!
-
-    private let primaryTitle = ToolbarSettingsPane.sectionTitleLabel()
-    private let primaryHint = ToolbarSettingsPane.hintLabel()
-    private let sideTitle = ToolbarSettingsPane.sectionTitleLabel()
-    private let sideHint = ToolbarSettingsPane.hintLabel()
-    private let hiddenTitle = ToolbarSettingsPane.sectionTitleLabel()
-    private let hiddenHint = ToolbarSettingsPane.hintLabel()
-    private let footnote = ToolbarSettingsPane.hintLabel()
-    private let shortcutHint = ToolbarSettingsPane.hintLabel()
-    private let additionalShortcutsTitle = ToolbarSettingsPane.sectionTitleLabel()
-    private let selectShortcutButton = EditorShortcutActionButton(action: .select)
-    private let shapeFillShortcutButton = EditorShortcutActionButton(action: .shapeFill)
-    private let shortcutResetButton = NSButton()
-    private let resetButton = NSButton()
-    private var recordingAction: EditorShortcutAction?
-    private var shortcutRecordingMonitor: Any?
-
-    init() {
-        super.init(frame: .zero)
-        translatesAutoresizingMaskIntoConstraints = false
-        buildUI()
-        syncFromWorkingLayout()
-        NotificationCenter.default.addObserver(
-            self,
-            selector: #selector(onLanguageChanged),
-            name: .languageDidChange,
-            object: nil
-        )
-        NotificationCenter.default.addObserver(
-            self,
-            selector: #selector(onShortcutsChanged),
-            name: .editorShortcutsDidChange,
-            object: nil
-        )
-        NotificationCenter.default.addObserver(
-            self,
-            selector: #selector(onShortcutsChanged),
-            name: .hotkeyDidChange,
-            object: nil
-        )
+    init(recorder: SettingsShortcutRecorder) {
+        self.recorder = recorder
+        _editor = State(initialValue: ToolbarEditor(recorder: recorder))
     }
 
-    required init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
+    private static func currentShortcuts() -> [EditorShortcutAction: String] {
+        Dictionary(uniqueKeysWithValues: EditorShortcutAction.allCases.map {
+            ($0, EditorShortcutRegistry.displayString(for: $0) ?? L10n.toolbarSettingsShortcutNone)
+        })
     }
 
-    deinit {
-        cancelShortcutRecording()
-        NotificationCenter.default.removeObserver(self)
+    private var recording: EditorShortcutAction? {
+        if case .editor(let action) = recorder.target { return action }
+        return nil
     }
 
-    // MARK: - Build
-
-    private func buildUI() {
-        let stack = NSStackView()
-        stack.orientation = .vertical
-        stack.alignment = .leading
-        stack.spacing = 14
-        stack.translatesAutoresizingMaskIntoConstraints = false
-        addSubview(stack)
-
-        // Preview card.
-        let previewCard = Self.makeCard()
-        preview.translatesAutoresizingMaskIntoConstraints = false
-        preview.setContentCompressionResistancePriority(.required, for: .vertical)
-        preview.setContentHuggingPriority(.required, for: .vertical)
-        previewCard.contentView?.addSubview(preview)
-        previewHeightConstraint = preview.heightAnchor.constraint(equalToConstant: preview.preferredHeight)
-        NSLayoutConstraint.activate([
-            preview.topAnchor.constraint(equalTo: previewCard.topAnchor, constant: 14),
-            preview.leadingAnchor.constraint(equalTo: previewCard.leadingAnchor, constant: 14),
-            preview.trailingAnchor.constraint(equalTo: previewCard.trailingAnchor, constant: -14),
-            preview.bottomAnchor.constraint(equalTo: previewCard.bottomAnchor, constant: -14),
-            previewHeightConstraint,
-        ])
-        stack.addArrangedSubview(previewCard)
-        previewCard.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
-
-        // Sections card — the three drag grids.
-        primaryGrid = ToolbarSlotGridView(section: .primary)
-        sideGrid = ToolbarSlotGridView(section: .side)
-        hiddenGrid = ToolbarSlotGridView(section: .hidden)
-        for grid in [primaryGrid, sideGrid, hiddenGrid] {
-            grid?.onLayoutChanged = { [weak self] in self?.collectWorkingLayout() }
-            grid?.onShortcutEdit = { [weak self] item in
-                self?.beginShortcutRecording(for: .toolbar(item))
-            }
-            grid?.onShortcutContextMenu = { [weak self] item, view, event in
-                self?.showShortcutContextMenu(for: .toolbar(item), from: view, event: event)
-            }
-            grid?.gridProvider = { [weak self] in
-                [self?.primaryGrid, self?.sideGrid, self?.hiddenGrid].compactMap { $0 }
-            }
+    var body: some View {
+        Section {
+            ToolbarPreview(layout: editor.layout)
+                .frame(maxWidth: .infinity)
+        } footer: {
+            Text(L10n.toolbarSettingsFootnote)
         }
 
-        let sectionsCard = Self.makeCard()
-        let sectionsStack = NSStackView()
-        sectionsStack.orientation = .vertical
-        sectionsStack.alignment = .leading
-        sectionsStack.spacing = 8
-        sectionsStack.translatesAutoresizingMaskIntoConstraints = false
-        sectionsCard.contentView?.addSubview(sectionsStack)
-        NSLayoutConstraint.activate([
-            sectionsStack.topAnchor.constraint(equalTo: sectionsCard.topAnchor, constant: 16),
-            sectionsStack.leadingAnchor.constraint(equalTo: sectionsCard.leadingAnchor, constant: 16),
-            sectionsStack.trailingAnchor.constraint(equalTo: sectionsCard.trailingAnchor, constant: -16),
-            sectionsStack.bottomAnchor.constraint(equalTo: sectionsCard.bottomAnchor, constant: -16),
-        ])
-
-        addSection(to: sectionsStack, title: primaryTitle, hint: primaryHint, grid: primaryGrid)
-        addSection(to: sectionsStack, title: sideTitle, hint: sideHint, grid: sideGrid)
-        addSection(to: sectionsStack, title: hiddenTitle, hint: hiddenHint, grid: hiddenGrid)
-
-        sectionsStack.setCustomSpacing(14, after: hiddenGrid)
-        sectionsStack.addArrangedSubview(footnote)
-        footnote.widthAnchor.constraint(equalTo: sectionsStack.widthAnchor).isActive = true
-
-        sectionsStack.setCustomSpacing(8, after: footnote)
-        sectionsStack.addArrangedSubview(shortcutHint)
-        shortcutHint.widthAnchor.constraint(equalTo: sectionsStack.widthAnchor).isActive = true
-
-        sectionsStack.setCustomSpacing(16, after: shortcutHint)
-        sectionsStack.addArrangedSubview(additionalShortcutsTitle)
-        let additionalRow = NSStackView(views: [selectShortcutButton, shapeFillShortcutButton])
-        additionalRow.orientation = .horizontal
-        additionalRow.alignment = .centerY
-        additionalRow.distribution = .fillEqually
-        additionalRow.spacing = 8
-        additionalRow.translatesAutoresizingMaskIntoConstraints = false
-        sectionsStack.setCustomSpacing(8, after: additionalShortcutsTitle)
-        sectionsStack.addArrangedSubview(additionalRow)
-        additionalRow.widthAnchor.constraint(equalTo: sectionsStack.widthAnchor).isActive = true
-
-        for button in [selectShortcutButton, shapeFillShortcutButton] {
-            button.onActivate = { [weak self] action in
-                self?.beginShortcutRecording(for: action)
-            }
-            button.onContextMenu = { [weak self] action, view, event in
-                self?.showShortcutContextMenu(for: action, from: view, event: event)
+        Section {
+            grid(.primary, L10n.toolbarSettingsPrimaryTitle, L10n.toolbarSettingsPrimaryHint)
+            grid(.side, L10n.toolbarSettingsSideTitle, L10n.toolbarSettingsSideHint)
+            grid(.hidden, L10n.toolbarSettingsHiddenTitle, L10n.toolbarSettingsHiddenHint)
+        } footer: {
+            if let recording {
+                Text(L10n.toolbarSettingsShortcutRecording(recording.localizedTitle)).foregroundStyle(.tint)
+            } else {
+                Text(L10n.toolbarSettingsShortcutHint)
             }
         }
+        .onReceive(NotificationCenter.default.publisher(for: .editorShortcutsDidChange)) { _ in
+            shortcuts = Self.currentShortcuts()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .hotkeyDidChange)) { _ in
+            shortcuts = Self.currentShortcuts()
+        }
 
-        stack.addArrangedSubview(sectionsCard)
-        sectionsCard.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
-
-        // Footer: reset lives at the lower-right. Drag changes apply instantly.
-        let footer = NSStackView()
-        footer.orientation = .horizontal
-        footer.alignment = .centerY
-        footer.spacing = 10
-        footer.translatesAutoresizingMaskIntoConstraints = false
-
-        resetButton.bezelStyle = .rounded
-        resetButton.target = self
-        resetButton.action = #selector(resetTapped)
-
-        shortcutResetButton.bezelStyle = .rounded
-        shortcutResetButton.target = self
-        shortcutResetButton.action = #selector(resetShortcutsTapped)
-
-        let spacer = NSView()
-        spacer.translatesAutoresizingMaskIntoConstraints = false
-        footer.addArrangedSubview(spacer)
-        footer.addArrangedSubview(shortcutResetButton)
-        footer.addArrangedSubview(resetButton)
-
-        stack.addArrangedSubview(footer)
-        footer.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
-
-        NSLayoutConstraint.activate([
-            stack.topAnchor.constraint(equalTo: topAnchor),
-            stack.leadingAnchor.constraint(equalTo: leadingAnchor),
-            stack.trailingAnchor.constraint(equalTo: trailingAnchor),
-            stack.bottomAnchor.constraint(equalTo: bottomAnchor),
-        ])
-
-        applyLocalizedStrings()
-    }
-
-    private func addSection(
-        to stack: NSStackView,
-        title: NSTextField,
-        hint: NSTextField,
-        grid: ToolbarSlotGridView
-    ) {
-        stack.addArrangedSubview(title)
-        stack.addArrangedSubview(hint)
-        hint.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
-        stack.setCustomSpacing(2, after: title)
-        stack.setCustomSpacing(10, after: hint)
-        stack.addArrangedSubview(grid)
-        grid.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
-        if grid !== hiddenGrid {
-            stack.setCustomSpacing(16, after: grid)
+        Section(L10n.toolbarSettingsAdditionalShortcuts) {
+            shortcut(.select)
+            shortcut(.shapeFill)
+        }
+        Section {
+            HStack {
+                Button(L10n.toolbarSettingsShortcutResetAll) {
+                    recorder.cancel()
+                    EditorShortcutRegistry.restoreAllDefaults()
+                }
+                Spacer()
+                Button(L10n.toolbarSettingsReset) {
+                    recorder.cancel()
+                    editor.reset()
+                }
+            }
         }
     }
 
-    // MARK: - Layout sync
-
-    /// Pushes `workingLayout` into every grid and the preview.
-    private func syncFromWorkingLayout() {
-        primaryGrid.setItems(workingLayout.primary)
-        sideGrid.setItems(workingLayout.side)
-        hiddenGrid.setItems(workingLayout.hidden)
-        preview.layout = workingLayout
-        updatePreviewHeight()
-    }
-
-    /// Pulls the current grid contents back into `workingLayout` and refreshes
-    /// the preview. Called after every drag-and-drop edit.
-    private func collectWorkingLayout() {
-        workingLayout = ToolbarLayout(
-            primary: primaryGrid.items,
-            side: sideGrid.items,
-            hidden: hiddenGrid.items
-        )
-        preview.layout = workingLayout
-        updatePreviewHeight()
-        Defaults.toolbarLayout = workingLayout
-    }
-
-    private func updatePreviewHeight() {
-        previewHeightConstraint.constant = preview.preferredHeight
-    }
-
-    // MARK: - Actions
-
-    @objc private func resetTapped() {
-        workingLayout = .default
-        syncFromWorkingLayout()
-        Defaults.toolbarLayout = workingLayout
-    }
-
-    @objc private func resetShortcutsTapped() {
-        cancelShortcutRecording()
-        EditorShortcutRegistry.restoreAllDefaults()
-        refreshShortcutPresentation()
-    }
-
-    @objc private func onLanguageChanged() {
-        applyLocalizedStrings()
-    }
-
-    @objc private func onShortcutsChanged() {
-        refreshShortcutPresentation()
-    }
-
-    private func applyLocalizedStrings() {
-        primaryTitle.stringValue = L10n.toolbarSettingsPrimaryTitle
-        primaryHint.stringValue = L10n.toolbarSettingsPrimaryHint
-        sideTitle.stringValue = L10n.toolbarSettingsSideTitle
-        sideHint.stringValue = L10n.toolbarSettingsSideHint
-        hiddenTitle.stringValue = L10n.toolbarSettingsHiddenTitle
-        hiddenHint.stringValue = L10n.toolbarSettingsHiddenHint
-        footnote.stringValue = L10n.toolbarSettingsFootnote
-        additionalShortcutsTitle.stringValue = L10n.toolbarSettingsAdditionalShortcuts
-        shortcutResetButton.title = L10n.toolbarSettingsShortcutResetAll
-        resetButton.title = L10n.toolbarSettingsReset
-        refreshShortcutPresentation()
-    }
-
-    // MARK: - Shortcut editing
-
-    private func beginShortcutRecording(for action: EditorShortcutAction) {
-        if recordingAction == action {
-            cancelShortcutRecording()
-            return
+    private func grid(_ section: ToolbarSection, _ title: String, _ hint: String) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            SettingLabel(title, hint)
+            ToolbarGrid(grid: editor.grid(section), items: editor.items(section),
+                        recording: recording, shortcuts: shortcuts)
+                .frame(maxWidth: .infinity)
         }
-        cancelShortcutRecording()
+        .padding(.vertical, 4)
+    }
 
-        recordingAction = action
-        HotkeyManager.shared.beginRecording()
-        refreshShortcutPresentation()
-
-        shortcutRecordingMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
-            guard let self, let action = self.recordingAction else { return event }
-            let modifiers = HotkeyManager.carbonModifiers(from: event.modifierFlags)
-            if event.keyCode == UInt16(kVK_Escape), modifiers == 0 {
-                self.cancelShortcutRecording()
-                return nil
+    private func shortcut(_ action: EditorShortcutAction) -> some View {
+        LabeledContent(action.localizedTitle) {
+            Button {
+                recorder.record(action)
+            } label: {
+                Text(recording == action ? L10n.shortcutWaiting : (shortcuts[action] ?? L10n.toolbarSettingsShortcutNone))
+                    .frame(minWidth: 112)
             }
-
-            let binding = EditorShortcutBinding(event: event)
-            if let message = EditorShortcutRegistry.validationMessage(for: binding, assigningTo: action) {
-                self.cancelShortcutRecording()
-                self.presentShortcutAlert(message)
-                return nil
+            .contextMenu {
+                Button(L10n.toolbarSettingsShortcutRecord) { recorder.record(action) }
+                if EditorShortcutRegistry.binding(for: action) != nil {
+                    Button(L10n.toolbarSettingsShortcutClear) {
+                        recorder.cancel()
+                        EditorShortcutRegistry.disable(action)
+                    }
+                }
+                if EditorShortcutRegistry.hasOverride(for: action) {
+                    Button(L10n.toolbarSettingsShortcutRestore) {
+                        recorder.cancel()
+                        EditorShortcutRegistry.restoreDefault(for: action)
+                    }
+                }
             }
-
-            EditorShortcutRegistry.setBinding(binding, for: action)
-            self.finishShortcutRecording()
-            return nil
         }
     }
+}
 
-    private func finishShortcutRecording() {
-        if let shortcutRecordingMonitor {
-            NSEvent.removeMonitor(shortcutRecordingMonitor)
-            self.shortcutRecordingMonitor = nil
-        }
-        recordingAction = nil
-        HotkeyManager.shared.endRecording()
-        refreshShortcutPresentation()
+private struct ToolbarPreview: NSViewRepresentable {
+    let layout: ToolbarLayout
+
+    func makeNSView(context: Context) -> ToolbarLayoutPreviewView {
+        ToolbarLayoutPreviewView(frame: .zero)
     }
 
-    func cancelShortcutRecording() {
-        guard recordingAction != nil || shortcutRecordingMonitor != nil else { return }
-        finishShortcutRecording()
+    func updateNSView(_ view: ToolbarLayoutPreviewView, context: Context) {
+        if view.layout != layout { view.layout = layout }
     }
 
-    private func refreshShortcutPresentation() {
-        let recordingItem: ToolbarItemID?
-        if case .toolbar(let item)? = recordingAction {
-            recordingItem = item
+    func sizeThatFits(_ proposal: ProposedViewSize, nsView: ToolbarLayoutPreviewView, context: Context) -> CGSize? {
+        CGSize(width: proposal.width ?? 480, height: nsView.preferredHeight)
+    }
+}
+
+private struct ToolbarGrid: NSViewRepresentable {
+    let grid: ToolbarSlotGridView
+    let items: [ToolbarItemID]
+    let recording: EditorShortcutAction?
+    let shortcuts: [EditorShortcutAction: String]
+
+    func makeNSView(context: Context) -> ToolbarSlotGridView { grid }
+
+    func updateNSView(_ view: ToolbarSlotGridView, context: Context) {
+        if view.items != items { view.setItems(items) }
+        if case .toolbar(let item) = recording {
+            view.setShortcutRecordingItem(item)
         } else {
-            recordingItem = nil
+            view.setShortcutRecordingItem(nil)
         }
+        view.refreshTooltips()
+    }
 
-        for grid in [primaryGrid, sideGrid, hiddenGrid].compactMap({ $0 }) {
-            grid.setShortcutRecordingItem(recordingItem)
-            grid.refreshTooltips()
-        }
-        selectShortcutButton.isRecordingShortcut = recordingAction == .select
-        shapeFillShortcutButton.isRecordingShortcut = recordingAction == .shapeFill
-        selectShortcutButton.refreshTitle()
-        shapeFillShortcutButton.refreshTitle()
+    func sizeThatFits(_ proposal: ProposedViewSize, nsView: ToolbarSlotGridView, context: Context) -> CGSize? {
+        let width = proposal.width ?? 480
+        return CGSize(width: width, height: nsView.height(forWidth: width, itemCount: items.count))
+    }
+}
 
-        if let recordingAction {
-            shortcutHint.stringValue = L10n.toolbarSettingsShortcutRecording(recordingAction.localizedTitle)
-        } else {
-            shortcutHint.stringValue = L10n.toolbarSettingsShortcutHint
+@MainActor @Observable
+private final class ToolbarEditor {
+    let recorder: SettingsShortcutRecorder
+    private(set) var layout = Defaults.toolbarLayout
+    @ObservationIgnored private lazy var primary = makeGrid(.primary)
+    @ObservationIgnored private lazy var side = makeGrid(.side)
+    @ObservationIgnored private lazy var hidden = makeGrid(.hidden)
+
+    init(recorder: SettingsShortcutRecorder) { self.recorder = recorder }
+
+    func grid(_ section: ToolbarSection) -> ToolbarSlotGridView {
+        switch section {
+        case .primary: primary
+        case .side: side
+        case .hidden: hidden
         }
     }
 
-    private func showShortcutContextMenu(
+    func items(_ section: ToolbarSection) -> [ToolbarItemID] {
+        switch section {
+        case .primary: layout.primary
+        case .side: layout.side
+        case .hidden: layout.hidden
+        }
+    }
+
+    func reset() {
+        layout = .default
+        Defaults.toolbarLayout = layout
+        for grid in [primary, side, hidden] { grid.setItems(items(grid.section)) }
+    }
+
+    private func makeGrid(_ section: ToolbarSection) -> ToolbarSlotGridView {
+        let grid = ToolbarSlotGridView(section: section)
+        grid.setItems(items(section))
+        grid.gridProvider = { [weak self] in
+            guard let self else { return [] }
+            return [self.primary, self.side, self.hidden].filter { $0.window != nil }
+        }
+        grid.onLayoutChanged = { [weak self] in
+            guard let self else { return }
+            self.layout = ToolbarLayout(primary: self.primary.items, side: self.side.items, hidden: self.hidden.items)
+            Defaults.toolbarLayout = self.layout
+        }
+        grid.onShortcutEdit = { [weak self] item in
+            if item.supportsEditorShortcut { self?.recorder.record(.toolbar(item)) }
+        }
+        grid.onShortcutContextMenu = { [weak self] item, view, event in
+            guard item.supportsEditorShortcut else { return }
+            self?.showShortcutContextMenu(for: .toolbar(item), from: view, event: event)
+        }
+        return grid
+    }
+
+    func showShortcutContextMenu(
         for action: EditorShortcutAction,
         from view: NSView,
         event: NSEvent
     ) {
-        cancelShortcutRecording()
+        recorder.cancel()
         let menu = NSMenu()
         menu.autoenablesItems = false
         menu.addItem(ShortcutClosureMenuItem(title: L10n.toolbarSettingsShortcutRecord) { [weak self] in
-            self?.beginShortcutRecording(for: action)
+            self?.recorder.record(action)
         })
 
         if EditorShortcutRegistry.canDisable(action),
@@ -381,87 +229,6 @@ final class ToolbarSettingsPane: NSView {
         }
 
         NSMenu.popUpContextMenu(menu, with: event, for: view)
-    }
-
-    private func presentShortcutAlert(_ message: String) {
-        let alert = NSAlert()
-        alert.alertStyle = .warning
-        alert.messageText = L10n.shortcutConflictTitle
-        alert.informativeText = message
-        alert.addButton(withTitle: "OK")
-        if let window {
-            alert.beginSheetModal(for: window)
-        } else {
-            alert.runModal()
-        }
-    }
-
-    // MARK: - Shared builders
-
-    private static func makeCard() -> NSBox {
-        let card = NSBox()
-        card.titlePosition = .noTitle
-        card.contentViewMargins = .zero
-        card.translatesAutoresizingMaskIntoConstraints = false
-        return card
-    }
-
-    private static func sectionTitleLabel() -> NSTextField {
-        let label = NSTextField(labelWithString: "")
-        label.font = NSFont.systemFont(ofSize: 13, weight: .semibold)
-        label.textColor = NSColor.labelColor
-        label.translatesAutoresizingMaskIntoConstraints = false
-        return label
-    }
-
-    private static func hintLabel() -> NSTextField {
-        let label = NSTextField(wrappingLabelWithString: "")
-        label.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-        label.maximumNumberOfLines = 0
-        label.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
-        label.textColor = NSColor.secondaryLabelColor
-        label.translatesAutoresizingMaskIntoConstraints = false
-        return label
-    }
-}
-
-private final class EditorShortcutActionButton: NSButton {
-    let shortcutAction: EditorShortcutAction
-    var onActivate: ((EditorShortcutAction) -> Void)?
-    var onContextMenu: ((EditorShortcutAction, NSView, NSEvent) -> Void)?
-    var isRecordingShortcut = false {
-        didSet { refreshTitle() }
-    }
-
-    init(action: EditorShortcutAction) {
-        shortcutAction = action
-        super.init(frame: .zero)
-        bezelStyle = .rounded
-        target = self
-        self.action = #selector(activate)
-        translatesAutoresizingMaskIntoConstraints = false
-        refreshTitle()
-    }
-
-    required init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
-    }
-
-    func refreshTitle() {
-        let display = isRecordingShortcut
-            ? "…"
-            : EditorShortcutRegistry.displayString(for: shortcutAction)
-                ?? L10n.toolbarSettingsShortcutNone
-        title = "\(shortcutAction.localizedTitle)  \(display)"
-        toolTip = title
-    }
-
-    override func rightMouseDown(with event: NSEvent) {
-        onContextMenu?(shortcutAction, self, event)
-    }
-
-    @objc private func activate() {
-        onActivate?(shortcutAction)
     }
 }
 

@@ -199,6 +199,16 @@
 "settingsTabUpload" = "画像ホスト";
 "settingsTabAbout" = "情報";
 "settingsTabToolbar" = "ツールバー";
+"settingsAudio" = "オーディオ";
+"settingsRequired" = "必須の権限";
+"settingsOptional" = "任意の権限";
+"settingsCaptureShortcuts" = "スクリーンショットと収録";
+"settingsPinShortcuts" = "ピン留め";
+"settingsImageShortcuts" = "画像とファイル";
+"settingsEditorShortcuts" = "エディタ内";
+"settingsProviders" = "アップロード先";
+"settingsShowSecret" = "シークレットを表示";
+"settingsHideSecret" = "シークレットを隠す";
 "settingsQuit" = "アプリを終了";
 
 "toolbarSettingsPrimaryTitle" = "メインツールバー";

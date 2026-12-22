@@ -1,6 +1,6 @@
 # Capshe
 
-macOS menu bar screenshot tool. Pure AppKit, Swift Package Manager, no third-party dependencies.
+macOS menu bar screenshot tool. AppKit and SwiftUI, Swift Package Manager, no third-party dependencies.
 
 ## Product identity
 
@@ -86,7 +86,10 @@ incomplete Computer Use observations as a limitation, not as proof that an
 
 ## Key Rules
 
-- No SwiftUI — this project uses AppKit exclusively with programmatic UI.
+- Use SwiftUI for Settings, including the startup permission flow. Prefer
+  NavigationSplitView and grouped Form sections with system controls. Use
+  AppKit for window lifecycle, system panels and editor integration.
+- Keep capture, the annotation editor and other non-settings UI in AppKit.
 - No storyboards or XIBs.
 - Target macOS 26.0 or later on Apple silicon (`arm64`) only.
 - All newly added user-facing copy must not end with punctuation. Punctuation
@@ -123,10 +126,10 @@ Apply Build & Run above to changes in these files.
 - `Capshe/Editor/Annotations.swift` owns annotation model structs and drawing
   behavior. Keep drawing and hit-testing logic together for each annotation
   type.
-- `Capshe/Settings/SettingsView.swift` owns the preference controls. The window
-  and sidebar live in SettingsWindowController and SettingsSplitController.
-  Keep persisted defaults in `Defaults.swift` aligned with visible
-  controls and localized strings.
+- `Capshe/Settings/SettingsView.swift` owns the SwiftUI navigation and routes
+  to preference panes. `SettingsWindowController` hosts the view and handles
+  startup and dismissal. Keep persisted defaults in `Defaults.swift` aligned
+  with visible controls and localized strings.
 - `Capshe/Capture/PinLauncher.swift` owns pinned-image window behavior,
   toolbar visibility, drag/resize behavior, and zoom interaction. Keep hover
   affordances and the above/below-100% drag model stable.

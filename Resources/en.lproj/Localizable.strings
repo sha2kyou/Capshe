@@ -199,6 +199,16 @@
 "settingsTabUpload" = "Upload";
 "settingsTabAbout" = "About";
 "settingsTabToolbar" = "Toolbar";
+"settingsAudio" = "Audio";
+"settingsRequired" = "Required";
+"settingsOptional" = "Optional";
+"settingsCaptureShortcuts" = "Screenshots and recording";
+"settingsPinShortcuts" = "Pinning";
+"settingsImageShortcuts" = "Images and files";
+"settingsEditorShortcuts" = "In the editor";
+"settingsProviders" = "Upload services";
+"settingsShowSecret" = "Show secret";
+"settingsHideSecret" = "Hide secret";
 "settingsQuit" = "Quit App";
 
 "toolbarSettingsPrimaryTitle" = "Main toolbar";

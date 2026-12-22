@@ -199,6 +199,16 @@
 "settingsTabUpload" = "Hébergement";
 "settingsTabAbout" = "À propos";
 "settingsTabToolbar" = "Barre d'outils";
+"settingsAudio" = "Audio";
+"settingsRequired" = "Autorisations requises";
+"settingsOptional" = "Autorisations facultatives";
+"settingsCaptureShortcuts" = "Captures et enregistrement";
+"settingsPinShortcuts" = "Épinglage";
+"settingsImageShortcuts" = "Images et fichiers";
+"settingsEditorShortcuts" = "Dans l’éditeur";
+"settingsProviders" = "Services d’hébergement";
+"settingsShowSecret" = "Afficher le secret";
+"settingsHideSecret" = "Masquer le secret";
 "settingsQuit" = "Quitter l'application";
 
 "toolbarSettingsPrimaryTitle" = "Barre principale";

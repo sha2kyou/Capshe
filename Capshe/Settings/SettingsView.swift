@@ -1,627 +1,340 @@
 import AppKit
+import SwiftUI
 
-private final class FormStack: NSStackView {
-    override var isFlipped: Bool { true }
+/// Shared only while a settings window is open. Each pane reads its current
+/// preferences when selected, including changes made from the capture overlay.
+@MainActor @Observable
+final class SettingsSession {
+    @ObservationIgnored weak var window: NSWindow?
+    @ObservationIgnored lazy var uploads = UploadSettingsModel()
+    let recorder = SettingsShortcutRecorder()
+    let isStartup: Bool
+    var tab: SettingsTab {
+        didSet {
+            guard tab != oldValue else { return }
+            recorder.cancel()
+            window?.title = tab.title
+            refreshPermissions()
+        }
+    }
+    var language = Defaults.language {
+        didSet {
+            Defaults.language = language
+            window?.title = tab.title
+        }
+    }
+    private(set) var permissions: [AppPermission: AppPermission.Action] = [:]
+
+    init(window: NSWindow, startup: Bool, tab: SettingsTab) {
+        self.window = window
+        self.isStartup = startup
+        self.tab = tab
+        window.title = tab.title
+        refreshPermissions()
+    }
+
+    var canLaunch: Bool {
+        permissions[.accessibility] == .granted && permissions[.screenRecording] == .granted
+    }
+
+    func refreshPermissions() {
+        guard isStartup || tab == .permissions else { return }
+        let current: [AppPermission: AppPermission.Action] = [
+            .accessibility: AppPermission.accessibility.action,
+            .screenRecording: AppPermission.screenRecording.action,
+            .microphone: AppPermission.microphone.action
+        ]
+        if permissions != current { permissions = current }
+    }
 }
 
-/// Only the selected form is mounted. Values are read from Defaults when
-/// entering a section so changes made in the editor also appear here.
-final class SettingsView: NSView {
-    var onMenuBarToggle: ((Bool) -> Void)?
-    var onLaunch: (() -> Void)?
-    var isStartup = false
+struct SettingsView: View {
+    @Bindable var session: SettingsSession
+    let menuBarChanged: (Bool) -> Void
+    let launch: () -> Void
 
-    private let scroll = NSScrollView()
-    private let form = FormStack()
-    private let launchButton = NSButton()
-    private let launchDivider = NSBox()
-    private lazy var formBottom = scroll.bottomAnchor.constraint(equalTo: safeAreaLayoutGuide.bottomAnchor)
-    private lazy var startupBottom = scroll.bottomAnchor.constraint(equalTo: launchDivider.topAnchor)
-    private var handlers: [ObjectIdentifier: (NSControl) -> Void] = [:]
-    private weak var toolbarPane: ToolbarSettingsPane?
-    private var uploadPane: UploadSettingsPane?
-    private weak var shortcutsPane: ShortcutSettingsPane?
-    private weak var aboutUpdateStatusLabel: NSTextField?
-    private weak var aboutUpdateButton: NSButton?
-    private var refreshTimer: Timer?
-    private var permissionButtons: [AppPermission: NSButton] = [:]
-
-    override init(frame: NSRect) {
-        super.init(frame: frame)
-        form.orientation = .vertical
-        form.alignment = .leading
-        form.spacing = 16
-        form.edgeInsets = NSEdgeInsets(top: 20, left: 20, bottom: 20, right: 20)
-        form.translatesAutoresizingMaskIntoConstraints = false
-        scroll.documentView = form
-        scroll.hasVerticalScroller = true
-        scroll.autohidesScrollers = true
-        scroll.drawsBackground = false
-        scroll.automaticallyAdjustsContentInsets = false
-        launchButton.bezelStyle = .rounded
-        launchButton.target = self
-        launchButton.action = #selector(launch)
-        launchDivider.boxType = .separator
-        for view in [scroll as NSView, launchDivider, launchButton] {
-            view.translatesAutoresizingMaskIntoConstraints = false
-            addSubview(view)
-        }
-        NSLayoutConstraint.activate([
-            scroll.topAnchor.constraint(equalTo: safeAreaLayoutGuide.topAnchor),
-            scroll.leadingAnchor.constraint(equalTo: leadingAnchor),
-            scroll.trailingAnchor.constraint(equalTo: trailingAnchor),
-            formBottom,
-            form.topAnchor.constraint(equalTo: scroll.contentView.topAnchor),
-            form.leadingAnchor.constraint(equalTo: scroll.contentView.leadingAnchor),
-            form.widthAnchor.constraint(equalTo: scroll.contentView.widthAnchor),
-            launchDivider.leadingAnchor.constraint(equalTo: leadingAnchor),
-            launchDivider.trailingAnchor.constraint(equalTo: trailingAnchor),
-            launchButton.topAnchor.constraint(equalTo: launchDivider.bottomAnchor, constant: 12),
-            launchButton.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -20),
-            launchButton.bottomAnchor.constraint(equalTo: safeAreaLayoutGuide.bottomAnchor, constant: -12)
-        ])
-        NotificationCenter.default.addObserver(self, selector: #selector(refreshUpdateRow),
-                                               name: .updateStateDidChange, object: nil)
-    }
-
-    required init?(coder: NSCoder) { nil }
-
-    func dismiss() {
-        resetForm()
-        uploadPane?.clearLogs()
-        uploadPane = nil
-    }
-
-    private func resetForm() {
-        window?.makeFirstResponder(nil)
-        refreshTimer?.invalidate()
-        refreshTimer = nil
-        shortcutsPane?.cancelRecording()
-        toolbarPane?.cancelShortcutRecording()
-        permissionButtons.removeAll()
-        handlers.removeAll()
-        for view in form.arrangedSubviews {
-            form.removeArrangedSubview(view)
-            view.removeFromSuperview()
-        }
-    }
-
-    func display(_ section: SettingsTab) {
-        resetForm()
-        launchButton.title = L10n.launchApp
-        launchButton.keyEquivalent = isStartup ? "\r" : ""
-        launchButton.isHidden = !isStartup
-        launchDivider.isHidden = !isStartup
-        if startupBottom.isActive != isStartup {
-            (isStartup ? formBottom : startupBottom).isActive = false
-            (isStartup ? startupBottom : formBottom).isActive = true
-        }
-        switch section {
-        case .general: general()
-        case .capture: capture()
-        case .recording: recording()
-        case .files: files()
-        case .permissions: permissions()
-        case .about: about()
-        case .toolbar:
-            let editor = ToolbarSettingsPane()
-            toolbarPane = editor
-            append(editor)
-        case .upload:
-            let providers = uploadPane ?? UploadSettingsPane()
-            uploadPane = providers
-            append(providers)
-        case .shortcuts:
-            let shortcuts = ShortcutSettingsPane()
-            shortcutsPane = shortcuts
-            group(shortcuts)
-        }
-        refreshPermissionStatus()
-        if section == .permissions || isStartup {
-            refreshTimer = Timer.scheduledTimer(withTimeInterval: 1.5, repeats: true) { [weak self] _ in
-                self?.refreshPermissionStatus()
+    var body: some View {
+        NavigationSplitView {
+            SettingsSidebar(tab: $session.tab)
+        } detail: {
+            Form {
+                pane
+            }
+            .formStyle(.grouped)
+            .toggleStyle(.switch)
+            .id(session.tab)
+            .navigationTitle(session.tab.title)
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if session.isStartup {
+                    HStack {
+                        Spacer()
+                        Button(L10n.launchApp, action: launch)
+                            .keyboardShortcut(.defaultAction)
+                            .buttonStyle(.glassProminent)
+                            .controlSize(.large)
+                            .disabled(!session.canLaunch)
+                    }
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 14)
+                }
             }
         }
-        layoutSubtreeIfNeeded()
-        scroll.contentView.scroll(to: .zero)
-        scroll.reflectScrolledClipView(scroll.contentView)
-    }
-
-    private func append(_ view: NSView) {
-        view.translatesAutoresizingMaskIntoConstraints = false
-        form.addArrangedSubview(view)
-        view.widthAnchor.constraint(equalTo: form.widthAnchor, constant: -40).isActive = true
-    }
-
-    private func bind<T: NSControl>(_ control: T, _ run: @escaping (T) -> Void) {
-        handlers[ObjectIdentifier(control)] = { if let sender = $0 as? T { run(sender) } }
-        control.target = self
-        control.action = #selector(controlChanged(_:))
-    }
-
-    @objc private func controlChanged(_ sender: NSControl) {
-        handlers[ObjectIdentifier(sender)]?(sender)
-    }
-
-    private func button(_ title: String, _ perform: @escaping () -> Void) -> NSButton {
-        let button = NSButton(title: title, target: nil, action: nil)
-        bind(button) { _ in perform() }
-        return button
-    }
-
-    private func group(_ rows: NSView...) {
-        let box = NSBox()
-        box.titlePosition = .noTitle
-        box.contentViewMargins = .zero
-        let stack = NSStackView()
-        stack.orientation = .vertical
-        stack.alignment = .leading
-        stack.spacing = 10
-        stack.translatesAutoresizingMaskIntoConstraints = false
-        box.contentView?.addSubview(stack)
-        for (index, row) in rows.enumerated() {
-            if index != 0 {
-                let separator = NSBox()
-                separator.boxType = .separator
-                stack.addArrangedSubview(separator)
-                separator.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
+        .id(session.language)
+        .environment(\.locale, Locale(identifier: session.language.lprojName))
+        .task(id: session.isStartup || session.tab == .permissions) {
+            guard session.isStartup || session.tab == .permissions else { return }
+            while !Task.isCancelled {
+                session.refreshPermissions()
+                do { try await Task.sleep(for: .milliseconds(1500)) }
+                catch { return }
             }
-            stack.addArrangedSubview(row)
-            row.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
         }
-        NSLayoutConstraint.activate([
-            stack.leadingAnchor.constraint(equalTo: box.leadingAnchor, constant: 16),
-            stack.trailingAnchor.constraint(equalTo: box.trailingAnchor, constant: -16),
-            stack.topAnchor.constraint(equalTo: box.topAnchor, constant: 12),
-            stack.bottomAnchor.constraint(equalTo: box.bottomAnchor, constant: -12)
-        ])
-        append(box)
     }
 
-    private func row(_ title: String, _ control: NSView, hint: String? = nil) -> NSStackView {
-        row(title, control, detail: hint.map { NSTextField(wrappingLabelWithString: $0) })
+    @ViewBuilder private var pane: some View {
+        switch session.tab {
+        case .general: GeneralSettingsPane(language: $session.language, isStartup: session.isStartup,
+                                           menuBarChanged: menuBarChanged)
+        case .shortcuts: ShortcutSettingsPane(recorder: session.recorder)
+        case .permissions: PermissionSettingsPane(session: session)
+        case .capture: CaptureSettingsPane()
+        case .recording: RecordingSettingsPane()
+        case .toolbar: ToolbarSettingsPane(recorder: session.recorder)
+        case .files: FileSettingsPane(session: session)
+        case .upload: UploadSettingsPane(model: session.uploads)
+        case .about: AboutSettingsPane()
+        }
+    }
+}
+
+/// Keep the existing Defaults setters as the persistence and normalization boundary.
+extension Binding {
+    func saving(_ write: @escaping (Value) -> Void) -> Binding<Value> {
+        Binding(get: { wrappedValue }, set: { value in
+            wrappedValue = value
+            write(value)
+        })
+    }
+}
+
+struct SettingLabel: View {
+    let title: String
+    let hint: String
+
+    init(_ title: String, _ hint: String) {
+        self.title = title
+        self.hint = hint
     }
 
-    private func row(_ title: String, _ control: NSView, detail: NSTextField?) -> NSStackView {
-        let labels = NSStackView()
-        labels.orientation = .vertical
-        labels.alignment = .leading
-        labels.spacing = 3
-        detail?.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
-        detail?.textColor = .secondaryLabelColor
-        let titleLabel = NSTextField(wrappingLabelWithString: title)
-        for label in [titleLabel, detail].compactMap({ $0 }) {
-            label.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-            label.setContentHuggingPriority(.defaultLow, for: .horizontal)
-            labels.addArrangedSubview(label)
-            label.widthAnchor.constraint(equalTo: labels.widthAnchor).isActive = true
+    var body: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(title)
+            Text(hint)
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
         }
-        labels.setHuggingPriority(.defaultLow, for: .horizontal)
-        if let field = control as? NSControl { field.setAccessibilityLabel(title) }
-        let line = NSStackView(views: [labels, control])
-        line.orientation = .horizontal
-        line.alignment = .centerY
-        line.spacing = 16
-        return line
     }
+}
 
-    private func toggle(_ title: String, _ value: Bool, hint: String? = nil,
-                        changed: @escaping (NSSwitch) -> Void) -> NSView {
-        let control = NSSwitch()
-        control.state = value ? .on : .off
-        bind(control, changed)
-        return row(title, control, hint: hint)
-    }
+private struct GeneralSettingsPane: View {
+    @Binding var language: AppLanguage
+    let isStartup: Bool
+    let menuBarChanged: (Bool) -> Void
 
-    private func popup(_ names: [String], _ selected: Int, _ changed: @escaping (Int) -> Void) -> NSPopUpButton {
-        let control = NSPopUpButton(frame: .zero, pullsDown: false)
-        // Distinct input devices can have identical display names.
-        let menu = NSMenu()
-        for name in names {
-            menu.addItem(withTitle: name, action: nil, keyEquivalent: "")
-        }
-        control.menu = menu
-        control.autoenablesItems = false
-        control.selectItem(at: selected)
-        control.widthAnchor.constraint(lessThanOrEqualToConstant: 252).isActive = true
-        bind(control) { sender in
-            let index = sender.indexOfSelectedItem
-            if names.indices.contains(index) { changed(index) }
-        }
-        return control
-    }
+    @State private var launchAtLogin = LaunchAtLogin.isEnabled
+    @State private var showMenuBar = Defaults.showMenuBar
+    @State private var showCopyToast = Defaults.showCopyToast
+    @State private var confirmingQuit = false
 
-    private func slider(_ title: String, _ value: Int, _ range: ClosedRange<Int>,
-                        suffix: String = "", hint: String? = nil,
-                        changed: @escaping (Int) -> Void) -> (row: NSView, slider: NSSlider) {
-        let control = NSSlider(value: Double(value), minValue: Double(range.lowerBound),
-                               maxValue: Double(range.upperBound), target: nil, action: nil)
-        control.setAccessibilityLabel(title)
-        control.widthAnchor.constraint(equalToConstant: 148).isActive = true
-        let label = NSTextField(labelWithString: "\(value)\(suffix)")
-        label.alignment = .right
-        label.font = .monospacedDigitSystemFont(ofSize: 12, weight: .regular)
-        label.widthAnchor.constraint(greaterThanOrEqualToConstant: 42).isActive = true
-        bind(control) { sender in
-            let value = Int(sender.doubleValue.rounded())
-            sender.doubleValue = Double(value)
-            label.stringValue = "\(value)\(suffix)"
-            changed(value)
+    var body: some View {
+        Section {
+            Toggle(L10n.launchAtLogin, isOn: Binding(get: { launchAtLogin }, set: { enabled in
+                launchAtLogin = LaunchAtLogin.setEnabled(enabled) ? enabled : LaunchAtLogin.isEnabled
+            }))
+            Toggle(L10n.showMenuBarIcon, isOn: $showMenuBar.saving {
+                Defaults.showMenuBar = $0
+                menuBarChanged($0)
+            })
         }
-        return (row(title, NSStackView(views: [control, label]), hint: hint), control)
-    }
 
-    private func general() {
-        let languages = AppLanguage.allCases
-        let language = popup(languages.map(\.displayName), languages.firstIndex(of: Defaults.language) ?? 0) {
-            Defaults.language = languages[$0]
+        Section {
+            Picker(L10n.languageHeader, selection: $language) {
+                ForEach(AppLanguage.allCases, id: \.self) { Text($0.displayName).tag($0) }
+            }
+            Toggle(isOn: $showCopyToast.saving { Defaults.showCopyToast = $0 }) {
+                SettingLabel(L10n.showCopyToast, L10n.showCopyToastHint)
+            }
         }
-        group(row(L10n.languageHeader, language),
-              toggle(L10n.showMenuBarIcon, Defaults.showMenuBar) { [weak self] sender in
-                  Defaults.showMenuBar = sender.state == .on
-                  self?.onMenuBarToggle?(Defaults.showMenuBar)
-              },
-              toggle(L10n.launchAtLogin, LaunchAtLogin.isEnabled) { sender in
-                  if !LaunchAtLogin.setEnabled(sender.state == .on) {
-                      sender.state = LaunchAtLogin.isEnabled ? .on : .off
-                  }
-              },
-              toggle(L10n.showCopyToast, Defaults.showCopyToast, hint: L10n.showCopyToastHint) {
-                  Defaults.showCopyToast = $0.state == .on
-              })
+
         if !isStartup {
-            let quit = button(L10n.settingsQuit) { [weak self] in self?.confirmQuit() }
-            append(NSStackView(views: [NSView(), quit]))
-        }
-    }
-
-    private func capture() {
-        let delay = slider(L10n.countdownLabel, Defaults.countdownSeconds,
-                           Defaults.countdownSecondsMin...Defaults.countdownSecondsMax,
-                           suffix: L10n.countdownSecondsSuffix, hint: L10n.countdownHint) {
-            Defaults.countdownSeconds = $0
-        }
-        let size = slider(L10n.shadowSizeLabel, Int(Defaults.windowShadowSize),
-                          Int(Defaults.windowShadowSizeMin)...Int(Defaults.windowShadowSizeMax),
-                          hint: L10n.windowShadowSizeHint) { Defaults.windowShadowSize = Double($0) }
-        size.slider.isEnabled = Defaults.windowShadowEnabled
-        group(delay.row, toggle(L10n.pinAcrossSpaces, Defaults.pinAcrossSpaces, hint: L10n.pinAcrossSpacesHint) {
-            Defaults.pinAcrossSpaces = $0.state == .on
-        })
-        group(toggle(L10n.windowShadowToggleLabel, Defaults.windowShadowEnabled, hint: L10n.windowShadowToggleHint) {
-            Defaults.windowShadowEnabled = $0.state == .on
-            size.slider.isEnabled = Defaults.windowShadowEnabled
-        }, size.row)
-    }
-
-    private func recording() {
-        let devices = AudioInputDevices.available()
-        let microphone = popup([L10n.recordingMicrophoneDeviceDefault] + devices.map(\.name),
-                               (devices.firstIndex { $0.uid == Defaults.recordingMicrophoneDeviceUID } ?? -1) + 1) {
-            Defaults.recordingMicrophoneDeviceUID = $0 == 0 ? nil : devices[$0 - 1].uid
-        }
-        microphone.isEnabled = Defaults.recordingMicrophoneEnabled
-        let sound = toggle(L10n.recordingSystemAudioLabel, Defaults.recordingSystemAudioEnabled,
-                           hint: L10n.recordingSystemAudioHint) { Defaults.recordingSystemAudioEnabled = $0.state == .on }
-        let mic = toggle(L10n.recordingMicrophoneLabel, Defaults.recordingMicrophoneEnabled,
-                         hint: L10n.recordingMicrophoneHint) { [weak self] sender in
-            let enabled = sender.state == .on
-            microphone.isEnabled = enabled
-            Defaults.recordingMicrophoneEnabled = enabled
-            guard enabled, !AppPermission.microphone.isGranted else { return }
-            let denied = {
-                sender.state = .off
-                microphone.isEnabled = false
-                Defaults.recordingMicrophoneEnabled = false
+            Section {
+                Button(L10n.settingsQuit, role: .destructive) { confirmingQuit = true }
+                    .alert(L10n.quitConfirmTitle, isPresented: $confirmingQuit) {
+                        Button(L10n.quitConfirmAction, role: .destructive) { NSApp.terminate(nil) }
+                        Button(L10n.quitConfirmCancel, role: .cancel) {}
+                    } message: {
+                        Text(L10n.quitConfirmMessage)
+                    }
             }
-            if AppPermission.microphone.action == .openSettings {
-                denied()
-                self?.presentMicrophoneDeniedAlert()
+        }
+    }
+}
+
+private struct CaptureSettingsPane: View {
+    @State private var delay = Defaults.countdownSeconds
+    @State private var shadow = Defaults.windowShadowEnabled
+    @State private var size = Defaults.windowShadowSize
+    @State private var pinAcrossSpaces = Defaults.pinAcrossSpaces
+
+    var body: some View {
+        Section {
+            Picker(selection: $delay.saving { Defaults.countdownSeconds = $0 }) {
+                ForEach(Defaults.countdownSecondsMin...Defaults.countdownSecondsMax, id: \.self) { seconds in
+                    Text("\(seconds)\(L10n.countdownSecondsSuffix)").tag(seconds)
+                }
+            } label: {
+                SettingLabel(L10n.countdownLabel, L10n.countdownHint)
+            }
+        }
+        Section {
+            Toggle(isOn: $shadow.saving { Defaults.windowShadowEnabled = $0 }) {
+                SettingLabel(L10n.windowShadowToggleLabel, L10n.windowShadowToggleHint)
+            }
+            LabeledContent {
+                HStack {
+                    Slider(value: $size.saving { Defaults.windowShadowSize = $0 },
+                           in: Defaults.windowShadowSizeMin...Defaults.windowShadowSizeMax, step: 1)
+                        .accessibilityLabel(L10n.shadowSizeLabel)
+                        .frame(minWidth: 100, idealWidth: 150, maxWidth: 178)
+                    Text("\(Int(size))").monospacedDigit().foregroundStyle(.secondary)
+                }
+            } label: {
+                SettingLabel(L10n.shadowSizeLabel, L10n.windowShadowSizeHint)
+            }
+            .disabled(!shadow)
+        }
+        Section {
+            Toggle(isOn: $pinAcrossSpaces.saving { Defaults.pinAcrossSpaces = $0 }) {
+                SettingLabel(L10n.pinAcrossSpaces, L10n.pinAcrossSpacesHint)
+            }
+        }
+    }
+}
+
+private struct RecordingSettingsPane: View {
+    @State private var format = Defaults.recordingSavePreference
+    @State private var audio = Defaults.recordingSystemAudioEnabled
+    @State private var microphone = Defaults.recordingMicrophoneEnabled
+    @State private var devices = AudioInputDevices.available()
+    @State private var deviceID = Defaults.recordingMicrophoneDeviceUID ?? ""
+    @State private var showDenied = false
+
+    var body: some View {
+        Section {
+            Picker(L10n.recordingSaveFormatSettingLabel, selection: $format.saving {
+                Defaults.recordingSavePreference = $0
+            }) {
+                ForEach(RecordingSavePreference.allCases, id: \.self) { Text($0.displayName).tag($0) }
+            }
+            .pickerStyle(.segmented)
+        }
+
+        Section(L10n.settingsAudio) {
+            Toggle(isOn: $audio.saving { Defaults.recordingSystemAudioEnabled = $0 }) {
+                SettingLabel(L10n.recordingSystemAudioLabel, L10n.recordingSystemAudioHint)
+            }
+            Toggle(isOn: Binding(get: { microphone }, set: setMicrophone)) {
+                SettingLabel(L10n.recordingMicrophoneLabel, L10n.recordingMicrophoneHint)
+            }
+            .alert(L10n.recordingMicrophoneDeniedTitle, isPresented: $showDenied) {
+                Button(L10n.openSystemSettings) { AppPermission.microphone.openSystemSettings() }
+                Button(L10n.shortcutCancel, role: .cancel) {}
+            } message: {
+                Text(L10n.recordingMicrophoneDeniedMessage)
+            }
+
+            Picker(L10n.recordingMicrophoneDeviceLabel, selection: Binding(get: {
+                devices.contains(where: { $0.uid == deviceID }) ? deviceID : ""
+            }, set: { uid in
+                deviceID = uid
+                Defaults.recordingMicrophoneDeviceUID = uid.isEmpty ? nil : uid
+            })) {
+                Text(L10n.recordingMicrophoneDeviceDefault).tag("")
+                ForEach(devices, id: \.uid) { Text($0.name).tag($0.uid) }
+            }
+            .disabled(!microphone)
+            .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+                devices = AudioInputDevices.available()
+                microphone = Defaults.recordingMicrophoneEnabled
+                deviceID = Defaults.recordingMicrophoneDeviceUID ?? ""
+            }
+        }
+    }
+
+    private func setMicrophone(_ enabled: Bool) {
+        microphone = enabled
+        Defaults.recordingMicrophoneEnabled = enabled
+        guard enabled else { return }
+        switch AppPermission.microphone.action {
+        case .granted: break
+        case .openSettings:
+            microphone = false
+            Defaults.recordingMicrophoneEnabled = false
+            showDenied = true
+        case .request:
+            AppPermission.requestMicrophonePermission { granted in
+                if !granted {
+                    microphone = false
+                    Defaults.recordingMicrophoneEnabled = false
+                }
+            }
+        }
+    }
+}
+
+private struct PermissionSettingsPane: View {
+    let session: SettingsSession
+
+    var body: some View {
+        if session.isStartup {
+            AppIdentity(showVersion: false)
+        }
+        Section(L10n.settingsRequired) {
+            permission(.accessibility, "accessibility", L10n.accessibilityPermission, L10n.accessibilityDescription)
+            permission(.screenRecording, "rectangle.on.rectangle", L10n.screenRecordingPermission,
+                       L10n.screenRecordingDescription)
+        }
+        Section(L10n.settingsOptional) {
+            permission(.microphone, "mic", L10n.microphonePermission, L10n.microphoneDescription)
+        }
+    }
+
+    private func permission(_ permission: AppPermission, _ symbol: String, _ title: String, _ hint: String) -> some View {
+        let action = session.permissions[permission] ?? permission.action
+        return LabeledContent {
+            if action == .granted {
+                Label(L10n.permissionGranted, systemImage: "checkmark.circle.fill")
+                    .foregroundStyle(.green)
+                    .fixedSize()
             } else {
-                AppPermission.requestMicrophonePermission { if !$0 { denied() } }
+                Button {
+                    permission.authorize { [weak session] in session?.refreshPermissions() }
+                } label: {
+                    if action == .openSettings {
+                        Label(L10n.openSystemSettings, systemImage: "arrow.up.forward")
+                    } else {
+                        Text(L10n.requestPermission)
+                    }
+                }
+                .accessibilityHint(title)
             }
-        }
-        let formats = RecordingSavePreference.allCases
-        let format = popup(formats.map(\.displayName), formats.firstIndex(of: Defaults.recordingSavePreference) ?? 0) {
-            Defaults.recordingSavePreference = formats[$0]
-        }
-        group(row(L10n.recordingSaveFormatSettingLabel, format), sound, mic, row(L10n.recordingMicrophoneDeviceLabel, microphone))
-    }
-
-    private func files() {
-        group(toggle(L10n.askSaveLocationLabel, Defaults.askSaveLocation, hint: L10n.askSaveLocationHint) {
-            Defaults.askSaveLocation = $0.state == .on
-        }, toggle(L10n.autoRevealSavedFilesLabel, Defaults.autoRevealSavedFiles, hint: L10n.autoRevealSavedFilesHint) {
-            Defaults.autoRevealSavedFiles = $0.state == .on
-        })
-        group(directory(L10n.screenshotSavePathLabel, title: L10n.chooseScreenshotSavePathTitle,
-                        url: Defaults.screenshotSaveDirectory) { Defaults.screenshotSaveDirectory = $0 },
-              directory(L10n.recordingSavePathLabel, title: L10n.chooseRecordingSavePathTitle,
-                        url: Defaults.recordingSaveDirectory) { Defaults.recordingSaveDirectory = $0 })
-        group(quality(L10n.screenshotQualitySaveLabel, Defaults.screenshotSaveQuality) { Defaults.screenshotSaveQuality = $0 },
-              quality(L10n.screenshotQualityClipboardLabel, Defaults.screenshotClipboardQuality) { Defaults.screenshotClipboardQuality = $0 },
-              quality(L10n.screenshotQualityUploadLabel, Defaults.screenshotUploadQuality) { Defaults.screenshotUploadQuality = $0 })
-        group(FilenameRuleCard())
-    }
-
-    private func directory(_ label: String, title: String, url: URL, save: @escaping (URL) -> Void) -> NSView {
-        let path = NSPathControl()
-        path.url = url
-        path.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-        let choose = button(L10n.savePathChoose) { [weak self] in
-            self?.chooseSaveDirectory(title: title, currentURL: path.url ?? url) { newURL in
-                save(newURL)
-                path.url = newURL
-            }
-        }
-        let reveal = button(L10n.savePathReveal) { [weak self] in
-            self?.revealSaveDirectory(path.url ?? url)
-        }
-        let controls = row(label, NSStackView(views: [reveal, choose]))
-        let stack = NSStackView(views: [controls, path])
-        stack.orientation = .vertical
-        stack.alignment = .leading
-        controls.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
-        path.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
-        return stack
-    }
-
-    private func quality(_ label: String, _ current: ScreenshotImageQuality,
-                         save: @escaping (ScreenshotImageQuality) -> Void) -> NSView {
-        let choices = ScreenshotImageQuality.allCases
-        let detail = NSTextField(wrappingLabelWithString: current.localizedHint)
-        let control = popup(choices.map(\.localizedTitle), choices.firstIndex(of: current) ?? 0) { index in
-            save(choices[index])
-            detail.stringValue = choices[index].localizedHint
-        }
-        return row(label, control, detail: detail)
-    }
-
-    private func permissions() {
-        func permission(_ access: AppPermission, _ title: String, _ hint: String) -> NSView {
-            let control = button("") { [weak self] in
-                access.authorize { [weak self] in self?.refreshPermissionStatus() }
-            }
-            permissionButtons[access] = control
-            return row(title, control, hint: hint)
-        }
-        group(permission(.accessibility, L10n.accessibilityPermission, L10n.accessibilityDescription),
-              permission(.screenRecording, L10n.screenRecordingPermission, L10n.screenRecordingDescription))
-        group(permission(.microphone, L10n.microphonePermission, L10n.microphoneDescription))
-    }
-
-    func refreshPermissionStatus() {
-        for (access, button) in permissionButtons {
-            let action = access.action
-            let title: String
-            let symbol: String?
-            switch action {
-            case .request:
-                title = L10n.requestPermission
-                symbol = nil
-            case .openSettings:
-                title = L10n.openSystemSettings
-                symbol = "arrow.up.forward"
-            case .granted:
-                title = L10n.permissionGranted
-                symbol = "checkmark.circle.fill"
-            }
-            guard button.title != title else { continue }
-            button.title = title
-            button.setAccessibilityHelp(title)
-            button.image = symbol.flatMap { NSImage(systemSymbolName: $0, accessibilityDescription: nil) }
-            button.imagePosition = symbol == nil ? .noImage : .imageLeading
-            button.contentTintColor = action == .granted ? .systemGreen : .controlAccentColor
-            button.isEnabled = action != .granted
-        }
-        launchButton.isEnabled = isStartup && AppPermission.allRequiredGranted
-    }
-
-    @objc private func launch() {
-        guard isStartup, AppPermission.allRequiredGranted else { return }
-        onLaunch?()
-    }
-
-    private func about() {
-        let icon = NSImageView()
-        icon.image = NSApp.applicationIconImage
-        icon.imageScaling = .scaleProportionallyUpOrDown
-        icon.heightAnchor.constraint(equalToConstant: 88).isActive = true
-        append(icon)
-        let status = NSTextField(labelWithString: "")
-        let update = NSButton(title: L10n.checkForUpdates, target: self, action: #selector(aboutUpdateButtonClicked))
-        let version = NSStackView(views: [status, update])
-        aboutUpdateStatusLabel = status
-        aboutUpdateButton = update
-        refreshUpdateRow()
-        group(row("Capshe", version, hint: L10n.aboutTagline),
-              row(L10n.aboutLicense, NSTextField(labelWithString: "MIT")),
-              row(L10n.aboutSourceCode, button(ProjectLinks.displayAddress) { NSWorkspace.shared.open(ProjectLinks.home) }))
-        let feedback = NSStackView(views: [
-            button(L10n.aboutFeatureRequest) { NSWorkspace.shared.open(ProjectLinks.featureRequest) },
-            button(L10n.aboutBugReport) { NSWorkspace.shared.open(ProjectLinks.bugReport) }
-        ])
-        feedback.distribution = .fillEqually
-        append(feedback)
-        let log = CrashLogReader.latestLogFile()
-        let refresh = button(L10n.aboutErrorLogRefresh) { [weak self] in self?.display(.about) }
-        let header = row(L10n.aboutErrorLog, refresh,
-                         hint: log?.url.lastPathComponent ?? L10n.aboutErrorLogNoCrash)
-        guard let log else { group(header); return }
-        let report = NSTextView.scrollableTextView()
-        report.heightAnchor.constraint(equalToConstant: 160).isActive = true
-        let body = report.documentView as? NSTextView
-        body?.isEditable = false
-        body?.font = .monospacedSystemFont(ofSize: 11, weight: .regular)
-        body?.string = CrashLogReader.readableText(at: log.url)
-        let actions = NSStackView(views: [
-            button(L10n.aboutErrorLogCopy) {
-                NSPasteboard.general.clearContents()
-                NSPasteboard.general.setString(body?.string ?? "", forType: .string)
-            },
-            button(L10n.aboutErrorLogReveal) { NSWorkspace.shared.activateFileViewerSelecting([log.url]) },
-            button(L10n.aboutErrorLogClear) { [weak self] in
-                CrashLogReader.deleteAllLogs()
-                self?.display(.about)
-            }
-        ])
-        actions.distribution = .fillEqually
-        group(header, report, actions)
-    }
-
-    private func chooseSaveDirectory(
-        title: String,
-        currentURL: URL,
-        completion: @escaping (URL) -> Void
-    ) {
-        let panel = NSOpenPanel()
-        panel.title = title
-        panel.prompt = L10n.savePathChoose
-        panel.canChooseFiles = false
-        panel.canChooseDirectories = true
-        panel.canCreateDirectories = true
-        panel.allowsMultipleSelection = false
-        panel.directoryURL = directoryURLForPanel(currentURL)
-
-        let handle: (NSApplication.ModalResponse) -> Void = { response in
-            guard response == .OK, let url = panel.url else { return }
-            completion(url)
-        }
-
-        if let window {
-            panel.beginSheetModal(for: window, completionHandler: handle)
-        } else {
-            panel.begin(completionHandler: handle)
-        }
-    }
-
-    private func directoryURLForPanel(_ url: URL) -> URL {
-        if FileManager.default.fileExists(atPath: url.path) {
-            return url
-        }
-        let parent = url.deletingLastPathComponent()
-        if FileManager.default.fileExists(atPath: parent.path) {
-            return parent
-        }
-        return Defaults.defaultScreenshotSaveDirectory.deletingLastPathComponent()
-    }
-
-    private func revealSaveDirectory(_ url: URL) {
-        try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
-        NSWorkspace.shared.activateFileViewerSelecting([url])
-    }
-
-    private func presentMicrophoneDeniedAlert() {
-        guard let win = self.window else { return }
-        let alert = NSAlert()
-        alert.messageText = L10n.recordingMicrophoneDeniedTitle
-        alert.informativeText = L10n.recordingMicrophoneDeniedMessage
-        alert.alertStyle = .warning
-        alert.addButton(withTitle: L10n.openSystemSettings)
-        alert.addButton(withTitle: L10n.shortcutCancel)
-        alert.beginSheetModal(for: win) { response in
-            if response == .alertFirstButtonReturn {
-                AppPermission.microphone.openSystemSettings()
+        } label: {
+            Label {
+                SettingLabel(title, hint)
+            } icon: {
+                Image(systemName: symbol).foregroundStyle(.secondary)
             }
         }
     }
-
-    private func confirmQuit() {
-        let alert = NSAlert()
-        alert.messageText = L10n.quitConfirmTitle
-        alert.informativeText = L10n.quitConfirmMessage
-        alert.alertStyle = .warning
-        let quitBtn = alert.addButton(withTitle: L10n.quitConfirmAction)
-        quitBtn.hasDestructiveAction = true
-        let cancelBtn = alert.addButton(withTitle: L10n.quitConfirmCancel)
-        cancelBtn.keyEquivalent = "\u{1b}" // Escape
-
-        let handle: (NSApplication.ModalResponse) -> Void = { response in
-            if response == .alertFirstButtonReturn {
-                NSApp.terminate(nil)
-            }
-        }
-        if let win = self.window {
-            alert.beginSheetModal(for: win, completionHandler: handle)
-        } else {
-            handle(alert.runModal())
-        }
-    }
-
-    // MARK: - Version and updates
-
-    private func appVersionString() -> String {
-        let info = Bundle.main.infoDictionary
-        let short = info?["CFBundleShortVersionString"] as? String ?? "—"
-        return "v\(short)"
-    }
-
-    @objc private func aboutUpdateButtonClicked() {
-        switch UpdateChecker.shared.state {
-        case .available(let version):
-            StatusBarController.presentUpdateAvailableAlertAfterRefresh(fallbackVersion: version)
-        case .installFailed:
-            if let url = UpdateChecker.shared.latestPageURL {
-                NSWorkspace.shared.open(url)
-            }
-        default:
-            UpdateChecker.shared.check(manual: true) { state in
-                guard UpdateChecker.isDebugBuild,
-                      case .available(let version) = state else { return }
-                StatusBarController.presentUpdateAvailableAlert(version: version)
-            }
-        }
-    }
-
-    /// Syncs the Updates row to the current check state.
-    @objc private func refreshUpdateRow() {
-        guard let statusLabel = aboutUpdateStatusLabel, let button = aboutUpdateButton else { return }
-        let dim = NSColor.secondaryLabelColor
-        let accent = NSColor.controlAccentColor
-        let warn = NSColor.systemRed
-
-        switch UpdateChecker.shared.state {
-        case .idle:
-            statusLabel.stringValue = appVersionString()
-            statusLabel.textColor = dim
-            button.title = L10n.checkForUpdates
-            button.isEnabled = true
-        case .checking:
-            statusLabel.stringValue = L10n.updateChecking
-            statusLabel.textColor = dim
-            button.title = L10n.checkForUpdates
-            button.isEnabled = false
-        case .upToDate:
-            statusLabel.stringValue = L10n.updateUpToDateStatus
-            statusLabel.textColor = dim
-            button.title = L10n.checkForUpdates
-            button.isEnabled = true
-        case .available(let version):
-            statusLabel.stringValue = L10n.updateNewVersionStatus(version)
-            statusLabel.textColor = accent
-            button.title = L10n.updateInstallNowButton
-            button.isEnabled = true
-        case .downloading(_, let fraction):
-            statusLabel.stringValue = L10n.updateDownloadingStatus(Int(fraction * 100))
-            statusLabel.textColor = accent
-            button.title = L10n.updateInstallNowButton
-            button.isEnabled = false
-        case .installing:
-            statusLabel.stringValue = L10n.updateInstallingStatus
-            statusLabel.textColor = accent
-            button.title = L10n.updateInstallNowButton
-            button.isEnabled = false
-        case .failed:
-            statusLabel.stringValue = L10n.updateFailedStatus
-            statusLabel.textColor = warn
-            button.title = L10n.updateRetryButton
-            button.isEnabled = true
-        case .installFailed:
-            statusLabel.stringValue = L10n.updateInstallFailedStatus
-            statusLabel.textColor = warn
-            button.title = L10n.updateDownloadButton
-            button.isEnabled = true
-        }
-    }
-
 }

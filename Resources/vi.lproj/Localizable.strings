@@ -199,6 +199,16 @@
 "settingsTabUpload" = "Tải lên";
 "settingsTabAbout" = "Giới thiệu";
 "settingsTabToolbar" = "Thanh công cụ";
+"settingsAudio" = "Âm thanh";
+"settingsRequired" = "Quyền bắt buộc";
+"settingsOptional" = "Quyền tùy chọn";
+"settingsCaptureShortcuts" = "Chụp và quay màn hình";
+"settingsPinShortcuts" = "Ghim";
+"settingsImageShortcuts" = "Hình ảnh và tệp";
+"settingsEditorShortcuts" = "Trong trình chỉnh sửa";
+"settingsProviders" = "Dịch vụ tải lên";
+"settingsShowSecret" = "Hiện khóa bí mật";
+"settingsHideSecret" = "Ẩn khóa bí mật";
 "settingsQuit" = "Thoát ứng dụng";
 
 "toolbarSettingsPrimaryTitle" = "Thanh công cụ chính";

@@ -242,17 +242,13 @@ final class ToolbarSlotGridView: NSView {
     }
 
     private var tiles: [ToolbarItemTile] = []
-    private var heightConstraint: NSLayoutConstraint!
     private(set) var columns: Int = 10
     private var animateNextLayout = false
 
     init(section: ToolbarSection) {
         self.section = section
         super.init(frame: .zero)
-        translatesAutoresizingMaskIntoConstraints = false
         wantsLayer = true
-        heightConstraint = heightAnchor.constraint(equalToConstant: rowHeight(rows: 2))
-        heightConstraint.isActive = true
     }
 
     required init?(coder: NSCoder) {
@@ -332,10 +328,9 @@ final class ToolbarSlotGridView: NSView {
         CGFloat(rows) * Self.tileHeight + CGFloat(max(0, rows - 1)) * Self.gap
     }
 
-    /// Rows to display — at least 2, and always enough to show the drop bar.
-    private var displayRows: Int {
-        let slots = max(items.count, dropIndicator.map { $0 + 1 } ?? 0)
-        return max(2, Int(ceil(Double(slots) / Double(max(1, columns)))))
+    func height(forWidth width: CGFloat, itemCount: Int) -> CGFloat {
+        let capacity = max(1, Int((width + Self.gap) / (Self.tileWidth + Self.gap)))
+        return rowHeight(rows: max(1, (itemCount + capacity - 1) / capacity))
     }
 
     override func layout() {
@@ -351,10 +346,6 @@ final class ToolbarSlotGridView: NSView {
             } else {
                 tile.frame = frame
             }
-        }
-        let height = rowHeight(rows: displayRows)
-        if abs(heightConstraint.constant - height) > 0.5 {
-            heightConstraint.constant = height
         }
     }
 
@@ -382,17 +373,11 @@ final class ToolbarSlotGridView: NSView {
     }
 
     override func draw(_ dirtyRect: NSRect) {
-        // Empty placeholder slots out to the displayed row count.
-        let total = displayRows * columns
-        if items.count < total {
+        if items.isEmpty {
             NSColor.separatorColor.setStroke()
-            for index in items.count..<total {
-                let rect = slotFrame(at: index).insetBy(dx: 1, dy: 1)
-                let path = NSBezierPath(roundedRect: rect, xRadius: 7, yRadius: 7)
-                path.lineWidth = 1
-                path.setLineDash([3, 3], count: 2, phase: 0)
-                path.stroke()
-            }
+            let path = NSBezierPath(roundedRect: bounds.insetBy(dx: 1, dy: 1), xRadius: 7, yRadius: 7)
+            path.setLineDash([3, 3], count: 2, phase: 0)
+            path.stroke()
         }
 
         // Drop insertion bar.

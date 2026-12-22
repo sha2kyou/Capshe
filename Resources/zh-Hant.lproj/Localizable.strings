@@ -199,6 +199,16 @@
 "settingsTabUpload" = "上傳";
 "settingsTabAbout" = "關於";
 "settingsTabToolbar" = "工具列";
+"settingsAudio" = "音訊";
+"settingsRequired" = "必要權限";
+"settingsOptional" = "選用權限";
+"settingsCaptureShortcuts" = "截圖與錄製";
+"settingsPinShortcuts" = "貼圖";
+"settingsImageShortcuts" = "圖片與檔案";
+"settingsEditorShortcuts" = "編輯器內";
+"settingsProviders" = "圖床服務";
+"settingsShowSecret" = "顯示密鑰";
+"settingsHideSecret" = "隱藏密鑰";
 "settingsQuit" = "結束 App";
 
 "toolbarSettingsPrimaryTitle" = "主要工具列";

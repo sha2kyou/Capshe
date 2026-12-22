@@ -199,6 +199,16 @@
 "settingsTabUpload" = "이미지 호스트";
 "settingsTabAbout" = "정보";
 "settingsTabToolbar" = "도구 모음";
+"settingsAudio" = "오디오";
+"settingsRequired" = "필수 권한";
+"settingsOptional" = "선택 권한";
+"settingsCaptureShortcuts" = "스크린샷 및 녹화";
+"settingsPinShortcuts" = "고정";
+"settingsImageShortcuts" = "이미지 및 파일";
+"settingsEditorShortcuts" = "편집기에서";
+"settingsProviders" = "업로드 서비스";
+"settingsShowSecret" = "비밀 키 보기";
+"settingsHideSecret" = "비밀 키 가리기";
 "settingsQuit" = "앱 종료";
 
 "toolbarSettingsPrimaryTitle" = "기본 도구 모음";

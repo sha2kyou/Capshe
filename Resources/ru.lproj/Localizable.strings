@@ -199,6 +199,16 @@
 "settingsTabUpload" = "Хостинг";
 "settingsTabAbout" = "О программе";
 "settingsTabToolbar" = "Панель инструментов";
+"settingsAudio" = "Аудио";
+"settingsRequired" = "Обязательные разрешения";
+"settingsOptional" = "Дополнительные разрешения";
+"settingsCaptureShortcuts" = "Снимки и запись экрана";
+"settingsPinShortcuts" = "Закрепление";
+"settingsImageShortcuts" = "Изображения и файлы";
+"settingsEditorShortcuts" = "В редакторе";
+"settingsProviders" = "Сервисы загрузки";
+"settingsShowSecret" = "Показать секрет";
+"settingsHideSecret" = "Скрыть секрет";
 "settingsQuit" = "Завершить приложение";
 
 "toolbarSettingsPrimaryTitle" = "Основная панель";

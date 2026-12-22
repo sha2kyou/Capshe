@@ -103,7 +103,7 @@ incomplete Computer Use observations as a limitation, not as proof that an
   `Capshe.app/Contents/Resources/`.
 - Treat a missing SwiftPM resource bundle as a release-blocking error, not a
   runtime fallback. The failure may only surface when a UI path first touches
-  `Bundle.module`, such as the PermissionFlow authorization panel.
+  `Bundle.module`.
 - When the user explicitly requests packaging or release verification, check the
   final `.app` contents directly with
   `find build/Capshe.app/Contents/Resources -maxdepth 2 -name '*.bundle'` and,

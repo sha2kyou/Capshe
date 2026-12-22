@@ -504,7 +504,7 @@ enum AgentWindowCatalog {
 enum AgentScreenCatalog {
     static var metadata: [String: Any] {
         ["ok": true, "command": "agent displays", "coordinateSpace": "global-cg", "unit": "points", "origin": "top-left",
-         "screenRecordingPermission": CGPreflightScreenCaptureAccess(),
+         "screenRecordingPermission": AppPermission.screenRecording.isGranted,
          "displays": NSScreen.screens.enumerated().compactMap { index, screen -> [String: Any]? in
              guard let id = displayID(for: screen) else { return nil }
              let rect = CGDisplayBounds(id)

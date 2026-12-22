@@ -3,13 +3,12 @@
 /* Settings */
 "settingsTitle" = "Capshe 設定";
 "showMenuBarIcon" = "顯示選單列圖示";
-"permissionsHeader" = "必要權限";
 "accessibilityPermission" = "輔助使用";
 "accessibilityDescription" = "用來在全域偵測連按兩下 ⌘ Command 鍵，以觸發截圖";
 "screenRecordingPermission" = "螢幕錄製";
-"screenRecordingDescription" = "用來擷取螢幕內容並產生截圖";
+"screenRecordingDescription" = "用於截圖與螢幕錄製，授權後請依系統提示重新開啟 Capshe";
 "microphonePermission" = "麥克風";
-"microphoneDescription" = "可選；用於在錄屏時錄製你的聲音";
+"microphoneDescription" = "選用，可在螢幕錄製時同時錄下你的聲音";
 "launchApp" = "啟動 App";
 "launchAtLogin" = "登入時啟動";
 "pinAcrossSpaces" = "貼圖跨桌面顯示";
@@ -466,9 +465,10 @@
 "uploadLogProviderDisabled" = "上傳服務已停用";
 "uploadLogConfigCleared" = "設定已清除";
 
-/* Permissions — status label */
+/* Permissions */
 "permissionGranted" = "已允許";
-"permissionNotGranted" = "未允許";
+"requestPermission" = "要求授權";
+"openSystemSettings" = "打開系統設定";
 
 /* Image Merge */
 "imageMergeShortcutHeader" = "合併圖片";
@@ -537,7 +537,6 @@
 "recordingMicrophoneHint" = "錄屏時擷取你的聲音，下次錄製生效";
 "recordingMicrophoneDeniedTitle" = "麥克風權限已關閉";
 "recordingMicrophoneDeniedMessage" = "Capshe 需要麥克風權限才能錄製你的聲音，請在系統設定中開啟";
-"recordingMicrophoneOpenSettings" = "打開系統設定";
 "recordingMicrophoneTooltipOn" = "麥克風已開";
 "recordingMicrophoneTooltipOff" = "麥克風已關";
 "recordingSystemAudioTooltipOn" = "系統音訊已開";

@@ -69,5 +69,3 @@ Capshe의 **권한**에서 화면 캡처를 위한 **화면 기록**과 `⌘` �
 ---
 
 [문제 신고](https://github.com/sha2kyou/Capshe/issues) · [변경 내역](CHANGELOG.md) · [Agent Tools](capshe-agent-tools/README.md) · [릴리스 및 서명](RELEASING.md)
-
-타사 라이선스 · [PermissionFlow](ThirdParty/PermissionFlow/LICENSE)

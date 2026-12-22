@@ -69,5 +69,3 @@ Lịch sử được lưu trên máy Mac. Khi bạn tải ảnh lên, Capshe g�
 ---
 
 [Báo lỗi](https://github.com/sha2kyou/Capshe/issues) · [Nhật ký thay đổi](CHANGELOG.md) · [Agent Tools](capshe-agent-tools/README.md) · [Phát hành và ký ứng dụng](RELEASING.md)
-
-Giấy phép bên thứ ba · [PermissionFlow](ThirdParty/PermissionFlow/LICENSE)

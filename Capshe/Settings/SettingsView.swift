@@ -1,5 +1,4 @@
 import AppKit
-import PermissionFlow
 
 private final class FormStack: NSStackView {
     override var isFlipped: Bool { true }
@@ -26,13 +25,7 @@ final class SettingsView: NSView {
     private weak var aboutUpdateStatusLabel: NSTextField?
     private weak var aboutUpdateButton: NSButton?
     private var refreshTimer: Timer?
-    private var permissionButtons: [(NSButton, () -> Bool)] = []
-    private lazy var permissionFlowController = PermissionFlow.makeController(
-        configuration: PermissionFlowConfiguration(
-            requiredAppURLs: [Bundle.main.bundleURL],
-            localeIdentifier: Defaults.language.lprojName
-        )
-    )
+    private var permissionButtons: [AppPermission: NSButton] = [:]
 
     override init(frame: NSRect) {
         super.init(frame: frame)
@@ -88,7 +81,6 @@ final class SettingsView: NSView {
         refreshTimer = nil
         shortcutsPane?.cancelRecording()
         toolbarPane?.cancelShortcutRecording()
-        permissionFlowController.closePanel()
         permissionButtons.removeAll()
         handlers.removeAll()
         for view in form.arrangedSubviews {
@@ -329,17 +321,17 @@ final class SettingsView: NSView {
             let enabled = sender.state == .on
             microphone.isEnabled = enabled
             Defaults.recordingMicrophoneEnabled = enabled
-            guard enabled, !AppPermissions.microphoneGranted else { return }
+            guard enabled, !AppPermission.microphone.isGranted else { return }
             let denied = {
                 sender.state = .off
                 microphone.isEnabled = false
                 Defaults.recordingMicrophoneEnabled = false
             }
-            if AppPermissions.microphoneDenied {
+            if AppPermission.microphone.action == .openSettings {
                 denied()
                 self?.presentMicrophoneDeniedAlert()
             } else {
-                AppPermissions.requestMicrophonePermission { if !$0 { denied() } }
+                AppPermission.requestMicrophonePermission { if !$0 { denied() } }
             }
         }
         let formats = RecordingSavePreference.allCases
@@ -437,34 +429,47 @@ final class SettingsView: NSView {
     }
 
     private func permissions() {
-        func permission(_ title: String, _ hint: String, _ check: @escaping () -> Bool, _ action: Selector) -> NSView {
-            let button = NSButton(title: "", target: self, action: action)
-            permissionButtons.append((button, check))
-            return row(title, button, hint: hint)
+        func permission(_ access: AppPermission, _ title: String, _ hint: String) -> NSView {
+            let control = button("") { [weak self] in
+                access.authorize { [weak self] in self?.refreshPermissionStatus() }
+            }
+            permissionButtons[access] = control
+            return row(title, control, hint: hint)
         }
-        group(permission(L10n.accessibilityPermission, L10n.accessibilityDescription,
-                         { AppPermissions.accessibilityGranted }, #selector(openAccessibilitySettings(_:))),
-              permission(L10n.screenRecordingPermission, L10n.screenRecordingDescription,
-                         { AppPermissions.screenRecordingGranted }, #selector(openScreenRecordingSettings(_:))),
-              permission(L10n.microphonePermission, L10n.microphoneDescription,
-                         { AppPermissions.microphoneGranted }, #selector(openMicrophoneSettings(_:))))
+        group(permission(.accessibility, L10n.accessibilityPermission, L10n.accessibilityDescription),
+              permission(.screenRecording, L10n.screenRecordingPermission, L10n.screenRecordingDescription))
+        group(permission(.microphone, L10n.microphonePermission, L10n.microphoneDescription))
     }
 
-    private func refreshPermissionStatus() {
-        for (button, check) in permissionButtons {
-            let granted = check()
-            button.title = granted ? L10n.permissionGranted : L10n.permissionNotGranted
-            button.image = NSImage(systemSymbolName: granted ? "checkmark.circle.fill" : "arrow.up.forward",
-                                   accessibilityDescription: nil)
-            button.imagePosition = .imageLeading
-            button.contentTintColor = granted ? .systemGreen : .controlAccentColor
-            button.isEnabled = !granted
+    func refreshPermissionStatus() {
+        for (access, button) in permissionButtons {
+            let action = access.action
+            let title: String
+            let symbol: String?
+            switch action {
+            case .request:
+                title = L10n.requestPermission
+                symbol = nil
+            case .openSettings:
+                title = L10n.openSystemSettings
+                symbol = "arrow.up.forward"
+            case .granted:
+                title = L10n.permissionGranted
+                symbol = "checkmark.circle.fill"
+            }
+            guard button.title != title else { continue }
+            button.title = title
+            button.setAccessibilityHelp(title)
+            button.image = symbol.flatMap { NSImage(systemSymbolName: $0, accessibilityDescription: nil) }
+            button.imagePosition = symbol == nil ? .noImage : .imageLeading
+            button.contentTintColor = action == .granted ? .systemGreen : .controlAccentColor
+            button.isEnabled = action != .granted
         }
-        launchButton.isEnabled = isStartup && AppPermissions.allRequiredGranted
+        launchButton.isEnabled = isStartup && AppPermission.allRequiredGranted
     }
 
     @objc private func launch() {
-        guard isStartup, AppPermissions.allRequiredGranted else { return }
+        guard isStartup, AppPermission.allRequiredGranted else { return }
         onLaunch?()
     }
 
@@ -563,63 +568,13 @@ final class SettingsView: NSView {
         alert.messageText = L10n.recordingMicrophoneDeniedTitle
         alert.informativeText = L10n.recordingMicrophoneDeniedMessage
         alert.alertStyle = .warning
-        alert.addButton(withTitle: L10n.recordingMicrophoneOpenSettings)
+        alert.addButton(withTitle: L10n.openSystemSettings)
         alert.addButton(withTitle: L10n.shortcutCancel)
         alert.beginSheetModal(for: win) { response in
             if response == .alertFirstButtonReturn {
-                self.openMicrophoneSystemSettings()
+                AppPermission.microphone.openSystemSettings()
             }
         }
-    }
-
-    @objc private func openAccessibilitySettings(_ sender: NSButton) {
-        startPermissionFlow(.accessibility, from: sender)
-    }
-
-    @objc private func openScreenRecordingSettings(_ sender: NSButton) {
-        startPermissionFlow(.screenRecording, from: sender)
-    }
-
-    @objc private func openMicrophoneSettings(_ sender: NSButton) {
-        // Microphone is optional and macOS will not re-prompt once a decision
-        // has been made. If a decision is still pending, request inline; if it
-        // was already denied, jump straight to System Settings.
-        if AppPermissions.microphoneGranted {
-            return
-        }
-        if AppPermissions.microphoneDenied {
-            openMicrophoneSystemSettings()
-            return
-        }
-        AppPermissions.requestMicrophonePermission { [weak self] granted in
-            guard let self else { return }
-            self.refreshPermissionStatus()
-            if !granted {
-                self.openMicrophoneSystemSettings()
-            }
-        }
-    }
-
-    private func openMicrophoneSystemSettings() {
-        guard let url = URL(string: "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_Microphone") else {
-            return
-        }
-        NSWorkspace.shared.open(url)
-    }
-
-    private func startPermissionFlow(_ pane: PermissionFlowPane, from sourceView: NSView) {
-        permissionFlowController.setLocaleIdentifier(Defaults.language.lprojName)
-        permissionFlowController.authorize(
-            pane: pane,
-            suggestedAppURLs: [Bundle.main.bundleURL],
-            sourceFrameInScreen: sourceFrameInScreen(for: sourceView)
-        )
-    }
-
-    private func sourceFrameInScreen(for view: NSView) -> CGRect? {
-        guard let window = view.window else { return nil }
-        let frameInWindow = view.convert(view.bounds, to: nil)
-        return window.convertToScreen(frameInWindow)
     }
 
     private func confirmQuit() {

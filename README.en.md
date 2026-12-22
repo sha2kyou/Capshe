@@ -69,5 +69,3 @@ History is stored on your Mac. When you upload an image, Capshe sends it to the 
 ---
 
 [Report an issue](https://github.com/sha2kyou/Capshe/issues) · [Changelog](CHANGELOG.md) · [Agent Tools](capshe-agent-tools/README.md) · [Releases and signing](RELEASING.md)
-
-Third-party licenses · [PermissionFlow](ThirdParty/PermissionFlow/LICENSE)

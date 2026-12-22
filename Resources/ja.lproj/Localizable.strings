@@ -3,13 +3,12 @@
 /* Settings */
 "settingsTitle" = "Capshe 設定";
 "showMenuBarIcon" = "メニューバーアイコンを表示";
-"permissionsHeader" = "必要な権限";
 "accessibilityPermission" = "アクセシビリティ";
 "accessibilityDescription" = "⌘ Command キーのダブルタップを検出してスクリーンショットを起動するために必要です";
 "screenRecordingPermission" = "画面収録";
-"screenRecordingDescription" = "スクリーンショットのために画面の内容をキャプチャするのに必要です";
+"screenRecordingDescription" = "スクリーンショットと画面収録に必要です。許可後に案内が表示されたら Capshe を開き直してください";
 "microphonePermission" = "マイク";
-"microphoneDescription" = "任意;画面収録時に音声を録音するために必要です";
+"microphoneDescription" = "任意で画面収録にマイクの音声を含められます";
 "launchApp" = "アプリを起動";
 "launchAtLogin" = "ログイン時に起動";
 "pinAcrossSpaces" = "ピン画像をすべてのデスクトップに表示";
@@ -466,9 +465,10 @@
 "uploadLogProviderDisabled" = "この画像ホストを無効にしました";
 "uploadLogConfigCleared" = "設定をクリアしました";
 
-/* Permissions — status label */
+/* Permissions */
 "permissionGranted" = "許可済み";
-"permissionNotGranted" = "未許可";
+"requestPermission" = "許可をリクエスト";
+"openSystemSettings" = "システム設定を開く";
 
 /* Image Merge */
 "imageMergeShortcutHeader" = "画像を結合";
@@ -537,7 +537,6 @@
 "recordingMicrophoneHint" = "画面収録中に音声をキャプチャします。次回の収録から反映されます";
 "recordingMicrophoneDeniedTitle" = "マイクアクセスがオフです";
 "recordingMicrophoneDeniedMessage" = "音声を録音するにはマイクアクセスが必要です。システム設定で有効にしてください";
-"recordingMicrophoneOpenSettings" = "システム設定を開く";
 "recordingMicrophoneTooltipOn" = "マイクオン";
 "recordingMicrophoneTooltipOff" = "マイクオフ";
 "recordingSystemAudioTooltipOn" = "システム音声オン";

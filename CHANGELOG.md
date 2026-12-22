@@ -6,6 +6,9 @@ Capshe uses calendar versions (year.month.day). The format is based on [Keep a C
 
 ## [Unreleased]
 
+### Changed
+- Capshe now requests accessibility and screen recording access directly through macOS and opens the corresponding privacy settings when needed.
+
 ## [2026.12.22] - 2026-12-22
 
 ### Changed

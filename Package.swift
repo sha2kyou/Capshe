@@ -3,7 +3,6 @@ import PackageDescription
 
 let package = Package(
     name: "Capshe",
-    defaultLocalization: "en",
     platforms: [
         .macOS("26.0")
     ],
@@ -12,23 +11,8 @@ let package = Package(
         .executable(name: "CapsheShareExtension", targets: ["CapsheShareExtension"])
     ],
     targets: [
-        .target(
-            name: "SystemSettingsKit",
-            path: "ThirdParty/PermissionFlow/Sources/SystemSettingsKit"
-        ),
-        .target(
-            name: "PermissionFlow",
-            dependencies: ["SystemSettingsKit"],
-            path: "ThirdParty/PermissionFlow/Sources/PermissionFlow",
-            resources: [
-                .process("Resources")
-            ]
-        ),
         .executableTarget(
             name: "Capshe",
-            dependencies: [
-                "PermissionFlow"
-            ],
             path: "Capshe",
             exclude: ["App/Info.plist"],
             linkerSettings: [

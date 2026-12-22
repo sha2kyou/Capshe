@@ -69,5 +69,3 @@ open build/Capshe.app
 ---
 
 [Сообщить о проблеме](https://github.com/sha2kyou/Capshe/issues) · [История изменений](CHANGELOG.md) · [Agent Tools](capshe-agent-tools/README.md) · [Выпуск и подпись](RELEASING.md)
-
-Сторонние лицензии · [PermissionFlow](ThirdParty/PermissionFlow/LICENSE)

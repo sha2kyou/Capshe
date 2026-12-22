@@ -69,5 +69,3 @@ L’historique reste sur votre Mac. Lorsque vous téléversez une image, Capshe 
 ---
 
 [Signaler un problème](https://github.com/sha2kyou/Capshe/issues) · [Historique des modifications](CHANGELOG.md) · [Agent Tools](capshe-agent-tools/README.md) · [Publication et signature](RELEASING.md)
-
-Licences tierces · [PermissionFlow](ThirdParty/PermissionFlow/LICENSE)

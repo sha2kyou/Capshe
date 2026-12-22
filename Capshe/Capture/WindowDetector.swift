@@ -131,7 +131,7 @@ class WindowDetector {
         }
 
         let ownPID = ProcessInfo.processInfo.processIdentifier
-        let canReadAccessibilityBounds = AXIsProcessTrusted()
+        let canReadAccessibilityBounds = AppPermission.accessibility.isGranted
 
         let detectedWindows: [DetectedWindow] = infoList.compactMap { info -> DetectedWindow? in
             guard let pid = info[kCGWindowOwnerPID as String] as? pid_t,

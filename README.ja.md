@@ -69,5 +69,3 @@ Capshe の「権限」で、画面のキャプチャに必要な「画面収録�
 ---
 
 [問題を報告](https://github.com/sha2kyou/Capshe/issues) · [変更履歴](CHANGELOG.md) · [Agent Tools](capshe-agent-tools/README.md) · [リリースと署名](RELEASING.md)
-
-サードパーティのライセンス · [PermissionFlow](ThirdParty/PermissionFlow/LICENSE)

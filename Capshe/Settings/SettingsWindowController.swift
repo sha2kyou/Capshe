@@ -59,7 +59,7 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
     }
 
     func showAsSettings(focusingPermissions: Bool? = nil) {
-        present(startup: false, permissions: focusingPermissions ?? !AppPermissions.allRequiredGranted)
+        present(startup: false, permissions: focusingPermissions ?? !AppPermission.allRequiredGranted)
     }
 
     private func present(startup: Bool, permissions: Bool) {
@@ -73,6 +73,10 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
         guard isStartup else { return }
         isStartup = false
         window?.close()
+    }
+
+    func windowDidBecomeKey(_ notification: Notification) {
+        settings.detail.refreshPermissionStatus()
     }
 
     func windowWillClose(_ notification: Notification) {

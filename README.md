@@ -69,5 +69,3 @@ open build/Capshe.app
 ---
 
 [反馈问题](https://github.com/sha2kyou/Capshe/issues) · [更新日志](CHANGELOG.md) · [Agent Tools](capshe-agent-tools/README.md) · [发布与签名](RELEASING.md)
-
-第三方许可 · [PermissionFlow](ThirdParty/PermissionFlow/LICENSE)

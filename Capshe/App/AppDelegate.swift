@@ -36,7 +36,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
         if appInitialized {
             flushPendingOpenImageURLs()
-        } else if LaunchAtLogin.isEnabled && AppPermissions.allRequiredGranted {
+        } else if LaunchAtLogin.isEnabled && AppPermission.allRequiredGranted {
             initializeApp()
             flushPendingOpenImageURLs()
         } else if !pendingOpenImageURLs.isEmpty {
@@ -119,7 +119,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
         ImageEditLauncher.clearTempDir()
         OverlayWindowController.prewarmPresentationSurfaces()
-        if AppPermissions.screenRecordingGranted {
+        if AppPermission.screenRecording.isGranted {
             ScreenSnapshotProvider.shared.prewarm()
         }
         ImageMergeLauncher.shared.onContinueEditing = { [weak self] image in
@@ -821,7 +821,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         recordingBorderPanel = borderPanel
 
         let systemAudioOn = Defaults.recordingSystemAudioEnabled
-        let microphoneOn = Defaults.recordingMicrophoneEnabled && AppPermissions.microphoneGranted
+        let microphoneOn = Defaults.recordingMicrophoneEnabled && AppPermission.microphone.isGranted
 
         let hudPanel = RecordingHUDPanel()
         hudPanel.update(elapsedSeconds: 0)
@@ -863,7 +863,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             Defaults.recordingSystemAudioEnabled = appliedEnabled
             self?.recordingHUDPanel?.configureAudioButtons(
                 systemAudio: appliedEnabled,
-                microphone: Defaults.recordingMicrophoneEnabled && AppPermissions.microphoneGranted
+                microphone: Defaults.recordingMicrophoneEnabled && AppPermission.microphone.isGranted
             )
             ToastWindow.show(message: L10n.recordingSystemAudioChangeFailed)
         }
@@ -913,13 +913,13 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             return
         }
 
-        if AppPermissions.microphoneGranted {
+        if AppPermission.microphone.isGranted {
             Defaults.recordingMicrophoneEnabled = true
             recordingEngine?.setMicrophoneEnabled(true)
             return
         }
 
-        if AppPermissions.microphoneDenied {
+        if AppPermission.microphone.action == .openSettings {
             Defaults.recordingMicrophoneEnabled = false
             // macOS won't re-show the prompt once denied — point to System
             // Settings and revert the HUD toggle to the still-denied state.
@@ -931,7 +931,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             return
         }
 
-        AppPermissions.requestMicrophonePermission { [weak self] granted in
+        AppPermission.requestMicrophonePermission { [weak self] granted in
             guard let self else { return }
             if granted {
                 Defaults.recordingMicrophoneEnabled = true
@@ -951,7 +951,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         alert.messageText = L10n.recordingMicrophoneDeniedTitle
         alert.informativeText = L10n.recordingMicrophoneDeniedMessage
         alert.alertStyle = .warning
-        alert.addButton(withTitle: L10n.recordingMicrophoneOpenSettings)
+        alert.addButton(withTitle: L10n.openSystemSettings)
         alert.addButton(withTitle: L10n.shortcutCancel)
         NSApp.activate(ignoringOtherApps: true)
         // Use a sheet attached to the HUD panel when available so the alert
@@ -959,19 +959,12 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         if let panel = recordingHUDPanel {
             alert.beginSheetModal(for: panel) { response in
                 if response == .alertFirstButtonReturn {
-                    self.openMicrophoneSystemSettings()
+                    AppPermission.microphone.openSystemSettings()
                 }
             }
         } else if alert.runModal() == .alertFirstButtonReturn {
-            openMicrophoneSystemSettings()
+            AppPermission.microphone.openSystemSettings()
         }
-    }
-
-    private func openMicrophoneSystemSettings() {
-        guard let url = URL(string: "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_Microphone") else {
-            return
-        }
-        NSWorkspace.shared.open(url)
     }
 
     private func updateRecordingHUD(seconds: Int) {

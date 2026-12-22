@@ -80,7 +80,6 @@ enum L10n {
     // Settings
     static var settingsTitle: String { s("settingsTitle") }
     static var showMenuBarIcon: String { s("showMenuBarIcon") }
-    static var permissionsHeader: String { s("permissionsHeader") }
     static var accessibilityPermission: String { s("accessibilityPermission") }
     static var accessibilityDescription: String { s("accessibilityDescription") }
     static var screenRecordingPermission: String { s("screenRecordingPermission") }
@@ -368,7 +367,6 @@ enum L10n {
     static var recordingMicrophoneHint: String { s("recordingMicrophoneHint") }
     static var recordingMicrophoneDeniedTitle: String { s("recordingMicrophoneDeniedTitle") }
     static var recordingMicrophoneDeniedMessage: String { s("recordingMicrophoneDeniedMessage") }
-    static var recordingMicrophoneOpenSettings: String { s("recordingMicrophoneOpenSettings") }
     static var recordingMicrophoneTooltipOn: String { s("recordingMicrophoneTooltipOn") }
     static var recordingMicrophoneTooltipOff: String { s("recordingMicrophoneTooltipOff") }
     static var recordingSystemAudioTooltipOn: String { s("recordingSystemAudioTooltipOn") }
@@ -714,9 +712,10 @@ enum L10n {
     static var uploadLogProviderDisabled: String { s("uploadLogProviderDisabled") }
     static var uploadLogConfigCleared: String { s("uploadLogConfigCleared") }
 
-    // Permissions — status label
+    // Permissions
     static var permissionGranted: String { s("permissionGranted") }
-    static var permissionNotGranted: String { s("permissionNotGranted") }
+    static var requestPermission: String { s("requestPermission") }
+    static var openSystemSettings: String { s("openSystemSettings") }
 
     // Image Merge workbench
     static var imageMergeWindowTitle: String { s("imageMergeWindowTitle") }

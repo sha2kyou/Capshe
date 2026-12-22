@@ -3,13 +3,12 @@
 /* Settings */
 "settingsTitle" = "Capshe Settings";
 "showMenuBarIcon" = "Show Menu Bar Icon";
-"permissionsHeader" = "Required Permissions";
 "accessibilityPermission" = "Accessibility";
 "accessibilityDescription" = "Needed to detect double-tap ⌘ Command key globally to trigger screenshots";
 "screenRecordingPermission" = "Screen Recording";
-"screenRecordingDescription" = "Needed to capture screen content for screenshots";
+"screenRecordingDescription" = "Required for screenshots and screen recordings. Reopen Capshe if macOS asks you to";
 "microphonePermission" = "Microphone";
-"microphoneDescription" = "Optional; needed to record your voice with screen recordings";
+"microphoneDescription" = "Optional. Include your voice in screen recordings";
 "launchApp" = "Launch App";
 "launchAtLogin" = "Launch at Login";
 "pinAcrossSpaces" = "Show Pins Across Desktops";
@@ -466,9 +465,10 @@
 "uploadLogProviderDisabled" = "Provider disabled";
 "uploadLogConfigCleared" = "Config cleared";
 
-/* Permissions — status label */
+/* Permissions */
 "permissionGranted" = "Granted";
-"permissionNotGranted" = "Not granted";
+"requestPermission" = "Request Access";
+"openSystemSettings" = "Open System Settings";
 
 /* Image Merge */
 "imageMergeShortcutHeader" = "Merge Images";
@@ -537,7 +537,6 @@
 "recordingMicrophoneHint" = "Capture your voice while recording video. Takes effect on the next recording";
 "recordingMicrophoneDeniedTitle" = "Microphone access is off";
 "recordingMicrophoneDeniedMessage" = "Capshe needs microphone access to record your voice. Enable it in System Settings";
-"recordingMicrophoneOpenSettings" = "Open System Settings";
 "recordingMicrophoneTooltipOn" = "Microphone on";
 "recordingMicrophoneTooltipOff" = "Microphone off";
 "recordingSystemAudioTooltipOn" = "System audio on";

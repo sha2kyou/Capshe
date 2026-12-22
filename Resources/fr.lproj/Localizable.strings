@@ -3,13 +3,12 @@
 /* Settings */
 "settingsTitle" = "Réglages Capshe";
 "showMenuBarIcon" = "Afficher l'icône dans la barre des menus";
-"permissionsHeader" = "Autorisations requises";
 "accessibilityPermission" = "Accessibilité";
 "accessibilityDescription" = "Nécessaire pour détecter le double appui sur la touche ⌘ Command et déclencher les captures d'écran";
 "screenRecordingPermission" = "Enregistrement de l'écran";
-"screenRecordingDescription" = "Nécessaire pour capturer le contenu de l'écran lors des captures";
+"screenRecordingDescription" = "Nécessaire pour les captures et les enregistrements d’écran. Rouvrez Capshe si macOS le demande";
 "microphonePermission" = "Microphone";
-"microphoneDescription" = "Optionnel;nécessaire pour enregistrer votre voix pendant les captures vidéo";
+"microphoneDescription" = "Facultatif. Ajoutez votre voix aux enregistrements d’écran";
 "launchApp" = "Lancer l'application";
 "launchAtLogin" = "Lancer à la connexion";
 "pinAcrossSpaces" = "Afficher les épingles sur tous les bureaux";
@@ -466,9 +465,10 @@
 "uploadLogProviderDisabled" = "Hébergeur désactivé";
 "uploadLogConfigCleared" = "Configuration effacée";
 
-/* Permissions — status label */
+/* Permissions */
 "permissionGranted" = "Accordée";
-"permissionNotGranted" = "Non accordée";
+"requestPermission" = "Demander l’accès";
+"openSystemSettings" = "Ouvrir les Réglages Système";
 
 /* Image Merge */
 "imageMergeShortcutHeader" = "Fusionner des images";
@@ -537,7 +537,6 @@
 "recordingMicrophoneHint" = "Capturer votre voix pendant l'enregistrement. Pris en compte au prochain enregistrement";
 "recordingMicrophoneDeniedTitle" = "L'accès au microphone est désactivé";
 "recordingMicrophoneDeniedMessage" = "Capshe a besoin du microphone pour enregistrer votre voix. Activez-le dans les Réglages Système";
-"recordingMicrophoneOpenSettings" = "Ouvrir les Réglages Système";
 "recordingMicrophoneTooltipOn" = "Microphone activé";
 "recordingMicrophoneTooltipOff" = "Microphone désactivé";
 "recordingSystemAudioTooltipOn" = "Audio système activé";

@@ -3,13 +3,12 @@
 /* Settings */
 "settingsTitle" = "Cài đặt Capshe";
 "showMenuBarIcon" = "Hiển thị biểu tượng trên thanh menu";
-"permissionsHeader" = "Quyền bắt buộc";
 "accessibilityPermission" = "Trợ năng";
 "accessibilityDescription" = "Cần để phát hiện thao tác nhấn đúp phím ⌘ Command trên toàn hệ thống để chụp màn hình";
 "screenRecordingPermission" = "Ghi màn hình";
-"screenRecordingDescription" = "Cần để chụp nội dung màn hình";
+"screenRecordingDescription" = "Cần thiết để chụp và quay màn hình. Mở lại Capshe nếu macOS yêu cầu";
 "microphonePermission" = "Mic";
-"microphoneDescription" = "Tùy chọn;cần để ghi âm giọng nói khi quay màn hình";
+"microphoneDescription" = "Tùy chọn. Ghi thêm giọng nói khi quay màn hình";
 "launchApp" = "Mở ứng dụng";
 "launchAtLogin" = "Mở khi đăng nhập";
 "pinAcrossSpaces" = "Hiển thị ghim trên mọi màn hình nền";
@@ -466,9 +465,10 @@
 "uploadLogProviderDisabled" = "Đã tắt nhà cung cấp";
 "uploadLogConfigCleared" = "Đã xóa cấu hình";
 
-/* Permissions — status label */
+/* Permissions */
 "permissionGranted" = "Đã cấp";
-"permissionNotGranted" = "Chưa cấp";
+"requestPermission" = "Yêu cầu quyền truy cập";
+"openSystemSettings" = "Mở Cài đặt Hệ thống";
 
 /* Image Merge */
 "imageMergeShortcutHeader" = "Ghép ảnh";
@@ -537,7 +537,6 @@
 "recordingMicrophoneHint" = "Chụp giọng nói của bạn khi quay video. Có hiệu lực ở lần quay tới";
 "recordingMicrophoneDeniedTitle" = "Quyền truy cập micro đã tắt";
 "recordingMicrophoneDeniedMessage" = "Capshe cần quyền truy cập micro để ghi âm giọng nói. Bật trong Cài đặt Hệ thống";
-"recordingMicrophoneOpenSettings" = "Mở Cài đặt Hệ thống";
 "recordingMicrophoneTooltipOn" = "Micro bật";
 "recordingMicrophoneTooltipOff" = "Micro tắt";
 "recordingSystemAudioTooltipOn" = "Âm thanh hệ thống bật";

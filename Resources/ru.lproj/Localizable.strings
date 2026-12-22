@@ -3,13 +3,12 @@
 /* Settings */
 "settingsTitle" = "Настройки Capshe";
 "showMenuBarIcon" = "Показывать значок в строке меню";
-"permissionsHeader" = "Необходимые разрешения";
 "accessibilityPermission" = "Универсальный доступ";
 "accessibilityDescription" = "Необходимо для обнаружения двойного нажатия клавиши ⌘ Command для создания снимков экрана";
 "screenRecordingPermission" = "Запись экрана";
-"screenRecordingDescription" = "Необходимо для захвата содержимого экрана при создании снимков";
+"screenRecordingDescription" = "Требуется для снимков и записи экрана. Если macOS попросит, откройте Capshe заново";
 "microphonePermission" = "Микрофон";
-"microphoneDescription" = "Опционально;нужно для записи голоса при записи экрана";
+"microphoneDescription" = "По желанию можно записывать голос во время записи экрана";
 "launchApp" = "Запустить приложение";
 "launchAtLogin" = "Запускать при входе";
 "pinAcrossSpaces" = "Показывать закрепления на всех рабочих столах";
@@ -466,9 +465,10 @@
 "uploadLogProviderDisabled" = "Хостинг отключён";
 "uploadLogConfigCleared" = "Конфигурация очищена";
 
-/* Permissions — status label */
+/* Permissions */
 "permissionGranted" = "Предоставлено";
-"permissionNotGranted" = "Не предоставлено";
+"requestPermission" = "Запросить доступ";
+"openSystemSettings" = "Открыть Системные настройки";
 
 /* Image Merge */
 "imageMergeShortcutHeader" = "Объединить изображения";
@@ -537,7 +537,6 @@
 "recordingMicrophoneHint" = "Захватывать ваш голос при записи видео. Применится при следующей записи";
 "recordingMicrophoneDeniedTitle" = "Доступ к микрофону отключён";
 "recordingMicrophoneDeniedMessage" = "Capshe нужен доступ к микрофону для записи голоса. Включите его в Системных настройках";
-"recordingMicrophoneOpenSettings" = "Открыть Системные настройки";
 "recordingMicrophoneTooltipOn" = "Микрофон включён";
 "recordingMicrophoneTooltipOff" = "Микрофон выключен";
 "recordingSystemAudioTooltipOn" = "Системный звук включён";

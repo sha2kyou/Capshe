@@ -50,8 +50,8 @@ EXTENSION_CONTENTS="$EXTENSION_DIR/Contents"
 EXTENSION_MACOS="$EXTENSION_CONTENTS/MacOS"
 EXTENSION_RESOURCES="$EXTENSION_CONTENTS/Resources"
 
-# Use identical options for the build and SwiftPM's output-path query so app,
-# extension, and resources always come from the current build system's output.
+# Use identical options for the build and SwiftPM's output-path query so the app
+# and extension always come from the same build.
 SWIFT_BUILD_ARGS=(-c "$CONFIG" "${SWIFT_SDK_ARGS[@]}")
 if [ "$UNIVERSAL" = "1" ]; then
     echo "Building Capshe ($CONFIG, universal: arm64 + x86_64)..."
@@ -72,12 +72,6 @@ fi
 
 if [ ! -f "$EXTENSION_BUILD_BIN" ]; then
     echo "error: share extension binary not found at $EXTENSION_BUILD_BIN" >&2
-    exit 1
-fi
-
-PERMISSION_FLOW_BUNDLE="$BUILD_DIR/Capshe_PermissionFlow.bundle"
-if [ ! -d "$PERMISSION_FLOW_BUNDLE" ]; then
-    echo "error: missing SwiftPM resource bundle: $PERMISSION_FLOW_BUNDLE" >&2
     exit 1
 fi
 
@@ -130,14 +124,8 @@ for lproj in Resources/*.lproj; do
     cp -R "$lproj" "$RESOURCES/"
 done
 
-# Copy SwiftPM resource bundles. PermissionFlow uses Bundle.module for its
-# floating authorization panel strings; if this bundle is absent, Intel builds
-# crash with a Swift assertion the first time the panel is shown.
-cp -R "$PERMISSION_FLOW_BUNDLE" "$RESOURCES/"
-
-# Include the original app and dependency licenses in every distribution.
+# Include the original MIT license in every distribution.
 cp LICENSE "$RESOURCES/Capshe-LICENSE.txt"
-cp "ThirdParty/PermissionFlow/LICENSE" "$RESOURCES/PermissionFlow-LICENSE.txt"
 
 # Code signing
 # -----------------------------------------------------------------------------

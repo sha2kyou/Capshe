@@ -6,13 +6,11 @@ Capshe uses calendar versions (year.month.day). The format is based on [Keep a C
 
 ## [Unreleased]
 
-### Changed
-- Capshe now requests accessibility and screen recording access directly through macOS and opens the corresponding privacy settings when needed.
-
 ## [2026.12.22] - 2026-12-22
 
 ### Changed
 - Capshe requires macOS 26 or later and uses a native AppKit settings window.
+- Capshe now requests accessibility and screen recording access directly through macOS and opens the corresponding privacy settings when needed.
 - Crop screenshots and opened images directly in the editor.
 - Capshe installs alongside capcap with separate preferences, screenshot history and sharing controls.
 - Updates, downloads and feedback now use sha2kyou/Capshe.

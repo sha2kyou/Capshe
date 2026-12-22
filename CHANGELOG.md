@@ -6,12 +6,6 @@ Capshe uses calendar versions (year.month.day). The format is based on [Keep a C
 
 ## [Unreleased]
 
-### Fixed
-- Keep the current edit open if copying or uploading fails so you can retry or save the image. If compression fails during a copy, Capshe tries the original image quality once.
-
-### Removed
-- Removed screenshot and clipboard history, including the notch panel, history shortcuts and background clipboard monitoring.
-
 ## [2026.12.22] - 2026-12-22
 
 ### Changed
@@ -19,11 +13,15 @@ Capshe uses calendar versions (year.month.day). The format is based on [Keep a C
 - The settings window uses native AppKit controls.
 - Capshe now requests accessibility and screen recording access directly through macOS and opens the corresponding privacy settings when needed.
 - Crop screenshots and opened images directly in the editor.
-- Capshe installs alongside capcap with separate preferences, screenshot history and sharing controls.
+- Capshe installs alongside capcap with separate preferences and sharing controls.
 - Updates, downloads and feedback now use sha2kyou/Capshe.
+
+### Fixed
+- Keep the current edit open if copying or uploading fails so you can retry or save the image. If compression fails during a copy, Capshe tries the original image quality once.
 
 ### Removed
 - Removed scrolling capture, translation, OCR, QR code scanning, screenshot beautification, image insertion and the screen color picker.
+- Removed screenshot and clipboard history, including the notch panel, history shortcuts and background clipboard monitoring.
 
 ## [1.7.31] - 2026-12-20
 

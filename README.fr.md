@@ -1,141 +1,44 @@
 > **Projet d’origine** [realskyrin/capcap](https://github.com/realskyrin/capcap) · Copyright (c) 2026 realskyrin · [Licence MIT](LICENSE)
 
-<p align="center">
-  <img src="Resources/Assets.xcassets/AppIcon.appiconset/icon_128.png" alt="Capshe" width="108" />
-</p>
-
+<p align="center"><img src="Resources/Assets.xcassets/AppIcon.appiconset/icon_128.png" width="80" alt="" /></p>
 <h1 align="center">Capshe</h1>
+<p align="center">Une app de la barre des menus de macOS pour capturer, annoter et enregistrer l’écran, y compris les pages défilantes.</p>
 
 <p align="center">
-  Outil de capture d'écran pour la barre des menus macOS : double-cliquez sur <code>⌘</code> pour capturer, annoter, assembler une longue page, embellir, épingler et téléverser.
+  <a href="README.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.en.md">English</a> ·
+  <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <a href="README.fr.md">Français</a> ·
+  <a href="README.ru.md">Русский</a> · <a href="README.vi.md">Tiếng Việt</a>
 </p>
 
-<p align="center">
-  <a href="https://github.com/sha2kyou/Capshe/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/sha2kyou/Capshe?style=flat-square"></a>
-  <img alt="macOS 14+" src="https://img.shields.io/badge/macOS-14%2B-black?style=flat-square&logo=apple">
-  <img alt="Swift 5.9" src="https://img.shields.io/badge/Swift-5.9-orange?style=flat-square&logo=swift">
-  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square"></a>
-</p>
+## Compiler et lancer Capshe
 
-<p align="center">
-  <a href="README.md">简体中文</a> ·
-  <a href="README.zh-TW.md">繁體中文</a> ·
-  <a href="README.en.md">English</a> ·
-  <a href="README.ja.md">日本語</a> ·
-  <a href="README.ko.md">한국어</a> ·
-  <a href="README.fr.md">Français</a> ·
-  <a href="README.ru.md">Русский</a> ·
-  <a href="README.vi.md">Tiếng Việt</a>
-</p>
-
-<p align="center">
-  <a href="https://github.com/sha2kyou/Capshe/releases">Télécharger</a> ·
-  <a href="https://github.com/sha2kyou/homebrew-tap">Homebrew</a> ·
-  <a href="CHANGELOG.md">Changelog</a> ·
-  <a href="https://github.com/sha2kyou/Capshe/issues">Issues</a>
-</p>
-
-**Le moyen le plus rapide de capturer, annoter et partager des captures d'écran sur macOS.** Double-cliquez sur `⌘` depuis n'importe quelle app, capturez une fenêtre ou une zone, assemblez une page longue, puis annotez et embellissez dans une fenêtre flottante. Capshe vit dans la barre des menus, sans icône Dock, sans télémétrie, sans abonnement et sans dépendance tierce. Vous pouvez connecter votre propre stockage d'images pour copier une URL publique en un clic.
-
-<p align="center">
-  <img src="images/editor.png" alt="Capshe annotation editor" width="760" />
-</p>
-
-## Pourquoi Capshe
-
-- **Un raccourci, aucun frottement** : double-cliquez sur `⌘` ou utilisez votre raccourci global personnalisé.
-- **Fenêtre ou zone précise** : cliquez une fenêtre détectée, ou faites glisser une zone avec sortie Retina.
-- **Un vrai éditeur d'annotations** : flèches, numéros, texte, mosaïque, surligneur et stylo restent modifiables après placement.
-- **Capture longue** : faites défiler dans la zone sélectionnée, prévisualisez l'assemblage, puis continuez l'édition.
-- **Embellir et épingler** : ajoutez fond, arrondis, ombre et marges, ou gardez l'image au-dessus des autres fenêtres.
-- **Modifier les images Finder** : sélectionnez une image dans Finder et ouvrez-la directement dans l'éditeur sans toucher au fichier d'origine.
-- **Panneau d'historique** : recopiez rapidement captures, couleurs et liens, puis ajoutez des éléments aux favoris avec l'étoile affichée au survol.
-- **OCR et traduction sur l’appareil** : Apple Vision reconnaît localement le texte des images ; sous macOS 15 et versions ultérieures, Apple Translation peut le traduire sur l’appareil, tout en conservant vos fournisseurs IA ou DeepL.
-- **Téléversement vers votre hébergeur** : Tencent COS, Qiniu Kodo et Aliyun OSS sont pris en charge. Les identifiants restent sur votre Mac.
-- **Interface AppKit native** : pas d’Electron ni de télémétrie.
-
-## Aperçu
-
-<table>
-<tr>
-  <td colspan="2" align="center"><img src="images/window-snap.png" alt="Smart window detection" /><br/><sub><b>Capture de fenêtre en un clic</b><br/>Capshe détecte automatiquement les bords.</sub></td>
-</tr>
-<tr>
-  <td width="50%" align="center"><img src="images/scroll-stitch.png" alt="Scroll capture" /><br/><sub><b>Assembler les longues pages</b><br/>Faites défiler et voyez le résultat en direct.</sub></td>
-  <td width="50%" align="center"><img src="images/beautify.png" alt="Beautify mode" /><br/><sub><b>Embellissement en un clic</b><br/>Fond, arrondis, ombre et marges réglables.</sub></td>
-</tr>
-<tr>
-  <td colspan="2" align="center"><img src="images/image-hosting.png" alt="Image host settings" width="520" /><br/><sub><b>Hébergement d'images</b><br/>Téléversez et copiez l'URL publique dans le presse-papiers.</sub></td>
-</tr>
-</table>
-
-## Prérequis
-
-- macOS 14.0 ou plus récent
-- Permission Accessibilité pour le déclencheur `⌘`
-- Permission Enregistrement de l'écran pour ScreenCaptureKit
-- Permission Automatisation Finder pour modifier l'image sélectionnée
-
-## Installation avec Homebrew
-
-Une fois `Casks/capshe.rb` disponible dans [sha2kyou/tap](https://github.com/sha2kyou/homebrew-tap), utilisez les commandes suivantes.
+Sur un Mac équipé de macOS 14 ou d’une version ultérieure et de Xcode, exécutez ces commandes dans Terminal.
 
 ```bash
-brew tap sha2kyou/tap
-brew install --cask sha2kyou/tap/capshe
+git clone https://github.com/sha2kyou/Capshe.git
+cd Capshe
+bash scripts/bundle.sh --release
+open build/Capshe.app
 ```
 
-## Avertissement de vérification macOS
+Au premier lancement, autorisez Capshe à enregistrer l’écran pour effectuer des captures. Accordez-lui aussi l’autorisation **Accessibilité** pour détecter le double appui sur `⌘`.
 
-Si macOS affiche un avertissement du type `Apple ne peut pas vérifier que "Capshe" est exempt de logiciels malveillants`, supprimez l'attribut quarantine du bundle d'app que vous jugez fiable, puis ouvrez-le à nouveau :
+## Faire une première capture
 
-```bash
-xattr -dr com.apple.quarantine /Applications/Capshe.app
-```
+1. Appuyez deux fois sur `⌘`, puis cliquez sur une fenêtre ou tracez une zone à la souris.
+2. Dans la barre d’outils flottante, ajoutez des flèches ou du texte, pixellisez une zone ou agrandissez un détail avec la [loupe](images/magnifier.png).
+3. Appuyez de nouveau deux fois sur `⌘` pour copier l’image, sur `⌘S` pour l’enregistrer au format PNG ou sur `Esc` pour annuler.
 
-Si vous exécutez une version compilée localement au lieu de l'app dans `/Applications`, remplacez le chemin par son emplacement réel, par exemple :
+## Autres usages
 
-```bash
-xattr -dr com.apple.quarantine ./build/Capshe.app
-```
+- **Capturer une page entière ou enregistrer une vidéo.** Sélectionnez une zone et lancez la capture avec défilement. Un aperçu de l’image assemblée s’affiche à mesure que vous faites défiler la page. Vous pouvez aussi enregistrer la zone en MP4 ou en GIF.
+- **Modifier une image existante.** Dans les réglages, attribuez un raccourci distinct à « Modifier l'image sélectionnée ». Sélectionnez une seule image dans le Finder et utilisez ce raccourci pour ouvrir l’éditeur.
+- **Garder une image sous les yeux.** Épinglez une capture au-dessus des autres fenêtres ou retrouvez-la dans l’historique pour la copier à nouveau.
 
-N'exécutez cette commande que pour des builds en lesquels vous avez confiance, par exemple une version téléchargée depuis ce dépôt ou compilée vous-même.
+L’historique reste sur votre Mac. Apple Vision reconnaît le texte sur l’appareil. La reconnaissance de texte en ligne, la traduction en ligne et l’hébergement d’images envoient des images ou du texte au service choisi.
 
-## Compilation depuis les sources
+---
 
-```bash
-./scripts/bundle.sh
-```
+[Signaler un problème](https://github.com/sha2kyou/Capshe/issues) · [Historique des modifications](CHANGELOG.md) · [Agent Tools](capshe-agent-tools/README.md) · [Publication et signature](RELEASING.md)
 
-Pour le développement local :
-
-```bash
-bash scripts/rebuild-and-open.sh
-```
-
-## Utilisation
-
-1. Double-cliquez sur `⌘ Command`, utilisez votre raccourci ou choisissez la capture dans la barre des menus.
-2. Cliquez une fenêtre ou faites glisser une zone.
-3. Utilisez la barre flottante pour annoter, choisir une couleur, capturer en défilement, embellir, enregistrer, épingler, téléverser ou confirmer.
-4. Cliquez la coche verte ou appuyez sur `Enter` pour copier le résultat. `Esc` ou `x` annule.
-
-## Outils d'édition
-
-| Outil | Rôle |
-| --- | --- |
-| Rectangle / ellipse | Dessiner des formes avec couleur et épaisseur |
-| Flèche | Dessiner une flèche et ajuster points ou courbe ensuite |
-| Stylo / surligneur | Tracer à main levée ou surligner |
-| Mosaïque | Pixelliser les zones sensibles |
-| Numéro / texte | Ajouter des repères numérotés ou du texte éditable |
-| Pipette | Copier une couleur d'écran en `#RRGGBB` |
-| Capture longue / embellir / épingler / téléverser | Finaliser et partager l'image |
-
-## Réglages
-
-Les réglages couvrent la langue, l'icône de barre des menus, le lancement à l'ouverture de session, les raccourcis, la taille de l'historique, l'hébergeur d'images et les accès rapides aux permissions. La sélection et l'éditeur apparaissent par défaut dans les enregistrements d'écran externes, sans réglage supplémentaire. L'interface prend en charge 简体中文, 繁體中文, English, 日本語, 한국어, Français, Русский et Tiếng Việt.
-
-## Licence
-
-[MIT](LICENSE)
+Licences tierces · [PermissionFlow](ThirdParty/PermissionFlow/LICENSE) · [ScrollSnap](ThirdParty/ScrollSnap/LICENSE) ([Notes d’adaptation](ThirdParty/ScrollSnap/README.md))

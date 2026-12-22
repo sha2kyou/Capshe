@@ -1,141 +1,44 @@
 > **Dự án gốc** [realskyrin/capcap](https://github.com/realskyrin/capcap) · Copyright (c) 2026 realskyrin · [Giấy phép MIT](LICENSE)
 
-<p align="center">
-  <img src="Resources/Assets.xcassets/AppIcon.appiconset/icon_128.png" alt="Capshe" width="108" />
-</p>
-
+<p align="center"><img src="Resources/Assets.xcassets/AppIcon.appiconset/icon_128.png" width="80" alt="" /></p>
 <h1 align="center">Capshe</h1>
+<p align="center">Ứng dụng trên thanh menu macOS để chụp, chú thích, chụp cuộn và quay màn hình.</p>
 
 <p align="center">
-  Công cụ chụp màn hình trên thanh menu macOS: nhấn đúp <code>⌘</code> để chụp, chú thích, ghép ảnh dài, làm đẹp, ghim và tải lên.
+  <a href="README.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.en.md">English</a> ·
+  <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <a href="README.fr.md">Français</a> ·
+  <a href="README.ru.md">Русский</a> · <a href="README.vi.md">Tiếng Việt</a>
 </p>
 
-<p align="center">
-  <a href="https://github.com/sha2kyou/Capshe/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/sha2kyou/Capshe?style=flat-square"></a>
-  <img alt="macOS 14+" src="https://img.shields.io/badge/macOS-14%2B-black?style=flat-square&logo=apple">
-  <img alt="Swift 5.9" src="https://img.shields.io/badge/Swift-5.9-orange?style=flat-square&logo=swift">
-  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square"></a>
-</p>
+## Biên dịch và chạy từ mã nguồn
 
-<p align="center">
-  <a href="README.md">简体中文</a> ·
-  <a href="README.zh-TW.md">繁體中文</a> ·
-  <a href="README.en.md">English</a> ·
-  <a href="README.ja.md">日本語</a> ·
-  <a href="README.ko.md">한국어</a> ·
-  <a href="README.fr.md">Français</a> ·
-  <a href="README.ru.md">Русский</a> ·
-  <a href="README.vi.md">Tiếng Việt</a>
-</p>
-
-<p align="center">
-  <a href="https://github.com/sha2kyou/Capshe/releases">Tải xuống</a> ·
-  <a href="https://github.com/sha2kyou/homebrew-tap">Homebrew</a> ·
-  <a href="CHANGELOG.md">Nhật ký thay đổi</a> ·
-  <a href="https://github.com/sha2kyou/Capshe/issues">Issues</a>
-</p>
-
-**Cách nhanh để chụp, đánh dấu và chia sẻ ảnh chụp màn hình trên macOS.** Nhấn đúp `⌘` ở bất kỳ đâu để chụp cửa sổ, kéo chọn vùng, ghép trang dài bằng cuộn, rồi chỉnh sửa trong một cửa sổ nổi. Capshe nằm trên thanh menu, không có biểu tượng Dock, không đo lường từ xa, không đăng ký thuê bao và không có phụ thuộc bên thứ ba. Bạn có thể cấu hình dịch vụ lưu ảnh riêng để sao chép URL công khai chỉ với một lần bấm.
-
-<p align="center">
-  <img src="images/editor.png" alt="Capshe annotation editor" width="760" />
-</p>
-
-## Vì sao chọn Capshe
-
-- **Một phím tắt, thao tác nhanh**: nhấn đúp `⌘` hoặc dùng phím tắt toàn cục tùy chỉnh.
-- **Chụp cửa sổ hoặc vùng chính xác**: bấm vào cửa sổ được phát hiện, hoặc kéo chọn vùng với độ phân giải Retina.
-- **Trình chỉnh sửa chú thích thật sự**: mũi tên, số thứ tự, chữ, mosaic, bút tô sáng và bút vẽ đều có thể chỉnh lại sau khi đặt.
-- **Chụp dài**: cuộn trong vùng chọn, xem bản ghép trực tiếp, rồi tiếp tục chỉnh sửa ảnh đã ghép.
-- **Làm đẹp và ghim**: thêm nền, bo góc, bóng, khoảng đệm, hoặc ghim ảnh nổi trên các cửa sổ khác.
-- **Chỉnh ảnh từ Finder**: chọn một ảnh trong Finder và mở thẳng vào trình chỉnh sửa mà không sửa tệp gốc.
-- **Bảng lịch sử**: sao chép lại nhanh ảnh chụp, màu và liên kết, đồng thời thêm mục yêu thích bằng biểu tượng ngôi sao khi di chuột.
-- **OCR và dịch trên thiết bị**: Apple Vision nhận dạng văn bản trong ảnh ngay trên máy; từ macOS 15, Apple Translation có thể dịch trên thiết bị, đồng thời vẫn hỗ trợ nhà cung cấp AI hoặc DeepL của bạn.
-- **Tải lên dịch vụ ảnh riêng**: hỗ trợ Tencent COS, Qiniu Kodo và Aliyun OSS. Thông tin xác thực chỉ lưu trên Mac của bạn.
-- **Giao diện AppKit gốc**: không Electron và không đo lường từ xa.
-
-## Xem trước
-
-<table>
-<tr>
-  <td colspan="2" align="center"><img src="images/window-snap.png" alt="Smart window detection" /><br/><sub><b>Chụp cửa sổ một lần bấm</b><br/>Capshe tự phát hiện viền cửa sổ.</sub></td>
-</tr>
-<tr>
-  <td width="50%" align="center"><img src="images/scroll-stitch.png" alt="Scroll capture" /><br/><sub><b>Ghép trang dài</b><br/>Cuộn và xem kết quả ghép trực tiếp.</sub></td>
-  <td width="50%" align="center"><img src="images/beautify.png" alt="Beautify mode" /><br/><sub><b>Làm đẹp một lần bấm</b><br/>Nền, bo góc, bóng và khoảng đệm đều có thể chỉnh.</sub></td>
-</tr>
-<tr>
-  <td colspan="2" align="center"><img src="images/image-hosting.png" alt="Image host settings" width="520" /><br/><sub><b>Tải lên dịch vụ ảnh</b><br/>Tải ảnh hiện tại lên và sao chép URL công khai.</sub></td>
-</tr>
-</table>
-
-## Yêu cầu
-
-- macOS 14.0 trở lên
-- Quyền Trợ năng cho thao tác nhấn đúp `⌘`
-- Quyền Ghi màn hình cho ScreenCaptureKit
-- Quyền Tự động hóa Finder khi chỉnh ảnh đã chọn
-
-## Cài đặt bằng Homebrew
-
-Khi `Casks/capshe.rb` được phát hành trên [sha2kyou/tap](https://github.com/sha2kyou/homebrew-tap), hãy cài đặt bằng các lệnh sau.
+Bạn cần macOS 14 trở lên và Xcode. Chạy các lệnh sau trong Terminal.
 
 ```bash
-brew tap sha2kyou/tap
-brew install --cask sha2kyou/tap/capshe
+git clone https://github.com/sha2kyou/Capshe.git
+cd Capshe
+bash scripts/bundle.sh --release
+open build/Capshe.app
 ```
 
-## Cảnh báo xác minh macOS
+Khi mở lần đầu, hãy cấp cho Capshe quyền **Ghi màn hình** để chụp màn hình và quyền **Trợ năng** để nhận biết khi bạn nhấn `⌘` hai lần.
 
-Nếu macOS hiện cảnh báo như `Apple không thể xác minh "Capshe" không chứa phần mềm độc hại`, hãy gỡ cờ quarantine khỏi gói ứng dụng mà bạn tin cậy rồi mở lại:
+## Chụp ảnh màn hình đầu tiên
 
-```bash
-xattr -dr com.apple.quarantine /Applications/Capshe.app
-```
+1. Nhấn `⌘` hai lần liên tiếp, rồi bấm vào một cửa sổ hoặc kéo chuột để chọn một vùng.
+2. Dùng thanh công cụ nổi để thêm mũi tên, chèn chữ, làm mờ bằng hiệu ứng khảm hoặc dùng [kính lúp](images/magnifier.png) để phóng to chi tiết.
+3. Nhấn `⌘` hai lần nữa để sao chép ảnh vào bảng nhớ tạm, `⌘S` để lưu dưới dạng PNG hoặc `Esc` để hủy.
 
-Nếu bạn đang chạy bản tự biên dịch thay vì ứng dụng trong `/Applications`, hãy thay đường dẫn bằng vị trí thực tế, ví dụ:
+## Các cách sử dụng khác
 
-```bash
-xattr -dr com.apple.quarantine ./build/Capshe.app
-```
+- **Chụp cuộn và quay màn hình.** Chọn một vùng và bắt đầu chụp cuộn để xem trước ảnh ghép khi cuộn trang. Bạn cũng có thể quay vùng đã chọn dưới dạng MP4 hoặc GIF.
+- **Chỉnh sửa ảnh có sẵn.** Trong phần cài đặt, gán phím tắt riêng cho mục **Chỉnh sửa ảnh đã chọn**. Chọn một ảnh trong Finder rồi nhấn phím tắt đó để mở trình chỉnh sửa.
+- **Xem lại và sử dụng ảnh.** Ghim ảnh chụp lên trên các cửa sổ khác hoặc tìm trong lịch sử để sao chép lại.
 
-Chỉ chạy lệnh này với các bản build bạn tin cậy, chẳng hạn bản tải từ kho này hoặc bản bạn tự biên dịch.
+Lịch sử được lưu trên máy Mac. Apple Vision nhận dạng văn bản ngay trên thiết bị. Khi bạn sử dụng tính năng nhận dạng văn bản trực tuyến, dịch trực tuyến hoặc tải ảnh lên, Capshe sẽ gửi ảnh hoặc văn bản đến dịch vụ bạn chọn.
 
-## Biên dịch từ mã nguồn
+---
 
-```bash
-./scripts/bundle.sh
-```
+[Báo lỗi](https://github.com/sha2kyou/Capshe/issues) · [Nhật ký thay đổi](CHANGELOG.md) · [Agent Tools](capshe-agent-tools/README.md) · [Phát hành và ký ứng dụng](RELEASING.md)
 
-Khi phát triển cục bộ:
-
-```bash
-bash scripts/rebuild-and-open.sh
-```
-
-## Cách dùng
-
-1. Nhấn đúp `⌘ Command`, bấm phím tắt tùy chỉnh, hoặc chọn chụp màn hình từ thanh menu.
-2. Bấm vào cửa sổ để chụp hoặc kéo chọn vùng bất kỳ.
-3. Dùng thanh công cụ nổi để chú thích, lấy màu, chụp cuộn, làm đẹp, lưu, ghim, tải lên hoặc xác nhận.
-4. Bấm dấu tích xanh hoặc `Enter` để sao chép kết quả. `Esc` hoặc `x` để hủy.
-
-## Công cụ chỉnh sửa
-
-| Công cụ | Chức năng |
-| --- | --- |
-| Hình chữ nhật / ellipse | Vẽ hình với màu và độ dày nét |
-| Mũi tên | Vẽ mũi tên và chỉnh điểm cuối hoặc đường cong sau đó |
-| Bút / bút tô sáng | Vẽ tự do hoặc đánh dấu trong suốt |
-| Mosaic | Làm mờ vùng nhạy cảm bằng pixel |
-| Số thứ tự / chữ | Thêm nhãn đánh số và văn bản có thể chỉnh |
-| Lấy màu | Sao chép màu màn hình dạng `#RRGGBB` |
-| Chụp cuộn / làm đẹp / ghim / tải lên | Hoàn thiện và chia sẻ ảnh |
-
-## Cài đặt
-
-Bạn có thể đổi ngôn ngữ, biểu tượng thanh menu, khởi chạy khi đăng nhập, phím tắt, kích thước lịch sử, dịch vụ tải ảnh và lối tắt quyền hệ thống. Lớp phủ vùng chọn và trình chỉnh sửa mặc định hiển thị trong bản ghi màn hình bên ngoài mà không cần thiết lập thêm. Giao diện hỗ trợ 简体中文, 繁體中文, English, 日本語, 한국어, Français, Русский và Tiếng Việt.
-
-## Giấy phép
-
-[MIT](LICENSE)
+Giấy phép bên thứ ba · [PermissionFlow](ThirdParty/PermissionFlow/LICENSE) · [ScrollSnap](ThirdParty/ScrollSnap/LICENSE) ([Ghi chú điều chỉnh](ThirdParty/ScrollSnap/README.md))

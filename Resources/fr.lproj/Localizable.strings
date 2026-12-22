@@ -253,47 +253,12 @@
 "aboutErrorLogClear" = "Effacer le journal";
 "aboutErrorLogEmptyBody" = "Capshe n'a enregistré aucun journal d'erreur. Si l'app se fige ou plante, revenez ici pour copier le journal et le joindre à un rapport de bug";
 
-/* Updates — About pane */
+/* Sparkle */
+"releaseNotes" = "Notes de version";
 "checkForUpdates" = "Rechercher des mises à jour";
-"updateChecking" = "Vérification";
-"updateUpToDateStatus" = "À jour";
-"updateNewVersionStatus" = "Version Release v%@ disponible";
-"updateFailedStatus" = "Échec de la vérification";
-"updateDownloadButton" = "Télécharger";
-"updateRetryButton" = "Réessayer";
-"updateInstallNowButton" = "Mettre à jour";
-"updateDownloadingStatus" = "Téléchargement %d%%";
-"updateInstallingStatus" = "Installation";
-"updateInstallFailedStatus" = "Échec de l'installation";
-
-/* Updates — menu bar */
 "checkForUpdatesMenu" = "Rechercher des mises à jour";
-"checkingForUpdatesMenu" = "Recherche de mises à jour";
-"updateAvailableMenu" = "Version Release v%@ disponible";
-"updateDownloadingMenu" = "Téléchargement de la mise à jour… %d%%";
-"updateInstallingMenu" = "Installation de la mise à jour";
-"updateInstallFailedMenu" = "Échec de l'installation de la mise à jour";
-
-/* Updates — progress HUD */
-"updateCheckingHUD" = "Recherche de mises à jour";
-"updateDownloadingHUD" = "Téléchargement de la mise à jour %d%%";
-"updateVerifyingHUD" = "Vérification de la mise à jour";
-"updateUnzippingHUD" = "Extraction";
-"updateInstallingHUD" = "Installation";
-
-/* Updates — manual check result alert */
-"updateAvailableTitle" = "La version Release v%@ est disponible";
-"updateAvailableBody" = "Capshe va télécharger et installer la dernière version, puis redémarrer automatiquement";
-"updateUpToDateTitle" = "Vous êtes à jour";
-"updateUpToDateBody" = "Capshe v%@ est la dernière version";
-"updateFailedTitle" = "Échec de la recherche de mise à jour";
-"updateFailedBody" = "Impossible de joindre GitHub. Vérifiez votre connexion et réessayez";
-"updateInstallFailedTitle" = "Échec de la mise à jour";
-"updateInstallFailedBody" = "Un problème est survenu lors du téléchargement ou de l'installation de la mise à jour. Vous pouvez la télécharger manuellement depuis la page des versions GitHub";
-"updateOpenPageButton" = "Ouvrir GitHub";
-"updateSkipButton" = "Ignorer cette version";
-"updateLaterButton" = "Plus tard";
-"updateOKButton" = "OK";
+"automaticUpdateChecks" = "Rechercher automatiquement les mises à jour";
+"automaticUpdateDownloads" = "Télécharger et installer automatiquement les mises à jour";
 
 /* Quit confirmation dialog */
 "quitConfirmTitle" = "Quitter Capshe";

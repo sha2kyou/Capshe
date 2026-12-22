@@ -1,7 +1,12 @@
+import AppKit
 import SwiftUI
 
 struct AppIdentity: View {
     let showVersion: Bool
+
+    private var version: String {
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "—"
+    }
 
     var body: some View {
         VStack(spacing: 4) {
@@ -13,7 +18,7 @@ struct AppIdentity: View {
             Text("Capshe").font(.title2.bold())
             Text(L10n.aboutTagline).foregroundStyle(.secondary)
             if showVersion {
-                Text("v\(UpdateChecker.shared.currentVersion)")
+                Text("v\(version)")
                     .font(.subheadline.monospacedDigit())
                     .foregroundStyle(.secondary)
                     .textSelection(.enabled)
@@ -26,7 +31,6 @@ struct AppIdentity: View {
 }
 
 struct AboutSettingsPane: View {
-    @State private var update = UpdateChecker.shared.state
     @State private var log = CrashLogReader.latestLogFile()
     @State private var expanded = false
     @State private var report = ""
@@ -34,19 +38,11 @@ struct AboutSettingsPane: View {
     var body: some View {
         AppIdentity(showVersion: true)
 
+        if let updater = AppUpdater.shared {
+            SoftwareUpdateSettings(updater: updater)
+        }
+
         Section {
-            LabeledContent {
-                Button(updateAction, action: checkForUpdate)
-                    .disabled(isUpdating)
-            } label: {
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(L10n.aboutUpdateTitle)
-                    updateStatus.font(.subheadline)
-                }
-            }
-            .onReceive(NotificationCenter.default.publisher(for: .updateStateDidChange)) { _ in
-                update = UpdateChecker.shared.state
-            }
             LabeledContent(L10n.aboutLicense, value: "MIT")
             LabeledContent(L10n.aboutSourceCode) {
                 Link(ProjectLinks.displayAddress, destination: ProjectLinks.home)
@@ -109,49 +105,26 @@ struct AboutSettingsPane: View {
         report = ""
         log = CrashLogReader.latestLogFile()
     }
+}
 
-    private var isUpdating: Bool {
-        switch update {
-        case .checking, .downloading, .installing: true
-        default: false
-        }
-    }
+private struct SoftwareUpdateSettings: View {
+    @ObservedObject var updater: AppUpdater
 
-    private var updateAction: String {
-        switch update {
-        case .available, .downloading, .installing: L10n.updateInstallNowButton
-        case .installFailed: L10n.updateDownloadButton
-        case .failed: L10n.updateRetryButton
-        default: L10n.checkForUpdates
-        }
-    }
-
-    @ViewBuilder private var updateStatus: some View {
-        switch update {
-        case .idle: EmptyView()
-        case .checking: Text(L10n.updateChecking).foregroundStyle(.secondary)
-        case .upToDate: Text(L10n.updateUpToDateStatus).foregroundStyle(.secondary)
-        case .available(let version): Text(L10n.updateNewVersionStatus(version)).foregroundStyle(.tint)
-        case .downloading(_, let fraction):
-            ProgressView(value: fraction) {
-                Text(L10n.updateDownloadingStatus(Int(fraction * 100)))
-            }
-        case .installing: Text(L10n.updateInstallingStatus).foregroundStyle(.secondary)
-        case .failed: Text(L10n.updateFailedStatus).foregroundStyle(.red)
-        case .installFailed: Text(L10n.updateInstallFailedStatus).foregroundStyle(.red)
-        }
-    }
-
-    private func checkForUpdate() {
-        switch UpdateChecker.shared.state {
-        case .available(let version):
-            StatusBarController.presentUpdateAvailableAlertAfterRefresh(fallbackVersion: version)
-        case .installFailed:
-            if let url = UpdateChecker.shared.latestPageURL { NSWorkspace.shared.open(url) }
-        default:
-            UpdateChecker.shared.check(manual: true) { state in
-                guard UpdateChecker.isDebugBuild, case .available(let version) = state else { return }
-                StatusBarController.presentUpdateAvailableAlert(version: version)
+    var body: some View {
+        Section(L10n.aboutUpdateTitle) {
+            Toggle(L10n.automaticUpdateChecks, isOn: Binding(
+                get: { updater.automaticChecks }, set: updater.setAutomaticChecks
+            ))
+            Toggle(L10n.automaticUpdateDownloads, isOn: Binding(
+                get: { updater.automaticChecks && updater.automaticDownloads },
+                set: updater.setAutomaticDownloads
+            ))
+            .disabled(!updater.automaticChecks)
+            HStack {
+                Link(L10n.releaseNotes, destination: ProjectLinks.releases)
+                Spacer()
+                Button(L10n.checkForUpdates, action: updater.check)
+                    .disabled(!updater.canCheck)
             }
         }
     }

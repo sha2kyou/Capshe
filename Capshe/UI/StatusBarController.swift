@@ -1,6 +1,7 @@
 import AppKit
 
-class StatusBarController: NSObject {
+@MainActor
+final class StatusBarController: NSObject {
     private var statusItem: NSStatusItem
     private let onTakeScreenshot: () -> Void
     private let onTakeFullScreenScreenshot: () -> Void
@@ -42,10 +43,6 @@ class StatusBarController: NSObject {
         }
         NotificationCenter.default.addObserver(forName: .hotkeyDidChange, object: nil, queue: .main) { [weak self] _ in
             self?.setupMenu()
-        }
-        NotificationCenter.default.addObserver(forName: .updateStateDidChange, object: nil, queue: .main) { [weak self] _ in
-            self?.setupMenu()
-            self?.syncUpdateProgressHUD()
         }
     }
 
@@ -93,7 +90,7 @@ class StatusBarController: NSObject {
         settingsItem.image = Self.menuIcon(systemName: "gearshape")
         menu.addItem(settingsItem)
 
-        menu.addItem(makeUpdateMenuItem())
+        AppUpdater.shared?.addCheckItem(to: menu)
 
         menu.addItem(NSMenuItem.separator())
 
@@ -150,171 +147,6 @@ class StatusBarController: NSObject {
 
     @objc private func openSettings() {
         onOpenSettings()
-    }
-
-    /// Builds the update menu item — its title and action track the current
-    /// state: an installable "new version" entry, a passive download/install
-    /// progress line, or a "Check for Updates" action.
-    private func makeUpdateMenuItem() -> NSMenuItem {
-        let item: NSMenuItem
-        switch UpdateChecker.shared.state {
-        case .available(let version):
-            item = NSMenuItem(title: L10n.updateAvailableMenu(version),
-                              action: #selector(updateMenuItemClicked), keyEquivalent: "")
-            item.image = Self.menuIcon(systemName: "arrow.down.circle.fill")
-        case .downloading(_, let fraction):
-            item = NSMenuItem(title: L10n.updateDownloadingMenu(Int(fraction * 100)),
-                              action: nil, keyEquivalent: "")
-            item.isEnabled = false
-            item.image = Self.menuIcon(systemName: "arrow.down.circle")
-        case .installing:
-            item = NSMenuItem(title: L10n.updateInstallingMenu, action: nil, keyEquivalent: "")
-            item.isEnabled = false
-            item.image = Self.menuIcon(systemName: "arrow.down.circle")
-        case .installFailed:
-            item = NSMenuItem(title: L10n.updateInstallFailedMenu,
-                              action: #selector(updateMenuItemClicked), keyEquivalent: "")
-            item.image = Self.menuIcon(systemName: "exclamationmark.triangle")
-        case .checking:
-            item = NSMenuItem(title: L10n.checkingForUpdatesMenu, action: nil, keyEquivalent: "")
-            item.isEnabled = false
-            item.image = Self.menuIcon(systemName: "arrow.triangle.2.circlepath")
-        default:
-            item = NSMenuItem(title: L10n.checkForUpdatesMenu,
-                              action: #selector(checkForUpdatesClicked), keyEquivalent: "")
-            item.image = Self.menuIcon(systemName: "arrow.triangle.2.circlepath")
-        }
-        item.target = self
-        return item
-    }
-
-    @objc private func checkForUpdatesClicked() {
-        // Give the manual check immediate feedback — the GitHub round trip can
-        // take a moment, and otherwise nothing visible happens until it lands.
-        UpdateProgressWindow.show(message: L10n.updateCheckingHUD, style: .spinner)
-        UpdateChecker.shared.check(manual: true) { state in
-            UpdateProgressWindow.dismiss()
-            Self.presentManualCheckResult(state)
-        }
-    }
-
-    /// Reflects an in-flight download/install into the progress HUD. The
-    /// checking HUD and every dismissal are driven explicitly by the
-    /// manual-check and install-failure paths, so this only advances the HUD
-    /// through the download and install phases.
-    private func syncUpdateProgressHUD() {
-        switch UpdateChecker.shared.state {
-        case .downloading(_, let fraction):
-            UpdateProgressWindow.show(
-                message: L10n.updateDownloadingHUD(Int(fraction * 100)),
-                style: .bar(fraction: fraction)
-            )
-        case .installing(_, let phase):
-            let message: String
-            switch phase {
-            case .verifying:  message = L10n.updateVerifyingHUD
-            case .unzipping:  message = L10n.updateUnzippingHUD
-            case .installing: message = L10n.updateInstallingHUD
-            }
-            UpdateProgressWindow.show(message: message, style: .spinner)
-        default:
-            break
-        }
-    }
-
-    /// Handles a click on the update menu item once a release is known: offers
-    /// the install prompt, or — after a failed install — the release page.
-    @objc private func updateMenuItemClicked() {
-        switch UpdateChecker.shared.state {
-        case .available(let version):
-            Self.presentUpdateAvailableAlertAfterRefresh(fallbackVersion: version)
-        case .installFailed:
-            if let url = UpdateChecker.shared.latestPageURL {
-                NSWorkspace.shared.open(url)
-            }
-        default:
-            break
-        }
-    }
-
-    /// Reports the outcome of a user-initiated check with a standard alert.
-    /// Background launch checks stay silent and only update the menu item.
-    private static func presentManualCheckResult(_ state: UpdateState) {
-        switch state {
-        case .available(let version):
-            presentUpdateAvailableAlert(version: version)
-        case .upToDate:
-            let alert = NSAlert()
-            alert.messageText = L10n.updateUpToDateTitle
-            alert.informativeText = L10n.updateUpToDateBody(UpdateChecker.shared.currentVersion)
-            alert.addButton(withTitle: L10n.updateOKButton)
-            NSApp.activate(ignoringOtherApps: true)
-            alert.runModal()
-        case .failed:
-            let alert = NSAlert()
-            alert.messageText = L10n.updateFailedTitle
-            alert.informativeText = L10n.updateFailedBody
-            alert.addButton(withTitle: L10n.updateOKButton)
-            NSApp.activate(ignoringOtherApps: true)
-            alert.runModal()
-        case .idle, .checking, .downloading, .installing, .installFailed:
-            // Either a check was already in flight, or an install is being
-            // driven elsewhere — nothing to report here.
-            break
-        }
-    }
-
-    /// Prompts the user to install a newer release. The download/install runs
-    /// in the background; on success the app relaunches itself.
-    static func presentUpdateAvailableAlert(version: String) {
-        let alert = NSAlert()
-        alert.messageText = L10n.updateAvailableTitle(version)
-        alert.informativeText = L10n.updateAvailableBody
-        alert.addButton(withTitle: L10n.updateInstallNowButton)
-        alert.addButton(withTitle: L10n.updateSkipButton)
-        alert.addButton(withTitle: L10n.updateLaterButton)
-        NSApp.activate(ignoringOtherApps: true)
-        switch alert.runModal() {
-        case .alertFirstButtonReturn:
-            UpdateChecker.shared.downloadAndInstall(onFailure: presentInstallFailedAlert)
-        case .alertSecondButtonReturn:
-            UpdateChecker.shared.skipVersion()
-        default:
-            break
-        }
-    }
-
-    /// Refreshes GitHub before showing the install prompt so a long-running app
-    /// does not offer an older release after a newer one is published.
-    static func presentUpdateAvailableAlertAfterRefresh(fallbackVersion: String) {
-        UpdateProgressWindow.show(message: L10n.updateCheckingHUD, style: .spinner)
-        UpdateChecker.shared.check(manual: true) { state in
-            UpdateProgressWindow.dismiss()
-            switch state {
-            case .available(let version):
-                presentUpdateAvailableAlert(version: version)
-            case .upToDate, .failed:
-                presentManualCheckResult(state)
-            case .idle, .checking, .downloading, .installing, .installFailed:
-                presentUpdateAvailableAlert(version: fallbackVersion)
-            }
-        }
-    }
-
-    /// Shown when a download or install fails — offers the release page as a
-    /// manual fallback.
-    static func presentInstallFailedAlert() {
-        UpdateProgressWindow.dismiss()
-        let alert = NSAlert()
-        alert.messageText = L10n.updateInstallFailedTitle
-        alert.informativeText = L10n.updateInstallFailedBody
-        alert.addButton(withTitle: L10n.updateOpenPageButton)
-        alert.addButton(withTitle: L10n.updateOKButton)
-        NSApp.activate(ignoringOtherApps: true)
-        if alert.runModal() == .alertFirstButtonReturn,
-           let url = UpdateChecker.shared.latestPageURL {
-            NSWorkspace.shared.open(url)
-        }
     }
 
     func setMenuBarVisible(_ visible: Bool) {

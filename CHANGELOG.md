@@ -6,6 +6,10 @@ Capshe uses calendar versions (year.month.day). The format is based on [Keep a C
 
 ## [Unreleased]
 
+### Changed
+- Settings and first-run permissions now use SwiftUI with native macOS navigation and grouped controls.
+- Sparkle checks for signed updates from Capshe releases. Automatic downloads are opt-in in Settings → About.
+
 ## [2026.12.22] - 2026-12-22
 
 ### Changed

@@ -29,6 +29,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        AppUpdater.shared?.start()
         registerShareHandoffObserver()
 
         if appInitialized {
@@ -168,7 +169,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
         keyMonitor?.isEnabled = true
         if Defaults.hasCustomScreenshotHotkey {
-            HotkeyManager.shared.register { [weak self] in self?.handleTrigger(fromShortcut: true) }
+            HotkeyManager.shared.register { [weak self] in self?.handleTrigger() }
             HotkeyManager.shared.registerCountdown { [weak self] in
                 self?.handleCountdownTrigger()
             }
@@ -260,7 +261,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
         if Defaults.hasCustomFullScreenScreenshotHotkey {
             HotkeyManager.shared.registerFullScreenScreenshot { [weak self] in
-                self?.handleFullScreenScreenshotTrigger(fromShortcut: true)
+                self?.handleFullScreenScreenshotTrigger()
             }
         } else {
             HotkeyManager.shared.unregisterFullScreenScreenshot()
@@ -366,10 +367,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             }
             return
         }
-        handleTrigger(fromShortcut: true)
+        handleTrigger()
     }
 
-    func handleTrigger(fromShortcut: Bool = false) {
+    func handleTrigger() {
         if recordingEngine != nil {
             stopRecordingAndSave()
             return
@@ -380,11 +381,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         if resumeSuspendedEditIfAvailable() {
             return
         }
-        startCapture(
-            onFirstFramePresented: fromShortcut ? {
-                UpdateChecker.shared.checkFromScreenshotShortcutIfDue()
-            } : nil
-        )
+        startCapture()
     }
 
     func handleRecordingTrigger() {
@@ -623,11 +620,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         controller.show()
     }
 
-    func handleFullScreenScreenshotTrigger(fromShortcut: Bool = false) {
+    func handleFullScreenScreenshotTrigger() {
         guard overlayController == nil, recordingEngine == nil, !countdownActive else { return }
-        if fromShortcut {
-            UpdateChecker.shared.checkFromScreenshotShortcutIfDue()
-        }
 
         let focusRestorer = SourceAppFocusRestorer.captureFrontmostApplication()
         let cursorPoint = NSEvent.mouseLocation
@@ -659,17 +653,13 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         applyHotkeyState()
     }
 
-    func startCapture(
-        postCaptureAction: OverlayWindowController.PostCaptureAction = .edit,
-        onFirstFramePresented: (() -> Void)? = nil
-    ) {
+    func startCapture(postCaptureAction: OverlayWindowController.PostCaptureAction = .edit) {
         guard overlayController == nil, recordingEngine == nil else {
             return
         }
         let focusRestorer = SourceAppFocusRestorer.captureFrontmostApplication()
         overlayController = OverlayWindowController(
             postCaptureAction: postCaptureAction,
-            onFirstFramePresented: onFirstFramePresented,
             onRecordingSelection: { [weak self] rect, screen in
                 self?.beginRecording(rect: rect, screen: screen)
             },

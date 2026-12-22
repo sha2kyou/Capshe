@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 enum ToolbarSection {
@@ -121,7 +122,8 @@ private struct ToolbarPreview: NSViewRepresentable {
     }
 
     func sizeThatFits(_ proposal: ProposedViewSize, nsView: ToolbarLayoutPreviewView, context: Context) -> CGSize? {
-        CGSize(width: proposal.width ?? 480, height: nsView.preferredHeight)
+        let width = proposal.width ?? 480
+        return CGSize(width: width.isFinite ? width : 480, height: nsView.preferredHeight)
     }
 }
 
@@ -144,7 +146,8 @@ private struct ToolbarGrid: NSViewRepresentable {
     }
 
     func sizeThatFits(_ proposal: ProposedViewSize, nsView: ToolbarSlotGridView, context: Context) -> CGSize? {
-        let width = proposal.width ?? 480
+        let proposed = proposal.width ?? 480
+        let width = proposed.isFinite ? proposed : 480
         return CGSize(width: width, height: nsView.height(forWidth: width, itemCount: items.count))
     }
 }
@@ -153,9 +156,9 @@ private struct ToolbarGrid: NSViewRepresentable {
 private final class ToolbarEditor {
     let recorder: SettingsShortcutRecorder
     private(set) var layout = Defaults.toolbarLayout
-    @ObservationIgnored private lazy var primary = makeGrid(.primary)
-    @ObservationIgnored private lazy var side = makeGrid(.side)
-    @ObservationIgnored private lazy var hidden = makeGrid(.hidden)
+    @ObservationIgnored private lazy var primary: ToolbarSlotGridView = makeGrid(.primary)
+    @ObservationIgnored private lazy var side: ToolbarSlotGridView = makeGrid(.side)
+    @ObservationIgnored private lazy var hidden: ToolbarSlotGridView = makeGrid(.hidden)
 
     init(recorder: SettingsShortcutRecorder) { self.recorder = recorder }
 

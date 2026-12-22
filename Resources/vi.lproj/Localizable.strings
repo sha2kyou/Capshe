@@ -253,47 +253,12 @@
 "aboutErrorLogClear" = "Xóa nhật ký";
 "aboutErrorLogEmptyBody" = "Capshe chưa ghi nhận nhật ký lỗi nào. Nếu ứng dụng bị treo hoặc thoát bất ngờ, hãy quay lại đây để sao chép nhật ký cho báo cáo lỗi";
 
-/* Updates — About pane */
+/* Sparkle */
+"releaseNotes" = "Ghi chú phát hành";
 "checkForUpdates" = "Kiểm tra cập nhật";
-"updateChecking" = "Đang kiểm tra";
-"updateUpToDateStatus" = "Đã cập nhật";
-"updateNewVersionStatus" = "Có bản Release v%@";
-"updateFailedStatus" = "Kiểm tra thất bại";
-"updateDownloadButton" = "Tải xuống";
-"updateRetryButton" = "Thử lại";
-"updateInstallNowButton" = "Cập nhật ngay";
-"updateDownloadingStatus" = "Đang tải %d%%";
-"updateInstallingStatus" = "Đang cài đặt";
-"updateInstallFailedStatus" = "Cài đặt thất bại";
-
-/* Updates — menu bar */
 "checkForUpdatesMenu" = "Kiểm tra cập nhật";
-"checkingForUpdatesMenu" = "Đang kiểm tra cập nhật";
-"updateAvailableMenu" = "Có bản Release v%@";
-"updateDownloadingMenu" = "Đang tải cập nhật… %d%%";
-"updateInstallingMenu" = "Đang cài đặt cập nhật";
-"updateInstallFailedMenu" = "Cài đặt cập nhật thất bại";
-
-/* Updates — progress HUD */
-"updateCheckingHUD" = "Đang kiểm tra cập nhật";
-"updateDownloadingHUD" = "Đang tải cập nhật %d%%";
-"updateVerifyingHUD" = "Đang xác minh cập nhật";
-"updateUnzippingHUD" = "Đang giải nén";
-"updateInstallingHUD" = "Đang cài đặt";
-
-/* Updates — manual check result alert */
-"updateAvailableTitle" = "Đã có bản Release v%@";
-"updateAvailableBody" = "Capshe sẽ tải xuống và cài đặt phiên bản mới nhất, rồi tự động mở lại";
-"updateUpToDateTitle" = "Bạn đang dùng bản mới nhất";
-"updateUpToDateBody" = "Capshe v%@ là phiên bản mới nhất";
-"updateFailedTitle" = "Kiểm tra cập nhật thất bại";
-"updateFailedBody" = "Không thể kết nối GitHub. Hãy kiểm tra kết nối rồi thử lại";
-"updateInstallFailedTitle" = "Cập nhật thất bại";
-"updateInstallFailedBody" = "Đã xảy ra lỗi khi tải xuống hoặc cài đặt bản cập nhật. Bạn có thể tải thủ công từ trang phát hành GitHub";
-"updateOpenPageButton" = "Mở GitHub";
-"updateSkipButton" = "Bỏ qua phiên bản này";
-"updateLaterButton" = "Để sau";
-"updateOKButton" = "OK";
+"automaticUpdateChecks" = "Tự động kiểm tra bản cập nhật";
+"automaticUpdateDownloads" = "Tự động tải về và cài đặt bản cập nhật";
 
 /* Quit confirmation dialog */
 "quitConfirmTitle" = "Thoát Capshe";

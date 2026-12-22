@@ -82,7 +82,6 @@ class OverlayWindowController {
     private let eventTrackingDismissal: () -> Void
     private let modalWindowProvider: () -> NSWindow?
     private let modalWindowDismissal: (NSWindow) -> Void
-    private let onFirstFramePresented: (() -> Void)?
     private var screenSnapshots: [CGDirectDisplayID: CGImage] = [:]
     private var selectionViewsByDisplayID: [CGDirectDisplayID: SelectionView] = [:]
     private var expectedSnapshotDisplayIDs = Set<CGDirectDisplayID>()
@@ -121,7 +120,6 @@ class OverlayWindowController {
     private var presentationGeneration = 0
     private var sessionEnded = false
     private var deferredPresentationBlocker: PresentationBlocker?
-    private var firstFrameReported = false
     private var firstFrameTargetDisplayID: CGDirectDisplayID?
 
     private enum PresentationBlocker {
@@ -231,7 +229,6 @@ class OverlayWindowController {
         modalWindowDismissal: @escaping (NSWindow) -> Void = { window in
             OverlayWindowController.abortApplicationModalSession(for: window)
         },
-        onFirstFramePresented: (() -> Void)? = nil,
         onRecordingSelection: ((NSRect, NSScreen) -> Void)? = nil,
         onRequestFocusReturn: (() -> Void)? = nil,
         onSuspend: ((SuspendedEditDraft) -> Void)? = nil,
@@ -252,7 +249,6 @@ class OverlayWindowController {
         self.eventTrackingDismissal = eventTrackingDismissal
         self.modalWindowProvider = modalWindowProvider
         self.modalWindowDismissal = modalWindowDismissal
-        self.onFirstFramePresented = onFirstFramePresented
         self.onRecordingSelection = onRecordingSelection
         self.onRequestFocusReturn = onRequestFocusReturn
         self.onSuspend = onSuspend
@@ -294,7 +290,6 @@ class OverlayWindowController {
         self.modalWindowDismissal = { window in
             OverlayWindowController.abortApplicationModalSession(for: window)
         }
-        self.onFirstFramePresented = nil
         self.onRecordingSelection = nil
         self.onRequestFocusReturn = onRequestFocusReturn
         self.onSuspend = onSuspend
@@ -335,7 +330,6 @@ class OverlayWindowController {
         self.modalWindowDismissal = { window in
             OverlayWindowController.abortApplicationModalSession(for: window)
         }
-        self.onFirstFramePresented = nil
         self.onRecordingSelection = onRecordingSelection
         self.onRequestFocusReturn = onRequestFocusReturn
         self.onSuspend = onSuspend
@@ -384,7 +378,6 @@ class OverlayWindowController {
         windowEnumerationDeadline?.cancel()
         windowEnumerationDeadline = nil
         pendingSelection = nil
-        firstFrameReported = false
 
         let targets = Self.snapshotTargets()
         pendingFocusSensitiveSnapshotDisplayIDs = shouldCaptureSnapshots
@@ -661,18 +654,11 @@ class OverlayWindowController {
             selectionView.delegate = self
             selectionView.windowDetector = windowDetector
             selectionView.aspectRatio = usesAspectRatioSelection ? Self.persistedSelectionAspectRatio : nil
-            selectionView.onFirstFramePresented = { [weak self] in
-                guard OverlayPanelPool.shared.markSurfacePresented(
+            selectionView.onFirstFramePresented = {
+                _ = OverlayPanelPool.shared.markSurfacePresented(
                     window,
                     for: screen,
                     presentationToken: surfacePresentationToken
-                ) else { return }
-                let displayID = screen.deviceDescription[
-                    NSDeviceDescriptionKey("NSScreenNumber")
-                ] as? CGDirectDisplayID
-                self?.recordFirstFrame(
-                    generation: generation,
-                    displayID: displayID
                 )
             }
             if let draft = suspendedDraft,
@@ -886,19 +872,6 @@ class OverlayWindowController {
     /// SelectionView.resetCursorRects.
     private func refreshSelectionCursor() {
         activeSelectionViews.forEach { $0.refreshCursorRects() }
-    }
-
-    private func recordFirstFrame(
-        generation: Int,
-        displayID: CGDirectDisplayID?
-    ) {
-        guard generation == presentationGeneration,
-              !sessionEnded,
-              !firstFrameReported,
-              firstFrameTargetDisplayID == nil
-                || displayID == firstFrameTargetDisplayID else { return }
-        firstFrameReported = true
-        onFirstFramePresented?()
     }
 
     private static func displayIDUnderPointer() -> CGDirectDisplayID? {

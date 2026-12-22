@@ -253,47 +253,12 @@
 "aboutErrorLogClear" = "Clear Log";
 "aboutErrorLogEmptyBody" = "Capshe hasn't recorded any error logs yet. If the app freezes or crashes, come back here to copy the log for a bug report";
 
-/* Updates — About pane */
+/* Sparkle */
+"releaseNotes" = "Release notes";
 "checkForUpdates" = "Check for Updates";
-"updateChecking" = "Checking";
-"updateUpToDateStatus" = "Up to date";
-"updateNewVersionStatus" = "Release v%@ available";
-"updateFailedStatus" = "Check failed";
-"updateDownloadButton" = "Download";
-"updateRetryButton" = "Retry";
-"updateInstallNowButton" = "Update Now";
-"updateDownloadingStatus" = "Downloading %d%%";
-"updateInstallingStatus" = "Installing";
-"updateInstallFailedStatus" = "Install failed";
-
-/* Updates — menu bar */
 "checkForUpdatesMenu" = "Check for Updates";
-"checkingForUpdatesMenu" = "Checking for Updates";
-"updateAvailableMenu" = "Release v%@ Available";
-"updateDownloadingMenu" = "Downloading Update… %d%%";
-"updateInstallingMenu" = "Installing Update";
-"updateInstallFailedMenu" = "Update Install Failed";
-
-/* Updates — progress HUD */
-"updateCheckingHUD" = "Checking for updates";
-"updateDownloadingHUD" = "Downloading update %d%%";
-"updateVerifyingHUD" = "Verifying update";
-"updateUnzippingHUD" = "Extracting";
-"updateInstallingHUD" = "Installing";
-
-/* Updates — manual check result alert */
-"updateAvailableTitle" = "Release v%@ is available";
-"updateAvailableBody" = "Capshe will download and install the latest version, then relaunch automatically";
-"updateUpToDateTitle" = "You're up to date";
-"updateUpToDateBody" = "Capshe v%@ is the latest version";
-"updateFailedTitle" = "Update check failed";
-"updateFailedBody" = "Could not reach GitHub. Check your connection and try again";
-"updateInstallFailedTitle" = "Update failed";
-"updateInstallFailedBody" = "Something went wrong while downloading or installing the update. You can download it manually from the GitHub releases page";
-"updateOpenPageButton" = "Open GitHub";
-"updateSkipButton" = "Skip This Version";
-"updateLaterButton" = "Later";
-"updateOKButton" = "OK";
+"automaticUpdateChecks" = "Automatically check for updates";
+"automaticUpdateDownloads" = "Automatically download and install updates";
 
 /* Quit confirmation dialog */
 "quitConfirmTitle" = "Quit Capshe";

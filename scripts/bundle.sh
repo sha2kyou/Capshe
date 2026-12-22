@@ -41,6 +41,9 @@ CONTENTS="$APP_DIR/Contents"
 MACOS="$CONTENTS/MacOS"
 RESOURCES="$CONTENTS/Resources"
 PLUGINS="$CONTENTS/PlugIns"
+SPARKLE_PACKAGE="$PWD/.build/artifacts/sparkle/Sparkle"
+SPARKLE_FRAMEWORK="$CONTENTS/Frameworks/Sparkle.framework"
+SPARKLE_RUNTIME="$SPARKLE_FRAMEWORK/Versions/B"
 EXTENSION_PRODUCT_NAME="CapsheShareExtension"
 EXTENSION_NAME="$EXTENSION_PRODUCT_NAME.appex"
 EXTENSION_DIR="$PLUGINS/$EXTENSION_NAME"
@@ -77,6 +80,12 @@ mkdir -p "$RESOURCES"
 mkdir -p "$EXTENSION_MACOS"
 mkdir -p "$EXTENSION_RESOURCES"
 
+# Use the same checksum-verified SwiftPM artifact that linked the executable.
+# ditto preserves framework symlinks and thins all nested executables.
+mkdir -p "$CONTENTS/Frameworks"
+ditto --arch arm64 "$SPARKLE_PACKAGE/Sparkle.xcframework/macos-arm64_x86_64/Sparkle.framework" "$SPARKLE_FRAMEWORK"
+cp "$SPARKLE_PACKAGE/LICENSE" "$RESOURCES/Sparkle-LICENSE.txt"
+
 # Copy binary
 cp "$BUILD_BIN" "$MACOS/Capshe"
 
@@ -88,6 +97,13 @@ cp "Resources/AppIcon.icns" "$EXTENSION_RESOURCES/AppIcon.icns"
 # Copy Info.plist
 cp "Capshe/App/Info.plist" "$CONTENTS/Info.plist"
 bash scripts/inject-build-metadata.sh "$CONTENTS/Info.plist"
+if [[ -n "${SPARKLE_PUBLIC_ED_KEY:-}" ]]; then
+    [[ "$SPARKLE_PUBLIC_ED_KEY" =~ ^[A-Za-z0-9+/]{43}=$ ]] || { echo "Invalid Sparkle public key" >&2; exit 1; }
+    /usr/libexec/PlistBuddy -c "Add :SUPublicEDKey string $SPARKLE_PUBLIC_ED_KEY" "$CONTENTS/Info.plist"
+elif [[ "${GITHUB_EVENT_NAME:-}" == push && "${GITHUB_REF_TYPE:-}" == tag ]]; then
+    echo "Missing Sparkle public key for tagged release" >&2
+    exit 1
+fi
 APP_SHORT_VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$CONTENTS/Info.plist")"
 APP_BUNDLE_VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$CONTENTS/Info.plist")"
 /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $APP_SHORT_VERSION" "$EXTENSION_CONTENTS/Info.plist"
@@ -128,6 +144,13 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 DEFAULT_IDENTITY="Capshe Self-Signed"
 sign_bundles() {
     local identity="$1"
+    # Sign from the innermost executables outwards. Keep the XPC sandbox entitlements.
+    for service in "$SPARKLE_RUNTIME"/XPCServices/*.xpc; do
+        codesign --force --options runtime --preserve-metadata=entitlements --sign "$identity" "$service"
+    done
+    codesign --force --options runtime --sign "$identity" "$SPARKLE_RUNTIME/Autoupdate"
+    codesign --force --options runtime --sign "$identity" "$SPARKLE_RUNTIME/Updater.app"
+    codesign --force --options runtime --sign "$identity" "$SPARKLE_FRAMEWORK"
     codesign --force --entitlements "$SCRIPT_DIR/CapsheShareExtension.entitlements" \
         --sign "$identity" "$EXTENSION_DIR"
     codesign --force --entitlements "$SCRIPT_DIR/Capshe.entitlements" \
@@ -147,7 +170,10 @@ else
 fi
 
 # Both the DMG and the updater ZIP ship this signed bundle.
-for binary in "$MACOS/Capshe" "$EXTENSION_MACOS/$EXTENSION_PRODUCT_NAME"; do
+for binary in "$MACOS/Capshe" "$EXTENSION_MACOS/$EXTENSION_PRODUCT_NAME" \
+    "$SPARKLE_RUNTIME/Sparkle" "$SPARKLE_RUNTIME/Autoupdate" \
+    "$SPARKLE_RUNTIME/Updater.app/Contents/MacOS/Updater" \
+    "$SPARKLE_RUNTIME"/XPCServices/*.xpc/Contents/MacOS/*; do
     archs="$(lipo -archs "$binary")"
     if [[ "$archs" != "arm64" ]]; then
         echo "error: expected only arm64 in $binary, found $archs" >&2

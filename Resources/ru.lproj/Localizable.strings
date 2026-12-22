@@ -253,47 +253,12 @@
 "aboutErrorLogClear" = "Очистить журнал";
 "aboutErrorLogEmptyBody" = "Capshe пока не зафиксировал журналов ошибок. Если приложение зависнет или завершится аварийно, вернитесь сюда, чтобы скопировать журнал для отчёта об ошибке";
 
-/* Updates — About pane */
+/* Sparkle */
+"releaseNotes" = "Что нового";
 "checkForUpdates" = "Проверить обновления";
-"updateChecking" = "Проверка";
-"updateUpToDateStatus" = "Установлена последняя версия";
-"updateNewVersionStatus" = "Доступна версия Release v%@";
-"updateFailedStatus" = "Не удалось проверить";
-"updateDownloadButton" = "Загрузить";
-"updateRetryButton" = "Повторить";
-"updateInstallNowButton" = "Обновить сейчас";
-"updateDownloadingStatus" = "Загрузка %d%%";
-"updateInstallingStatus" = "Установка";
-"updateInstallFailedStatus" = "Не удалось установить";
-
-/* Updates — menu bar */
 "checkForUpdatesMenu" = "Проверить обновления";
-"checkingForUpdatesMenu" = "Проверка обновлений";
-"updateAvailableMenu" = "Доступна версия Release v%@";
-"updateDownloadingMenu" = "Загрузка обновления… %d%%";
-"updateInstallingMenu" = "Установка обновления";
-"updateInstallFailedMenu" = "Не удалось установить обновление";
-
-/* Updates — progress HUD */
-"updateCheckingHUD" = "Проверка обновлений";
-"updateDownloadingHUD" = "Загрузка обновления %d%%";
-"updateVerifyingHUD" = "Проверка обновления";
-"updateUnzippingHUD" = "Распаковка";
-"updateInstallingHUD" = "Установка";
-
-/* Updates — manual check result alert */
-"updateAvailableTitle" = "Доступна версия Release v%@";
-"updateAvailableBody" = "Capshe загрузит и установит последнюю версию, затем автоматически перезапустится";
-"updateUpToDateTitle" = "У вас последняя версия";
-"updateUpToDateBody" = "Capshe v%@ — это последняя версия";
-"updateFailedTitle" = "Не удалось проверить обновления";
-"updateFailedBody" = "Не удалось связаться с GitHub. Проверьте подключение и повторите попытку";
-"updateInstallFailedTitle" = "Не удалось обновить";
-"updateInstallFailedBody" = "При загрузке или установке обновления произошла ошибка. Вы можете загрузить его вручную со страницы релизов GitHub";
-"updateOpenPageButton" = "Открыть GitHub";
-"updateSkipButton" = "Пропустить эту версию";
-"updateLaterButton" = "Позже";
-"updateOKButton" = "ОК";
+"automaticUpdateChecks" = "Автоматически проверять обновления";
+"automaticUpdateDownloads" = "Автоматически загружать и устанавливать обновления";
 
 /* Quit confirmation dialog */
 "quitConfirmTitle" = "Завершить Capshe";

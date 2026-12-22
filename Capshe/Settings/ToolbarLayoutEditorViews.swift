@@ -383,9 +383,12 @@ final class ToolbarSlotGridView: NSView {
         // Drop insertion bar.
         if let indicator = dropIndicator {
             let slot = slotFrame(at: indicator)
+            let wrapsPastEnd = indicator > 0 && slot.minY >= bounds.maxY
+            let previous = slotFrame(at: max(0, indicator - 1))
+            let x = wrapsPastEnd ? previous.maxX + Self.gap / 2 : slot.minX - Self.gap / 2
             let bar = NSRect(
-                x: slot.minX - Self.gap / 2 - 1.5,
-                y: slot.minY,
+                x: min(max(0, x - 1.5), max(0, bounds.width - 3)),
+                y: wrapsPastEnd ? previous.minY : slot.minY,
                 width: 3,
                 height: Self.tileHeight
             )

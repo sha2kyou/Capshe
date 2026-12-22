@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 /// Keep unsaved fields through navigation, but never beyond the lifetime of the window.
@@ -147,6 +148,7 @@ private struct ProviderInput: View {
             }
             .frame(maxWidth: 340)
         }
+        .onDisappear { revealed = false }
     }
 }
 
@@ -235,9 +237,9 @@ private final class ProviderDraft {
     }
 
     func save() {
-        persistFields()
         append(.info, L10n.uploadLogConfigSaved)
         if kind == .custom {
+            persistFields()
             invalidateTest()
         } else {
             runValidation()

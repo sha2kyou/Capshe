@@ -419,61 +419,12 @@ enum L10n {
     static var aboutErrorLogClear: String { s("aboutErrorLogClear") }
     static var aboutErrorLogEmptyBody: String { s("aboutErrorLogEmptyBody") }
 
-    // Updates — About pane
+    // Sparkle
+    static var releaseNotes: String { s("releaseNotes") }
     static var checkForUpdates: String { s("checkForUpdates") }
-    static var updateChecking: String { s("updateChecking") }
-    static var updateUpToDateStatus: String { s("updateUpToDateStatus") }
-    static func updateNewVersionStatus(_ v: String) -> String {
-        String(format: s("updateNewVersionStatus"), v)
-    }
-    static var updateFailedStatus: String { s("updateFailedStatus") }
-    static var updateDownloadButton: String { s("updateDownloadButton") }
-    static var updateRetryButton: String { s("updateRetryButton") }
-    static var updateInstallNowButton: String { s("updateInstallNowButton") }
-    static func updateDownloadingStatus(_ percent: Int) -> String {
-        String(format: s("updateDownloadingStatus"), percent)
-    }
-    static var updateInstallingStatus: String { s("updateInstallingStatus") }
-    static var updateInstallFailedStatus: String { s("updateInstallFailedStatus") }
-
-    // Updates — menu bar
     static var checkForUpdatesMenu: String { s("checkForUpdatesMenu") }
-    static var checkingForUpdatesMenu: String { s("checkingForUpdatesMenu") }
-    static func updateAvailableMenu(_ v: String) -> String {
-        String(format: s("updateAvailableMenu"), v)
-    }
-    static func updateDownloadingMenu(_ percent: Int) -> String {
-        String(format: s("updateDownloadingMenu"), percent)
-    }
-    static var updateInstallingMenu: String { s("updateInstallingMenu") }
-    static var updateInstallFailedMenu: String { s("updateInstallFailedMenu") }
-
-    // Updates — progress HUD
-    static var updateCheckingHUD: String { s("updateCheckingHUD") }
-    static func updateDownloadingHUD(_ percent: Int) -> String {
-        String(format: s("updateDownloadingHUD"), percent)
-    }
-    static var updateVerifyingHUD: String { s("updateVerifyingHUD") }
-    static var updateUnzippingHUD: String { s("updateUnzippingHUD") }
-    static var updateInstallingHUD: String { s("updateInstallingHUD") }
-
-    // Updates — manual check result alert
-    static func updateAvailableTitle(_ v: String) -> String {
-        String(format: s("updateAvailableTitle"), v)
-    }
-    static var updateAvailableBody: String { s("updateAvailableBody") }
-    static var updateUpToDateTitle: String { s("updateUpToDateTitle") }
-    static func updateUpToDateBody(_ v: String) -> String {
-        String(format: s("updateUpToDateBody"), v)
-    }
-    static var updateFailedTitle: String { s("updateFailedTitle") }
-    static var updateFailedBody: String { s("updateFailedBody") }
-    static var updateInstallFailedTitle: String { s("updateInstallFailedTitle") }
-    static var updateInstallFailedBody: String { s("updateInstallFailedBody") }
-    static var updateOpenPageButton: String { s("updateOpenPageButton") }
-    static var updateSkipButton: String { s("updateSkipButton") }
-    static var updateLaterButton: String { s("updateLaterButton") }
-    static var updateOKButton: String { s("updateOKButton") }
+    static var automaticUpdateChecks: String { s("automaticUpdateChecks") }
+    static var automaticUpdateDownloads: String { s("automaticUpdateDownloads") }
 
     // Quit confirmation dialog
     static var quitConfirmTitle: String { s("quitConfirmTitle") }

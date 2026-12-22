@@ -253,47 +253,12 @@
 "aboutErrorLogClear" = "ログを消去";
 "aboutErrorLogEmptyBody" = "Capshe はまだエラーログを記録していません。フリーズやクラッシュが発生した場合は、ここに戻ってログをコピーし、バグ報告にご利用ください";
 
-/* Updates — About pane */
+/* Sparkle */
+"releaseNotes" = "リリースノート";
 "checkForUpdates" = "アップデートを確認";
-"updateChecking" = "確認中";
-"updateUpToDateStatus" = "最新です";
-"updateNewVersionStatus" = "Release v%@ が利用可能";
-"updateFailedStatus" = "確認に失敗";
-"updateDownloadButton" = "ダウンロード";
-"updateRetryButton" = "再試行";
-"updateInstallNowButton" = "今すぐ更新";
-"updateDownloadingStatus" = "ダウンロード中 %d%%";
-"updateInstallingStatus" = "インストール中";
-"updateInstallFailedStatus" = "インストールに失敗";
-
-/* Updates — menu bar */
 "checkForUpdatesMenu" = "アップデートを確認";
-"checkingForUpdatesMenu" = "アップデートを確認中";
-"updateAvailableMenu" = "Release v%@ が利用可能";
-"updateDownloadingMenu" = "アップデートをダウンロード中… %d%%";
-"updateInstallingMenu" = "アップデートをインストール中";
-"updateInstallFailedMenu" = "アップデートのインストールに失敗";
-
-/* Updates — progress HUD */
-"updateCheckingHUD" = "アップデートを確認中";
-"updateDownloadingHUD" = "アップデートをダウンロード中 %d%%";
-"updateVerifyingHUD" = "アップデートを検証中";
-"updateUnzippingHUD" = "展開中";
-"updateInstallingHUD" = "インストール中";
-
-/* Updates — manual check result alert */
-"updateAvailableTitle" = "Release v%@ が利用可能です";
-"updateAvailableBody" = "Capshe は最新バージョンをダウンロードしてインストールし、自動的に再起動します";
-"updateUpToDateTitle" = "最新の状態です";
-"updateUpToDateBody" = "Capshe v%@ が最新バージョンです";
-"updateFailedTitle" = "アップデートの確認に失敗";
-"updateFailedBody" = "GitHub に接続できませんでした。ネットワークを確認して再試行してください";
-"updateInstallFailedTitle" = "アップデートに失敗";
-"updateInstallFailedBody" = "アップデートのダウンロードまたはインストール中に問題が発生しました。GitHub のリリースページから手動でダウンロードできます";
-"updateOpenPageButton" = "GitHub を開く";
-"updateSkipButton" = "このバージョンをスキップ";
-"updateLaterButton" = "後で";
-"updateOKButton" = "OK";
+"automaticUpdateChecks" = "アップデートを自動的に確認";
+"automaticUpdateDownloads" = "アップデートを自動的にダウンロードしてインストール";
 
 /* Quit confirmation dialog */
 "quitConfirmTitle" = "Capshe を終了しますか";

@@ -1,13 +1,13 @@
 # Capshe
 
-macOS menu bar screenshot tool. AppKit and SwiftUI, Swift Package Manager, no third-party dependencies.
+macOS menu bar screenshot tool. AppKit and SwiftUI, Swift Package Manager. Sparkle handles updates for the main app only.
 
 ## Product identity
 
 The macOS app is Capshe (`io.github.sha2kyou.capshe`), with a separate
 `.ShareExtension` and the `capshe` URL scheme. Use this namespace for new
 components. The repository is `sha2kyou/Capshe`. Keep app links in
-`ProjectLinks.swift` and keep the release filenames in sync with the updater.
+`ProjectLinks.swift` and keep the Sparkle feed URL in `Capshe/App/Info.plist` aligned with the release workflow.
 
 ## Build & Run
 

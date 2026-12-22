@@ -253,47 +253,12 @@
 "aboutErrorLogClear" = "로그 지우기";
 "aboutErrorLogEmptyBody" = "Capshe에 기록된 오류 로그가 아직 없습니다. 앱이 멈추거나 충돌하면 여기로 돌아와 로그를 복사해 버그 신고에 사용하세요";
 
-/* Updates — About pane */
+/* Sparkle */
+"releaseNotes" = "릴리스 노트";
 "checkForUpdates" = "업데이트 확인";
-"updateChecking" = "확인 중";
-"updateUpToDateStatus" = "최신 버전";
-"updateNewVersionStatus" = "Release v%@ 사용 가능";
-"updateFailedStatus" = "확인 실패";
-"updateDownloadButton" = "다운로드";
-"updateRetryButton" = "다시 시도";
-"updateInstallNowButton" = "지금 업데이트";
-"updateDownloadingStatus" = "다운로드 중 %d%%";
-"updateInstallingStatus" = "설치 중";
-"updateInstallFailedStatus" = "설치 실패";
-
-/* Updates — menu bar */
 "checkForUpdatesMenu" = "업데이트 확인";
-"checkingForUpdatesMenu" = "업데이트 확인 중";
-"updateAvailableMenu" = "Release v%@ 사용 가능";
-"updateDownloadingMenu" = "업데이트 다운로드 중… %d%%";
-"updateInstallingMenu" = "업데이트 설치 중";
-"updateInstallFailedMenu" = "업데이트 설치 실패";
-
-/* Updates — progress HUD */
-"updateCheckingHUD" = "업데이트 확인 중";
-"updateDownloadingHUD" = "업데이트 다운로드 중 %d%%";
-"updateVerifyingHUD" = "업데이트 검증 중";
-"updateUnzippingHUD" = "압축 해제 중";
-"updateInstallingHUD" = "설치 중";
-
-/* Updates — manual check result alert */
-"updateAvailableTitle" = "Release v%@ 사용 가능";
-"updateAvailableBody" = "Capshe가 최신 버전을 다운로드하고 설치한 후 자동으로 다시 시작합니다";
-"updateUpToDateTitle" = "최신 상태입니다";
-"updateUpToDateBody" = "Capshe v%@ 가 최신 버전입니다";
-"updateFailedTitle" = "업데이트 확인 실패";
-"updateFailedBody" = "GitHub에 연결할 수 없습니다. 네트워크를 확인하고 다시 시도하세요";
-"updateInstallFailedTitle" = "업데이트 실패";
-"updateInstallFailedBody" = "업데이트를 다운로드하거나 설치하는 중 문제가 발생했습니다. GitHub 릴리스 페이지에서 수동으로 다운로드할 수 있습니다";
-"updateOpenPageButton" = "GitHub 열기";
-"updateSkipButton" = "이 버전 건너뛰기";
-"updateLaterButton" = "나중에";
-"updateOKButton" = "확인";
+"automaticUpdateChecks" = "자동으로 업데이트 확인";
+"automaticUpdateDownloads" = "업데이트 자동 다운로드 및 설치";
 
 /* Quit confirmation dialog */
 "quitConfirmTitle" = "Capshe를 종료할까요";

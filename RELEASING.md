@@ -13,6 +13,24 @@ Capshe 的发布仓库是 [sha2kyou/Capshe](https://github.com/sha2kyou/Capshe)�
 gh repo edit sha2kyou/Capshe --enable-issues --homepage https://github.com/sha2kyou/Capshe/releases
 ```
 
+## 配置 Sparkle 更新签名
+
+在有 Xcode 26 和已登录 GitHub CLI 的 Mac 上，从仓库根目录运行一次以下脚本。GitHub 账号需要能管理 `sha2kyou/Capshe` 的 Actions Secrets。
+
+```bash
+bash scripts/setup-sparkle.sh
+```
+
+脚本通过 SwiftPM 取得锁定版本的 Sparkle，使用官方 `generate_keys` 在登录钥匙串中为 `io.github.sha2kyou.capshe` 创建或复用密钥，并将私钥写入本仓库的 `SPARKLE_PRIVATE_KEY`。已经配置时会跳过。请保管好钥匙串中的密钥并安全备份，不要在聊天、构建日志或仓库中粘贴私钥。换机时请恢复原密钥，随意更换会导致已安装的客户端拒绝更新。
+
+推送标签后，工作流先在 Linux 上检查更新签名配置，再申请 macOS 构建机。正式包会在代码签名前写入对应的 `SUPublicEDKey`。应用的自动检查默认开启，自动下载和安装默认关闭。用户可以在「设置 → 关于」修改。Sparkle 签名用于验证更新来源，Apple Developer ID 签名和公证仍需单独配置。
+
+本地构建和手动试跑默认不启用更新。需要在本机使用已配置的公钥时，可在运行构建脚本前设置环境变量。
+
+```bash
+export SPARKLE_PUBLIC_ED_KEY="$(.build/artifacts/sparkle/Sparkle/bin/generate_keys --account io.github.sha2kyou.capshe -p)"
+```
+
 ## 发布稳定版
 
 Capshe 使用年.月.日格式的日期版本号。先在 `CHANGELOG.md` 中写入对应条目，例如 `## [2026.12.22] - 2026-12-22`，并同步更新 `Capshe/App/Info.plist` 和 `CapsheShareExtension/Info.plist` 中的 `CFBundleShortVersionString`。将改动合入本仓库后，给要发布的提交打标签。以下命令会正式发布，请替换示例版本号。
@@ -24,4 +42,10 @@ git push origin refs/tags/v2026.12.22
 
 工作流接受 `vX.Y.Z` 和 `release-vX.Y.Z`。同一个版本只推送一种标签。工作流根据标签设置版本号，并在搭载 Apple 芯片的 Mac 上运行测试。打包脚本会检查签名后的主程序和分享扩展，确认两者都只包含 `arm64` 架构后，再生成适用于 macOS 26 及以上版本的 DMG 和 ZIP。
 
-在 [Releases](https://github.com/sha2kyou/Capshe/releases) 中应能看到 `Capshe-X.Y.Z-macos.dmg`、`Capshe-X.Y.Z-macos.zip` 和两个对应的 `.sha256` 文件。应用内更新使用 ZIP 和同名校验文件，缺少文件会打开该版本的发布页。Homebrew 使用 DMG 和它的 SHA-256，首次同步成功后即可运行 `brew install --cask sha2kyou/tap/capshe`。
+正式发布会将安装文件和更新清单一起上传至 [Capshe Releases](https://github.com/sha2kyou/Capshe/releases)。
+
+- `Capshe-X.Y.Z-macos.dmg` 与 `.dmg.sha256` 用于手动安装和 Homebrew。
+- `Capshe-X.Y.Z-macos.zip` 与 `.zip.sha256` 保持原文件名，供已安装的 v2026.12.22 发现并升级到首个 Sparkle 版本。
+- [appcast.xml](https://github.com/sha2kyou/Capshe/releases/latest/download/appcast.xml) 由 Sparkle 官方工具为本次 ZIP 生成。发布前验证清单和 ZIP 签名、应用标识、版本号、文件大小与下载地址。更新清单随 Release 托管，无需单独维护发布仓库或 GitHub Pages。
+
+Sparkle 用工作流的运行编号作为构建号。首次迁移请使用比已发布版本更高的日期标签。后续发版要保持构建号递增，工作流会校验上一份在线清单的签名和构建号。

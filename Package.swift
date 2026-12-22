@@ -29,7 +29,7 @@ let package = Package(
             dependencies: [
                 "PermissionFlow"
             ],
-            path: "capcap",
+            path: "Capshe",
             exclude: ["App/Info.plist"],
             linkerSettings: [
                 .linkedFramework("AppKit"),
@@ -50,7 +50,7 @@ let package = Package(
         ),
         .executableTarget(
             name: "CapsheShareExtension",
-            path: "capcap-share-extension",
+            path: "CapsheShareExtension",
             exclude: ["Info.plist"],
             linkerSettings: [
                 .linkedFramework("AppKit"),
@@ -60,7 +60,7 @@ let package = Package(
         .testTarget(
             name: "CapsheTests",
             dependencies: ["Capshe"],
-            path: "Tests/capcapTests"
+            path: "Tests/CapsheTests"
         )
     ]
 )

@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - Capshe installs alongside capcap with separate preferences, screenshot history and sharing controls.
-- Updates, downloads and feedback now use sha2kyou/capcap.
+- Updates, downloads and feedback now use sha2kyou/Capshe.
 
 ## [1.7.31] - 2026-12-20
 

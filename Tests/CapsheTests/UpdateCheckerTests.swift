@@ -3,10 +3,10 @@ import XCTest
 
 final class UpdateCheckerTests: XCTestCase {
     func testReleaseAndFeedbackLinksUseTheCapsheRepository() {
-        let home = "https://github.com/sha2kyou/capcap"
+        let home = "https://github.com/sha2kyou/Capshe"
         XCTAssertEqual(ProjectLinks.home.absoluteString, home)
         XCTAssertEqual(ProjectLinks.latestReleaseAPI.absoluteString,
-                       "https://api.github.com/repos/sha2kyou/capcap/releases/latest")
+                       "https://api.github.com/repos/sha2kyou/Capshe/releases/latest")
         XCTAssertEqual(ProjectLinks.bugReport.absoluteString, home + "/issues/new?template=bug_report.yml")
         XCTAssertEqual(ProjectLinks.featureRequest.absoluteString, home + "/issues/new?template=feature_request.yml")
     }
@@ -14,7 +14,7 @@ final class UpdateCheckerTests: XCTestCase {
     func testUpdateAssetsMustMatchTheRepositoryTagAndFilename() {
         for tag in ["v1.7.32", "release-v1.7.32"] {
             for name in ["Capshe-1.7.32-macos.zip", "Capshe-1.7.32-macos.zip.sha256"] {
-                let url = "https://github.com/sha2kyou/capcap/releases/download/\(tag)/\(name)"
+                let url = "https://github.com/sha2kyou/Capshe/releases/download/\(tag)/\(name)"
                 let asset = ["name": name, "browser_download_url": url]
                 let other = ["name": name, "browser_download_url": url.replacingOccurrences(
                     of: "sha2kyou/", with: "another-owner/")]

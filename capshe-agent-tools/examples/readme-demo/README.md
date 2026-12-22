@@ -40,7 +40,7 @@ App screenshots must use isolated `window` capture mode, not a composited screen
 ## Render
 
 ```bash
-./render.sh /tmp/source.png /tmp/editor.png /tmp/beautify.png /tmp/settings.png /absolute/path/to/capcap/images
+./render.sh /tmp/source.png /tmp/editor.png /tmp/beautify.png /tmp/settings.png /absolute/path/to/Capshe/images
 ```
 
 The script validates each source/spec pair before writing the five PNGs. Every output uses the same `blue-purple` preset. `crop` is applied after annotations, and padding is added last. Inspect the generated files at README width before accepting them.

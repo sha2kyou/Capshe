@@ -24,7 +24,7 @@ The default name is `Capshe Self-Signed`. Set `SIGN_IDENTITY` when running
 
 ## GitHub Actions
 
-Configure the following repository secrets on **sha2kyou/capcap**. Never put
+Configure the following repository secrets on **sha2kyou/Capshe**. Never put
 the private key or password in a workflow file, issue, or commit.
 
 | Secret | Value |

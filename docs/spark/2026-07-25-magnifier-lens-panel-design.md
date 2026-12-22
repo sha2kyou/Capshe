@@ -2,7 +2,7 @@
 
 Date: 2026-07-25 (updated 2026-08-08)
 Status: Implemented and verified on branch `feat_idle-magnifier-color-picker`
-Project: capcap
+Project: Capshe
 
 ## Summary
 
@@ -12,7 +12,7 @@ The magnifier is **always enabled** during screenshot selection — there is no 
 
 ## Goals
 
-- Provide a Cmd+Shift+4-style color picker experience inside capcap's overlay without adding a separate modal.
+- Provide a Cmd+Shift+4-style color picker experience inside Capshe's overlay without adding a separate modal.
 - Read pixel values from the already-captured `backgroundSnapshot` to avoid extra permissions or screen-capture latency.
 - Replace the "drag to screenshot" cursor chip in the idle state so users see useful information instead of a static hint.
 - Preserve existing behaviors: click-on-window capture, drag-to-select, Esc-cancel.
@@ -105,7 +105,7 @@ Earlier iterations tried two approaches that did **not** work and have been remo
 The overlay panel is `.nonactivatingPanel`, but capture activation explicitly makes one selection panel key and assigns its `SelectionView` as first responder. Plain capture shortcuts such as `R`, `C`, and `F` therefore arrive through the local key-down monitor without being sent to the previous app. The current implementation uses:
 
 - `escLocalMonitor` — handles plain `F` and consumes it after switching formats. Auto-repeat is consumed without toggling again.
-- `magnifierLensPanelKeyDownGlobalMonitor` — retains global `keyDown` observation for legacy `⌘+C`. The local `escLocalMonitor` also handles copy when the event reaches capcap.
+- `magnifierLensPanelKeyDownGlobalMonitor` — retains global `keyDown` observation for legacy `⌘+C`. The local `escLocalMonitor` also handles copy when the event reaches Capshe.
 
 Both handlers gate on `guard magnifierLensPanelActive else { return }`, so they never react when the lens is dismissed (e.g., once the user starts a selection or the overlay ends).
 
@@ -156,20 +156,20 @@ All translations follow the project rule: **no trailing punctuation** on user-fa
 
 ### New
 
-- `capcap/UI/MagnifierLensPanelWindow.swift` — `NSPanel` subclass plus `MagnifierLensPanelView` (drawing, magnification, swatch, layout) and the pure `MagnifierLensPanelSampler` enum for pixel-coordinate mapping, single-pixel sampling, and background-colour selection (`backgroundColor(forAppearance:)`, `darkBackgroundColor()`, `lightBackgroundColor()`).
-- `Tests/capcapTests/MagnifierLensPanelTests.swift` — Unit tests covering `pixelCoordinate` mapping (including offset-screen cases), single-pixel sampling, Y-axis orientation, clamp-to-bounds, all new `Defaults` defaults, and alpha-setter clamping.
+- `Capshe/UI/MagnifierLensPanelWindow.swift` — `NSPanel` subclass plus `MagnifierLensPanelView` (drawing, magnification, swatch, layout) and the pure `MagnifierLensPanelSampler` enum for pixel-coordinate mapping, single-pixel sampling, and background-colour selection (`backgroundColor(forAppearance:)`, `darkBackgroundColor()`, `lightBackgroundColor()`).
+- `Tests/CapsheTests/MagnifierLensPanelTests.swift` — Unit tests covering `pixelCoordinate` mapping (including offset-screen cases), single-pixel sampling, Y-axis orientation, clamp-to-bounds, all new `Defaults` defaults, and alpha-setter clamping.
 - `docs/spark/2026-07-25-magnifier-lens-panel-design.md` — This document.
 
 ### Modified
 
-- `capcap/Capture/OverlayWindowController.swift` — Owns the lens lifecycle, mouse-tracking (`.mouseMoved` + `.leftMouseDragged`), and `F` / `⌘+C` keyboard routing. `refreshMagnifierLensPanelContent` uses inclusive edge-boundary screen detection. `setupMagnifierLensPanel` guards against duplicates. `selectionDidStart` recreates the lens if it was dismissed by a previous `selectionDidComplete` (for resize/move handle drags). Calls `NSApp.activate(ignoringOtherApps: true)` in `presentOverlay` capture branch so the crosshair cursor and lens cursor rects take effect.
-- `capcap/Utilities/Defaults.swift` — Adds magnifier lens panel defaults (size, offset, appearance, crosshair, hints, coordinate mode).
-- `capcap/Capture/SelectionView.swift` — Calls `delegate?.selectionDidStart()` for `.resize` and `.move` drag-action paths so the lens stays visible while adjusting an existing selection. Added `resetCursorRects` override with crosshair cursor rect and `refreshCursorRects()` for WindowServer cursor-rect evaluation.
+- `Capshe/Capture/OverlayWindowController.swift` — Owns the lens lifecycle, mouse-tracking (`.mouseMoved` + `.leftMouseDragged`), and `F` / `⌘+C` keyboard routing. `refreshMagnifierLensPanelContent` uses inclusive edge-boundary screen detection. `setupMagnifierLensPanel` guards against duplicates. `selectionDidStart` recreates the lens if it was dismissed by a previous `selectionDidComplete` (for resize/move handle drags). Calls `NSApp.activate(ignoringOtherApps: true)` in `presentOverlay` capture branch so the crosshair cursor and lens cursor rects take effect.
+- `Capshe/Utilities/Defaults.swift` — Adds magnifier lens panel defaults (size, offset, appearance, crosshair, hints, coordinate mode).
+- `Capshe/Capture/SelectionView.swift` — Calls `delegate?.selectionDidStart()` for `.resize` and `.move` drag-action paths so the lens stays visible while adjusting an existing selection. Added `resetCursorRects` override with crosshair cursor rect and `refreshCursorRects()` for WindowServer cursor-rect evaluation.
 - `Resources/*.lproj/Localizable.strings` × 8 — Adds the lens-related keys (`magnifierLensPanel*`).
 
 ### Removed
 
-- `capcap/Settings/MagnifierPreviewView.swift` — The Settings preview view is no longer used since the magnifier section has been removed from Settings.
+- `Capshe/Settings/MagnifierPreviewView.swift` — The Settings preview view is no longer used since the magnifier section has been removed from Settings.
 
 ## Verification
 

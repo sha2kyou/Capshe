@@ -1,7 +1,7 @@
 import CoreGraphics
 import Vision
 
-// Adapted from the frame matcher in capcap PR #222.
+// Adapted from the frame matcher in realskyrin/capcap PR #222.
 /// Measures a downward scroll in backing pixels. Registration is only a proposal:
 /// several separated bands of actual, moving image detail must agree before a
 /// caller may add any rows to the result.

@@ -1,6 +1,6 @@
 # Capshe Agent Tools
 
-`capcap-agent-tools` 是给支持 Skill 的代码代理使用的视觉工具 Skill。它教代理通过 Capshe 的无界面命令 `capshe agent` 截图、枚举窗口、编辑图片、添加标注，并把结果保存成 PNG 和 JSON 元数据
+`capshe-agent-tools` 是给支持 Skill 的代码代理使用的视觉工具 Skill。它教代理通过 Capshe 的无界面命令 `capshe agent` 截图、枚举窗口、编辑图片、添加标注，并把结果保存成 PNG 和 JSON 元数据
 
 这个 Skill 适合这些场景
 
@@ -14,7 +14,7 @@
 把整个目录保留为下面的结构
 
 ```text
-capcap-agent-tools/
+capshe-agent-tools/
   SKILL.md
   README.md
 ```
@@ -22,13 +22,13 @@ capcap-agent-tools/
 在 Capshe 仓库中，这个 Skill 已经位于
 
 ```text
-capcap-agent-tools/
+capshe-agent-tools/
 ```
 
-如果要在其他项目或全局环境使用它，把 `capcap-agent-tools` 目录复制到你的代理支持的 Skill 目录中，例如
+如果要在其他项目或全局环境使用它，把 `capshe-agent-tools` 目录复制到你的代理支持的 Skill 目录中，例如
 
 ```text
-~/.codex/skills/capcap-agent-tools
+~/.codex/skills/capshe-agent-tools
 ```
 
 不同代理的 Skill 搜索目录可能不同。复制后重新打开会话，或按代理文档刷新 Skill 索引
@@ -38,11 +38,11 @@ capcap-agent-tools/
 在对话中直接点名这个 Skill，或描述一个明显需要截图、标注、图片编辑、视觉证据的任务
 
 ```text
-@capcap-agent-tools/ 给这张图加一个红色箭头指向按钮
+@capshe-agent-tools/ 给这张图加一个红色箭头指向按钮
 ```
 
 ```text
-用 capcap-agent-tools 截取前台窗口，并标出顶部工具栏的问题
+用 capshe-agent-tools 截取前台窗口，并标出顶部工具栏的问题
 ```
 
 如果用户已经上传或粘贴了图片，代理应当使用这张原图作为输入。不要重新截图聊天窗口、浏览器页面或桌面上的图片副本，除非用户明确要求重新截图

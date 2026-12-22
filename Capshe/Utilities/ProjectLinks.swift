@@ -3,7 +3,7 @@ import Foundation
 /// Shared by the About pane and the updater. Local builds use the same release
 /// channel as the signed app, independent of the checkout's Git remotes.
 enum ProjectLinks {
-    static let repository = "sha2kyou/capcap"
+    static let repository = "sha2kyou/Capshe"
     static let displayAddress = "github.com/\(repository)"
     static let home = URL(string: "https://\(displayAddress)")!
     static let featureRequest = URL(string: "https://\(displayAddress)/issues/new?template=feature_request.yml")!

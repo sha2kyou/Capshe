@@ -14,7 +14,7 @@ VOLNAME="Capshe"
 APP="$ROOT/build/${APP_NAME}.app"
 DIST="$ROOT/dist"
 
-VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$ROOT/capcap/App/Info.plist")
+VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$ROOT/Capshe/App/Info.plist")
 DMG="$DIST/${APP_NAME}-${VERSION}-macos.dmg"
 
 echo "==> building .app (release, universal arm64 + x86_64)"

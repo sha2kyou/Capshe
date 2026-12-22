@@ -100,11 +100,11 @@ cp "$BUILD_BIN" "$MACOS/Capshe"
 
 # Copy share extension bundle
 cp "$EXTENSION_BUILD_BIN" "$EXTENSION_MACOS/$EXTENSION_PRODUCT_NAME"
-cp "capcap-share-extension/Info.plist" "$EXTENSION_CONTENTS/Info.plist"
+cp "CapsheShareExtension/Info.plist" "$EXTENSION_CONTENTS/Info.plist"
 cp "Resources/AppIcon.icns" "$EXTENSION_RESOURCES/AppIcon.icns"
 
 # Copy Info.plist
-cp "capcap/App/Info.plist" "$CONTENTS/Info.plist"
+cp "Capshe/App/Info.plist" "$CONTENTS/Info.plist"
 bash scripts/inject-build-metadata.sh "$CONTENTS/Info.plist"
 APP_SHORT_VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$CONTENTS/Info.plist")"
 APP_BUNDLE_VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$CONTENTS/Info.plist")"
@@ -131,7 +131,7 @@ done
 cp -R "$PERMISSION_FLOW_BUNDLE" "$RESOURCES/"
 
 # Include the original app and dependency licenses in every distribution.
-cp LICENSE "$RESOURCES/capcap-LICENSE.txt"
+cp LICENSE "$RESOURCES/Capshe-LICENSE.txt"
 cp "ThirdParty/PermissionFlow/LICENSE" "$RESOURCES/PermissionFlow-LICENSE.txt"
 cp "ThirdParty/ScrollSnap/LICENSE" "$RESOURCES/ScrollSnap-LICENSE.txt"
 
@@ -153,9 +153,9 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 DEFAULT_IDENTITY="Capshe Self-Signed"
 sign_bundles() {
     local identity="$1"
-    codesign --force --entitlements "$SCRIPT_DIR/capcap-share-extension.entitlements" \
+    codesign --force --entitlements "$SCRIPT_DIR/CapsheShareExtension.entitlements" \
         --sign "$identity" "$EXTENSION_DIR"
-    codesign --force --entitlements "$SCRIPT_DIR/capcap.entitlements" \
+    codesign --force --entitlements "$SCRIPT_DIR/Capshe.entitlements" \
         --sign "$identity" "$APP_DIR"
 }
 

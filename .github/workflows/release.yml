@@ -31,7 +31,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          plist=capcap/App/Info.plist
+          plist=Capshe/App/Info.plist
           product="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleName' "$plist")"
           version="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$plist")"
           if [[ "$GITHUB_EVENT_NAME" == push ]]; then
@@ -100,7 +100,7 @@ jobs:
 
   release:
     name: Publish GitHub Release
-    if: github.event_name == 'push' && github.repository == 'sha2kyou/capcap'
+    if: github.event_name == 'push' && github.repository == 'sha2kyou/Capshe'
     needs: build
     runs-on: ubuntu-latest
     permissions:

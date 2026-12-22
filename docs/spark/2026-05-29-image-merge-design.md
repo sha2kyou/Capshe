@@ -2,13 +2,13 @@
 
 Date: 2026-05-29
 Status: Draft for user review
-Project: capcap
+Project: Capshe
 
 ## Summary
 
 Add an Image Merge feature for combining multiple images into one PNG through a dedicated AppKit workbench. The workbench supports template-based layout, light manual adjustment, direct copy/save output, and a path into the existing annotation editor for further editing.
 
-The first version uses a separate `capcap/ImageMerge/` module instead of embedding this behavior inside the existing screenshot editor. The merge workbench owns multi-image layout and rendering; the editor continues to own annotation, beautify, upload, pin, and final screenshot-style editing workflows.
+The first version uses a separate `Capshe/ImageMerge/` module instead of embedding this behavior inside the existing screenshot editor. The merge workbench owns multi-image layout and rendering; the editor continues to own annotation, beautify, upload, pin, and final screenshot-style editing workflows.
 
 ## Goals
 
@@ -35,7 +35,7 @@ The first version uses a separate `capcap/ImageMerge/` module instead of embeddi
 
 The menu bar gains a new `Merge Images` item near the existing screenshot and record actions. It displays the configured shortcut when one is set. Clicking it opens an Image Merge workbench. If no images are loaded, the workbench shows an empty state that accepts drag-and-drop and offers file and clipboard import.
 
-The global shortcut is added as a dedicated shortcut slot in Settings. When fired, capcap reads the current Finder selection. If two or more image files are selected, it opens the workbench with those images loaded in Finder order. If fewer than two image files are available, it shows a localized toast asking the user to select at least two images.
+The global shortcut is added as a dedicated shortcut slot in Settings. When fired, Capshe reads the current Finder selection. If two or more image files are selected, it opens the workbench with those images loaded in Finder order. If fewer than two image files are available, it shows a localized toast asking the user to select at least two images.
 
 The workbench has three output actions:
 
@@ -63,7 +63,7 @@ Output actions are disabled until at least two valid images are loaded.
 
 ## Architecture
 
-Add a focused `capcap/ImageMerge/` module with these units:
+Add a focused `Capshe/ImageMerge/` module with these units:
 
 - `ImageMergeLauncher`: coordinates menu, shortcut, Finder selection, file selection, clipboard import, and workbench presentation.
 - `ImageMergeWindowController`: owns the workbench window lifecycle, control wiring, import actions, output actions, and localized UI state.

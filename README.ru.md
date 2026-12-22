@@ -1,3 +1,5 @@
+> **Исходный проект** [realskyrin/capcap](https://github.com/realskyrin/capcap) · Copyright (c) 2026 realskyrin · [Лицензия MIT](LICENSE)
+
 <p align="center">
   <img src="Resources/Assets.xcassets/AppIcon.appiconset/icon_128.png" alt="Capshe" width="108" />
 </p>
@@ -9,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/sha2kyou/capcap/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/sha2kyou/capcap?style=flat-square"></a>
+  <a href="https://github.com/sha2kyou/Capshe/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/sha2kyou/Capshe?style=flat-square"></a>
   <img alt="macOS 14+" src="https://img.shields.io/badge/macOS-14%2B-black?style=flat-square&logo=apple">
   <img alt="Swift 5.9" src="https://img.shields.io/badge/Swift-5.9-orange?style=flat-square&logo=swift">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square"></a>
@@ -27,10 +29,10 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/sha2kyou/capcap/releases">Скачать</a> ·
+  <a href="https://github.com/sha2kyou/Capshe/releases">Скачать</a> ·
   <a href="https://github.com/sha2kyou/homebrew-tap">Homebrew</a> ·
   <a href="CHANGELOG.md">Журнал изменений</a> ·
-  <a href="https://github.com/sha2kyou/capcap/issues">Issues</a>
+  <a href="https://github.com/sha2kyou/Capshe/issues">Issues</a>
 </p>
 
 **Быстрый способ делать, размечать и делиться скриншотами на macOS.** Дважды нажмите `⌘` из любого приложения, выберите окно или область, соберите длинный скриншот прокруткой, затем отредактируйте результат в плавающем окне. Capshe живет в строке меню, не показывает Dock-иконку, не собирает телеметрию, не требует подписки и не использует сторонние зависимости. При желании можно подключить собственный хостинг изображений и копировать публичную ссылку одним кликом.

@@ -1,5 +1,5 @@
 ---
-name: capcap-agent-tools
+name: capshe-agent-tools
 description: Capture screens or exact macOS windows, inspect screenshots, annotate supplied images, and produce PNG evidence with Capshe's headless agent CLI. Use for arrows, boxes, labels, mosaic, magnifiers, spotlight regions, cropping and native beautification. Also documents stable accessibility identifiers for Capshe's editor.
 ---
 

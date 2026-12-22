@@ -1626,7 +1626,7 @@ struct Defaults {
     // `hasCustomClipboardHotkey` since key code 0 (`A`) is a valid value.
 
     private static func migrateLegacySaveHotkeyIfNeeded() {
-        // capcap ≤ 1.x stored this same hotkey under "saveHotkey*". Migrate
+        // Older builds stored this same hotkey under "saveHotkey*". Migrate
         // once on first read so existing users don't lose their binding.
         let migratedKey = "clipboardHotkeyMigrated"
         guard !defaults.bool(forKey: migratedKey) else { return }

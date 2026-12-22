@@ -1,3 +1,5 @@
+> **原始專案** [realskyrin/capcap](https://github.com/realskyrin/capcap) · Copyright (c) 2026 realskyrin · [MIT 授權條款](LICENSE)
+
 <p align="center">
   <img src="Resources/Assets.xcassets/AppIcon.appiconset/icon_128.png" alt="Capshe" width="108" />
 </p>
@@ -9,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/sha2kyou/capcap/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/sha2kyou/capcap?style=flat-square"></a>
+  <a href="https://github.com/sha2kyou/Capshe/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/sha2kyou/Capshe?style=flat-square"></a>
   <img alt="macOS 14+" src="https://img.shields.io/badge/macOS-14%2B-black?style=flat-square&logo=apple">
   <img alt="Swift 5.9" src="https://img.shields.io/badge/Swift-5.9-orange?style=flat-square&logo=swift">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square"></a>
@@ -27,10 +29,10 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/sha2kyou/capcap/releases">下載</a> ·
+  <a href="https://github.com/sha2kyou/Capshe/releases">下載</a> ·
   <a href="#使用-homebrew-安裝">Homebrew</a> ·
   <a href="CHANGELOG.md">更新日誌</a> ·
-  <a href="https://github.com/sha2kyou/capcap/issues">Issues</a>
+  <a href="https://github.com/sha2kyou/Capshe/issues">Issues</a>
 </p>
 
 **macOS 上最順手的截圖工具。** 雙擊 `⌘` 即開即用——視窗一點就貼邊、選取範圍像素級精準、長截圖邊捲邊拼，再用浮動編輯器一氣呵成完成標注與美化。常駐選單列，不佔 Dock，無遙測、無訂閱、零第三方依賴；想要一鍵拿到圖片雲端連結，自己接入圖床即可。
@@ -40,7 +42,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/sha2kyou/capcap/releases"><b>下載最新版本</b></a> &nbsp;·&nbsp;
+  <a href="https://github.com/sha2kyou/Capshe/releases"><b>下載最新版本</b></a> &nbsp;·&nbsp;
   <a href="#使用-homebrew-安裝">使用 Homebrew 安裝</a> &nbsp;·&nbsp;
   macOS 14+ &nbsp;·&nbsp; Universal（Apple Silicon + Intel）
 </p>
@@ -111,11 +113,11 @@
 - 螢幕錄製權限：用於 ScreenCaptureKit 和螢幕內容擷取
 - Finder 自動化權限：首次使用「編輯已選取的圖片」時彈出
 
-首次啟動時，Capshe 會開啟設定視窗並顯示兩項權限狀態。權限都授予後即可啟動應用程式。
+Capshe 可與原版分別安裝，偏好設定與歷史記錄各自儲存。首次啟動時，Capshe 會開啟設定視窗並顯示兩項權限狀態。權限都授予後即可啟動應用程式。
 
 ## 使用 Homebrew 安裝
 
-在 [sha2kyou/tap](https://github.com/sha2kyou/homebrew-tap) 發布 `Casks/capshe.rb` 後，即可使用以下指令安裝。在此之前，請從原始碼建置，或查看 [Releases](https://github.com/sha2kyou/capcap/releases) 是否提供 DMG 安裝檔。
+在 [sha2kyou/tap](https://github.com/sha2kyou/homebrew-tap) 發布 `Casks/capshe.rb` 後，即可使用以下指令安裝。在此之前，請從原始碼建置，或查看 [Releases](https://github.com/sha2kyou/Capshe/releases) 是否提供 DMG 安裝檔。
 
 ```bash
 brew tap sha2kyou/tap
@@ -209,14 +211,14 @@ scripts/package-dmg.sh
 
 ## 專案結構
 
-- `capcap/App/`：應用程式進入點、AppDelegate 和套件中繼資料
-- `capcap/Capture/`：截圖遮罩、選取範圍、視窗偵測、ScreenCaptureKit 擷取、長截圖拼接、剪貼簿和歷程記錄
-- `capcap/Editor/`：標注模型、編輯畫布、浮動工具列、美化渲染、馬賽克、長截圖預覽和釘圖視窗
-- `capcap/Trigger/`：雙擊 `⌘` 監聽和自訂 Carbon 全域快速鍵
-- `capcap/UI/`：選單列控制器、toast、滑鼠提示和工具提示
-- `capcap/Settings/`：首次啟動/設定視窗和偏好設定 UI
-- `capcap/Upload/`：圖床實作（騰訊雲 COS、七牛雲 Kodo、阿里雲 OSS）、HMAC 簽章、含進度的 HTTP 封裝，以及上傳過程的浮動進度提示
-- `capcap/Utilities/`：預設值、本地化和開機啟動支援
+- `Capshe/App/`：應用程式進入點、AppDelegate 和套件中繼資料
+- `Capshe/Capture/`：截圖遮罩、選取範圍、視窗偵測、ScreenCaptureKit 擷取、長截圖拼接、剪貼簿和歷程記錄
+- `Capshe/Editor/`：標注模型、編輯畫布、浮動工具列、美化渲染、馬賽克、長截圖預覽和釘圖視窗
+- `Capshe/Trigger/`：雙擊 `⌘` 監聽和自訂 Carbon 全域快速鍵
+- `Capshe/UI/`：選單列控制器、toast、滑鼠提示和工具提示
+- `Capshe/Settings/`：首次啟動/設定視窗和偏好設定 UI
+- `Capshe/Upload/`：圖床實作（騰訊雲 COS、七牛雲 Kodo、阿里雲 OSS）、HMAC 簽章、含進度的 HTTP 封裝，以及上傳過程的浮動進度提示
+- `Capshe/Utilities/`：預設值、本地化和開機啟動支援
 - `scripts/`：編譯檢查、打包、重啟執行、圖示和 DMG 輔助指令碼
 
 ## 開發

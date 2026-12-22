@@ -6,7 +6,7 @@ macOS menu bar screenshot tool. Pure AppKit, Swift Package Manager, no third-par
 
 The macOS app is Capshe (`io.github.sha2kyou.capshe`), with a separate
 `.ShareExtension` and the `capshe` URL scheme. Use this namespace for new
-components. The repository remains `sha2kyou/capcap`. Keep app links in
+components. The repository is `sha2kyou/Capshe`. Keep app links in
 `ProjectLinks.swift` and keep the release filenames in sync with the updater.
 
 ## Build & Run
@@ -75,13 +75,13 @@ incomplete Computer Use observations as a limitation, not as proof that an
 
 ## Project Structure
 
-- `capcap/App/` — Entry point (`main.swift`, `AppDelegate.swift`, `Info.plist`)
-- `capcap/Capture/` — Screen capture logic (ScreenCaptureKit, selection overlay)
-- `capcap/Editor/` — Post-capture annotation editor
-- `capcap/Trigger/` — Double-tap ⌘ key detection
-- `capcap/UI/` — Status bar, toast, cursor chip
-- `capcap/Settings/` — Settings dialog (startup + preferences)
-- `capcap/Utilities/` — UserDefaults wrapper
+- `Capshe/App/` — Entry point (`main.swift`, `AppDelegate.swift`, `Info.plist`)
+- `Capshe/Capture/` — Screen capture logic (ScreenCaptureKit, selection overlay)
+- `Capshe/Editor/` — Post-capture annotation editor
+- `Capshe/Trigger/` — Double-tap ⌘ key detection
+- `Capshe/UI/` — Status bar, toast, cursor chip
+- `Capshe/Settings/` — Settings dialog (startup + preferences)
+- `Capshe/Utilities/` — UserDefaults wrapper
 - `scripts/` — Build and bundle scripts
 
 ## Key Rules
@@ -114,31 +114,31 @@ incomplete Computer Use observations as a limitation, not as proof that an
 
 Apply Build & Run above to changes in these files.
 
-- `capcap/Editor/EditWindowController.swift` owns editor session wiring,
+- `Capshe/Editor/EditWindowController.swift` owns editor session wiring,
   toolbar callbacks, scroll capture, crop mode, and output actions. Keep tool
   state changes paired with toolbar/sub-toolbar updates.
-- `capcap/Editor/EditCanvasView.swift` owns annotation state, mouse handling,
+- `Capshe/Editor/EditCanvasView.swift` owns annotation state, mouse handling,
   selection chrome, undo/redo, and export compositing. Preserve value-typed
   annotation mutation and snapshot-based undo.
-- `capcap/Editor/Annotations.swift` owns annotation model structs and drawing
+- `Capshe/Editor/Annotations.swift` owns annotation model structs and drawing
   behavior. Keep drawing and hit-testing logic together for each annotation
   type.
-- `capcap/Settings/SettingsView.swift` owns the settings window and preference
+- `Capshe/Settings/SettingsView.swift` owns the settings window and preference
   controls. Keep persisted defaults in `Defaults.swift` aligned with visible
   controls and localized strings.
-- `capcap/Translation/OCRTranslatePanel.swift` owns OCR/translation result
+- `Capshe/Translation/OCRTranslatePanel.swift` owns OCR/translation result
   presentation and provider interaction. Keep translation latency work off the
   main actor except for UI updates.
-- `capcap/Capture/PinLauncher.swift` owns pinned-image window behavior,
+- `Capshe/Capture/PinLauncher.swift` owns pinned-image window behavior,
   toolbar visibility, drag/resize behavior, and zoom interaction. Keep hover
   affordances and the above/below-100% drag model stable.
-- `capcap/Utilities/Defaults.swift` owns persisted preferences and localized
+- `Capshe/Utilities/Defaults.swift` owns persisted preferences and localized
   string accessors. Keep new settings normalized at the persistence boundary and
   add matching keys to every `Resources/*.lproj/Localizable.strings` file.
-- `capcap/Settings/UploadSettingsPane.swift` owns image-host provider settings.
+- `Capshe/Settings/UploadSettingsPane.swift` owns image-host provider settings.
   Keep provider-specific validation, default-provider selection, and stored
   credentials isolated to this settings surface and `Defaults.swift`.
-- `capcap/Trigger/HotkeyManager.swift` owns global shortcut registration and
+- `Capshe/Trigger/HotkeyManager.swift` owns global shortcut registration and
   keyboard trigger dispatch. Keep shortcut recording, defaults, and active
   registration behavior aligned with Settings.
 

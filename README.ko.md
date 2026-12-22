@@ -1,3 +1,5 @@
+> **원본 프로젝트** [realskyrin/capcap](https://github.com/realskyrin/capcap) · Copyright (c) 2026 realskyrin · [MIT 라이선스](LICENSE)
+
 <p align="center">
   <img src="Resources/Assets.xcassets/AppIcon.appiconset/icon_128.png" alt="Capshe" width="108" />
 </p>
@@ -9,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/sha2kyou/capcap/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/sha2kyou/capcap?style=flat-square"></a>
+  <a href="https://github.com/sha2kyou/Capshe/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/sha2kyou/Capshe?style=flat-square"></a>
   <img alt="macOS 14+" src="https://img.shields.io/badge/macOS-14%2B-black?style=flat-square&logo=apple">
   <img alt="Swift 5.9" src="https://img.shields.io/badge/Swift-5.9-orange?style=flat-square&logo=swift">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square"></a>
@@ -27,10 +29,10 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/sha2kyou/capcap/releases">다운로드</a> ·
+  <a href="https://github.com/sha2kyou/Capshe/releases">다운로드</a> ·
   <a href="https://github.com/sha2kyou/homebrew-tap">Homebrew</a> ·
   <a href="CHANGELOG.md">변경 내역</a> ·
-  <a href="https://github.com/sha2kyou/capcap/issues">Issues</a>
+  <a href="https://github.com/sha2kyou/Capshe/issues">Issues</a>
 </p>
 
 **macOS에서 스크린샷을 빠르게 캡처하고, 표시하고, 공유하는 도구입니다.** 어디서든 `⌘`를 두 번 탭하면 창 캡처, 영역 캡처, 스크롤 병합, 주석 편집을 한 흐름으로 처리할 수 있습니다. 메뉴 막대에 상주하며 Dock 아이콘, 원격 측정, 구독, 외부 의존성이 없습니다. 직접 이미지 호스트를 연결하면 한 번의 클릭으로 공개 URL을 복사할 수 있습니다.

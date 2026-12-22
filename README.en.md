@@ -1,3 +1,5 @@
+> **Original project** [realskyrin/capcap](https://github.com/realskyrin/capcap) · Copyright (c) 2026 realskyrin · [MIT license](LICENSE)
+
 <p align="center">
   <img src="Resources/Assets.xcassets/AppIcon.appiconset/icon_128.png" alt="Capshe" width="108" />
 </p>
@@ -9,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/sha2kyou/capcap/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/sha2kyou/capcap?style=flat-square"></a>
+  <a href="https://github.com/sha2kyou/Capshe/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/sha2kyou/Capshe?style=flat-square"></a>
   <img alt="macOS 14+" src="https://img.shields.io/badge/macOS-14%2B-black?style=flat-square&logo=apple">
   <img alt="Swift 5.9" src="https://img.shields.io/badge/Swift-5.9-orange?style=flat-square&logo=swift">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square"></a>
@@ -27,10 +29,10 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/sha2kyou/capcap/releases">Download</a> ·
+  <a href="https://github.com/sha2kyou/Capshe/releases">Download</a> ·
   <a href="#install-with-homebrew">Homebrew</a> ·
   <a href="CHANGELOG.md">Changelog</a> ·
-  <a href="https://github.com/sha2kyou/capcap/issues">Issues</a>
+  <a href="https://github.com/sha2kyou/Capshe/issues">Issues</a>
 </p>
 
 **The fastest way to grab, mark up, and share screenshots on macOS.** Double-tap `⌘` from anywhere — snap to a window, drag a region, scroll-stitch a long page, then annotate and beautify in one tight floating window. Lives in your menu bar. No Dock icon, no telemetry, no subscription, no third-party dependencies. Bring your own object storage if you want a one-click cloud URL.
@@ -40,7 +42,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/sha2kyou/capcap/releases"><b>Download Latest Release</b></a> &nbsp;·&nbsp;
+  <a href="https://github.com/sha2kyou/Capshe/releases"><b>Download Latest Release</b></a> &nbsp;·&nbsp;
   <a href="#install-with-homebrew">Install with Homebrew</a> &nbsp;·&nbsp;
   macOS 14+ &nbsp;·&nbsp; Universal (Apple Silicon + Intel)
 </p>
@@ -111,11 +113,11 @@
 - Screen Recording permission, used by ScreenCaptureKit and screenshot capture
 - Automation permission for Finder, requested on first use of the "edit selected image" shortcut
 
-On first launch, Capshe opens a setup window that shows both permission states. The app can launch once both required permissions are granted.
+Capshe can be installed alongside the original app and keeps its own preferences and history. On first launch, Capshe opens a setup window that shows both permission states. The app can launch once both required permissions are granted.
 
 ## Install with Homebrew
 
-Once `Casks/capshe.rb` is published in [sha2kyou/tap](https://github.com/sha2kyou/homebrew-tap), install it with the commands below. Until then, build from source or check [Releases](https://github.com/sha2kyou/capcap/releases) for a DMG.
+Once `Casks/capshe.rb` is published in [sha2kyou/tap](https://github.com/sha2kyou/homebrew-tap), install it with the commands below. Until then, build from source or check [Releases](https://github.com/sha2kyou/Capshe/releases) for a DMG.
 
 ```bash
 brew tap sha2kyou/tap
@@ -209,14 +211,14 @@ The history panel reads recent screenshots, recordings, picked colors, and text 
 
 ## Project Structure
 
-- `capcap/App/` — app entry point, delegate, and bundle metadata
-- `capcap/Capture/` — overlay, selection, window detection, ScreenCaptureKit capture, scroll stitching, clipboard, and history
-- `capcap/Editor/` — annotation models, editor canvas, floating toolbar, beautify rendering, mosaic, scroll preview, and pin windows
-- `capcap/Trigger/` — double-tap `⌘` monitor and custom Carbon hotkey registration
-- `capcap/UI/` — menu bar controller, toast, cursor chip, and tooltips
-- `capcap/Settings/` — startup/settings window and preferences UI
-- `capcap/Upload/` — image-host providers (Tencent COS, Qiniu Kodo, Aliyun OSS, custom HTTP), HMAC signing, progress-tracking HTTP wrapper, and the floating upload chip
-- `capcap/Utilities/` — defaults, localization, and launch-at-login support
+- `Capshe/App/` — app entry point, delegate, and bundle metadata
+- `Capshe/Capture/` — overlay, selection, window detection, ScreenCaptureKit capture, scroll stitching, clipboard, and history
+- `Capshe/Editor/` — annotation models, editor canvas, floating toolbar, beautify rendering, mosaic, scroll preview, and pin windows
+- `Capshe/Trigger/` — double-tap `⌘` monitor and custom Carbon hotkey registration
+- `Capshe/UI/` — menu bar controller, toast, cursor chip, and tooltips
+- `Capshe/Settings/` — startup/settings window and preferences UI
+- `Capshe/Upload/` — image-host providers (Tencent COS, Qiniu Kodo, Aliyun OSS, custom HTTP), HMAC signing, progress-tracking HTTP wrapper, and the floating upload chip
+- `Capshe/Utilities/` — defaults, localization, and launch-at-login support
 - `scripts/` — compile check, bundle, rebuild/open, icon, and DMG helpers
 
 ## Development
@@ -232,8 +234,6 @@ bash scripts/rebuild-and-open.sh
 ```
 
 ## Acknowledgments
-
-Capshe builds on capcap by realskyrin under the [MIT license](LICENSE). Each app has its own preferences and history.
 
 Thanks to the [Linux.do](https://linux.do) community for testing, feedback, and discussion.
 

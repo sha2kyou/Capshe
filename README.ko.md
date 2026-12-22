@@ -19,6 +19,22 @@ brew tap sha2kyou/tap
 brew install --cask sha2kyou/tap/capshe
 ```
 
+## DMG로 직접 설치하기
+
+[Releases](https://github.com/sha2kyou/Capshe/releases)에서 `.dmg`를 다운로드해 열고 `Capshe.app`을 응용 프로그램 폴더로 드래그한 후 해당 폴더에서 실행하세요.
+
+Apple이 Capshe에 악성 소프트웨어가 없는지 확인할 수 없다고 표시되면 이 저장소에서 받은 파일인지 확인하고 SHA-256을 같은 버전의 `.dmg.sha256`과 대조하세요. 일치하면 **시스템 설정 → 개인정보 보호 및 보안 → 보안**에서 **그래도 열기**를 클릭하세요. 악성 소프트웨어가 감지된 경우 설치를 중단하세요.
+
+<details>
+<summary>다운로드한 파일을 확인한 후 터미널에서 Capshe의 격리 속성 제거하기</summary>
+
+```bash
+xattr -dr com.apple.quarantine /Applications/Capshe.app
+open /Applications/Capshe.app
+```
+
+</details>
+
 ## 소스에서 빌드하고 실행하기
 
 Xcode 26 이상을 설치한 후 터미널에서 다음 명령을 실행하세요.
@@ -30,7 +46,11 @@ bash scripts/bundle.sh --release
 open build/Capshe.app
 ```
 
-처음 실행할 때 Capshe에 화면 캡처를 위한 **화면 기록** 권한과 `⌘` 키를 두 번 누르는 동작을 감지하기 위한 **손쉬운 사용** 권한을 허용하세요.
+## 첫 실행 및 권한
+
+Capshe의 **권한**에서 화면 캡처를 위한 **화면 기록**과 `⌘` 키를 두 번 누르는 동작을 감지하기 위한 **손쉬운 사용**을 허용하세요. 안내가 표시되면 Capshe를 다시 여세요. 두 권한이 모두 허용되면 **앱 실행**을 클릭하세요.
+
+마이크 권한은 마이크 소리를 녹음할 때만 필요합니다. Finder에서 선택한 파일에 처음으로 단축키를 사용하면 자동화 권한을 요청할 수 있습니다.
 
 ## 첫 화면 캡처하기
 

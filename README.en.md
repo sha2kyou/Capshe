@@ -19,6 +19,22 @@ brew tap sha2kyou/tap
 brew install --cask sha2kyou/tap/capshe
 ```
 
+## Install the DMG manually
+
+Download the `.dmg` from [Releases](https://github.com/sha2kyou/Capshe/releases), open it, and drag `Capshe.app` into Applications. Open Capshe from there.
+
+If macOS says Apple cannot verify that Capshe is free of malware, check that you downloaded it from this repository and that its SHA-256 matches the corresponding `.dmg.sha256` file. Then go to **System Settings → Privacy & Security → Security** and click **Open Anyway**. Stop if macOS reports that it detected malware.
+
+<details>
+<summary>Verified the download? You can also remove the quarantine flag from Capshe in Terminal</summary>
+
+```bash
+xattr -dr com.apple.quarantine /Applications/Capshe.app
+open /Applications/Capshe.app
+```
+
+</details>
+
 ## Build and run
 
 Install Xcode 26 or later, then run these commands in Terminal.
@@ -30,7 +46,11 @@ bash scripts/bundle.sh --release
 open build/Capshe.app
 ```
 
-On first launch, grant Capshe **Screen Recording** to capture the screen and **Accessibility** to detect a double tap of `⌘`.
+## First launch and permissions
+
+In Capshe’s **Permissions** pane, allow **Screen Recording** for screenshots and **Accessibility** to detect a double tap of `⌘`. Reopen Capshe if prompted. Once both permissions are granted, click **Launch App**.
+
+Microphone access is only needed to record microphone audio. The first time you use a shortcut on selected files in Finder, macOS may ask for Automation access.
 
 ## Take your first screenshot
 

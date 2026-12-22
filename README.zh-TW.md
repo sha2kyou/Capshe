@@ -19,6 +19,22 @@ brew tap sha2kyou/tap
 brew install --cask sha2kyou/tap/capshe
 ```
 
+## 手動安裝 DMG
+
+從 [Releases](https://github.com/sha2kyou/Capshe/releases) 下載並打開 `.dmg`，將 `Capshe.app` 拖入「應用程式」後再從該處開啟。
+
+若 macOS 提示 Apple 無法驗證 Capshe 是否含有惡意軟體，請先確認安裝檔來自此儲存庫，且 SHA-256 與同版 `.dmg.sha256` 相符。前往「系統設定」→「隱私權與安全性」，在「安全性」下按一下「強制打開」。若系統偵測到惡意軟體，請停止安裝。
+
+<details>
+<summary>已核對安裝檔？也可在「終端機」移除 Capshe 的隔離標記</summary>
+
+```bash
+xattr -dr com.apple.quarantine /Applications/Capshe.app
+open /Applications/Capshe.app
+```
+
+</details>
+
 ## 從原始碼建置並執行
 
 安裝 Xcode 26 或以上版本後，在「終端機」執行以下指令。
@@ -30,7 +46,11 @@ bash scripts/bundle.sh --release
 open build/Capshe.app
 ```
 
-首次啟動時，依提示為 Capshe 開啟「螢幕錄製」與「輔助使用」權限。前者用於擷取畫面，後者用於偵測連按兩下 `⌘`。
+## 首次啟動與權限
+
+在 Capshe 的「權限」頁開啟「螢幕錄製」與「輔助使用」，分別用於擷取畫面及偵測連按兩下 `⌘`。依系統提示重新開啟 Capshe，確認兩項都已授權後按一下「啟動 App」。
+
+只有錄製麥克風聲音時才需要麥克風權限。第一次用快速鍵處理 Finder 中選取的檔案時，系統可能會要求「自動化」權限。
 
 ## 第一次截圖
 

@@ -19,6 +19,22 @@ brew tap sha2kyou/tap
 brew install --cask sha2kyou/tap/capshe
 ```
 
+## Installation manuelle avec le DMG
+
+Téléchargez le fichier `.dmg` depuis [Releases](https://github.com/sha2kyou/Capshe/releases), ouvrez-le et faites glisser `Capshe.app` dans Applications. Ouvrez Capshe depuis ce dossier.
+
+Si Apple ne peut pas vérifier l’absence de logiciels malveillants dans Capshe, vérifiez que le fichier provient de ce dépôt et que son empreinte SHA-256 correspond au fichier `.dmg.sha256` de la même version. Dans **Réglages Système → Confidentialité et sécurité → Sécurité**, cliquez sur **Ouvrir quand même**. Si macOS détecte un logiciel malveillant, interrompez l’installation.
+
+<details>
+<summary>Après vérification, retirer l’attribut de quarantaine de Capshe dans Terminal</summary>
+
+```bash
+xattr -dr com.apple.quarantine /Applications/Capshe.app
+open /Applications/Capshe.app
+```
+
+</details>
+
 ## Compiler et lancer Capshe
 
 Installez Xcode 26 ou une version ultérieure, puis exécutez ces commandes dans Terminal.
@@ -30,7 +46,11 @@ bash scripts/bundle.sh --release
 open build/Capshe.app
 ```
 
-Au premier lancement, autorisez Capshe à enregistrer l’écran pour effectuer des captures. Accordez-lui aussi l’autorisation **Accessibilité** pour détecter le double appui sur `⌘`.
+## Premier lancement et autorisations
+
+Dans **Autorisations**, activez **Enregistrement de l’écran** pour les captures et **Accessibilité** pour détecter le double appui sur `⌘`. Rouvrez Capshe si macOS le demande. Une fois les deux autorisations accordées, cliquez sur **Lancer l’application**.
+
+Le microphone est facultatif et sert à enregistrer votre voix. Au premier usage d’un raccourci sur des fichiers sélectionnés dans le Finder, macOS peut demander une autorisation d’automatisation.
 
 ## Faire une première capture
 

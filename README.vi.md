@@ -19,6 +19,22 @@ brew tap sha2kyou/tap
 brew install --cask sha2kyou/tap/capshe
 ```
 
+## Cài đặt thủ công bằng DMG
+
+Tải tệp `.dmg` từ [Releases](https://github.com/sha2kyou/Capshe/releases), mở tệp rồi kéo `Capshe.app` vào thư mục Ứng dụng. Mở Capshe từ thư mục này.
+
+Nếu Apple không thể xác minh Capshe có chứa phần mềm độc hại hay không, hãy kiểm tra xem tệp có đến từ kho này và mã SHA-256 có khớp với tệp `.dmg.sha256` cùng phiên bản hay không. Nếu khớp, vào **Cài đặt hệ thống → Quyền riêng tư & Bảo mật → Bảo mật** rồi chọn **Vẫn mở**. Dừng cài đặt nếu macOS phát hiện phần mềm độc hại.
+
+<details>
+<summary>Gỡ thuộc tính cách ly của Capshe trong Terminal sau khi xác minh tệp</summary>
+
+```bash
+xattr -dr com.apple.quarantine /Applications/Capshe.app
+open /Applications/Capshe.app
+```
+
+</details>
+
 ## Biên dịch và chạy từ mã nguồn
 
 Cài đặt Xcode 26 trở lên rồi chạy các lệnh sau trong Terminal.
@@ -30,7 +46,11 @@ bash scripts/bundle.sh --release
 open build/Capshe.app
 ```
 
-Khi mở lần đầu, hãy cấp cho Capshe quyền **Ghi màn hình** để chụp màn hình và quyền **Trợ năng** để nhận biết khi bạn nhấn `⌘` hai lần.
+## Lần đầu mở ứng dụng và cấp quyền
+
+Trong mục **Quyền** của Capshe, bật **Ghi màn hình** để chụp màn hình và **Trợ năng** để nhận biết khi bạn nhấn `⌘` hai lần. Mở lại Capshe nếu được yêu cầu. Khi đã cấp cả hai quyền, bấm **Mở ứng dụng**.
+
+Chỉ cần quyền truy cập mic khi ghi âm từ mic. macOS có thể yêu cầu quyền Tự động hóa khi bạn dùng phím tắt lần đầu với các tệp đã chọn trong Finder.
 
 ## Chụp ảnh màn hình đầu tiên
 

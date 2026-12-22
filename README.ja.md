@@ -19,6 +19,22 @@ brew tap sha2kyou/tap
 brew install --cask sha2kyou/tap/capshe
 ```
 
+## DMG から手動でインストールする
+
+[Releases](https://github.com/sha2kyou/Capshe/releases) から `.dmg` をダウンロードして開き、`Capshe.app` を「アプリケーション」にドラッグして、そこから起動します。
+
+Apple が Capshe にマルウェアが含まれていないことを確認できないと表示されたら、このリポジトリから取得したファイルであることと、SHA-256 が同じバージョンの `.dmg.sha256` と一致することを確認します。「システム設定」→「プライバシーとセキュリティ」→「セキュリティ」で「このまま開く」をクリックします。マルウェアが検出された場合はインストールを中止してください。
+
+<details>
+<summary>確認済みの Capshe の隔離属性をターミナルで削除する方法</summary>
+
+```bash
+xattr -dr com.apple.quarantine /Applications/Capshe.app
+open /Applications/Capshe.app
+```
+
+</details>
+
 ## ソースからビルドして起動する
 
 Xcode 26 以降をインストールし、ターミナルで次のコマンドを実行します。
@@ -30,7 +46,11 @@ bash scripts/bundle.sh --release
 open build/Capshe.app
 ```
 
-初回起動時に、画面をキャプチャするための「画面収録」と、`⌘` の 2 回押しを検出するための「アクセシビリティ」を Capshe に許可します。
+## 初回起動と権限
+
+Capshe の「権限」で、画面のキャプチャに必要な「画面収録」と、`⌘` の 2 回押しを検出するための「アクセシビリティ」を許可します。必要に応じて Capshe を開き直し、両方が許可されたら「アプリを起動」をクリックします。
+
+マイクの権限はマイク音声を録音するときだけ必要です。Finder で選択したファイルに初めてショートカットを使う際に「オートメーション」の許可を求められることがあります。
 
 ## スクリーンショットを撮る
 

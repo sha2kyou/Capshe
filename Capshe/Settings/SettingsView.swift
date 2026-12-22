@@ -14,7 +14,10 @@ final class SettingsView: NSView {
 
     private let scroll = NSScrollView()
     private let form = FormStack()
-    private let actionButton = NSButton()
+    private let launchButton = NSButton()
+    private let launchDivider = NSBox()
+    private lazy var formBottom = scroll.bottomAnchor.constraint(equalTo: safeAreaLayoutGuide.bottomAnchor)
+    private lazy var startupBottom = scroll.bottomAnchor.constraint(equalTo: launchDivider.topAnchor)
     private var handlers: [ObjectIdentifier: (NSControl) -> Void] = [:]
     private var tab: SettingsTab = .general
     private weak var toolbarPane: ToolbarSettingsPane?
@@ -43,12 +46,11 @@ final class SettingsView: NSView {
         scroll.autohidesScrollers = true
         scroll.drawsBackground = false
         scroll.automaticallyAdjustsContentInsets = false
-        actionButton.bezelStyle = .rounded
-        actionButton.target = self
-        actionButton.action = #selector(performBottomAction)
-        let divider = NSBox()
-        divider.boxType = .separator
-        for view in [scroll as NSView, divider, actionButton] {
+        launchButton.bezelStyle = .rounded
+        launchButton.target = self
+        launchButton.action = #selector(launch)
+        launchDivider.boxType = .separator
+        for view in [scroll as NSView, launchDivider, launchButton] {
             view.translatesAutoresizingMaskIntoConstraints = false
             addSubview(view)
         }
@@ -56,15 +58,15 @@ final class SettingsView: NSView {
             scroll.topAnchor.constraint(equalTo: safeAreaLayoutGuide.topAnchor),
             scroll.leadingAnchor.constraint(equalTo: leadingAnchor),
             scroll.trailingAnchor.constraint(equalTo: trailingAnchor),
-            scroll.bottomAnchor.constraint(equalTo: divider.topAnchor),
+            formBottom,
             form.topAnchor.constraint(equalTo: scroll.contentView.topAnchor),
             form.leadingAnchor.constraint(equalTo: scroll.contentView.leadingAnchor),
             form.widthAnchor.constraint(equalTo: scroll.contentView.widthAnchor),
-            divider.leadingAnchor.constraint(equalTo: leadingAnchor),
-            divider.trailingAnchor.constraint(equalTo: trailingAnchor),
-            actionButton.topAnchor.constraint(equalTo: divider.bottomAnchor, constant: 12),
-            actionButton.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -20),
-            actionButton.bottomAnchor.constraint(equalTo: safeAreaLayoutGuide.bottomAnchor, constant: -12)
+            launchDivider.leadingAnchor.constraint(equalTo: leadingAnchor),
+            launchDivider.trailingAnchor.constraint(equalTo: trailingAnchor),
+            launchButton.topAnchor.constraint(equalTo: launchDivider.bottomAnchor, constant: 12),
+            launchButton.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -20),
+            launchButton.bottomAnchor.constraint(equalTo: safeAreaLayoutGuide.bottomAnchor, constant: -12)
         ])
         NotificationCenter.default.addObserver(self, selector: #selector(refreshUpdateRow),
                                                name: .updateStateDidChange, object: nil)
@@ -98,8 +100,14 @@ final class SettingsView: NSView {
     func display(_ section: SettingsTab) {
         resetForm()
         tab = section
-        actionButton.title = isStartup ? L10n.launchApp : L10n.settingsQuit
-        actionButton.keyEquivalent = isStartup ? "\r" : ""
+        launchButton.title = L10n.launchApp
+        launchButton.keyEquivalent = isStartup ? "\r" : ""
+        launchButton.isHidden = !isStartup
+        launchDivider.isHidden = !isStartup
+        if startupBottom.isActive != isStartup {
+            (isStartup ? formBottom : startupBottom).isActive = false
+            (isStartup ? startupBottom : formBottom).isActive = true
+        }
         switch section {
         case .general: general()
         case .capture: capture()
@@ -119,7 +127,7 @@ final class SettingsView: NSView {
         case .shortcuts:
             let shortcuts = ShortcutSettingsPane()
             shortcutsPane = shortcuts
-            append(shortcuts)
+            group(shortcuts)
         }
         refreshPermissionStatus()
         if section == .permissions || isStartup {
@@ -188,18 +196,20 @@ final class SettingsView: NSView {
     }
 
     private func row(_ title: String, _ control: NSView, hint: String? = nil) -> NSStackView {
+        row(title, control, detail: hint.map { NSTextField(wrappingLabelWithString: $0) })
+    }
+
+    private func row(_ title: String, _ control: NSView, detail: NSTextField?) -> NSStackView {
         let labels = NSStackView()
         labels.orientation = .vertical
         labels.alignment = .leading
         labels.spacing = 3
-        for (index, text) in [title, hint].compactMap({ $0 }).enumerated() {
-            let label = NSTextField(wrappingLabelWithString: text)
+        detail?.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
+        detail?.textColor = .secondaryLabelColor
+        let titleLabel = NSTextField(wrappingLabelWithString: title)
+        for label in [titleLabel, detail].compactMap({ $0 }) {
             label.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
             label.setContentHuggingPriority(.defaultLow, for: .horizontal)
-            if index > 0 {
-                label.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
-                label.textColor = .secondaryLabelColor
-            }
             labels.addArrangedSubview(label)
             label.widthAnchor.constraint(equalTo: labels.widthAnchor).isActive = true
         }
@@ -228,6 +238,7 @@ final class SettingsView: NSView {
             menu.addItem(withTitle: name, action: nil, keyEquivalent: "")
         }
         control.menu = menu
+        control.autoenablesItems = false
         control.selectItem(at: selected)
         control.widthAnchor.constraint(lessThanOrEqualToConstant: 252).isActive = true
         bind(control) { sender in
@@ -279,6 +290,10 @@ final class SettingsView: NSView {
               toggle(L10n.showCopyToast, Defaults.showCopyToast, hint: L10n.showCopyToastHint) {
                   Defaults.showCopyToast = $0.state == .on
               })
+        if !isStartup {
+            let quit = button(L10n.settingsQuit) { [weak self] in self?.confirmQuit() }
+            append(NSStackView(views: [NSView(), quit]))
+        }
     }
 
     private func capture() {
@@ -352,7 +367,6 @@ final class SettingsView: NSView {
             else { Defaults.historyPanelDialogEnabled = true }
             trigger.isEnabled = Defaults.historyPanelNotchEnabled
         }
-        mode.autoenablesItems = false
         mode.item(at: 1)?.isEnabled = Defaults.historyPanelNotchAvailable
         let update = {
             media.slider.isEnabled = Defaults.historyCacheEnabled
@@ -414,11 +428,12 @@ final class SettingsView: NSView {
     private func quality(_ label: String, _ current: ScreenshotImageQuality,
                          save: @escaping (ScreenshotImageQuality) -> Void) -> NSView {
         let choices = ScreenshotImageQuality.allCases
-        let control = popup(choices.map(\.localizedTitle), choices.firstIndex(of: current) ?? 0) { [weak self] index in
+        let detail = NSTextField(wrappingLabelWithString: current.localizedHint)
+        let control = popup(choices.map(\.localizedTitle), choices.firstIndex(of: current) ?? 0) { index in
             save(choices[index])
-            self?.display(.files)
+            detail.stringValue = choices[index].localizedHint
         }
-        return row(label, control, hint: current.localizedHint)
+        return row(label, control, detail: detail)
     }
 
     private func permissions() {
@@ -445,16 +460,12 @@ final class SettingsView: NSView {
             button.contentTintColor = granted ? .systemGreen : .controlAccentColor
             button.isEnabled = !granted
         }
-        actionButton.isEnabled = !isStartup || AppPermissions.allRequiredGranted
+        launchButton.isEnabled = isStartup && AppPermissions.allRequiredGranted
     }
 
-    @objc private func performBottomAction() {
-        if isStartup {
-            guard AppPermissions.allRequiredGranted else { return }
-            onLaunch?()
-        } else {
-            confirmQuit()
-        }
+    @objc private func launch() {
+        guard isStartup, AppPermissions.allRequiredGranted else { return }
+        onLaunch?()
     }
 
     private func about() {

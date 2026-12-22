@@ -143,6 +143,7 @@ final class ShortcutSettingsPane: NSView {
         for (i, binding) in initialBindings.enumerated() {
             let title = NSTextField(wrappingLabelWithString: binding.title)
             title.setContentHuggingPriority(.defaultLow, for: .horizontal)
+            title.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
             let record = NSButton(title: binding.value, target: self, action: #selector(begin(_:)))
             record.setAccessibilityLabel(binding.title)
             record.toolTip = L10n.shortcutSet

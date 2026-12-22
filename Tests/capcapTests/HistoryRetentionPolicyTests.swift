@@ -1,6 +1,6 @@
 import Foundation
 import XCTest
-@testable import capcap
+@testable import Capshe
 
 final class HistoryRetentionPolicyTests: XCTestCase {
     private var directoryURL: URL!

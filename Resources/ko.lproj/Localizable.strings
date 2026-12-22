@@ -1,7 +1,7 @@
-/* capcap — 한국어 */
+/* Capshe — 한국어 */
 
 /* Settings */
-"settingsTitle" = "capcap 설정";
+"settingsTitle" = "Capshe 설정";
 "showMenuBarIcon" = "메뉴 막대 아이콘 표시";
 "permissionsHeader" = "필요한 권한";
 "accessibilityPermission" = "손쉬운 사용";
@@ -131,7 +131,7 @@
 "record" = "녹화";
 "colorPicker" = "색상 추출기";
 "settings" = "설정";
-"quitApp" = "capcap 종료";
+"quitApp" = "Capshe 종료";
 "historyMenu" = "기록";
 "historyClear" = "기록 지우기";
 "historyCleared" = "기록 지움";
@@ -213,7 +213,7 @@
 /* Toast */
 "copiedToClipboard" = "클립보드에 복사됨";
 "mergedLongScreenshot" = "긴 스크린샷이 병합됨";
-"autoScrollPermissionNeeded" = "스크롤 캡처에는 손쉬운 사용 권한이 필요합니다. 시스템 설정 → 개인정보 보호 및 보안 → 손쉬운 사용 에서 capcap 을 허용하세요";
+"autoScrollPermissionNeeded" = "스크롤 캡처에는 손쉬운 사용 권한이 필요합니다. 시스템 설정 → 개인정보 보호 및 보안 → 손쉬운 사용에서 Capshe를 허용하세요";
 "cropLongScreenshotHint" = "위/아래 가장자리를 드래그해 자르기 — Enter 키 또는 ✓ 탭";
 "scrollCaptureHint" = "자동 스크롤 중 · 스페이스로 수동 전환 · Esc로 취소 · 다른 키 또는 완료로 종료";
 "scrollCaptureManualHint" = "직접 스크롤 · 스페이스로 자동 전환 · Esc로 취소 · 다른 키 또는 완료로 종료";
@@ -400,7 +400,7 @@
 "aboutErrorLogReveal" = "Finder에 표시";
 "aboutErrorLogRefresh" = "로그 새로고침";
 "aboutErrorLogClear" = "로그 지우기";
-"aboutErrorLogEmptyBody" = "capcap에 기록된 오류 로그가 아직 없습니다. 앱이 멈추거나 충돌하면 여기로 돌아와 로그를 복사해 버그 신고에 사용하세요";
+"aboutErrorLogEmptyBody" = "Capshe에 기록된 오류 로그가 아직 없습니다. 앱이 멈추거나 충돌하면 여기로 돌아와 로그를 복사해 버그 신고에 사용하세요";
 
 /* Updates — About pane */
 "checkForUpdates" = "업데이트 확인";
@@ -432,9 +432,9 @@
 
 /* Updates — manual check result alert */
 "updateAvailableTitle" = "Release v%@ 사용 가능";
-"updateAvailableBody" = "capcap이 최신 버전을 다운로드하고 설치한 후 자동으로 다시 시작합니다";
+"updateAvailableBody" = "Capshe가 최신 버전을 다운로드하고 설치한 후 자동으로 다시 시작합니다";
 "updateUpToDateTitle" = "최신 상태입니다";
-"updateUpToDateBody" = "capcap v%@ 가 최신 버전입니다";
+"updateUpToDateBody" = "Capshe v%@ 가 최신 버전입니다";
 "updateFailedTitle" = "업데이트 확인 실패";
 "updateFailedBody" = "GitHub에 연결할 수 없습니다. 네트워크를 확인하고 다시 시도하세요";
 "updateInstallFailedTitle" = "업데이트 실패";
@@ -445,8 +445,8 @@
 "updateOKButton" = "확인";
 
 /* Quit confirmation dialog */
-"quitConfirmTitle" = "capcap을 종료할까요";
-"quitConfirmMessage" = "종료하면 메뉴 막대 아이콘이 사라지고 capcap을 다시 실행할 때까지 스크린샷 단축키가 비활성화됩니다";
+"quitConfirmTitle" = "Capshe를 종료할까요";
+"quitConfirmMessage" = "종료하면 메뉴 막대 아이콘이 사라지고 Capshe를 다시 실행할 때까지 스크린샷 단축키가 비활성화됩니다";
 "quitConfirmAction" = "종료";
 "quitConfirmCancel" = "취소";
 

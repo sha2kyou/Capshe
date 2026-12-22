@@ -111,8 +111,8 @@ struct AgentRunOptions {
 
     private static let usageText = """
     Usage
-      capcap agent run --target mouse-screen --spec marks.json --out result.png
-      capcap agent run --target rect --rect 0,0,800,600 --spec marks.json --out result.png --shot-out shot.png
+      capshe agent run --target mouse-screen --spec marks.json --out result.png
+      capshe agent run --target rect --rect 0,0,800,600 --spec marks.json --out result.png --shot-out shot.png
 
     Targets
       screen

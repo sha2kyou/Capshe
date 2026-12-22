@@ -1,6 +1,6 @@
 import AppKit
 import XCTest
-@testable import capcap
+@testable import Capshe
 
 @MainActor
 final class HistoryPanelScrollViewTests: XCTestCase {

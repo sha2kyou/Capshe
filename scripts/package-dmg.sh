@@ -9,8 +9,8 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
-APP_NAME="capcap"
-VOLNAME="capcap"
+APP_NAME="Capshe"
+VOLNAME="Capshe"
 APP="$ROOT/build/${APP_NAME}.app"
 DIST="$ROOT/dist"
 
@@ -22,7 +22,7 @@ CONFIG=release UNIVERSAL=1 bash "$ROOT/scripts/bundle.sh"
 [[ -d "$APP" ]] || { echo "error: $APP missing after build" >&2; exit 1; }
 
 # Sanity-check: DMGs are shipped to users, so the binary must be universal.
-ARCHS="$(lipo -archs "$APP/Contents/MacOS/capcap" 2>/dev/null || true)"
+ARCHS="$(lipo -archs "$APP/Contents/MacOS/Capshe" 2>/dev/null || true)"
 if [[ "$ARCHS" != *"arm64"* ]] || [[ "$ARCHS" != *"x86_64"* ]]; then
     echo "error: bundled binary is not universal (archs: $ARCHS)" >&2
     exit 1

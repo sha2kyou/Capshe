@@ -1,6 +1,6 @@
 import AppKit
 import XCTest
-@testable import capcap
+@testable import Capshe
 
 @MainActor
 final class OverlayPresentationTests: XCTestCase {
@@ -825,7 +825,7 @@ final class OverlayPresentationTests: XCTestCase {
         }
 
         controller.activate()
-        // The overlay activates capcap, then registers and invalidates a
+        // The overlay activates Capshe, then registers and invalidates a
         // full-view crosshair cursor rect, so the crosshair should be visible
         // without any mouse movement.
         XCTAssertEqual(NSCursor.current, NSCursor.crosshair)

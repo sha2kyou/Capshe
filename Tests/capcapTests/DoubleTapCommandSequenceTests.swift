@@ -1,6 +1,6 @@
 import Foundation
 import XCTest
-@testable import capcap
+@testable import Capshe
 
 final class DoubleTapCommandSequenceTests: XCTestCase {
     private let interval: TimeInterval = 0.5

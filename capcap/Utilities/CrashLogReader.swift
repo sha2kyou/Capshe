@@ -1,6 +1,6 @@
 import Foundation
 
-/// Locates and reads the most recent macOS crash report for capcap.
+/// Locates and reads the most recent macOS crash report for Capshe.
 enum CrashLogReader {
     /// A log file on disk — its URL plus when it was written.
     struct Entry {
@@ -9,17 +9,17 @@ enum CrashLogReader {
     }
 
     /// macOS names crash reports "<process>-<timestamp>.<ext>"; the process
-    /// name matches capcap's CFBundleExecutable.
-    private static let processName = "capcap"
+    /// name matches Capshe's CFBundleExecutable.
+    private static let processName = "Capshe"
 
-    /// Returns the newest macOS crash report belonging to capcap, or nil if no
+    /// Returns the newest macOS crash report belonging to Capshe, or nil if no
     /// report exists. This only stats the files and does not read their contents.
     static func latestLogFile() -> Entry? {
         latestCrashFile()
     }
 
     /// Scans the standard DiagnosticReports directories and returns the newest
-    /// crash report belonging to capcap, or nil if the app has never crashed.
+    /// crash report belonging to Capshe, or nil if the app has never crashed.
     /// This only stats the directory — it does not read any file contents.
     private static func latestCrashFile() -> Entry? {
         var newest: Entry?
@@ -30,7 +30,7 @@ enum CrashLogReader {
                 options: [.skipsHiddenFiles]
             ) else { continue }
             for url in entries {
-                guard isCapcapCrashReport(url) else { continue }
+                guard isCapsheCrashReport(url) else { continue }
                 let date = (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?
                     .contentModificationDate ?? .distantPast
                 if newest == nil || date > newest!.date {
@@ -41,7 +41,7 @@ enum CrashLogReader {
         return newest
     }
 
-    /// Deletes capcap-owned macOS crash reports from the user's
+    /// Deletes Capshe-owned macOS crash reports from the user's
     /// DiagnosticReports folders.
     static func deleteAllLogs() {
         for dir in diagnosticReportDirs() {
@@ -51,7 +51,7 @@ enum CrashLogReader {
                 options: [.skipsHiddenFiles]
             ) else { continue }
 
-            for url in entries where isCapcapCrashReport(url) {
+            for url in entries where isCapsheCrashReport(url) {
                 try? fm.removeItem(at: url)
             }
         }
@@ -107,7 +107,7 @@ enum CrashLogReader {
         ]
     }
 
-    private static func isCapcapCrashReport(_ url: URL) -> Bool {
+    private static func isCapsheCrashReport(_ url: URL) -> Bool {
         let ext = url.pathExtension.lowercased()
         guard ext == "ips" || ext == "crash" else { return false }
         return url.lastPathComponent.hasPrefix(processName + "-")

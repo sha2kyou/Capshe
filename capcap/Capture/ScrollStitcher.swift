@@ -119,7 +119,7 @@ struct ScrollOffsetEstimator: ScrollOffsetEstimating {
 
 final class ScrollStitcher {
     // 仅记录尺寸、耗时和匹配结果，便于定位漏拼接，不记录页面内容
-    private static let diagnostics = Logger(subsystem: "cn.skyrin.capcap", category: "ScrollCapture")
+    private static let diagnostics = Logger(subsystem: "io.github.sha2kyou.capshe", category: "ScrollCapture")
     enum ScrollDirection: Equatable {
         case up, down
     }

@@ -1,15 +1,15 @@
 <p align="center">
-  <img src="images/app-banner.png" alt="capcap app banner" width="760" />
+  <img src="Resources/Assets.xcassets/AppIcon.appiconset/icon_128.png" alt="Capshe" width="108" />
 </p>
 
-<h1 align="center">capcap</h1>
+<h1 align="center">Capshe</h1>
 
 <p align="center">
   Outil de capture d'écran pour la barre des menus macOS : double-cliquez sur <code>⌘</code> pour capturer, annoter, assembler une longue page, embellir, épingler et téléverser.
 </p>
 
 <p align="center">
-  <a href="https://github.com/realskyrin/capcap/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/realskyrin/capcap?style=flat-square"></a>
+  <a href="https://github.com/sha2kyou/capcap/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/sha2kyou/capcap?style=flat-square"></a>
   <img alt="macOS 14+" src="https://img.shields.io/badge/macOS-14%2B-black?style=flat-square&logo=apple">
   <img alt="Swift 5.9" src="https://img.shields.io/badge/Swift-5.9-orange?style=flat-square&logo=swift">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square"></a>
@@ -27,19 +27,19 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/realskyrin/capcap/releases/latest">Télécharger</a> ·
-  <a href="https://github.com/realskyrin/homebrew-tap">Homebrew</a> ·
+  <a href="https://github.com/sha2kyou/capcap/releases">Télécharger</a> ·
+  <a href="https://github.com/sha2kyou/homebrew-tap">Homebrew</a> ·
   <a href="CHANGELOG.md">Changelog</a> ·
-  <a href="https://github.com/realskyrin/capcap/issues">Issues</a>
+  <a href="https://github.com/sha2kyou/capcap/issues">Issues</a>
 </p>
 
-**Le moyen le plus rapide de capturer, annoter et partager des captures d'écran sur macOS.** Double-cliquez sur `⌘` depuis n'importe quelle app, capturez une fenêtre ou une zone, assemblez une page longue, puis annotez et embellissez dans une fenêtre flottante. capcap vit dans la barre des menus, sans icône Dock, sans télémétrie, sans abonnement et sans dépendance tierce. Vous pouvez connecter votre propre stockage d'images pour copier une URL publique en un clic.
+**Le moyen le plus rapide de capturer, annoter et partager des captures d'écran sur macOS.** Double-cliquez sur `⌘` depuis n'importe quelle app, capturez une fenêtre ou une zone, assemblez une page longue, puis annotez et embellissez dans une fenêtre flottante. Capshe vit dans la barre des menus, sans icône Dock, sans télémétrie, sans abonnement et sans dépendance tierce. Vous pouvez connecter votre propre stockage d'images pour copier une URL publique en un clic.
 
 <p align="center">
-  <img src="images/editor.png" alt="capcap annotation editor" width="760" />
+  <img src="images/editor.png" alt="Capshe annotation editor" width="760" />
 </p>
 
-## Pourquoi capcap
+## Pourquoi Capshe
 
 - **Un raccourci, aucun frottement** : double-cliquez sur `⌘` ou utilisez votre raccourci global personnalisé.
 - **Fenêtre ou zone précise** : cliquez une fenêtre détectée, ou faites glisser une zone avec sortie Retina.
@@ -56,7 +56,7 @@
 
 <table>
 <tr>
-  <td colspan="2" align="center"><img src="images/window-snap.png" alt="Smart window detection" /><br/><sub><b>Capture de fenêtre en un clic</b><br/>capcap détecte automatiquement les bords.</sub></td>
+  <td colspan="2" align="center"><img src="images/window-snap.png" alt="Smart window detection" /><br/><sub><b>Capture de fenêtre en un clic</b><br/>Capshe détecte automatiquement les bords.</sub></td>
 </tr>
 <tr>
   <td width="50%" align="center"><img src="images/scroll-stitch.png" alt="Scroll capture" /><br/><sub><b>Assembler les longues pages</b><br/>Faites défiler et voyez le résultat en direct.</sub></td>
@@ -76,23 +76,25 @@
 
 ## Installation avec Homebrew
 
+Une fois `Casks/capshe.rb` disponible dans [sha2kyou/tap](https://github.com/sha2kyou/homebrew-tap), utilisez les commandes suivantes.
+
 ```bash
-brew tap realskyrin/tap
-brew install --cask realskyrin/tap/capcap
+brew tap sha2kyou/tap
+brew install --cask sha2kyou/tap/capshe
 ```
 
 ## Avertissement de vérification macOS
 
-Si macOS affiche un avertissement du type `Apple ne peut pas vérifier que "capcap" est exempt de logiciels malveillants`, supprimez l'attribut quarantine du bundle d'app que vous jugez fiable, puis ouvrez-le à nouveau :
+Si macOS affiche un avertissement du type `Apple ne peut pas vérifier que "Capshe" est exempt de logiciels malveillants`, supprimez l'attribut quarantine du bundle d'app que vous jugez fiable, puis ouvrez-le à nouveau :
 
 ```bash
-xattr -dr com.apple.quarantine /Applications/capcap.app
+xattr -dr com.apple.quarantine /Applications/Capshe.app
 ```
 
 Si vous exécutez une version compilée localement au lieu de l'app dans `/Applications`, remplacez le chemin par son emplacement réel, par exemple :
 
 ```bash
-xattr -dr com.apple.quarantine ./build/capcap.app
+xattr -dr com.apple.quarantine ./build/Capshe.app
 ```
 
 N'exécutez cette commande que pour des builds en lesquels vous avez confiance, par exemple une version téléchargée depuis ce dépôt ou compilée vous-même.

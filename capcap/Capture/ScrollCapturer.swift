@@ -4,7 +4,7 @@ import os
 /// 抓屏和拼接共用串行队列，保证补尾帧不会与正在处理的帧交叉
 final class ScrollCapturer {
     // 仅记录尺寸、耗时和匹配结果，便于定位漏拼接，不记录页面内容
-    private static let diagnostics = Logger(subsystem: "cn.skyrin.capcap", category: "ScrollCapture")
+    private static let diagnostics = Logger(subsystem: "io.github.sha2kyou.capshe", category: "ScrollCapture")
     enum FrameOutcome: Equatable {
         case appended
         case revisited
@@ -49,7 +49,7 @@ final class ScrollCapturer {
     private var matchingRect: CGRect
     private let screen: NSScreen
     private let excludedWindowNumbers: [CGWindowID]
-    private let captureQueue = DispatchQueue(label: "capcap.scroll-capture", qos: .userInitiated)
+    private let captureQueue = DispatchQueue(label: "capshe.scroll-capture", qos: .userInitiated)
     private let contentSession = ScreenCapturer.ContentSession()
     private let stitcher = ScrollStitcher()
     private let estimator = ScrollOffsetEstimator()

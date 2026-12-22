@@ -1,7 +1,7 @@
 import AppKit
 import Foundation
 import XCTest
-@testable import capcap
+@testable import Capshe
 
 final class TranslationServiceTests: XCTestCase {
     func testAppleTranslationProviderHasNoRemoteConfigurationRequirements() {

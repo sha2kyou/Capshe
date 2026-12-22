@@ -802,7 +802,7 @@ private final class ProviderCard: NSView {
 
         Uploaders.provider(for: kind).upload(
             data: png,
-            fileName: "capcap-config-test.png",
+            fileName: "capshe-config-test.png",
             contentType: "image/png",
             config: cfg,
             progress: { _ in }
@@ -1173,7 +1173,7 @@ final class RevealableSecureField: NSView, ProviderFieldInput, NSTextFieldDelega
 
 // MARK: - Pasteable text fields
 
-// capcap is an LSUIElement app with no main menu, so the standard Edit-menu
+// Capshe is an LSUIElement app with no main menu, so the standard Edit-menu
 // key equivalents that normally route Cmd+X/C/V/A to the field editor never
 // fire. These subclasses handle the shortcuts directly via the responder chain.
 

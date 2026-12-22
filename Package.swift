@@ -2,14 +2,14 @@
 import PackageDescription
 
 let package = Package(
-    name: "capcap",
+    name: "Capshe",
     defaultLocalization: "en",
     platforms: [
         .macOS(.v14)
     ],
     products: [
-        .executable(name: "capcap", targets: ["capcap"]),
-        .executable(name: "CapcapShareExtension", targets: ["CapcapShareExtension"])
+        .executable(name: "Capshe", targets: ["Capshe"]),
+        .executable(name: "CapsheShareExtension", targets: ["CapsheShareExtension"])
     ],
     targets: [
         .target(
@@ -25,7 +25,7 @@ let package = Package(
             ]
         ),
         .executableTarget(
-            name: "capcap",
+            name: "Capshe",
             dependencies: [
                 "PermissionFlow"
             ],
@@ -49,7 +49,7 @@ let package = Package(
             ]
         ),
         .executableTarget(
-            name: "CapcapShareExtension",
+            name: "CapsheShareExtension",
             path: "capcap-share-extension",
             exclude: ["Info.plist"],
             linkerSettings: [
@@ -58,8 +58,8 @@ let package = Package(
             ]
         ),
         .testTarget(
-            name: "capcapTests",
-            dependencies: ["capcap"],
+            name: "CapsheTests",
+            dependencies: ["Capshe"],
             path: "Tests/capcapTests"
         )
     ]

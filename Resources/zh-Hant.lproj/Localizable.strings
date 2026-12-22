@@ -1,7 +1,7 @@
-/* capcap — 繁體中文 */
+/* Capshe — 繁體中文 */
 
 /* Settings */
-"settingsTitle" = "capcap 設定";
+"settingsTitle" = "Capshe 設定";
 "showMenuBarIcon" = "顯示選單列圖示";
 "permissionsHeader" = "必要權限";
 "accessibilityPermission" = "輔助使用";
@@ -131,7 +131,7 @@
 "record" = "錄製";
 "colorPicker" = "取色器";
 "settings" = "設定";
-"quitApp" = "結束 capcap";
+"quitApp" = "結束 Capshe";
 "historyMenu" = "歷史記錄";
 "historyClear" = "清除歷史記錄";
 "historyCleared" = "歷史記錄已清除";
@@ -213,7 +213,7 @@
 /* Toast */
 "copiedToClipboard" = "已複製到剪貼簿";
 "mergedLongScreenshot" = "已合併長截圖";
-"autoScrollPermissionNeeded" = "長截圖需要「輔助使用」權限，請在「系統設定 → 隱私權與安全性 → 輔助使用」中允許 capcap";
+"autoScrollPermissionNeeded" = "長截圖需要「輔助使用」權限，請在「系統設定 → 隱私權與安全性 → 輔助使用」中允許 Capshe";
 "cropLongScreenshotHint" = "拖曳上下邊緣裁切長截圖，按 Enter 或點一下 ✓ 確認";
 "scrollCaptureHint" = "自動捲動中，空格切換手動，Esc 取消，其他按鍵或點一下完成結束";
 "scrollCaptureManualHint" = "手動捲動頁面，空格切換自動，Esc 取消，其他按鍵或點一下完成結束";
@@ -388,7 +388,7 @@
 "aboutTagline" = "選單列截圖工具";
 "aboutLicense" = "授權條款";
 "aboutSourceCode" = "原始碼";
-"aboutStarOnGitHub" = "在 GitHub 給 capcap 一顆星 🌟";
+"aboutStarOnGitHub" = "在 GitHub 給 Capshe 一顆星 🌟";
 "aboutFeatureRequest" = "提出功能建議";
 "aboutBugReport" = "回報問題";
 "aboutUpdateTitle" = "更新";
@@ -400,7 +400,7 @@
 "aboutErrorLogReveal" = "在 Finder 中顯示";
 "aboutErrorLogRefresh" = "重新整理記錄";
 "aboutErrorLogClear" = "清除記錄";
-"aboutErrorLogEmptyBody" = "capcap 尚未記錄任何錯誤。如果 App 當機、卡住或閃退，請回到這裡複製記錄，方便回報問題";
+"aboutErrorLogEmptyBody" = "Capshe 尚未記錄任何錯誤。如果 App 當機、卡住或閃退，請回到這裡複製記錄，方便回報問題";
 
 /* Updates — About pane */
 "checkForUpdates" = "檢查更新";
@@ -432,9 +432,9 @@
 
 /* Updates — manual check result alert */
 "updateAvailableTitle" = "可更新至 Release v%@";
-"updateAvailableBody" = "capcap 會下載並安裝最新版本，完成後自動重新啟動";
+"updateAvailableBody" = "Capshe 會下載並安裝最新版本，完成後自動重新啟動";
 "updateUpToDateTitle" = "已是最新版本";
-"updateUpToDateBody" = "capcap v%@ 已是最新版本";
+"updateUpToDateBody" = "Capshe v%@ 已是最新版本";
 "updateFailedTitle" = "檢查更新失敗";
 "updateFailedBody" = "無法連線到 GitHub。請檢查網路後再試一次";
 "updateInstallFailedTitle" = "更新失敗";
@@ -445,8 +445,8 @@
 "updateOKButton" = "好";
 
 /* Quit confirmation dialog */
-"quitConfirmTitle" = "結束 capcap";
-"quitConfirmMessage" = "結束後，選單列圖示會消失，截圖快捷鍵也會停用，直到你再次啟動 capcap";
+"quitConfirmTitle" = "結束 Capshe";
+"quitConfirmMessage" = "結束後，選單列圖示會消失，截圖快捷鍵也會停用，直到你再次啟動 Capshe";
 "quitConfirmAction" = "結束";
 "quitConfirmCancel" = "取消";
 
@@ -680,7 +680,7 @@
 "recordingMicrophoneLabel" = "錄製麥克風";
 "recordingMicrophoneHint" = "錄屏時擷取你的聲音，下次錄製生效";
 "recordingMicrophoneDeniedTitle" = "麥克風權限已關閉";
-"recordingMicrophoneDeniedMessage" = "capcap 需要麥克風權限才能錄製你的聲音，請在系統設定中開啟";
+"recordingMicrophoneDeniedMessage" = "Capshe 需要麥克風權限才能錄製你的聲音，請在系統設定中開啟";
 "recordingMicrophoneOpenSettings" = "打開系統設定";
 "recordingMicrophoneTooltipOn" = "麥克風已開";
 "recordingMicrophoneTooltipOff" = "麥克風已關";

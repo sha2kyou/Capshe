@@ -182,7 +182,7 @@ final class HistoryImagePreviewLoader {
 
     private let queue: OperationQueue = {
         let queue = OperationQueue()
-        queue.name = "capcap.historyPreviewLoader"
+        queue.name = "capshe.historyPreviewLoader"
         queue.qualityOfService = .utility
         queue.maxConcurrentOperationCount = 2
         return queue

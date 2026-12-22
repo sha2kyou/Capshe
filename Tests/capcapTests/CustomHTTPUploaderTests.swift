@@ -1,6 +1,6 @@
 import Foundation
 import XCTest
-@testable import capcap
+@testable import Capshe
 
 final class CustomHTTPUploaderTests: XCTestCase {
     func testResponsePathReadsNestedImageURL() throws {

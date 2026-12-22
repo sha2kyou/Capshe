@@ -101,7 +101,7 @@ final class HistoryFileReferences {
 
     static let transferQueue: OperationQueue = {
         let queue = OperationQueue()
-        queue.name = "capcap.historyFileReferences"
+        queue.name = "capshe.historyFileReferences"
         queue.qualityOfService = .userInitiated
         queue.maxConcurrentOperationCount = 2
         return queue
@@ -109,7 +109,7 @@ final class HistoryFileReferences {
 
     static let captureQueue: OperationQueue = {
         let queue = OperationQueue()
-        queue.name = "capcap.historyFileCapture"
+        queue.name = "capshe.historyFileCapture"
         queue.qualityOfService = .utility
         queue.maxConcurrentOperationCount = 1
         return queue
@@ -160,7 +160,7 @@ final class HistoryFilePreviewLoader {
     }()
     private let queue: OperationQueue = {
         let queue = OperationQueue()
-        queue.name = "capcap.historyFilePreviews"
+        queue.name = "capshe.historyFilePreviews"
         queue.qualityOfService = .utility
         queue.maxConcurrentOperationCount = 2
         return queue

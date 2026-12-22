@@ -18,7 +18,7 @@ final class HistoryTextContent {
     }
 
     private static let loadQueue = DispatchQueue(
-        label: "capcap.historyTextContent",
+        label: "capshe.historyTextContent",
         qos: .utility,
         attributes: .concurrent
     )
@@ -119,13 +119,13 @@ struct HistoryEntry {
     let cloudURL: URL?
 }
 
-private let cloudURLXattrKey = "com.capcap.cloudURL"
-private let favoriteXattrKey = "com.capcap.favorite"
+private let cloudURLXattrKey = "io.github.sha2kyou.capshe.cloudURL"
+private let favoriteXattrKey = "io.github.sha2kyou.capshe.favorite"
 
 final class HistoryManager {
     static let shared = HistoryManager()
 
-    private let queue = DispatchQueue(label: "capcap.history", qos: .utility)
+    private let queue = DispatchQueue(label: "capshe.history", qos: .utility)
     private let directoryURL: URL
     private let copiedEntryPromotionsURL: URL
     private let entriesCacheLock = NSLock()
@@ -138,7 +138,7 @@ final class HistoryManager {
         let fm = FileManager.default
         let base = fm.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
             ?? URL(fileURLWithPath: NSTemporaryDirectory())
-        let historyDirectoryURL = base.appendingPathComponent("capcap/History", isDirectory: true)
+        let historyDirectoryURL = base.appendingPathComponent("Capshe/History", isDirectory: true)
         directoryURL = historyDirectoryURL
         copiedEntryPromotionsURL = historyDirectoryURL.appendingPathComponent(
             ".copied-entry-promotions.plist"
@@ -918,7 +918,7 @@ final class HistoryManager {
     }
 
     /// Marks `fileURL` as favorited (`true`) or unfavorited (`false`) by setting or
-    /// removing the `com.capcap.favorite` extended attribute, mirroring the
+    /// removing the `io.github.sha2kyou.capshe.favorite` extended attribute, mirroring the
     /// cloudURL xattr helpers so retention pruning stays a pure read.
     ///
     /// Returns whether the on-disk state now matches the requested state:

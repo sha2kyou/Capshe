@@ -1,7 +1,7 @@
 import AppKit
 import os
 import XCTest
-@testable import capcap
+@testable import Capshe
 
 // 图案生成参考 ScrollSnap 74a613b 的测试，MIT 版权见 ThirdParty/ScrollSnap
 final class ScrollStitcherTests: XCTestCase {

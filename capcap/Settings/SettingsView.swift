@@ -2059,7 +2059,7 @@ class SettingsView: NSView {
         iconView.heightAnchor.constraint(equalToConstant: 56).isActive = true
         headerRow.addArrangedSubview(iconView)
 
-        let nameLabel = NSTextField(labelWithString: "capcap")
+        let nameLabel = NSTextField(labelWithString: "Capshe")
         nameLabel.font = NSFont.systemFont(ofSize: 18, weight: .bold)
         nameLabel.textColor = NSColor.white.withAlphaComponent(0.96)
 
@@ -2105,7 +2105,7 @@ class SettingsView: NSView {
 
         let repo = makeLinkRow(
             title: L10n.aboutSourceCode,
-            value: "github.com/realskyrin/capcap",
+            value: ProjectLinks.displayAddress,
             action: #selector(openSourceRepo)
         )
         aboutSourceTitleLabel = repo.title
@@ -2116,7 +2116,7 @@ class SettingsView: NSView {
         let star = makeLinkRow(
             title: L10n.aboutStarOnGitHub,
             value: "",
-            action: #selector(openStarOnGitHub)
+            action: #selector(openSourceRepo)
         )
         aboutStarTitleLabel = star.title
         infoInner.addArrangedSubview(star.row)
@@ -2430,7 +2430,7 @@ class SettingsView: NSView {
         reloadErrorLogFromDisk()
     }
 
-    /// Deletes all capcap crash reports and resets the visible error-log UI.
+    /// Deletes all Capshe crash reports and resets the visible error-log UI.
     @objc private func clearErrorLog() {
         CrashLogReader.deleteAllLogs()
         errorLogEntry = nil
@@ -2511,27 +2511,15 @@ class SettingsView: NSView {
     }
 
     @objc private func openSourceRepo() {
-        if let url = URL(string: "https://github.com/realskyrin/capcap") {
-            NSWorkspace.shared.open(url)
-        }
-    }
-
-    @objc private func openStarOnGitHub() {
-        if let url = URL(string: "https://github.com/realskyrin/capcap") {
-            NSWorkspace.shared.open(url)
-        }
+        NSWorkspace.shared.open(ProjectLinks.home)
     }
 
     @objc private func openFeatureRequest() {
-        if let url = URL(string: "https://github.com/realskyrin/capcap/issues/new?template=feature_request.yml") {
-            NSWorkspace.shared.open(url)
-        }
+        NSWorkspace.shared.open(ProjectLinks.featureRequest)
     }
 
     @objc private func openBugReport() {
-        if let url = URL(string: "https://github.com/realskyrin/capcap/issues/new?template=bug_report.yml") {
-            NSWorkspace.shared.open(url)
-        }
+        NSWorkspace.shared.open(ProjectLinks.bugReport)
     }
 
     /// "Updates" row — a status label plus a button whose role tracks state:

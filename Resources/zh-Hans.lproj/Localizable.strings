@@ -1,7 +1,7 @@
-/* capcap — 简体中文 */
+/* Capshe — 简体中文 */
 
 /* Settings */
-"settingsTitle" = "capcap 设置";
+"settingsTitle" = "Capshe 设置";
 "showMenuBarIcon" = "显示菜单栏图标";
 "permissionsHeader" = "所需权限";
 "accessibilityPermission" = "辅助功能";
@@ -131,7 +131,7 @@
 "record" = "录制";
 "colorPicker" = "取色器";
 "settings" = "设置";
-"quitApp" = "退出 capcap";
+"quitApp" = "退出 Capshe";
 "historyMenu" = "历史";
 "historyClear" = "清除历史";
 "historyCleared" = "历史已清除";
@@ -213,7 +213,7 @@
 /* Toast */
 "copiedToClipboard" = "已添加到剪贴板";
 "mergedLongScreenshot" = "已合并长截图";
-"autoScrollPermissionNeeded" = "长截图需要辅助功能权限，请在系统设置 → 隐私与安全性 → 辅助功能中授权 capcap";
+"autoScrollPermissionNeeded" = "长截图需要辅助功能权限，请在系统设置 → 隐私与安全性 → 辅助功能中授权 Capshe";
 "cropLongScreenshotHint" = "拖动上下边裁剪长图，回车或点对勾确认";
 "scrollCaptureHint" = "自动滚动中，空格切换手动，Esc 取消，其他键或点击完成结束";
 "scrollCaptureManualHint" = "手动滚动页面，空格切换自动，Esc 取消，其他键或点击完成结束";
@@ -388,7 +388,7 @@
 "aboutTagline" = "菜单栏截图工具";
 "aboutLicense" = "开源协议";
 "aboutSourceCode" = "源代码";
-"aboutStarOnGitHub" = "给 capcap 点个 Star 🌟";
+"aboutStarOnGitHub" = "给 Capshe 点个 Star 🌟";
 "aboutFeatureRequest" = "提需求";
 "aboutBugReport" = "提 Bug";
 "aboutUpdateTitle" = "软件更新";
@@ -400,7 +400,7 @@
 "aboutErrorLogReveal" = "在访达中显示";
 "aboutErrorLogRefresh" = "刷新日志";
 "aboutErrorLogClear" = "清除日志";
-"aboutErrorLogEmptyBody" = "capcap 暂未记录到错误日志。如果遇到卡死、强制退出或闪退，请回到这里复制日志反馈给开发者";
+"aboutErrorLogEmptyBody" = "Capshe 暂未记录到错误日志。如果遇到卡死、强制退出或闪退，请回到这里复制日志反馈给开发者";
 
 /* Updates — About pane */
 "checkForUpdates" = "检查更新";
@@ -424,7 +424,7 @@
 "updateInstallFailedMenu" = "更新安装失败";
 
 /* Updates — progress HUD */
-"updateCheckingHUD" = "capcap 正在检查更新";
+"updateCheckingHUD" = "Capshe 正在检查更新";
 "updateDownloadingHUD" = "正在下载更新 %d%%";
 "updateVerifyingHUD" = "正在校验更新";
 "updateUnzippingHUD" = "正在解压";
@@ -432,7 +432,7 @@
 
 /* Updates — manual check result alert */
 "updateAvailableTitle" = "可更新到 Release v%@";
-"updateAvailableBody" = "capcap 将自动下载并安装最新版本，完成后会自动重启";
+"updateAvailableBody" = "Capshe 将自动下载并安装最新版本，完成后会自动重启";
 "updateUpToDateTitle" = "已是最新版本";
 "updateUpToDateBody" = "当前版本 v%@ 已是最新";
 "updateFailedTitle" = "检查更新失败";
@@ -445,8 +445,8 @@
 "updateOKButton" = "好";
 
 /* Quit confirmation dialog */
-"quitConfirmTitle" = "退出 capcap";
-"quitConfirmMessage" = "退出后菜单栏图标和截图快捷键将不再可用，需要重新启动 capcap";
+"quitConfirmTitle" = "退出 Capshe";
+"quitConfirmMessage" = "退出后菜单栏图标和截图快捷键将不再可用，需要重新启动 Capshe";
 "quitConfirmAction" = "退出";
 "quitConfirmCancel" = "取消";
 
@@ -680,7 +680,7 @@
 "recordingMicrophoneLabel" = "录制麦克风";
 "recordingMicrophoneHint" = "录屏时捕获你的声音，下次录制生效";
 "recordingMicrophoneDeniedTitle" = "麦克风权限已关闭";
-"recordingMicrophoneDeniedMessage" = "capcap 需要麦克风权限才能录制你的声音，请在系统设置中开启";
+"recordingMicrophoneDeniedMessage" = "Capshe 需要麦克风权限才能录制你的声音，请在系统设置中开启";
 "recordingMicrophoneOpenSettings" = "打开系统设置";
 "recordingMicrophoneTooltipOn" = "麦克风已开";
 "recordingMicrophoneTooltipOff" = "麦克风已关";

@@ -5,17 +5,17 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-	<string>capcap</string>
+	<string>Capshe</string>
 	<key>CFBundleExecutable</key>
-	<string>CapcapShareExtension</string>
+	<string>CapsheShareExtension</string>
 	<key>CFBundleIconFile</key>
 	<string>AppIcon</string>
 	<key>CFBundleIdentifier</key>
-	<string>cn.skyrin.capcap.ShareExtension</string>
+	<string>io.github.sha2kyou.capshe.ShareExtension</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>CapcapShareExtension</string>
+	<string>CapsheShareExtension</string>
 	<key>CFBundlePackageType</key>
 	<string>XPC!</string>
 	<key>CFBundleShortVersionString</key>
@@ -45,7 +45,7 @@
 		<key>NSExtensionPointIdentifier</key>
 		<string>com.apple.share-services</string>
 		<key>NSExtensionPrincipalClass</key>
-		<string>CapcapShareExtension.ShareViewController</string>
+		<string>CapsheShareExtension.ShareViewController</string>
 	</dict>
 </dict>
 </plist>

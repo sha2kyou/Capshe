@@ -1,6 +1,6 @@
 import XCTest
 import AppKit
-@testable import capcap
+@testable import Capshe
 
 final class MagnifierLensPanelTests: XCTestCase {
 

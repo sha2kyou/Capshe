@@ -1,7 +1,7 @@
-/* capcap — 日本語 */
+/* Capshe — 日本語 */
 
 /* Settings */
-"settingsTitle" = "capcap 設定";
+"settingsTitle" = "Capshe 設定";
 "showMenuBarIcon" = "メニューバーアイコンを表示";
 "permissionsHeader" = "必要な権限";
 "accessibilityPermission" = "アクセシビリティ";
@@ -131,7 +131,7 @@
 "record" = "録画";
 "colorPicker" = "カラーピッカー";
 "settings" = "設定";
-"quitApp" = "capcap を終了";
+"quitApp" = "Capshe を終了";
 "historyMenu" = "履歴";
 "historyClear" = "履歴を消去";
 "historyCleared" = "履歴を消去しました";
@@ -213,7 +213,7 @@
 /* Toast */
 "copiedToClipboard" = "クリップボードにコピーしました";
 "mergedLongScreenshot" = "長いスクリーンショットを結合しました";
-"autoScrollPermissionNeeded" = "スクロールキャプチャにはアクセシビリティ権限が必要です。システム設定 → プライバシーとセキュリティ → アクセシビリティ で capcap を許可してください";
+"autoScrollPermissionNeeded" = "スクロールキャプチャにはアクセシビリティ権限が必要です。システム設定 → プライバシーとセキュリティ → アクセシビリティ で Capshe を許可してください";
 "cropLongScreenshotHint" = "上下の端をドラッグしてトリミング — Enter キーまたは ✓ をタップ";
 "scrollCaptureHint" = "自動スクロール中 · スペースで手動に切り替え · Escでキャンセル · 他のキーまたは完了で終了";
 "scrollCaptureManualHint" = "手動でスクロール · スペースで自動に切り替え · Escでキャンセル · 他のキーまたは完了で終了";
@@ -400,7 +400,7 @@
 "aboutErrorLogReveal" = "Finder に表示";
 "aboutErrorLogRefresh" = "ログを更新";
 "aboutErrorLogClear" = "ログを消去";
-"aboutErrorLogEmptyBody" = "capcap はまだエラーログを記録していません。フリーズやクラッシュが発生した場合は、ここに戻ってログをコピーし、バグ報告にご利用ください";
+"aboutErrorLogEmptyBody" = "Capshe はまだエラーログを記録していません。フリーズやクラッシュが発生した場合は、ここに戻ってログをコピーし、バグ報告にご利用ください";
 
 /* Updates — About pane */
 "checkForUpdates" = "アップデートを確認";
@@ -432,9 +432,9 @@
 
 /* Updates — manual check result alert */
 "updateAvailableTitle" = "Release v%@ が利用可能です";
-"updateAvailableBody" = "capcap は最新バージョンをダウンロードしてインストールし、自動的に再起動します";
+"updateAvailableBody" = "Capshe は最新バージョンをダウンロードしてインストールし、自動的に再起動します";
 "updateUpToDateTitle" = "最新の状態です";
-"updateUpToDateBody" = "capcap v%@ が最新バージョンです";
+"updateUpToDateBody" = "Capshe v%@ が最新バージョンです";
 "updateFailedTitle" = "アップデートの確認に失敗";
 "updateFailedBody" = "GitHub に接続できませんでした。ネットワークを確認して再試行してください";
 "updateInstallFailedTitle" = "アップデートに失敗";
@@ -445,8 +445,8 @@
 "updateOKButton" = "OK";
 
 /* Quit confirmation dialog */
-"quitConfirmTitle" = "capcap を終了しますか";
-"quitConfirmMessage" = "終了するとメニューバーアイコンが消え、capcap を再起動するまでスクリーンショットのショートカットが無効になります";
+"quitConfirmTitle" = "Capshe を終了しますか";
+"quitConfirmMessage" = "終了するとメニューバーアイコンが消え、Capshe を再起動するまでスクリーンショットのショートカットが無効になります";
 "quitConfirmAction" = "終了";
 "quitConfirmCancel" = "キャンセル";
 

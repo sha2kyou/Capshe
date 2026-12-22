@@ -171,7 +171,7 @@ final class ScreenSnapshotProvider: ScreenSnapshotProviding {
         }
 
         // Capture-only chrome opts out through NSWindow.sharingType = .none.
-        // Exclude only selection panels; other capcap windows remain valid
+        // Exclude only selection panels; other Capshe windows remain valid
         // screenshot targets, and external recorders can still see the panels.
         let filter = SCContentFilter(display: display, excludingWindows: excludedWindows)
 

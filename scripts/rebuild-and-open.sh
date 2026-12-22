@@ -4,7 +4,7 @@ set -e
 cd "$(dirname "$0")/.."
 PROJECT_ROOT="$(pwd)"
 
-APP_NAME="capcap"
+APP_NAME="Capshe"
 APP_BUNDLE="build/$APP_NAME.app"
 
 echo "==> [1/4] Building $APP_NAME..."

@@ -1,5 +1,5 @@
 import XCTest
-@testable import capcap
+@testable import Capshe
 
 final class ClipboardColorParserTests: XCTestCase {
     func testNormalizesSixDigitHexColor() {

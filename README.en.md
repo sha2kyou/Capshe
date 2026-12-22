@@ -1,15 +1,15 @@
 <p align="center">
-  <img src="images/app-banner.png" alt="capcap app banner" width="760" />
+  <img src="Resources/Assets.xcassets/AppIcon.appiconset/icon_128.png" alt="Capshe" width="108" />
 </p>
 
-<h1 align="center">capcap</h1>
+<h1 align="center">Capshe</h1>
 
 <p align="center">
   The fastest menu bar screenshot tool for macOS: double-tap <code>⌘</code> to capture, annotate, scroll-stitch, beautify, pin, and upload.
 </p>
 
 <p align="center">
-  <a href="https://github.com/realskyrin/capcap/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/realskyrin/capcap?style=flat-square"></a>
+  <a href="https://github.com/sha2kyou/capcap/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/sha2kyou/capcap?style=flat-square"></a>
   <img alt="macOS 14+" src="https://img.shields.io/badge/macOS-14%2B-black?style=flat-square&logo=apple">
   <img alt="Swift 5.9" src="https://img.shields.io/badge/Swift-5.9-orange?style=flat-square&logo=swift">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square"></a>
@@ -27,27 +27,27 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/realskyrin/capcap/releases/latest">Download</a> ·
+  <a href="https://github.com/sha2kyou/capcap/releases">Download</a> ·
   <a href="#install-with-homebrew">Homebrew</a> ·
   <a href="CHANGELOG.md">Changelog</a> ·
-  <a href="https://github.com/realskyrin/capcap/issues">Issues</a>
+  <a href="https://github.com/sha2kyou/capcap/issues">Issues</a>
 </p>
 
 **The fastest way to grab, mark up, and share screenshots on macOS.** Double-tap `⌘` from anywhere — snap to a window, drag a region, scroll-stitch a long page, then annotate and beautify in one tight floating window. Lives in your menu bar. No Dock icon, no telemetry, no subscription, no third-party dependencies. Bring your own object storage if you want a one-click cloud URL.
 
 <p align="center">
-  <img src="images/editor.png" alt="capcap annotation editor — arrows, numbered callouts, mosaic, highlighter and text layered on a screenshot in a single floating toolbar" width="760" />
+  <img src="images/editor.png" alt="Capshe annotation editor — arrows, numbered callouts, mosaic, highlighter and text layered on a screenshot in a single floating toolbar" width="760" />
 </p>
 
 <p align="center">
-  <a href="https://github.com/realskyrin/capcap/releases/latest"><b>Download Latest Release</b></a> &nbsp;·&nbsp;
+  <a href="https://github.com/sha2kyou/capcap/releases"><b>Download Latest Release</b></a> &nbsp;·&nbsp;
   <a href="#install-with-homebrew">Install with Homebrew</a> &nbsp;·&nbsp;
   macOS 14+ &nbsp;·&nbsp; Universal (Apple Silicon + Intel)
 </p>
 
-## Why capcap
+## Why Capshe
 
-- **One shortcut, zero friction.** Double-tap `⌘` anywhere and capcap is on screen in milliseconds — or record any global hotkey you like.
+- **One shortcut, zero friction.** Double-tap `⌘` anywhere and Capshe is on screen in milliseconds — or record any global hotkey you like.
 - **Snap-to-window or pixel-perfect region.** Hover any window for a one-click capture, or drag a region with full Retina output across every connected display.
 - **A real annotation editor.** Arrows, numbered callouts, text, mosaic, highlighter, pen — all editable, draggable, rotatable and undoable *after* you place them.
 - **Scroll-stitch long content.** Capture a scrolling area, watch the stitched preview live, and keep editing the merged result.
@@ -64,7 +64,7 @@
 <tr>
   <td colspan="2" align="center">
     <img src="images/window-snap.png" alt="Smart window detection — green dashed bounds snap to an app window" /><br/>
-    <sub><b>Snap to any window in one click</b><br/>No precise dragging — capcap detects window bounds for you.</sub>
+    <sub><b>Snap to any window in one click</b><br/>No precise dragging — Capshe detects window bounds for you.</sub>
   </td>
 </tr>
 <tr>
@@ -92,7 +92,7 @@
 - **Multi-display support** — creates overlays on every connected screen and captures at full Retina resolution.
 - **Full annotation editor** — rectangle, ellipse, arrow, pen, highlighter, mosaic, numbered callouts, and text.
 - **Editable annotations** — move existing marks, change color and size, rotate supported annotations, bend arrows/callouts, edit text, delete marks, and use undo/redo.
-- **Scroll capture** — adapts ScrollSnap's multi-region overlap matching, preserves captured content while backtracking, and retains a reliable reference frame after a failed match. capcap provides the interface, capture, live preview, editing, and upload flow.
+- **Scroll capture** — adapts ScrollSnap's multi-region overlap matching, preserves captured content while backtracking, and retains a reliable reference frame after a failed match. Capshe provides the interface, capture, live preview, editing, and upload flow.
 - **Beautify mode** — wrap screenshots in rounded corners, soft shadow, gradient presets, wallpaper background, and adjustable padding.
 - **Color picker** — use the macOS color sampler, copy the picked hex value, and keep it in history.
 - **Pin to screen** — float the current screenshot above other windows as a draggable reference image.
@@ -111,31 +111,29 @@
 - Screen Recording permission, used by ScreenCaptureKit and screenshot capture
 - Automation permission for Finder, requested on first use of the "edit selected image" shortcut
 
-On first launch, capcap opens a setup window that shows both permission states. The app can launch once both required permissions are granted.
+On first launch, Capshe opens a setup window that shows both permission states. The app can launch once both required permissions are granted.
 
 ## Install with Homebrew
 
-The Homebrew cask lives in the shared `realskyrin/tap` Homebrew tap:
+Once `Casks/capshe.rb` is published in [sha2kyou/tap](https://github.com/sha2kyou/homebrew-tap), install it with the commands below. Until then, build from source or check [Releases](https://github.com/sha2kyou/capcap/releases) for a DMG.
 
 ```bash
-brew tap realskyrin/tap
-brew install --cask realskyrin/tap/capcap
+brew tap sha2kyou/tap
+brew install --cask sha2kyou/tap/capshe
 ```
-
-See the [homebrew-tap README](https://github.com/realskyrin/homebrew-tap) for tap maintenance.
 
 ## macOS Verification Warning
 
-If macOS shows a warning like `Apple cannot verify "capcap" is free of malware`, remove the quarantine flag from the app bundle you trust, then open it again:
+If macOS shows a warning like `Apple cannot verify "Capshe" is free of malware`, remove the quarantine flag from the app bundle you trust, then open it again:
 
 ```bash
-xattr -dr com.apple.quarantine /Applications/capcap.app
+xattr -dr com.apple.quarantine /Applications/Capshe.app
 ```
 
 If you are running a locally built copy instead of the app in `/Applications`, replace the path with your actual app location, for example:
 
 ```bash
-xattr -dr com.apple.quarantine ./build/capcap.app
+xattr -dr com.apple.quarantine ./build/Capshe.app
 ```
 
 Only do this for builds downloaded from this repository or ones you built yourself.
@@ -143,7 +141,7 @@ Only do this for builds downloaded from this repository or ones you built yourse
 ## Build from Source
 
 ```bash
-# Build and bundle build/capcap.app
+# Build and bundle build/Capshe.app
 ./scripts/bundle.sh
 ```
 
@@ -159,7 +157,7 @@ To package a draggable DMG:
 scripts/package-dmg.sh
 ```
 
-The app bundle is output to `build/capcap.app`; DMGs are output to `dist/`.
+The app bundle is output to `build/Capshe.app`; DMGs are output to `dist/`.
 
 ## Usage
 
@@ -168,7 +166,7 @@ The app bundle is output to `build/capcap.app`; DMGs are output to `dist/`.
 3. Use the floating toolbar to annotate, pick a color, start scroll capture, beautify, save, pin, cancel, or confirm.
 4. Click the green checkmark or press `Enter` to copy the final image to the clipboard. Press `Esc` or click `x` to cancel.
 
-To edit an existing image instead of taking a screenshot, click a single image file in Finder (so it's the current Finder selection), then trigger the same shortcut. capcap copies the file into a temporary working location and opens it in the editor with the toolbar already up. If anything other than exactly one image is selected, the shortcut behaves as a normal screenshot trigger.
+To edit an existing image instead of taking a screenshot, click a single image file in Finder (so it's the current Finder selection), then trigger the same shortcut. Capshe copies the file into a temporary working location and opens it in the editor with the toolbar already up. If anything other than exactly one image is selected, the shortcut behaves as a normal screenshot trigger.
 
 ## Editor Tools
 
@@ -191,7 +189,7 @@ To edit an existing image instead of taking a screenshot, click a single image f
 | Upload | Upload the current result to the configured image host and copy the public URL |
 | Confirm | Copy the final result to the clipboard |
 
-When an annotation is selected, capcap shows adjustment handles where supported: rotation for shapes, strokes, and text; curve handles for arrows and numbered callouts; endpoint handles for arrows; and edit/delete actions for text and selected annotations.
+When an annotation is selected, Capshe shows adjustment handles where supported: rotation for shapes, strokes, and text; curve handles for arrows and numbered callouts; endpoint handles for arrows; and edit/delete actions for text and selected annotations.
 
 ## Settings
 
@@ -207,7 +205,7 @@ Open Settings from the menu bar to configure:
 
 ## History
 
-The history panel reads recent screenshots, recordings, picked colors, and text from `~/Library/Application Support/capcap/History`. Hover an entry and click its bottom-right star to favorite it; as soon as an entry is favorited, a star tab appears, and clicking a star while multiple entries are selected favorites the whole selection. Favorites survive automatic pruning and Delete All History. You can also filter, search, preview, delete selected entries, and open the cache folder in Finder.
+The history panel reads recent screenshots, recordings, picked colors, and text from `~/Library/Application Support/Capshe/History`. Hover an entry and click its bottom-right star to favorite it; as soon as an entry is favorited, a star tab appears, and clicking a star while multiple entries are selected favorites the whole selection. Favorites survive automatic pruning and Delete All History. You can also filter, search, preview, delete selected entries, and open the cache folder in Finder.
 
 ## Project Structure
 
@@ -223,6 +221,8 @@ The history panel reads recent screenshots, recordings, picked colors, and text 
 
 ## Development
 
+See the [release guide](RELEASING.md) for signing, updates and Homebrew distribution.
+
 ```bash
 # Fast compile validation for Swift-affecting changes
 bash scripts/compile-check.sh
@@ -232,6 +232,8 @@ bash scripts/rebuild-and-open.sh
 ```
 
 ## Acknowledgments
+
+Capshe builds on capcap by realskyrin under the [MIT license](LICENSE). Each app has its own preferences and history.
 
 Thanks to the [Linux.do](https://linux.do) community for testing, feedback, and discussion.
 

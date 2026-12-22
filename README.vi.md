@@ -1,15 +1,15 @@
 <p align="center">
-  <img src="images/app-banner.png" alt="capcap app banner" width="760" />
+  <img src="Resources/Assets.xcassets/AppIcon.appiconset/icon_128.png" alt="Capshe" width="108" />
 </p>
 
-<h1 align="center">capcap</h1>
+<h1 align="center">Capshe</h1>
 
 <p align="center">
   Công cụ chụp màn hình trên thanh menu macOS: nhấn đúp <code>⌘</code> để chụp, chú thích, ghép ảnh dài, làm đẹp, ghim và tải lên.
 </p>
 
 <p align="center">
-  <a href="https://github.com/realskyrin/capcap/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/realskyrin/capcap?style=flat-square"></a>
+  <a href="https://github.com/sha2kyou/capcap/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/sha2kyou/capcap?style=flat-square"></a>
   <img alt="macOS 14+" src="https://img.shields.io/badge/macOS-14%2B-black?style=flat-square&logo=apple">
   <img alt="Swift 5.9" src="https://img.shields.io/badge/Swift-5.9-orange?style=flat-square&logo=swift">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square"></a>
@@ -27,19 +27,19 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/realskyrin/capcap/releases/latest">Tải xuống</a> ·
-  <a href="https://github.com/realskyrin/homebrew-tap">Homebrew</a> ·
+  <a href="https://github.com/sha2kyou/capcap/releases">Tải xuống</a> ·
+  <a href="https://github.com/sha2kyou/homebrew-tap">Homebrew</a> ·
   <a href="CHANGELOG.md">Nhật ký thay đổi</a> ·
-  <a href="https://github.com/realskyrin/capcap/issues">Issues</a>
+  <a href="https://github.com/sha2kyou/capcap/issues">Issues</a>
 </p>
 
-**Cách nhanh để chụp, đánh dấu và chia sẻ ảnh chụp màn hình trên macOS.** Nhấn đúp `⌘` ở bất kỳ đâu để chụp cửa sổ, kéo chọn vùng, ghép trang dài bằng cuộn, rồi chỉnh sửa trong một cửa sổ nổi. capcap nằm trên thanh menu, không có biểu tượng Dock, không đo lường từ xa, không đăng ký thuê bao và không có phụ thuộc bên thứ ba. Bạn có thể cấu hình dịch vụ lưu ảnh riêng để sao chép URL công khai chỉ với một lần bấm.
+**Cách nhanh để chụp, đánh dấu và chia sẻ ảnh chụp màn hình trên macOS.** Nhấn đúp `⌘` ở bất kỳ đâu để chụp cửa sổ, kéo chọn vùng, ghép trang dài bằng cuộn, rồi chỉnh sửa trong một cửa sổ nổi. Capshe nằm trên thanh menu, không có biểu tượng Dock, không đo lường từ xa, không đăng ký thuê bao và không có phụ thuộc bên thứ ba. Bạn có thể cấu hình dịch vụ lưu ảnh riêng để sao chép URL công khai chỉ với một lần bấm.
 
 <p align="center">
-  <img src="images/editor.png" alt="capcap annotation editor" width="760" />
+  <img src="images/editor.png" alt="Capshe annotation editor" width="760" />
 </p>
 
-## Vì sao chọn capcap
+## Vì sao chọn Capshe
 
 - **Một phím tắt, thao tác nhanh**: nhấn đúp `⌘` hoặc dùng phím tắt toàn cục tùy chỉnh.
 - **Chụp cửa sổ hoặc vùng chính xác**: bấm vào cửa sổ được phát hiện, hoặc kéo chọn vùng với độ phân giải Retina.
@@ -56,7 +56,7 @@
 
 <table>
 <tr>
-  <td colspan="2" align="center"><img src="images/window-snap.png" alt="Smart window detection" /><br/><sub><b>Chụp cửa sổ một lần bấm</b><br/>capcap tự phát hiện viền cửa sổ.</sub></td>
+  <td colspan="2" align="center"><img src="images/window-snap.png" alt="Smart window detection" /><br/><sub><b>Chụp cửa sổ một lần bấm</b><br/>Capshe tự phát hiện viền cửa sổ.</sub></td>
 </tr>
 <tr>
   <td width="50%" align="center"><img src="images/scroll-stitch.png" alt="Scroll capture" /><br/><sub><b>Ghép trang dài</b><br/>Cuộn và xem kết quả ghép trực tiếp.</sub></td>
@@ -76,23 +76,25 @@
 
 ## Cài đặt bằng Homebrew
 
+Khi `Casks/capshe.rb` được phát hành trên [sha2kyou/tap](https://github.com/sha2kyou/homebrew-tap), hãy cài đặt bằng các lệnh sau.
+
 ```bash
-brew tap realskyrin/tap
-brew install --cask realskyrin/tap/capcap
+brew tap sha2kyou/tap
+brew install --cask sha2kyou/tap/capshe
 ```
 
 ## Cảnh báo xác minh macOS
 
-Nếu macOS hiện cảnh báo như `Apple không thể xác minh "capcap" không chứa phần mềm độc hại`, hãy gỡ cờ quarantine khỏi gói ứng dụng mà bạn tin cậy rồi mở lại:
+Nếu macOS hiện cảnh báo như `Apple không thể xác minh "Capshe" không chứa phần mềm độc hại`, hãy gỡ cờ quarantine khỏi gói ứng dụng mà bạn tin cậy rồi mở lại:
 
 ```bash
-xattr -dr com.apple.quarantine /Applications/capcap.app
+xattr -dr com.apple.quarantine /Applications/Capshe.app
 ```
 
 Nếu bạn đang chạy bản tự biên dịch thay vì ứng dụng trong `/Applications`, hãy thay đường dẫn bằng vị trí thực tế, ví dụ:
 
 ```bash
-xattr -dr com.apple.quarantine ./build/capcap.app
+xattr -dr com.apple.quarantine ./build/Capshe.app
 ```
 
 Chỉ chạy lệnh này với các bản build bạn tin cậy, chẳng hạn bản tải từ kho này hoặc bản bạn tự biên dịch.

@@ -1,13 +1,13 @@
 name: 🐞 Bug Report / 问题反馈
-description: Report a bug or unexpected behavior in capcap / 报告 capcap 的缺陷或异常行为
+description: Report a bug or unexpected behavior in Capshe / 报告 Capshe 的缺陷或异常行为
 title: "[Bug] "
 labels: ["bug"]
 body:
   - type: markdown
     attributes:
       value: |
-        Please search [existing issues](https://github.com/realskyrin/capcap/issues) first to avoid duplicates.
-        提交前请先搜索[已有 issue](https://github.com/realskyrin/capcap/issues)，避免重复。
+        Please search [existing issues](https://github.com/sha2kyou/capcap/issues) first to avoid duplicates.
+        提交前请先搜索[已有 issue](https://github.com/sha2kyou/capcap/issues)，避免重复。
 
   - type: textarea
     id: description
@@ -40,9 +40,9 @@ body:
       required: false
 
   - type: input
-    id: capcap-version
+    id: capshe-version
     attributes:
-      label: capcap version / capcap 版本
+      label: Capshe version / Capshe 版本
       description: Find it in Settings → About. / 可在设置 → 关于中查看。
       placeholder: "1.2.1"
     validations:

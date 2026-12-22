@@ -1,27 +1,27 @@
 ---
 name: capcap-agent-tools
-description: Capture screens or exact macOS windows, inspect screenshots, annotate supplied images, and produce PNG evidence with capcap's headless agent CLI. Use for arrows, boxes, labels, mosaic, magnifiers, spotlight regions, cropping and native beautification. Also documents stable accessibility identifiers for capcap's editor.
+description: Capture screens or exact macOS windows, inspect screenshots, annotate supplied images, and produce PNG evidence with Capshe's headless agent CLI. Use for arrows, boxes, labels, mosaic, magnifiers, spotlight regions, cropping and native beautification. Also documents stable accessibility identifiers for Capshe's editor.
 ---
 
-# capcap Agent Tools
+# Capshe Agent Tools
 
 ## Start here
 
 ```bash
-CAPCAP="/Applications/capcap.app/Contents/MacOS/capcap"
-"$CAPCAP" agent schema --pretty
+CAPSHE="/Applications/Capshe.app/Contents/MacOS/Capshe"
+"$CAPSHE" agent schema --pretty
 ```
 
-The executable is inside the app bundle; do not assume `capcap` is on PATH.
+The executable is inside the app bundle; do not assume `capshe` is on PATH.
 Run it directly from the shell: Screen Recording is checked against the terminal
-or agent host that runs it. A launch through `open -a capcap --args agent ...`,
+or agent host that runs it. A launch through `open -a Capshe --args agent ...`,
 or from a host that disclaims responsibility for its child processes, is refused
 with exit 77 and `error.code` `launch_refused`.
 `schema` is the installed version's machine-readable contract: supported types,
 fields, aliases, formats, style enums, presentation presets, and a working example.
 For a development checkout, run `bash scripts/compile-check.sh`, then
 `bash scripts/rebuild-and-open.sh` before testing the installed app.
-`.build/debug/capcap` is useful for headless development tests, but its permission
+`.build/debug/Capshe` is useful for headless development tests, but its permission
 identity may differ from the installed app.
 
 Commands return one JSON object on stdout. Errors return JSON on stderr with
@@ -42,19 +42,19 @@ it captures a new frame and the content may have moved.
 
 ```bash
 workdir=$(mktemp -d)
-"$CAPCAP" agent windows --owner Safari --title "Release Studio" --pretty
+"$CAPSHE" agent windows --owner Safari --title "Release Studio" --pretty
 # Select the intended ownerPID/title/frame, then use the returned windowID
-"$CAPCAP" agent capture --window-id 12345 --out "$workdir/shot.png" --meta "$workdir/shot.json"
+"$CAPSHE" agent capture --window-id 12345 --out "$workdir/shot.png" --meta "$workdir/shot.json"
 # Inspect shot.png; author marks.json using its actual pixel dimensions
-"$CAPCAP" agent validate --input "$workdir/shot.png" --spec "$workdir/marks.json" --pretty
-"$CAPCAP" agent annotate --input "$workdir/shot.png" --spec "$workdir/marks.json" --out "$workdir/result.png"
+"$CAPSHE" agent validate --input "$workdir/shot.png" --spec "$workdir/marks.json" --pretty
+"$CAPSHE" agent annotate --input "$workdir/shot.png" --spec "$workdir/marks.json" --out "$workdir/result.png"
 ```
 
 **Target and marks already known:** `run` combines capture and annotate. Optional
 `--shot-out` retains the original. An `imageSize` guard rejects an unexpected size.
 
 ```bash
-"$CAPCAP" agent run --window-id 12345 --spec marks.json --out result.png --shot-out raw.png
+"$CAPSHE" agent run --window-id 12345 --spec marks.json --out result.png --shot-out raw.png
 ```
 
 All headless commands avoid opening the editor, changing the clipboard, or adding
@@ -65,8 +65,8 @@ not proof that the annotation identifies the intended content.
 ## Targets and coordinates
 
 ```bash
-"$CAPCAP" agent displays --pretty
-"$CAPCAP" agent windows --owner capcap --all --pretty
+"$CAPSHE" agent displays --pretty
+"$CAPSHE" agent windows --owner Capshe --all --pretty
 ```
 
 `displays` returns connected display IDs, zero-based indices, CG bounds, scale,
@@ -77,7 +77,7 @@ and a Screen Recording permission preflight result. It does not request permissi
 - `--frontmost-only` respects these filters; `--limit N` limits returned results
 - Window IDs are temporary: enumerate again after relaunch or panel transitions
 - An LSUIElement app can show a panel while another app is frontmost
-- For capcap, prefer `windows --owner capcap --all`; never infer its target from frontmost app
+- For Capshe, prefer `windows --owner Capshe --all`; never infer its target from frontmost app
 
 Capture targets:
 
@@ -103,7 +103,7 @@ Read `image.width/height`; do not guess Retina scale. `target.captureMode` (or
 `capture.captureMode` for run) indicates isolated `window` capture or
 `composited-rect` fallback for menu-level surfaces. A composited rect includes
 whatever is visible behind that surface; inspect it before sharing. High-level
-capcap editors are captured as independent windows.
+Capshe editors are captured as independent windows.
 
 ## Annotation contract
 
@@ -163,11 +163,11 @@ original points to output pixels; cropped-away content remains absent.
 
 The CLI produces flattened PNGs; it does not create editable GUI sessions, perform
 OCR/translation, upload files, stitch scrolling pages or record video. Use the
-actual interface for those workflows. `open -a /Applications/capcap.app image.png`
+actual interface for those workflows. `open -a /Applications/Capshe.app image.png`
 opens an image for editing, with the existing marks flattened into that image.
 
-Lock Computer Use to `/Applications/capcap.app`. Editor controls expose stable
-IDs such as `capcap.toolbar.arrow`, `.mosaic`, `.spotlight`, `.magnifier`,
+Lock Computer Use to `/Applications/Capshe.app`. Editor controls expose stable
+IDs such as `capshe.toolbar.arrow`, `.mosaic`, `.spotlight`, `.magnifier`,
 `.beautify`, `.ocr`, `.save`, and `.close`, plus localized labels and shortcuts.
 Reacquire the accessibility tree after every UI transition. Do not treat a drag
 as proof of ordinary hover behavior.

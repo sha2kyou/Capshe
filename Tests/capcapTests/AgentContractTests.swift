@@ -1,6 +1,6 @@
 import AppKit
 import XCTest
-@testable import capcap
+@testable import Capshe
 
 final class AgentContractTests: XCTestCase {
     func testScreenSelectorInfersScreenAndRejectsConflicts() throws {
@@ -31,7 +31,7 @@ final class AgentContractTests: XCTestCase {
         try AgentSpecification.validateKeys(JSONSerialization.data(withJSONObject: example))
     }
     func testEditorWindowIsIsolatedAndMenuKeepsBackdrop() {
-        let editor = AgentWindowInfo(windowID: 1, ownerPID: 1, ownerName: "capcap", title: "", layer: 1000, frame: .zero)
+        let editor = AgentWindowInfo(windowID: 1, ownerPID: 1, ownerName: "Capshe", title: "", layer: 1000, frame: .zero)
         let menu = AgentWindowInfo(windowID: 2, ownerPID: 1, ownerName: "Control Center", title: "", layer: 25, frame: .zero)
         XCTAssertFalse(editor.usesCompositedScreenBackdrop)
         XCTAssertTrue(menu.usesCompositedScreenBackdrop)

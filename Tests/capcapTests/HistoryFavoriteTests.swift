@@ -1,6 +1,6 @@
 import Foundation
 import XCTest
-@testable import capcap
+@testable import Capshe
 
 /// Frozen oracle for per-item history favorites
 /// Expected values are stated from the spec, independent of the implementation.
@@ -31,13 +31,13 @@ final class HistoryFavoriteTests: XCTestCase {
         XCTAssertTrue(HistoryManager.isFavorite(url: freshURL))
 
         // Shell cross-check: the OS `xattr` tool reads the same attribute over a
-        // different code path than capcap's getxattr, and must print "1".
+        // different code path than Capshe's getxattr, and must print "1".
         XCTAssertEqual(try shellFavoriteXattrValue(of: f), "1")
     }
 
     // E2 — a write to a path that cannot exist reports failure, never success.
     func testSetFavoriteFailsForUnwritablePath() throws {
-        let missing = URL(fileURLWithPath: "/nonexistent-capcap-dir-4f2a/x.png")
+        let missing = URL(fileURLWithPath: "/nonexistent-capshe-dir-4f2a/x.png")
 
         XCTAssertFalse(HistoryManager.setFavorite(true, on: missing))
         XCTAssertFalse(HistoryManager.isFavorite(url: missing))
@@ -231,12 +231,12 @@ final class HistoryFavoriteTests: XCTestCase {
         return url
     }
 
-    /// Runs `/usr/bin/xattr -p com.capcap.favorite <path>` and returns its stdout,
-    /// reading the attribute through the OS tool rather than capcap's getxattr.
+    /// Runs `/usr/bin/xattr -p io.github.sha2kyou.capshe.favorite <path>` and returns its stdout,
+    /// reading the attribute through the OS tool rather than Capshe's getxattr.
     private func shellFavoriteXattrValue(of url: URL) throws -> String {
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/usr/bin/xattr")
-        process.arguments = ["-p", "com.capcap.favorite", url.path]
+        process.arguments = ["-p", "io.github.sha2kyou.capshe.favorite", url.path]
         let pipe = Pipe()
         process.standardOutput = pipe
         process.standardError = pipe

@@ -5,7 +5,7 @@ import VisionKit
 
 // MARK: - Shared helpers
 
-/// capcap is an LSUIElement app with no main menu, so Cmd+C/V/X/A never reach
+/// Capshe is an LSUIElement app with no main menu, so Cmd+C/V/X/A never reach
 /// the field editor on their own. Route them through the responder chain.
 private func dispatchEditingShortcut(_ event: NSEvent) -> Bool {
     guard event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .command else {
@@ -2309,7 +2309,7 @@ final class OCRTranslatePanel: NSPanel, NSTextViewDelegate {
             return false
         }
 
-        // A click on this panel during capcap's own capture overlay is delivered
+        // A click on this panel during Capshe's own capture overlay is delivered
         // to SelectionView, not to the panel. Keep the panel visible until the
         // window-ID capture has read its contents.
         let screenPoint = eventWindow.convertPoint(toScreen: event.locationInWindow)

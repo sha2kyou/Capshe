@@ -1,7 +1,7 @@
 import AppKit
 import Carbon
 import XCTest
-@testable import capcap
+@testable import Capshe
 
 final class EditorShortcutRegistryTests: XCTestCase {
     func testLegacyEditorDefaultsRemainStable() {

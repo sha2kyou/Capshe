@@ -48,7 +48,7 @@ private struct AgentCLI {
         let execute = try parse()
         guard !AgentLaunchGuard.isSelfResponsible else {
             throw AgentCLIError.launchRefused(
-                "capcap agent must be run directly from a terminal or agent host; launches through open -a or with disclaimed responsibility are refused"
+                "capshe agent must be run directly from a terminal or agent host; launches through open -a or with disclaimed responsibility are refused"
             )
         }
         return try execute()
@@ -65,14 +65,14 @@ private struct AgentCLI {
         switch subcommand {
         case "displays":
             guard arguments.dropFirst().allSatisfy({ $0 == "--pretty" }) else {
-                throw AgentCLIError.usage("Usage: capcap agent displays [--pretty]")
+                throw AgentCLIError.usage("Usage: capshe agent displays [--pretty]")
             }
             let pretty = arguments.contains("--pretty")
             return { AgentResponse(metadata: AgentScreenCatalog.metadata, pretty: pretty) }
 
         case "schema":
             guard arguments.dropFirst().allSatisfy({ $0 == "--pretty" }) else {
-                throw AgentCLIError.usage("Usage: capcap agent schema [--pretty]")
+                throw AgentCLIError.usage("Usage: capshe agent schema [--pretty]")
             }
             let pretty = arguments.contains("--pretty")
             return { AgentResponse(metadata: AgentSpecification.schema, pretty: pretty) }
@@ -138,13 +138,13 @@ private struct AgentCLI {
 
     fileprivate static let usageText = """
     Usage
-      capcap agent annotate --input image.png --spec marks.json --out result.png
-      capcap agent capture --target mouse-screen --out shot.png
-      capcap agent run --target mouse-screen --spec marks.json --out result.png
-      capcap agent windows --pretty
-      capcap agent displays --pretty
-      capcap agent schema --pretty
-      capcap agent validate --input image.png --spec marks.json
+      capshe agent annotate --input image.png --spec marks.json --out result.png
+      capshe agent capture --target mouse-screen --out shot.png
+      capshe agent run --target mouse-screen --spec marks.json --out result.png
+      capshe agent windows --pretty
+      capshe agent displays --pretty
+      capshe agent schema --pretty
+      capshe agent validate --input image.png --spec marks.json
 
     Options
       --input, -i    Source PNG or image file
@@ -189,8 +189,8 @@ enum AgentCLIError: Error {
     }
 }
 
-/// TCC checks the grants of a process's responsible process. capcap is its own
-/// responsible process when LaunchServices starts it (`open -a capcap --args
+/// TCC checks the grants of a process's responsible process. Capshe is its own
+/// responsible process when LaunchServices starts it (`open -a Capshe --args
 /// agent ...`) or when the spawner disclaims responsibility, so its Screen
 /// Recording and file grants would serve whoever launched it. Run directly from
 /// a terminal or agent host, the host is responsible and its own grants apply.
@@ -235,7 +235,7 @@ private struct AgentAnnotateOptions {
             }
             if token == "--help" || token == "-h" {
                 throw AgentCLIError.help(validationOnly
-                    ? "Usage: capcap agent validate --input image.png --spec marks.json [--meta result.json] [--pretty]"
+                    ? "Usage: capshe agent validate --input image.png --spec marks.json [--meta result.json] [--pretty]"
                     : Self.usageText)
             }
 
@@ -290,7 +290,7 @@ private struct AgentAnnotateOptions {
 
     private static let usageText = """
     Usage
-      capcap agent annotate --input image.png --spec marks.json --out result.png
+      capshe agent annotate --input image.png --spec marks.json --out result.png
 
     Options
       --input, -i        Source PNG or image file

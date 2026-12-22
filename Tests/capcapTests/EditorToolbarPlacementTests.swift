@@ -1,6 +1,6 @@
 import AppKit
 import XCTest
-@testable import capcap
+@testable import Capshe
 
 final class EditorToolbarPlacementTests: XCTestCase {
     private let bounds = NSRect(x: 0, y: 0, width: 1_512, height: 982)

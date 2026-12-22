@@ -1,6 +1,6 @@
 import AppKit
 import XCTest
-@testable import capcap
+@testable import Capshe
 
 final class FullScreenEditorLayoutTests: XCTestCase {
     @MainActor

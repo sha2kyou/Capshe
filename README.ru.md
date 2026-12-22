@@ -1,15 +1,15 @@
 <p align="center">
-  <img src="images/app-banner.png" alt="capcap app banner" width="760" />
+  <img src="Resources/Assets.xcassets/AppIcon.appiconset/icon_128.png" alt="Capshe" width="108" />
 </p>
 
-<h1 align="center">capcap</h1>
+<h1 align="center">Capshe</h1>
 
 <p align="center">
   Инструмент скриншотов в строке меню macOS: дважды нажмите <code>⌘</code>, чтобы сделать снимок, разметить его, собрать длинную страницу, украсить, закрепить или загрузить.
 </p>
 
 <p align="center">
-  <a href="https://github.com/realskyrin/capcap/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/realskyrin/capcap?style=flat-square"></a>
+  <a href="https://github.com/sha2kyou/capcap/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/sha2kyou/capcap?style=flat-square"></a>
   <img alt="macOS 14+" src="https://img.shields.io/badge/macOS-14%2B-black?style=flat-square&logo=apple">
   <img alt="Swift 5.9" src="https://img.shields.io/badge/Swift-5.9-orange?style=flat-square&logo=swift">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square"></a>
@@ -27,19 +27,19 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/realskyrin/capcap/releases/latest">Скачать</a> ·
-  <a href="https://github.com/realskyrin/homebrew-tap">Homebrew</a> ·
+  <a href="https://github.com/sha2kyou/capcap/releases">Скачать</a> ·
+  <a href="https://github.com/sha2kyou/homebrew-tap">Homebrew</a> ·
   <a href="CHANGELOG.md">Журнал изменений</a> ·
-  <a href="https://github.com/realskyrin/capcap/issues">Issues</a>
+  <a href="https://github.com/sha2kyou/capcap/issues">Issues</a>
 </p>
 
-**Быстрый способ делать, размечать и делиться скриншотами на macOS.** Дважды нажмите `⌘` из любого приложения, выберите окно или область, соберите длинный скриншот прокруткой, затем отредактируйте результат в плавающем окне. capcap живет в строке меню, не показывает Dock-иконку, не собирает телеметрию, не требует подписки и не использует сторонние зависимости. При желании можно подключить собственный хостинг изображений и копировать публичную ссылку одним кликом.
+**Быстрый способ делать, размечать и делиться скриншотами на macOS.** Дважды нажмите `⌘` из любого приложения, выберите окно или область, соберите длинный скриншот прокруткой, затем отредактируйте результат в плавающем окне. Capshe живет в строке меню, не показывает Dock-иконку, не собирает телеметрию, не требует подписки и не использует сторонние зависимости. При желании можно подключить собственный хостинг изображений и копировать публичную ссылку одним кликом.
 
 <p align="center">
-  <img src="images/editor.png" alt="capcap annotation editor" width="760" />
+  <img src="images/editor.png" alt="Capshe annotation editor" width="760" />
 </p>
 
-## Почему capcap
+## Почему Capshe
 
 - **Один жест для запуска**: двойное нажатие `⌘` или ваш глобальный шорткат.
 - **Окно или точная область**: кликните найденное окно или выделите область с Retina-разрешением.
@@ -56,7 +56,7 @@
 
 <table>
 <tr>
-  <td colspan="2" align="center"><img src="images/window-snap.png" alt="Smart window detection" /><br/><sub><b>Снимок окна в один клик</b><br/>capcap сам находит границы окна.</sub></td>
+  <td colspan="2" align="center"><img src="images/window-snap.png" alt="Smart window detection" /><br/><sub><b>Снимок окна в один клик</b><br/>Capshe сам находит границы окна.</sub></td>
 </tr>
 <tr>
   <td width="50%" align="center"><img src="images/scroll-stitch.png" alt="Scroll capture" /><br/><sub><b>Длинные страницы</b><br/>Прокручивайте и смотрите склейку вживую.</sub></td>
@@ -76,23 +76,25 @@
 
 ## Установка через Homebrew
 
+Когда в [sha2kyou/tap](https://github.com/sha2kyou/homebrew-tap) появится `Casks/capshe.rb`, установите приложение следующими командами.
+
 ```bash
-brew tap realskyrin/tap
-brew install --cask realskyrin/tap/capcap
+brew tap sha2kyou/tap
+brew install --cask sha2kyou/tap/capshe
 ```
 
 ## Предупреждение проверки macOS
 
-Если macOS показывает предупреждение вроде `Apple не может проверить, что "capcap" не содержит вредоносного ПО`, удалите флаг quarantine у доверенного app bundle и откройте его снова:
+Если macOS показывает предупреждение вроде `Apple не может проверить, что "Capshe" не содержит вредоносного ПО`, удалите флаг quarantine у доверенного app bundle и откройте его снова:
 
 ```bash
-xattr -dr com.apple.quarantine /Applications/capcap.app
+xattr -dr com.apple.quarantine /Applications/Capshe.app
 ```
 
 Если вы запускаете локально собранную копию, а не приложение из `/Applications`, замените путь на фактическое расположение, например:
 
 ```bash
-xattr -dr com.apple.quarantine ./build/capcap.app
+xattr -dr com.apple.quarantine ./build/Capshe.app
 ```
 
 Выполняйте эту команду только для сборок, которым доверяете: загруженных из этого репозитория или собранных вами локально.

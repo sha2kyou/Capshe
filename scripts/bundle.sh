@@ -32,13 +32,13 @@ SWIFT_SDK_ARGS=(--sdk "$MACOS_SDK_PATH"
     -Xswiftc -Xclang-linker -Xswiftc "-isysroot$MACOS_SDK_PATH")
 
 # Paths
-APP_NAME="capcap.app"
+APP_NAME="Capshe.app"
 APP_DIR="build/$APP_NAME"
 CONTENTS="$APP_DIR/Contents"
 MACOS="$CONTENTS/MacOS"
 RESOURCES="$CONTENTS/Resources"
 PLUGINS="$CONTENTS/PlugIns"
-EXTENSION_PRODUCT_NAME="CapcapShareExtension"
+EXTENSION_PRODUCT_NAME="CapsheShareExtension"
 EXTENSION_NAME="$EXTENSION_PRODUCT_NAME.appex"
 EXTENSION_DIR="$PLUGINS/$EXTENSION_NAME"
 EXTENSION_CONTENTS="$EXTENSION_DIR/Contents"
@@ -49,14 +49,14 @@ EXTENSION_RESOURCES="$EXTENSION_CONTENTS/Resources"
 # extension, and resources always come from the current build system's output.
 SWIFT_BUILD_ARGS=(-c "$CONFIG" "${SWIFT_SDK_ARGS[@]}")
 if [ "$UNIVERSAL" = "1" ]; then
-    echo "Building capcap ($CONFIG, universal: arm64 + x86_64)..."
+    echo "Building Capshe ($CONFIG, universal: arm64 + x86_64)..."
     SWIFT_BUILD_ARGS+=(--arch arm64 --arch x86_64)
 else
-    echo "Building capcap ($CONFIG, host arch only)..."
+    echo "Building Capshe ($CONFIG, host arch only)..."
 fi
 swift build "${SWIFT_BUILD_ARGS[@]}"
 BUILD_DIR="$(swift build "${SWIFT_BUILD_ARGS[@]}" --show-bin-path)"
-BUILD_BIN="$BUILD_DIR/capcap"
+BUILD_BIN="$BUILD_DIR/Capshe"
 EXTENSION_BUILD_BIN="$BUILD_DIR/$EXTENSION_PRODUCT_NAME"
 echo "Using SwiftPM products: $BUILD_DIR"
 
@@ -70,7 +70,7 @@ if [ ! -f "$EXTENSION_BUILD_BIN" ]; then
     exit 1
 fi
 
-PERMISSION_FLOW_BUNDLE="$BUILD_DIR/capcap_PermissionFlow.bundle"
+PERMISSION_FLOW_BUNDLE="$BUILD_DIR/Capshe_PermissionFlow.bundle"
 if [ ! -d "$PERMISSION_FLOW_BUNDLE" ]; then
     echo "error: missing SwiftPM resource bundle: $PERMISSION_FLOW_BUNDLE" >&2
     exit 1
@@ -96,7 +96,7 @@ mkdir -p "$EXTENSION_MACOS"
 mkdir -p "$EXTENSION_RESOURCES"
 
 # Copy binary
-cp "$BUILD_BIN" "$MACOS/capcap"
+cp "$BUILD_BIN" "$MACOS/Capshe"
 
 # Copy share extension bundle
 cp "$EXTENSION_BUILD_BIN" "$EXTENSION_MACOS/$EXTENSION_PRODUCT_NAME"
@@ -130,26 +130,27 @@ done
 # crash with a Swift assertion the first time the panel is shown.
 cp -R "$PERMISSION_FLOW_BUNDLE" "$RESOURCES/"
 
-# 分发改编后的拼接代码时，随应用保留 ScrollSnap 的 MIT 许可声明。
+# Include the original app and dependency licenses in every distribution.
+cp LICENSE "$RESOURCES/capcap-LICENSE.txt"
+cp "ThirdParty/PermissionFlow/LICENSE" "$RESOURCES/PermissionFlow-LICENSE.txt"
 cp "ThirdParty/ScrollSnap/LICENSE" "$RESOURCES/ScrollSnap-LICENSE.txt"
 
 # Code signing
 # -----------------------------------------------------------------------------
-# Sign with the SAME self-signed certificate CI uses ("capcap Self-Signed") so
+# Sign with the SAME self-signed certificate CI uses ("Capshe Self-Signed") so
 # the app's code-signing identity — and therefore its macOS TCC permission
 # grants (Screen Recording / Accessibility) — stay stable between local test
 # builds and released builds. Without this, every local rebuild looks like a
 # different app to TCC and you must re-authorize.
 #
-# Import the cert once (it lives in capcap-signing.p12, default password "capcap"):
-#   security import ~/Desktop/capcap-signing.p12 \
-#     -k ~/Library/Keychains/login.keychain-db -P capcap -T /usr/bin/codesign
+# Import the cert once (it lives in capshe-signing.p12, use the password set at creation):
+#   security import ~/Desktop/capshe-signing.p12 \
+#     -k ~/Library/Keychains/login.keychain-db -T /usr/bin/codesign
 #
-# Override the identity with the SIGN_IDENTITY env var. If the cert isn't in the
-# keychain, fall back to ad-hoc signing (still launchable, but TCC grants won't
-# match released builds).
+# Explicit SIGN_IDENTITY values are required to work. Local builds without
+# an override or the default identity use ad-hoc signing.
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-SIGN_IDENTITY="${SIGN_IDENTITY:-capcap Self-Signed}"
+DEFAULT_IDENTITY="Capshe Self-Signed"
 sign_bundles() {
     local identity="$1"
     codesign --force --entitlements "$SCRIPT_DIR/capcap-share-extension.entitlements" \
@@ -158,17 +159,20 @@ sign_bundles() {
         --sign "$identity" "$APP_DIR"
 }
 
-if security find-identity -p codesigning 2>/dev/null | grep -qF "$SIGN_IDENTITY"; then
-    echo "Signing with: $SIGN_IDENTITY"
+if [ -n "${SIGN_IDENTITY:-}" ]; then
+    # An explicitly selected CI identity must never silently fall back to ad-hoc.
     sign_bundles "$SIGN_IDENTITY"
+elif security find-identity -p codesigning 2>/dev/null | grep -qF "$DEFAULT_IDENTITY"; then
+    echo "Signing with: $DEFAULT_IDENTITY"
+    sign_bundles "$DEFAULT_IDENTITY"
 else
-    echo "warning: '$SIGN_IDENTITY' not found in keychain — falling back to ad-hoc signing." >&2
-    echo "warning: TCC permissions won't match released builds until you import capcap-signing.p12." >&2
+    echo "warning: '$DEFAULT_IDENTITY' not found in keychain — falling back to ad-hoc signing." >&2
+    echo "warning: TCC permissions won't match released builds until you import capshe-signing.p12." >&2
     sign_bundles -
 fi
 
 echo "✅ Built and signed $APP_DIR"
-ARCHS=$(lipo -archs "$MACOS/capcap" 2>/dev/null || echo "unknown")
+ARCHS=$(lipo -archs "$MACOS/Capshe" 2>/dev/null || echo "unknown")
 echo "   Architectures: $ARCHS"
 echo ""
 echo "To run:"

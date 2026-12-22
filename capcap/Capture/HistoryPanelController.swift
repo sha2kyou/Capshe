@@ -638,7 +638,7 @@ private final class HistoryNotchRootView: NSView {
     private let shellView = HistoryNotchShellView()
     private let contentView: HistoryPanelContentView
     private let collapsedLabel = NSTextField(labelWithString: "")
-    private let countQueue = DispatchQueue(label: "capcap.historyNotchCount", qos: .utility)
+    private let countQueue = DispatchQueue(label: "capshe.historyNotchCount", qos: .utility)
 
     private(set) var isExpanded = false
     private var currentSize = HistoryNotchGeometry.geometry(for: NSScreen.main).collapsedSize
@@ -1292,7 +1292,7 @@ private final class HistoryPanelContentView: NSView, NSCollectionViewDataSource,
     private var selectedFilter: HistoryPanelFilter = .all
     private var filterButtons: [HistoryPanelFilter: HistoryPanelFilterButton] = [:]
     private let filterScrollView = HistoryPanelFilterScrollView()
-    private let entriesQueue = DispatchQueue(label: "capcap.historyPanelEntries", qos: .userInitiated)
+    private let entriesQueue = DispatchQueue(label: "capshe.historyPanelEntries", qos: .userInitiated)
     private let scrollView = HistoryPanelScrollView()
     private let collectionView = NSCollectionView()
     private let collectionLayout = NSCollectionViewFlowLayout()

@@ -1,7 +1,7 @@
-/* capcap — Français */
+/* Capshe — Français */
 
 /* Settings */
-"settingsTitle" = "Réglages capcap";
+"settingsTitle" = "Réglages Capshe";
 "showMenuBarIcon" = "Afficher l'icône dans la barre des menus";
 "permissionsHeader" = "Autorisations requises";
 "accessibilityPermission" = "Accessibilité";
@@ -131,7 +131,7 @@
 "record" = "Enregistrer";
 "colorPicker" = "Pipette";
 "settings" = "Réglages";
-"quitApp" = "Quitter capcap";
+"quitApp" = "Quitter Capshe";
 "historyMenu" = "Historique";
 "historyClear" = "Effacer l'historique";
 "historyCleared" = "Historique effacé";
@@ -213,7 +213,7 @@
 /* Toast */
 "copiedToClipboard" = "Copié dans le presse-papiers";
 "mergedLongScreenshot" = "Capture longue fusionnée";
-"autoScrollPermissionNeeded" = "La capture défilante nécessite l'autorisation Accessibilité — autorisez capcap dans Réglages Système → Confidentialité et sécurité → Accessibilité";
+"autoScrollPermissionNeeded" = "La capture défilante nécessite l'autorisation Accessibilité — autorisez Capshe dans Réglages Système → Confidentialité et sécurité → Accessibilité";
 "cropLongScreenshotHint" = "Faites glisser les bords haut/bas pour rogner — appuyez sur Entrée ou touchez ✓";
 "scrollCaptureHint" = "Défilement automatique · Espace : défilement manuel · Échap : annuler · Autre touche ou Terminer : arrêter";
 "scrollCaptureManualHint" = "Défilez manuellement · Espace : défilement auto · Échap : annuler · Autre touche ou Terminer : arrêter";
@@ -400,7 +400,7 @@
 "aboutErrorLogReveal" = "Afficher dans le Finder";
 "aboutErrorLogRefresh" = "Actualiser le journal";
 "aboutErrorLogClear" = "Effacer le journal";
-"aboutErrorLogEmptyBody" = "capcap n'a enregistré aucun journal d'erreur. Si l'app se fige ou plante, revenez ici pour copier le journal et le joindre à un rapport de bug";
+"aboutErrorLogEmptyBody" = "Capshe n'a enregistré aucun journal d'erreur. Si l'app se fige ou plante, revenez ici pour copier le journal et le joindre à un rapport de bug";
 
 /* Updates — About pane */
 "checkForUpdates" = "Rechercher des mises à jour";
@@ -432,9 +432,9 @@
 
 /* Updates — manual check result alert */
 "updateAvailableTitle" = "La version Release v%@ est disponible";
-"updateAvailableBody" = "capcap va télécharger et installer la dernière version, puis redémarrer automatiquement";
+"updateAvailableBody" = "Capshe va télécharger et installer la dernière version, puis redémarrer automatiquement";
 "updateUpToDateTitle" = "Vous êtes à jour";
-"updateUpToDateBody" = "capcap v%@ est la dernière version";
+"updateUpToDateBody" = "Capshe v%@ est la dernière version";
 "updateFailedTitle" = "Échec de la recherche de mise à jour";
 "updateFailedBody" = "Impossible de joindre GitHub. Vérifiez votre connexion et réessayez";
 "updateInstallFailedTitle" = "Échec de la mise à jour";
@@ -445,8 +445,8 @@
 "updateOKButton" = "OK";
 
 /* Quit confirmation dialog */
-"quitConfirmTitle" = "Quitter capcap";
-"quitConfirmMessage" = "Quitter supprime l'icône de la barre des menus et désactive le raccourci de capture jusqu'au prochain lancement de capcap";
+"quitConfirmTitle" = "Quitter Capshe";
+"quitConfirmMessage" = "Quitter supprime l'icône de la barre des menus et désactive le raccourci de capture jusqu'au prochain lancement de Capshe";
 "quitConfirmAction" = "Quitter";
 "quitConfirmCancel" = "Annuler";
 
@@ -680,7 +680,7 @@
 "recordingMicrophoneLabel" = "Enregistrer le microphone";
 "recordingMicrophoneHint" = "Capturer votre voix pendant l'enregistrement. Pris en compte au prochain enregistrement";
 "recordingMicrophoneDeniedTitle" = "L'accès au microphone est désactivé";
-"recordingMicrophoneDeniedMessage" = "capcap a besoin du microphone pour enregistrer votre voix. Activez-le dans les Réglages Système";
+"recordingMicrophoneDeniedMessage" = "Capshe a besoin du microphone pour enregistrer votre voix. Activez-le dans les Réglages Système";
 "recordingMicrophoneOpenSettings" = "Ouvrir les Réglages Système";
 "recordingMicrophoneTooltipOn" = "Microphone activé";
 "recordingMicrophoneTooltipOff" = "Microphone désactivé";

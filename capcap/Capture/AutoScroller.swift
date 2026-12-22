@@ -29,15 +29,15 @@ final class AutoScroller {
     // 滚动仍以 60 Hz 连续发送，采帧保留足够重叠，同时避免短间隔过早耗尽 100 帧上限
     private let captureInterval: TimeInterval = 0.2
     private let stallThreshold: Int
-    private let queue = DispatchQueue(label: "capcap.auto-scroll", qos: .userInitiated)
-    private let motionQueue = DispatchQueue(label: "capcap.auto-scroll-motion", qos: .userInteractive)
+    private let queue = DispatchQueue(label: "capshe.auto-scroll", qos: .userInitiated)
+    private let motionQueue = DispatchQueue(label: "capshe.auto-scroll-motion", qos: .userInteractive)
     private let eventSource = CGEventSource(stateID: .hidSystemState)
     private let onKeyPressed: ((NSEvent) -> Void)?
     private var motionTimer: DispatchSourceTimer?
 
-    /// Stamped onto capcap's synthetic scroll events so the input-blocking
+    /// Stamped onto Capshe's synthetic scroll events so the input-blocking
     /// tap can tell them apart from the user's real trackpad / wheel input
-    /// and let only capcap's own events through.
+    /// and let only Capshe's own events through.
     private static let syntheticTag: Int64 = 0x6361_7063_0001  // "capc" + marker
 
     private var eventTap: CFMachPort?
@@ -288,7 +288,7 @@ final class AutoScroller {
     /// events while the pointer is inside the capture region, so manual
     /// scrolling or clicking can't disturb the page mid-capture.
     /// 空格交给会话监听切换模式，其他按键交给会话区分取消与完成
-    /// capcap's own synthetic scroll carries `syntheticTag` and is always let
+    /// Capshe's own synthetic scroll carries `syntheticTag` and is always let
     /// through.
     private func installInputBlocker() {
         let types: [CGEventType] = [
@@ -336,7 +336,7 @@ final class AutoScroller {
             return passthrough
 
         case .scrollWheel:
-            // capcap's synthetic auto-scroll is tagged — it must pass, or the
+            // Capshe's synthetic auto-scroll is tagged — it must pass, or the
             // page never moves. Untagged scroll over the region is the user's.
             if event.getIntegerValueField(.eventSourceUserData) == Self.syntheticTag {
                 return passthrough

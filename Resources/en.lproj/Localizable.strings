@@ -1,7 +1,7 @@
-/* capcap — English (base language) */
+/* Capshe — English (base language) */
 
 /* Settings */
-"settingsTitle" = "capcap Settings";
+"settingsTitle" = "Capshe Settings";
 "showMenuBarIcon" = "Show Menu Bar Icon";
 "permissionsHeader" = "Required Permissions";
 "accessibilityPermission" = "Accessibility";
@@ -131,7 +131,7 @@
 "record" = "Record";
 "colorPicker" = "Color Picker";
 "settings" = "Settings";
-"quitApp" = "Quit capcap";
+"quitApp" = "Quit Capshe";
 "historyMenu" = "History";
 "historyClear" = "Clear History";
 "historyCleared" = "History cleared";
@@ -213,7 +213,7 @@
 /* Toast */
 "copiedToClipboard" = "Copied to clipboard";
 "mergedLongScreenshot" = "Long screenshot merged";
-"autoScrollPermissionNeeded" = "Scroll capture needs Accessibility access — grant capcap in System Settings → Privacy & Security → Accessibility";
+"autoScrollPermissionNeeded" = "Scroll capture needs Accessibility access — grant Capshe in System Settings → Privacy & Security → Accessibility";
 "cropLongScreenshotHint" = "Drag the top/bottom edges to crop — press Enter or tap ✓";
 "scrollCaptureHint" = "Auto-scrolling · Space: manual scrolling · Esc: cancel · Other keys or Finish: end";
 "scrollCaptureManualHint" = "Scroll manually · Space: auto scroll · Esc: cancel · Other keys or Finish: end";
@@ -388,7 +388,7 @@
 "aboutTagline" = "Menu bar screenshot tool";
 "aboutLicense" = "License";
 "aboutSourceCode" = "Source code";
-"aboutStarOnGitHub" = "Star capcap on GitHub 🌟";
+"aboutStarOnGitHub" = "Star Capshe on GitHub 🌟";
 "aboutFeatureRequest" = "Request a feature";
 "aboutBugReport" = "Report a bug";
 "aboutUpdateTitle" = "Updates";
@@ -400,7 +400,7 @@
 "aboutErrorLogReveal" = "Show in Finder";
 "aboutErrorLogRefresh" = "Refresh Log";
 "aboutErrorLogClear" = "Clear Log";
-"aboutErrorLogEmptyBody" = "capcap hasn't recorded any error logs yet. If the app freezes or crashes, come back here to copy the log for a bug report";
+"aboutErrorLogEmptyBody" = "Capshe hasn't recorded any error logs yet. If the app freezes or crashes, come back here to copy the log for a bug report";
 
 /* Updates — About pane */
 "checkForUpdates" = "Check for Updates";
@@ -432,9 +432,9 @@
 
 /* Updates — manual check result alert */
 "updateAvailableTitle" = "Release v%@ is available";
-"updateAvailableBody" = "capcap will download and install the latest version, then relaunch automatically";
+"updateAvailableBody" = "Capshe will download and install the latest version, then relaunch automatically";
 "updateUpToDateTitle" = "You're up to date";
-"updateUpToDateBody" = "capcap v%@ is the latest version";
+"updateUpToDateBody" = "Capshe v%@ is the latest version";
 "updateFailedTitle" = "Update check failed";
 "updateFailedBody" = "Could not reach GitHub. Check your connection and try again";
 "updateInstallFailedTitle" = "Update failed";
@@ -445,8 +445,8 @@
 "updateOKButton" = "OK";
 
 /* Quit confirmation dialog */
-"quitConfirmTitle" = "Quit capcap";
-"quitConfirmMessage" = "Quitting removes the menu bar icon and disables the screenshot shortcut until you launch capcap again";
+"quitConfirmTitle" = "Quit Capshe";
+"quitConfirmMessage" = "Quitting removes the menu bar icon and disables the screenshot shortcut until you launch Capshe again";
 "quitConfirmAction" = "Quit";
 "quitConfirmCancel" = "Cancel";
 
@@ -680,7 +680,7 @@
 "recordingMicrophoneLabel" = "Record microphone";
 "recordingMicrophoneHint" = "Capture your voice while recording video. Takes effect on the next recording";
 "recordingMicrophoneDeniedTitle" = "Microphone access is off";
-"recordingMicrophoneDeniedMessage" = "capcap needs microphone access to record your voice. Enable it in System Settings";
+"recordingMicrophoneDeniedMessage" = "Capshe needs microphone access to record your voice. Enable it in System Settings";
 "recordingMicrophoneOpenSettings" = "Open System Settings";
 "recordingMicrophoneTooltipOn" = "Microphone on";
 "recordingMicrophoneTooltipOff" = "Microphone off";

@@ -2,10 +2,10 @@ import AppKit
 import UniformTypeIdentifiers
 
 final class ShareViewController: NSViewController {
-    private static let handoffNotificationName = Notification.Name("cn.skyrin.capcap.share-handoff")
+    private static let handoffNotificationName = Notification.Name("io.github.sha2kyou.capshe.share-handoff")
 
     private let progressIndicator = NSProgressIndicator()
-    private let statusLabel = NSTextField(labelWithString: "Opening capcap")
+    private let statusLabel = NSTextField(labelWithString: "Opening Capshe")
     private var didStartProcessing = false
 
     override func loadView() {
@@ -104,7 +104,7 @@ final class ShareViewController: NSViewController {
                             self.extensionContext?.completeRequest(returningItems: [], completionHandler: nil)
                         }
                     } else {
-                        self.fail(with: "Unable to open capcap")
+                        self.fail(with: "Unable to open Capshe")
                     }
                 }
             }
@@ -122,7 +122,7 @@ final class ShareViewController: NSViewController {
 
         NSWorkspace.shared.openApplication(at: appURL, configuration: configuration) { _, error in
             if let error {
-                NSLog("capcap share extension: failed to launch containing app: \(error)")
+                NSLog("Capshe share extension: failed to launch containing app: \(error)")
             }
 
             DispatchQueue.main.async {
@@ -161,7 +161,7 @@ final class ShareViewController: NSViewController {
                 if success {
                     completion(true)
                 } else {
-                    NSLog("capcap share extension: extension context refused handoff URL")
+                    NSLog("Capshe share extension: extension context refused handoff URL")
                     completion(false)
                 }
             }
@@ -241,7 +241,7 @@ final class ShareViewController: NSViewController {
             try FileManager.default.copyItem(at: sourceURL, to: destinationURL)
             return destinationURL
         } catch {
-            NSLog("capcap share extension: failed to copy image file: \(error)")
+            NSLog("Capshe share extension: failed to copy image file: \(error)")
             return nil
         }
     }
@@ -273,7 +273,7 @@ final class ShareViewController: NSViewController {
             try data.write(to: destinationURL, options: .atomic)
             return destinationURL
         } catch {
-            NSLog("capcap share extension: failed to write image data: \(error)")
+            NSLog("Capshe share extension: failed to write image data: \(error)")
             return nil
         }
     }
@@ -291,7 +291,7 @@ final class ShareViewController: NSViewController {
 
     private func handoffDirectory() -> URL {
         let directory = FileManager.default.temporaryDirectory
-            .appendingPathComponent("capcap-share-handoff", isDirectory: true)
+            .appendingPathComponent("capshe-share-handoff", isDirectory: true)
 
         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         removeStaleFiles(in: directory)
@@ -325,7 +325,7 @@ final class ShareViewController: NSViewController {
             self.statusLabel.stringValue = message
 
             let error = NSError(
-                domain: "cn.skyrin.capcap.share-extension",
+                domain: "io.github.sha2kyou.capshe.share-extension",
                 code: 1,
                 userInfo: [NSLocalizedDescriptionKey: message]
             )
@@ -345,7 +345,7 @@ final class ShareViewController: NSViewController {
 
     private static func handoffURL(for fileURL: URL) -> URL? {
         var components = URLComponents()
-        components.scheme = "capcap"
+        components.scheme = "capshe"
         components.host = "edit"
         components.queryItems = [
             URLQueryItem(name: "file", value: fileURL.path)

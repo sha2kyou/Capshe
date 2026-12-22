@@ -158,7 +158,7 @@ final class RecordingEngine: NSObject {
     private(set) var state: State = .idle
 
     private let fps: Int
-    private let recordingQueue = DispatchQueue(label: "capcap.recording")
+    private let recordingQueue = DispatchQueue(label: "capshe.recording")
 
     private var screen: NSScreen?
     private var sourceRect: CGRect = .zero
@@ -1013,7 +1013,7 @@ final class RecordingEngine: NSObject {
         let token = ProcessInfo.processInfo.globallyUniqueString
             .replacingOccurrences(of: "/", with: "-")
         return FileManager.default.temporaryDirectory
-            .appendingPathComponent("capcap-recording-\(date)-\(token).mp4")
+            .appendingPathComponent("capshe-recording-\(date)-\(token).mp4")
     }
 
     enum RecordingError: LocalizedError {
@@ -1047,7 +1047,7 @@ private final class RecordingStreamOutput: NSObject, SCStreamOutput, SCStreamDel
             guard sampleBuffer.numSamples > 0 else { return }
             onAudioSampleBuffer?(sampleBuffer)
         case .microphone:
-            // SCStream doesn't capture microphone directly — capcap routes it
+            // SCStream doesn't capture microphone directly — Capshe routes it
             // through AVAudioEngine via MicrophoneRecorder instead.
             break
         @unknown default:

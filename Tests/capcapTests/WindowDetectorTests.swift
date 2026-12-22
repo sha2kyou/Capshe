@@ -1,6 +1,6 @@
 import CoreGraphics
 import XCTest
-@testable import capcap
+@testable import Capshe
 
 final class WindowDetectorTests: XCTestCase {
     func testMenuCaptureFrameUsesAccessibilityBoundsWithoutTransparentPadding() {

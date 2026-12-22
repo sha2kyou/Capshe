@@ -91,8 +91,8 @@ struct AgentWindowsOptions {
 
     private static let usageText = """
     Usage
-      capcap agent windows --pretty
-      capcap agent list-windows --owner Safari --limit 5 --pretty
+      capshe agent windows --pretty
+      capshe agent list-windows --owner Safari --limit 5 --pretty
 
     Options
       --owner             Case-insensitive owner app filter
@@ -149,7 +149,7 @@ enum AgentWindowsLister {
                     "target": "window-id",
                     "windowID": Int(window.windowID)
                 ]
-                item["captureCommand"] = "capcap agent capture --target window-id --window-id \(window.windowID) --out shot.png"
+                item["captureCommand"] = "capshe agent capture --target window-id --window-id \(window.windowID) --out shot.png"
                 return item
             }
         ]

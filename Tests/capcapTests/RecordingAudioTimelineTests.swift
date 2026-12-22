@@ -1,6 +1,6 @@
 import CoreMedia
 import XCTest
-@testable import capcap
+@testable import Capshe
 
 final class RecordingAudioTimelineTests: XCTestCase {
     func testSilenceChunksShortenFinalBufferWithoutCrossingRealSample() {

@@ -102,7 +102,7 @@ enum CustomHTTPUploader: UploaderProtocol {
             throw UploadError.invalidConfig(L10n.uploadCustomInvalidEndpoint)
         }
 
-        let boundary = "----capcap-\(UUID().uuidString)"
+        let boundary = "----capshe-\(UUID().uuidString)"
         let fileField = config.nonEmpty("fileField") ?? "file"
         let body = multipartBody(
             data: data,

@@ -1,6 +1,13 @@
-# capcap
+# Capshe
 
 macOS menu bar screenshot tool. Pure AppKit, Swift Package Manager, no third-party dependencies.
+
+## Product identity
+
+The macOS app is Capshe (`io.github.sha2kyou.capshe`), with a separate
+`.ShareExtension` and the `capshe` URL scheme. Use this namespace for new
+components. The repository remains `sha2kyou/capcap`. Keep app links in
+`ProjectLinks.swift` and keep the release filenames in sync with the updater.
 
 ## Build & Run
 
@@ -22,27 +29,27 @@ changed behavior was tested. After the app starts, hand off the result.
 
 ## Interactive UI Testing (Only When Explicitly Requested)
 
-capcap is an `LSUIElement` menu-bar app, so the macOS frontmost application is
-often ChatGPT, Terminal, Finder, or another unrelated app even while a capcap
+Capshe is an `LSUIElement` menu-bar app, so the macOS frontmost application is
+often ChatGPT, Terminal, Finder, or another unrelated app even while a Capshe
 panel is visible. Do not infer the UI automation target from the frontmost app.
 If the user explicitly requests interactive UI testing, use this workflow:
 
 1. Ensure the installed app matches the current source and resources, following
    Build & Run above. Reuse an already current build.
-2. Confirm that the intended capcap surface exists before sending input:
+2. Confirm that the intended Capshe surface exists before sending input:
 
    ```bash
-   /Applications/capcap.app/Contents/MacOS/capcap agent windows \
-     --owner capcap --all --pretty
+   /Applications/Capshe.app/Contents/MacOS/Capshe agent windows \
+     --owner Capshe --all --pretty
    ```
 
    Verify `ownerName`, `ownerPID`, window frame, and layer. A shallow
    Accessibility tree is normal for custom AppKit panels and is not evidence
    that another app should be targeted.
-3. Lock every state read and UI action to `/Applications/capcap.app` using the
+3. Lock every state read and UI action to `/Applications/Capshe.app` using the
    current tool's documented app-targeting API. Do not begin with a generic
    frontmost app, reuse another app's element index, or operate
-   ChatGPT/Terminal/Finder to bring capcap forward. Use app discovery only if
+   ChatGPT/Terminal/Finder to bring Capshe forward. Use app discovery only if
    targeting the exact path fails.
 4. When the next action depends on UI state or element location, use fresh state.
    If the previous action already returned sufficient current state, no extra
@@ -93,13 +100,13 @@ incomplete Computer Use observations as a limitation, not as proof that an
   `.app` bundle. When adding or changing resource declarations, resource bundles,
   or packaging paths, check both `scripts/bundle.sh` and the release workflow.
   Update missing copy logic so the generated `<package>_<target>.bundle` reaches
-  `capcap.app/Contents/Resources/`.
+  `Capshe.app/Contents/Resources/`.
 - Treat a missing SwiftPM resource bundle as a release-blocking error, not a
   runtime fallback. The failure may only surface when a UI path first touches
   `Bundle.module`, such as the PermissionFlow authorization panel.
 - When the user explicitly requests packaging or release verification, check the
   final `.app` contents directly with
-  `find build/capcap.app/Contents/Resources -maxdepth 2 -name '*.bundle'` and,
+  `find build/Capshe.app/Contents/Resources -maxdepth 2 -name '*.bundle'` and,
   for release builds, confirm the universal app still contains both `arm64` and
   `x86_64` slices.
 

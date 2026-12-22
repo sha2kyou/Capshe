@@ -23,7 +23,7 @@ enum AppLanguage: String, CaseIterable {
     case vi
 
     /// Folder name (without extension) of the matching `.lproj` bundle inside
-    /// `capcap.app/Contents/Resources/`.
+    /// `Capshe.app/Contents/Resources/`.
     var lprojName: String {
         switch self {
         case .zh: return "zh-Hans"
@@ -70,17 +70,17 @@ enum AppLanguage: String, CaseIterable {
 }
 
 extension Notification.Name {
-    static let languageDidChange = Notification.Name("capcap.languageDidChange")
-    static let historyCacheEnabledDidChange = Notification.Name("capcap.historyCacheEnabledDidChange")
-    static let clipboardTextCacheEnabledDidChange = Notification.Name("capcap.clipboardTextCacheEnabledDidChange")
-    static let historyCacheLimitDidChange = Notification.Name("capcap.historyCacheLimitDidChange")
-    static let clipboardTextHistoryLimitDidChange = Notification.Name("capcap.clipboardTextHistoryLimitDidChange")
-    static let historyDidUpdate = Notification.Name("capcap.historyDidUpdate")
-    static let recordingSaveDirectoryDidChange = Notification.Name("capcap.recordingSaveDirectoryDidChange")
-    static let historyPanelDisplayModesDidChange = Notification.Name("capcap.historyPanelDisplayModesDidChange")
-    static let hotkeyDidChange = Notification.Name("capcap.hotkeyDidChange")
-    static let editorShortcutsDidChange = Notification.Name("capcap.editorShortcutsDidChange")
-    static let translationConfigDidChange = Notification.Name("capcap.translationConfigDidChange")
+    static let languageDidChange = Notification.Name("capshe.languageDidChange")
+    static let historyCacheEnabledDidChange = Notification.Name("capshe.historyCacheEnabledDidChange")
+    static let clipboardTextCacheEnabledDidChange = Notification.Name("capshe.clipboardTextCacheEnabledDidChange")
+    static let historyCacheLimitDidChange = Notification.Name("capshe.historyCacheLimitDidChange")
+    static let clipboardTextHistoryLimitDidChange = Notification.Name("capshe.clipboardTextHistoryLimitDidChange")
+    static let historyDidUpdate = Notification.Name("capshe.historyDidUpdate")
+    static let recordingSaveDirectoryDidChange = Notification.Name("capshe.recordingSaveDirectoryDidChange")
+    static let historyPanelDisplayModesDidChange = Notification.Name("capshe.historyPanelDisplayModesDidChange")
+    static let hotkeyDidChange = Notification.Name("capshe.hotkeyDidChange")
+    static let editorShortcutsDidChange = Notification.Name("capshe.editorShortcutsDidChange")
+    static let translationConfigDidChange = Notification.Name("capshe.translationConfigDidChange")
 }
 
 /// Centralized accessor for every user-facing string. Each property resolves a
@@ -1545,8 +1545,8 @@ struct Defaults {
         return ScreenshotImageQuality(rawValue: raw) ?? ScreenshotImageQuality.defaultValue
     }
 
-    static let defaultImageFilenameTemplate = "capcap-{date}-{time}"
-    static let defaultRecordingFilenameTemplate = "capcap-rec-{date}-{time}"
+    static let defaultImageFilenameTemplate = "capshe-{date}-{time}"
+    static let defaultRecordingFilenameTemplate = "capshe-rec-{date}-{time}"
 
     static var imageFilenameTemplate: String {
         get {

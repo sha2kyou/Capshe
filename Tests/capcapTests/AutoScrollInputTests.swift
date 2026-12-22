@@ -1,7 +1,7 @@
 import AppKit
 import Carbon
 import XCTest
-@testable import capcap
+@testable import Capshe
 
 final class AutoScrollInputTests: XCTestCase {
     private let controlRect = CGRect(x: 220, y: 220, width: 150, height: 40)

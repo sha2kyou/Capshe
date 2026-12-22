@@ -1,7 +1,7 @@
 import Foundation
 import CryptoKit
 
-/// Downloads a capcap release zip and installs it in place of the running app.
+/// Downloads a Capshe release zip and installs it in place of the running app.
 ///
 /// The running `.app` bundle can't overwrite itself while it's open, so the
 /// final swap is handed to a detached `/bin/bash` helper: it waits for this
@@ -41,7 +41,7 @@ final class UpdateInstaller: NSObject {
         self.session = session
 
         var request = URLRequest(url: url)
-        request.setValue("capcap", forHTTPHeaderField: "User-Agent")
+        request.setValue("Capshe", forHTTPHeaderField: "User-Agent")
         session.downloadTask(with: request).resume()
     }
 
@@ -54,15 +54,15 @@ final class UpdateInstaller: NSObject {
 
     // MARK: - Install
 
-    /// Verifies the checksum (when `expectedSHA256` is given), unzips the
-    /// release, and spawns the detached helper that swaps the bundle and
-    /// relaunches. Throws before spawning the helper if anything looks wrong,
+    /// Verifies the checksum, checks the unpacked app's identity, and spawns
+    /// the detached helper that swaps the bundle and relaunches. Throws
+    /// before spawning the helper if anything looks wrong,
     /// so a failure always leaves the running app untouched.
     ///
     /// `phase` is invoked synchronously on this thread as each step begins, so
     /// the UI can show "verifying / extracting / installing" in turn.
     static func install(zipAt zipURL: URL,
-                         expectedSHA256: String?,
+                         expectedSHA256: String,
                          phase: (InstallPhase) -> Void) throws {
         let fm = FileManager.default
         // The downloaded zip is always disposable. The unpacked scratch dir is
@@ -79,16 +79,14 @@ final class UpdateInstaller: NSObject {
 
         // 1. Checksum — guards against a truncated or corrupted download.
         phase(.verifying)
-        if let expected = expectedSHA256 {
-            let data = try Data(contentsOf: zipURL)
-            let hex = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
-            guard hex == expected.lowercased() else { throw InstallError.checksumMismatch }
-        }
+        let data = try Data(contentsOf: zipURL)
+        let hex = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+        guard hex == expectedSHA256.lowercased() else { throw InstallError.checksumMismatch }
 
         // 2. Unzip into a scratch directory.
         phase(.unzipping)
         let workDir = fm.temporaryDirectory
-            .appendingPathComponent("capcap-update-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("capshe-update-\(UUID().uuidString)", isDirectory: true)
         scratchDir = workDir
         try fm.createDirectory(at: workDir, withIntermediateDirectories: true)
         try runProcess("/usr/bin/ditto", ["-x", "-k", zipURL.path, workDir.path],
@@ -101,7 +99,9 @@ final class UpdateInstaller: NSObject {
             throw InstallError.bundleNotFound
         }
         let newApp = workDir.appendingPathComponent(appName)
-        guard fm.fileExists(atPath: newApp.appendingPathComponent("Contents/MacOS").path) else {
+        guard let currentID = Bundle.main.bundleIdentifier,
+              let bundle = Bundle(url: newApp), bundle.bundleIdentifier == currentID,
+              let executable = bundle.executableURL, fm.isExecutableFile(atPath: executable.path) else {
             throw InstallError.bundleNotFound
         }
         // Strip quarantine so Gatekeeper doesn't block the relaunch.
@@ -119,7 +119,7 @@ final class UpdateInstaller: NSObject {
         handedOff = true
     }
 
-    /// Deletes leftover update artifacts (`capcap-update-*` zips and scratch
+    /// Deletes leftover update artifacts (`capshe-update-*` zips and scratch
     /// dirs) from the temp directory. The current run cleans up after itself,
     /// but a crash or force-quit between download and swap can strand files;
     /// calling this before each update keeps them from accumulating.
@@ -129,7 +129,7 @@ final class UpdateInstaller: NSObject {
             at: fm.temporaryDirectory,
             includingPropertiesForKeys: nil
         ) else { return }
-        for url in entries where url.lastPathComponent.hasPrefix("capcap-update-") {
+        for url in entries where url.lastPathComponent.hasPrefix("capshe-update-") {
             try? fm.removeItem(at: url)
         }
     }
@@ -150,18 +150,18 @@ final class UpdateInstaller: NSObject {
     }
 
     /// Launches a `/bin/bash` script that outlives this process: it waits for
-    /// capcap to quit, swaps the bundle (keeping a backup it restores on
+    /// Capshe to quit, swaps the bundle (keeping a backup it restores on
     /// failure), and reopens the app.
     private static func spawnSwapHelper(newApp: String, oldApp: String) {
         let pid = ProcessInfo.processInfo.processIdentifier
         let script = """
         NEW="$1"; OLD="$2"; PID="$3"
-        # Wait (up to ~15s) for capcap to exit before touching its bundle.
+        # Wait (up to ~15s) for Capshe to exit before touching its bundle.
         for _ in $(seq 1 150); do
           kill -0 "$PID" 2>/dev/null || break
           sleep 0.1
         done
-        BACKUP="${OLD}.capcap-backup-${PID}"
+        BACKUP="${OLD}.capshe-backup-${PID}"
         mv "$OLD" "$BACKUP" || exit 1
         if /usr/bin/ditto "$NEW" "$OLD"; then
           /usr/bin/xattr -dr com.apple.quarantine "$OLD" 2>/dev/null || true
@@ -176,7 +176,7 @@ final class UpdateInstaller: NSObject {
         """
         let task = Process()
         task.executableURL = URL(fileURLWithPath: "/bin/bash")
-        task.arguments = ["-c", script, "capcap-updater", newApp, oldApp, String(pid)]
+        task.arguments = ["-c", script, "capshe-updater", newApp, oldApp, String(pid)]
         try? task.run()
     }
 }
@@ -209,7 +209,7 @@ extension UpdateInstaller: URLSessionDownloadDelegate {
         // URLSession deletes `location` once this delegate returns, so move the
         // file out to a stable path first.
         let dest = FileManager.default.temporaryDirectory
-            .appendingPathComponent("capcap-update-\(UUID().uuidString).zip")
+            .appendingPathComponent("capshe-update-\(UUID().uuidString).zip")
         do {
             try FileManager.default.moveItem(at: location, to: dest)
             deliver(.success(dest))

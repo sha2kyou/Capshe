@@ -2,7 +2,7 @@ import AppKit
 import UniformTypeIdentifiers
 
 class AppDelegate: NSObject, NSApplicationDelegate {
-    private static let shareHandoffNotificationName = Notification.Name("cn.skyrin.capcap.share-handoff")
+    private static let shareHandoffNotificationName = Notification.Name("io.github.sha2kyou.capshe.share-handoff")
 
     private var statusBarController: StatusBarController!
     private var keyMonitor: KeyMonitor!
@@ -1305,7 +1305,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             return url
         }
 
-        guard url.scheme?.caseInsensitiveCompare("capcap") == .orderedSame,
+        guard url.scheme?.caseInsensitiveCompare("capshe") == .orderedSame,
               url.host?.caseInsensitiveCompare("edit") == .orderedSame,
               let components = URLComponents(url: url, resolvingAgainstBaseURL: false),
               let filePath = components.queryItems?.first(where: { $0.name == "file" })?.value,

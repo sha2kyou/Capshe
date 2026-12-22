@@ -4,12 +4,14 @@
 <dict>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
+	<key>CFBundleDisplayName</key>
+	<string>Capshe</string>
 	<key>CFBundleExecutable</key>
-	<string>capcap</string>
+	<string>Capshe</string>
 	<key>CFBundleIconFile</key>
 	<string>AppIcon</string>
 	<key>CFBundleIdentifier</key>
-	<string>cn.skyrin.capcap</string>
+	<string>io.github.sha2kyou.capshe</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleDocumentTypes</key>
@@ -60,7 +62,7 @@
 		<string>vi</string>
 	</array>
 	<key>CFBundleName</key>
-	<string>capcap</string>
+	<string>Capshe</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -69,10 +71,10 @@
 	<array>
 		<dict>
 			<key>CFBundleURLName</key>
-			<string>cn.skyrin.capcap.edit</string>
+			<string>io.github.sha2kyou.capshe.edit</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>capcap</string>
+				<string>capshe</string>
 			</array>
 		</dict>
 	</array>
@@ -83,14 +85,14 @@
 	<key>LSUIElement</key>
 	<true/>
 	<key>NSAppleEventsUsageDescription</key>
-	<string>capcap reads the current Finder selection when you use edit, pin, or upload shortcuts</string>
+	<string>Capshe reads the current Finder selection when you use edit, pin, or upload shortcuts</string>
 	<key>NSMainNibFile</key>
 	<string></string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>capcap needs microphone access to record audio with screen recordings</string>
+	<string>Capshe needs microphone access to record audio with screen recordings</string>
 	<key>NSScreenCaptureUsageDescription</key>
-	<string>capcap needs screen recording access to capture screenshots and recordings.</string>
+	<string>Capshe needs screen recording access to capture screenshots and recordings</string>
 </dict>
 </plist>

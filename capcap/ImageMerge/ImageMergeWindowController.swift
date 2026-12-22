@@ -538,7 +538,7 @@ final class ImageMergeWindowController: NSWindowController, NSWindowDelegate {
         let formatter = DateFormatter()
         formatter.dateFormat = "yyMMdd-HHmmss"
         formatter.locale = Locale(identifier: "en_US_POSIX")
-        return "capcap-merge-\(formatter.string(from: date)).png"
+        return "capshe-merge-\(formatter.string(from: date)).png"
     }
 }
 

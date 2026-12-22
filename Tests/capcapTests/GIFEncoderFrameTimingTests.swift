@@ -3,7 +3,7 @@ import ImageIO
 import UniformTypeIdentifiers
 import XCTest
 
-@testable import capcap
+@testable import Capshe
 
 /// GIF export must preserve the original clip duration when the source frame
 /// rate is not a clean multiple of the GIF target rate. The encoder drops
@@ -45,7 +45,7 @@ final class GIFEncoderFrameTimingTests: XCTestCase {
     @discardableResult
     private func totalDuration(targetFPS: Int, sourceFPS: Int, frames: Int) -> Double {
         let url = FileManager.default.temporaryDirectory
-            .appendingPathComponent("capcap-gif-timing-\(UUID().uuidString).gif")
+            .appendingPathComponent("capshe-gif-timing-\(UUID().uuidString).gif")
         defer { try? FileManager.default.removeItem(at: url) }
 
         let encoder = GIFEncoder(url: url, fps: targetFPS, sourceFPS: sourceFPS)

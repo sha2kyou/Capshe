@@ -2343,7 +2343,7 @@ class EditWindowController {
     static func scrollCaptureEventPoint(in rect: CGRect, avoiding controls: CGRect?) -> CGPoint {
         let center = CGPoint(x: rect.midX, y: rect.midY)
         guard let controls, controls.contains(center) else { return center }
-        // 控制条在选区内时，滚轮应投递到旁边的正文，不能投给 capcap 自己的按钮
+        // 控制条在选区内时，滚轮应投递到旁边的正文，不能投给 Capshe 自己的按钮
         return [
             CGPoint(x: controls.minX - 4, y: center.y),
             CGPoint(x: controls.maxX + 4, y: center.y),
@@ -2402,7 +2402,7 @@ class EditWindowController {
     /// a forgiving capture window without adding a second stitching path.
     private func startManualScrollCapture(capturer: ScrollCapturer) {
         let timer = DispatchSource.makeTimerSource(
-            queue: DispatchQueue(label: "capcap.manual-scroll-capture", qos: .userInitiated)
+            queue: DispatchQueue(label: "capshe.manual-scroll-capture", qos: .userInitiated)
         )
         manualScrollCaptureTimer = timer
         timer.schedule(deadline: .now() + 0.25, repeating: 0.25, leeway: .milliseconds(80))
@@ -3884,7 +3884,7 @@ class ToolbarView: NSView {
         )
         btn.hoverTip = id.tooltip
         btn.setAccessibilityLabel(id.tooltip)
-        btn.setAccessibilityIdentifier("capcap.toolbar.\(id.rawValue)")
+        btn.setAccessibilityIdentifier("capshe.toolbar.\(id.rawValue)")
         btn.target = self
         btn.action = #selector(buttonTapped(_:))
         btn.tag = index
@@ -4304,13 +4304,13 @@ private final class ScrollCaptureControlView: NSView {
         automaticButton.action = #selector(toggleAutomatic)
         // 手动采集用蓝色操作按钮，与自动采集的绿色状态背景区分
         automaticButton.bezelColor = NSColor(calibratedRed: 0.08, green: 0.36, blue: 0.76, alpha: 1)
-        automaticButton.setAccessibilityIdentifier("capcap.scroll.automatic")
+        automaticButton.setAccessibilityIdentifier("capshe.scroll.automatic")
         finishButton.action = #selector(finish)
         finishButton.title = compact ? "" : L10n.scrollCaptureFinish
         finishButton.image = NSImage(systemSymbolName: "checkmark", accessibilityDescription: nil)
         finishButton.toolTip = L10n.scrollCaptureFinish
         finishButton.setAccessibilityLabel(L10n.scrollCaptureFinish)
-        finishButton.setAccessibilityIdentifier("capcap.scroll.finish")
+        finishButton.setAccessibilityIdentifier("capshe.scroll.finish")
         setAutomatic(false, enabled: false)
     }
 

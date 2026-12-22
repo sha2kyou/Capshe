@@ -149,7 +149,7 @@ class StatusBarController: NSObject {
             return image
         }
 
-        let image = NSImage(systemSymbolName: "camera.viewfinder", accessibilityDescription: "capcap")
+        let image = NSImage(systemSymbolName: "camera.viewfinder", accessibilityDescription: "Capshe")
             ?? NSImage(size: size)
         image.size = size
         image.isTemplate = true

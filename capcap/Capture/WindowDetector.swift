@@ -65,7 +65,7 @@ class WindowDetector {
         Int(CGWindowLevelForKey(.utilityWindow))
     ]
 
-    /// Check before claiming keyboard focus or activating capcap: open menus
+    /// Check before claiming keyboard focus or activating Capshe: open menus
     /// and launcher-style panels (Raycast, Spotlight, menu bar popovers) hide
     /// as soon as their app loses focus, before ScreenCaptureKit can freeze
     /// their pixels.
@@ -140,7 +140,7 @@ class WindowDetector {
                   layer >= 0
             else { return nil }
 
-            // Keep this app's own menus/popups detectable so capcap can capture
+            // Keep this app's own menus/popups detectable so Capshe can capture
             // its visible transient UI. Only screen-saver-level chrome (toasts,
             // tooltips, countdown and progress panels) is excluded.
             // The capture overlay itself is created after refresh(), so it is

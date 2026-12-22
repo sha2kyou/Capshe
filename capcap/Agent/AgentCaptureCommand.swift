@@ -93,9 +93,9 @@ struct AgentCaptureOptions {
 
     private static let usageText = """
     Usage
-      capcap agent capture --target mouse-screen --out shot.png
-      capcap agent capture --target rect --rect 0,0,800,600 --out shot.png
-      capcap agent capture --target window-id --window-id 12345 --out shot.png
+      capshe agent capture --target mouse-screen --out shot.png
+      capshe agent capture --target rect --rect 0,0,800,600 --out shot.png
+      capshe agent capture --target window-id --window-id 12345 --out shot.png
 
     Targets
       screen

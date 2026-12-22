@@ -1,6 +1,6 @@
 import AppKit
 
-/// A small adaptive HUD panel shown while capcap checks for, downloads, or installs
+/// A small adaptive HUD panel shown while Capshe checks for, downloads, or installs
 /// an update.
 ///
 /// Unlike `ToastWindow` it persists across phases: callers advance it through

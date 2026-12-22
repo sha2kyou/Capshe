@@ -1,7 +1,7 @@
-/* capcap — Vietnamese */
+/* Capshe — Vietnamese */
 
 /* Settings */
-"settingsTitle" = "Cài đặt capcap";
+"settingsTitle" = "Cài đặt Capshe";
 "showMenuBarIcon" = "Hiển thị biểu tượng trên thanh menu";
 "permissionsHeader" = "Quyền bắt buộc";
 "accessibilityPermission" = "Trợ năng";
@@ -131,7 +131,7 @@
 "record" = "Ghi màn hình";
 "colorPicker" = "Chọn màu";
 "settings" = "Cài đặt";
-"quitApp" = "Thoát capcap";
+"quitApp" = "Thoát Capshe";
 "historyMenu" = "Lịch sử";
 "historyClear" = "Xóa lịch sử";
 "historyCleared" = "Đã xóa lịch sử";
@@ -213,7 +213,7 @@
 /* Toast */
 "copiedToClipboard" = "Đã sao chép vào clipboard";
 "mergedLongScreenshot" = "Đã ghép ảnh chụp dài";
-"autoScrollPermissionNeeded" = "Chụp cuộn cần quyền Trợ năng — hãy cấp quyền cho capcap trong Cài đặt hệ thống → Quyền riêng tư & Bảo mật → Trợ năng";
+"autoScrollPermissionNeeded" = "Chụp cuộn cần quyền Trợ năng — hãy cấp quyền cho Capshe trong Cài đặt hệ thống → Quyền riêng tư & Bảo mật → Trợ năng";
 "cropLongScreenshotHint" = "Kéo cạnh trên/dưới để cắt — nhấn Enter hoặc bấm ✓";
 "scrollCaptureHint" = "Đang cuộn tự động · Phím cách để chuyển sang thủ công · Esc để hủy · Phím khác hoặc Hoàn tất để kết thúc";
 "scrollCaptureManualHint" = "Cuộn thủ công · Phím cách để cuộn tự động · Esc để hủy · Phím khác hoặc Hoàn tất để kết thúc";
@@ -388,7 +388,7 @@
 "aboutTagline" = "Công cụ chụp màn hình trên thanh menu";
 "aboutLicense" = "Giấy phép";
 "aboutSourceCode" = "Mã nguồn";
-"aboutStarOnGitHub" = "Đánh dấu sao capcap trên GitHub 🌟";
+"aboutStarOnGitHub" = "Đánh dấu sao Capshe trên GitHub 🌟";
 "aboutFeatureRequest" = "Yêu cầu tính năng";
 "aboutBugReport" = "Báo lỗi";
 "aboutUpdateTitle" = "Cập nhật";
@@ -400,7 +400,7 @@
 "aboutErrorLogReveal" = "Hiển thị trong Finder";
 "aboutErrorLogRefresh" = "Làm mới nhật ký";
 "aboutErrorLogClear" = "Xóa nhật ký";
-"aboutErrorLogEmptyBody" = "capcap chưa ghi nhận nhật ký lỗi nào. Nếu ứng dụng bị treo hoặc thoát bất ngờ, hãy quay lại đây để sao chép nhật ký cho báo cáo lỗi";
+"aboutErrorLogEmptyBody" = "Capshe chưa ghi nhận nhật ký lỗi nào. Nếu ứng dụng bị treo hoặc thoát bất ngờ, hãy quay lại đây để sao chép nhật ký cho báo cáo lỗi";
 
 /* Updates — About pane */
 "checkForUpdates" = "Kiểm tra cập nhật";
@@ -432,9 +432,9 @@
 
 /* Updates — manual check result alert */
 "updateAvailableTitle" = "Đã có bản Release v%@";
-"updateAvailableBody" = "capcap sẽ tải xuống và cài đặt phiên bản mới nhất, rồi tự động mở lại";
+"updateAvailableBody" = "Capshe sẽ tải xuống và cài đặt phiên bản mới nhất, rồi tự động mở lại";
 "updateUpToDateTitle" = "Bạn đang dùng bản mới nhất";
-"updateUpToDateBody" = "capcap v%@ là phiên bản mới nhất";
+"updateUpToDateBody" = "Capshe v%@ là phiên bản mới nhất";
 "updateFailedTitle" = "Kiểm tra cập nhật thất bại";
 "updateFailedBody" = "Không thể kết nối GitHub. Hãy kiểm tra kết nối rồi thử lại";
 "updateInstallFailedTitle" = "Cập nhật thất bại";
@@ -445,8 +445,8 @@
 "updateOKButton" = "OK";
 
 /* Quit confirmation dialog */
-"quitConfirmTitle" = "Thoát capcap";
-"quitConfirmMessage" = "Thoát sẽ gỡ biểu tượng khỏi thanh menu và tắt phím tắt chụp màn hình cho đến khi bạn mở lại capcap";
+"quitConfirmTitle" = "Thoát Capshe";
+"quitConfirmMessage" = "Thoát sẽ gỡ biểu tượng khỏi thanh menu và tắt phím tắt chụp màn hình cho đến khi bạn mở lại Capshe";
 "quitConfirmAction" = "Thoát";
 "quitConfirmCancel" = "Hủy";
 
@@ -680,7 +680,7 @@
 "recordingMicrophoneLabel" = "Ghi micro";
 "recordingMicrophoneHint" = "Chụp giọng nói của bạn khi quay video. Có hiệu lực ở lần quay tới";
 "recordingMicrophoneDeniedTitle" = "Quyền truy cập micro đã tắt";
-"recordingMicrophoneDeniedMessage" = "capcap cần quyền truy cập micro để ghi âm giọng nói. Bật trong Cài đặt Hệ thống";
+"recordingMicrophoneDeniedMessage" = "Capshe cần quyền truy cập micro để ghi âm giọng nói. Bật trong Cài đặt Hệ thống";
 "recordingMicrophoneOpenSettings" = "Mở Cài đặt Hệ thống";
 "recordingMicrophoneTooltipOn" = "Micro bật";
 "recordingMicrophoneTooltipOff" = "Micro tắt";

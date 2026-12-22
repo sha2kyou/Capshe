@@ -23,20 +23,11 @@ struct EditorShortcutBinding: Codable, Equatable {
 
     func matches(_ event: NSEvent) -> Bool {
         guard UInt32(event.keyCode) == keyCode else { return false }
-        let eventModifiers = HotkeyManager.carbonModifiers(from: event.modifierFlags)
-        if modifiers == 0 {
-            // Legacy editor shortcuts accepted Shift together with their bare
-            // mnemonic key. Preserve that behavior for existing muscle memory.
-            return eventModifiers == 0 || eventModifiers == UInt32(shiftKey)
-        }
-        return eventModifiers == modifiers
+        return HotkeyManager.carbonModifiers(from: event.modifierFlags) == modifiers
     }
 
     func conflicts(with other: EditorShortcutBinding) -> Bool {
-        guard keyCode == other.keyCode else { return false }
-        if modifiers == other.modifiers { return true }
-        let bareAndShift = Set([UInt32(0), UInt32(shiftKey)])
-        return bareAndShift.contains(modifiers) && bareAndShift.contains(other.modifiers)
+        self == other
     }
 }
 
@@ -48,7 +39,7 @@ enum EditorShortcutAction: Hashable {
     static let allCases: [EditorShortcutAction] = [
         .select,
         .shapeFill,
-    ] + ToolbarLayout.canonicalOrder
+    ] + ToolbarItemID.allCases
         .filter(\.supportsEditorShortcut)
         .map(EditorShortcutAction.toolbar)
 
@@ -288,26 +279,11 @@ enum EditorShortcutRegistry {
         case .toolbar(.confirm): slot = .clipboard
         default: slot = nil
         }
-        let externalBindings: [EditorShortcutBinding]
-        if binding.modifiers == 0 {
-            externalBindings = [
-                binding,
-                EditorShortcutBinding(keyCode: binding.keyCode, modifiers: UInt32(shiftKey)),
-            ]
-        } else {
-            externalBindings = [binding]
-        }
-
-        for externalBinding in externalBindings {
-            if let message = HotkeyManager.shared.hotkeyConflictMessage(
-                forKeyCode: externalBinding.keyCode,
-                modifiers: externalBinding.modifiers,
-                assigningTo: slot
-            ) {
-                return message
-            }
-        }
-        return nil
+        return HotkeyManager.shared.hotkeyConflictMessage(
+            forKeyCode: binding.keyCode,
+            modifiers: binding.modifiers,
+            assigningTo: slot
+        )
     }
 
     private static func isReserved(_ binding: EditorShortcutBinding) -> Bool {
@@ -329,7 +305,7 @@ enum EditorShortcutRegistry {
 }
 
 extension Defaults {
-    private static let editorShortcutConfigurationKey = "editor.shortcutConfiguration.v1"
+    private static let editorShortcutConfigurationKey = "editor.shortcutConfiguration"
 
     static var editorShortcutConfiguration: EditorShortcutConfiguration {
         get {

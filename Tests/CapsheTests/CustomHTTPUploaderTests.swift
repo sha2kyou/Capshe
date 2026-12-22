@@ -24,16 +24,17 @@ final class CustomHTTPUploaderTests: XCTestCase {
     func testValidationAllowsLocalHTTPAndRejectsRemoteHTTP() {
         XCTAssertNil(CustomHTTPUploader.validate(ProviderConfig(
             kind: .custom,
-            fields: ["endpoint": "http://127.0.0.1:8080/upload"]
+            fields: ["preset": "other", "endpoint": "http://127.0.0.1:8080/upload"]
         )))
         XCTAssertNotNil(CustomHTTPUploader.validate(ProviderConfig(
             kind: .custom,
-            fields: ["endpoint": "http://example.com/upload"]
+            fields: ["preset": "other", "endpoint": "http://example.com/upload"]
         )))
     }
 
-    func testExistingCustomConfigurationKeepsItsFields() {
+    func testOtherPresetUsesExplicitConfiguration() {
         let config = ProviderConfig(kind: .custom, fields: [
+            "preset": "other",
             "endpoint": "https://img.example.com/upload",
             "fileField": "image",
             "headers": "Authorization: Bearer existing-token",
@@ -44,7 +45,8 @@ final class CustomHTTPUploaderTests: XCTestCase {
         XCTAssertEqual(CustomUploadPreset.other.resolvedConfig(from: config), config)
         var unknownPreset = config
         unknownPreset.fields["preset"] = "future-provider"
-        XCTAssertEqual(CustomUploadPreset.selected(in: unknownPreset), .other)
+        XCTAssertNil(CustomUploadPreset.selected(in: unknownPreset))
+        XCTAssertNotNil(CustomHTTPUploader.validate(unknownPreset))
     }
 
     func testZiplineRequestUsesPlainTextResponseAndSeparateCredentials() throws {
@@ -111,6 +113,7 @@ final class CustomHTTPUploaderTests: XCTestCase {
 
     func testFormFieldsPreserveEqualsAndAllowEmptyValues() throws {
         let config = ProviderConfig(kind: .custom, fields: [
+            "preset": "other",
             "endpoint": "https://img.example.com/upload",
             "formFields": "token=a=b==\nfolder=Screenshots\nempty=",
             "headers": "Content-Type: invalid\nContent-Length: 1\nX-Custom: value",
@@ -131,11 +134,13 @@ final class CustomHTTPUploaderTests: XCTestCase {
     func testRejectsMalformedFormFieldsAndUnsafeNames() {
         for formFields in ["missing-equals", "=token", "bad\"name=value", "bad\\name=value", "bad\tname=value"] {
             let config = ProviderConfig(kind: .custom, fields: [
+                "preset": "other",
                 "endpoint": "https://img.example.com/upload", "formFields": formFields,
             ])
             XCTAssertNotNil(CustomHTTPUploader.validate(config), formFields)
         }
         let config = ProviderConfig(kind: .custom, fields: [
+            "preset": "other",
             "endpoint": "https://img.example.com/upload", "fileField": "file\r\nx-injected",
         ])
         XCTAssertNotNil(CustomHTTPUploader.validate(config))

@@ -55,6 +55,7 @@
 	<array>
 		<string>en</string>
 		<string>zh-Hans</string>
+		<string>zh-Hant</string>
 		<string>ja</string>
 		<string>ko</string>
 		<string>fr</string>
@@ -81,7 +82,7 @@
 	<key>CFBundleVersion</key>
 	<string>799</string>
 	<key>LSMinimumSystemVersion</key>
-	<string>14.0</string>
+	<string>26.0</string>
 	<key>LSUIElement</key>
 	<true/>
 	<key>NSAppleEventsUsageDescription</key>

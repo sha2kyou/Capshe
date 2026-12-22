@@ -12,7 +12,7 @@
 
 ## Build and run
 
-On a Mac running macOS 14 or later with Xcode installed, run these commands in Terminal.
+On a Mac running macOS 26 or later with Xcode 26+ installed, run these commands in Terminal.
 
 ```bash
 git clone https://github.com/sha2kyou/Capshe.git
@@ -35,7 +35,7 @@ On first launch, grant Capshe **Screen Recording** to capture the screen and **A
 - **Edit an existing image.** Assign a separate shortcut to **Edit Selected Image** in Settings. Select one image in Finder and press that shortcut to open it in the editor.
 - **Keep a reference handy.** Pin a screenshot above other windows or search your history to copy it again.
 
-History stays on your Mac. Apple Vision recognizes text locally. When you use online OCR, online translation, or image hosting, Capshe sends the image or text to your chosen service.
+History is stored on your Mac. When you upload an image, Capshe sends it to the service you choose.
 
 ---
 

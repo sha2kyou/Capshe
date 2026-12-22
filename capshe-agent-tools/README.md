@@ -260,7 +260,7 @@ tmpdir="$(mktemp -d)"
 
 ## 运行所需条件
 
-- macOS 14 或更新版本
+- macOS 26 或更新版本
 - 已安装支持 `capshe agent` 的 Capshe，或在开发仓库中成功构建 `.build/debug/Capshe`
 - 支持读取本目录 `SKILL.md` 的代理环境
 - 可访问的 shell 环境
@@ -308,6 +308,6 @@ Capshe 是通过 `open -a` 等 LaunchServices 方式启动的，或者启动它�
 
 先运行 `"$CAPSHE" agent schema --pretty` 获取安装版本的字段、样式和预设，再用 `agent displays --pretty` 获取显示器与权限状态。建议固定使用窗口 ID 截图，检查 PNG 后，通过 `agent validate --input shot.png --spec marks.json` 校验，再执行 `agent annotate`
 
-新版支持聚光灯、原图尺寸校验、裁剪和原生美化。未知字段、冲突的截图参数与互相覆盖的文件路径会明确报错；失败时 stderr 返回 JSON，方便代理读取原因并重试。编辑器工具栏也提供 `capshe.toolbar.*` 辅助功能标识
+新版支持聚光灯、原图尺寸校验、裁剪。未知字段、冲突的截图参数与互相覆盖的文件路径会明确报错；失败时 stderr 返回 JSON，方便代理读取原因并重试。编辑器工具栏也提供 `capshe.toolbar.*` 辅助功能标识
 
 可复现的真实案例见 [README 示例图工作流](examples/readme-demo/README.md)

@@ -14,7 +14,7 @@ enum ToolbarSection {
 final class ToolbarSettingsPane: NSView {
     /// Layout currently shown in the grids and preview. Drag edits persist
     /// immediately, so the settings page has no separate apply step.
-    private var workingLayout: ToolbarLayout = Defaults.toolbarLayout.normalized()
+    private var workingLayout: ToolbarLayout = Defaults.toolbarLayout
 
     private let preview = ToolbarLayoutPreviewView()
     private var previewHeightConstraint: NSLayoutConstraint!
@@ -87,7 +87,7 @@ final class ToolbarSettingsPane: NSView {
         preview.translatesAutoresizingMaskIntoConstraints = false
         preview.setContentCompressionResistancePriority(.required, for: .vertical)
         preview.setContentHuggingPriority(.required, for: .vertical)
-        previewCard.addSubview(preview)
+        previewCard.contentView?.addSubview(preview)
         previewHeightConstraint = preview.heightAnchor.constraint(equalToConstant: preview.preferredHeight)
         NSLayoutConstraint.activate([
             preview.topAnchor.constraint(equalTo: previewCard.topAnchor, constant: 14),
@@ -122,7 +122,7 @@ final class ToolbarSettingsPane: NSView {
         sectionsStack.alignment = .leading
         sectionsStack.spacing = 8
         sectionsStack.translatesAutoresizingMaskIntoConstraints = false
-        sectionsCard.addSubview(sectionsStack)
+        sectionsCard.contentView?.addSubview(sectionsStack)
         NSLayoutConstraint.activate([
             sectionsStack.topAnchor.constraint(equalTo: sectionsCard.topAnchor, constant: 16),
             sectionsStack.leadingAnchor.constraint(equalTo: sectionsCard.leadingAnchor, constant: 16),
@@ -196,9 +196,9 @@ final class ToolbarSettingsPane: NSView {
 
         NSLayoutConstraint.activate([
             stack.topAnchor.constraint(equalTo: topAnchor, constant: 4),
-            stack.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 22),
-            stack.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -22),
-            stack.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -22),
+            stack.leadingAnchor.constraint(equalTo: leadingAnchor),
+            stack.trailingAnchor.constraint(equalTo: trailingAnchor),
+            stack.bottomAnchor.constraint(equalTo: bottomAnchor),
         ])
 
         applyLocalizedStrings()
@@ -242,7 +242,7 @@ final class ToolbarSettingsPane: NSView {
             primary: primaryGrid.items,
             side: sideGrid.items,
             hidden: hiddenGrid.items
-        ).normalized()
+        )
         preview.layout = workingLayout
         updatePreviewHeight()
         Defaults.toolbarLayout = workingLayout
@@ -404,13 +404,10 @@ final class ToolbarSettingsPane: NSView {
 
     // MARK: - Shared builders
 
-    private static func makeCard() -> NSView {
-        let card = NSView()
-        card.wantsLayer = true
-        card.layer?.cornerRadius = 12
-        card.layer?.backgroundColor = NSColor.white.withAlphaComponent(0.04).cgColor
-        card.layer?.borderWidth = 1
-        card.layer?.borderColor = NSColor.white.withAlphaComponent(0.06).cgColor
+    private static func makeCard() -> NSBox {
+        let card = NSBox()
+        card.titlePosition = .noTitle
+        card.contentViewMargins = .zero
         card.translatesAutoresizingMaskIntoConstraints = false
         return card
     }
@@ -418,7 +415,7 @@ final class ToolbarSettingsPane: NSView {
     private static func sectionTitleLabel() -> NSTextField {
         let label = NSTextField(labelWithString: "")
         label.font = NSFont.systemFont(ofSize: 13, weight: .semibold)
-        label.textColor = NSColor.white.withAlphaComponent(0.92)
+        label.textColor = NSColor.labelColor
         label.translatesAutoresizingMaskIntoConstraints = false
         return label
     }
@@ -426,7 +423,7 @@ final class ToolbarSettingsPane: NSView {
     private static func hintLabel() -> NSTextField {
         let label = NSTextField(labelWithString: "")
         label.font = NSFont.systemFont(ofSize: 11)
-        label.textColor = NSColor.white.withAlphaComponent(0.45)
+        label.textColor = NSColor.secondaryLabelColor
         label.translatesAutoresizingMaskIntoConstraints = false
         return label
     }

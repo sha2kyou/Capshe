@@ -6,7 +6,7 @@ import XCTest
 final class ToolButtonRenderingTests: XCTestCase {
     func testSymbolsKeepTheirFullHeightAtBothBackingScales() throws {
         _ = NSApplication.shared
-        for symbol in ["square.and.arrow.up", "pin", "text.viewfinder", "arrow.uturn.backward"] {
+        for symbol in ["square.and.arrow.up", "pin", "square.grid.3x3", "arrow.uturn.backward"] {
             let button = ToolButton(
                 frame: NSRect(x: 0, y: 0, width: 40, height: 40),
                 symbolName: symbol, normalColor: .black, selectedColor: .black,

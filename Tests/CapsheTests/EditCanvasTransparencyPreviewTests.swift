@@ -18,17 +18,6 @@ final class EditCanvasTransparencyPreviewTests: XCTestCase {
         XCTAssertLessThan(corner.redComponent, 0.95)
     }
 
-    func testBeautifyContainerOwnsTransparencyPreviewBackground() {
-        let canvas = EditCanvasView(frame: NSRect(x: 0, y: 0, width: 28, height: 28))
-        let container = BeautifyContainerView(canvasView: canvas)
-
-        container.setBeautify(preset: .defaultPreset)
-        XCTAssertFalse(canvas.drawsTransparencyBackdrop)
-
-        container.setBeautify(preset: nil)
-        XCTAssertTrue(canvas.drawsTransparencyBackdrop)
-    }
-
     func testPreviewBackdropIsNotBakedIntoExport() throws {
         let image = try Self.makeTransparentImage()
         let canvas = EditCanvasView(frame: NSRect(x: 0, y: 0, width: 28, height: 28))

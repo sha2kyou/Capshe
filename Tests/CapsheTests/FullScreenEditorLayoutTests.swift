@@ -22,12 +22,9 @@ final class FullScreenEditorLayoutTests: XCTestCase {
     func testCroppingKeepsHandlesVisibleAndRestoresEditorAcrossDisplays() throws {
         _ = NSApplication.shared
         let originalCursor = NSCursor.current
-        let previousBeautify = Defaults.lastBeautifyEnabled
         let previousToolbarLayout = UserDefaults.standard.object(forKey: "editor.toolbarLayout")
-        Defaults.lastBeautifyEnabled = false
         Defaults.toolbarLayout = .default
         defer {
-            Defaults.lastBeautifyEnabled = previousBeautify
             UserDefaults.standard.set(previousToolbarLayout, forKey: "editor.toolbarLayout")
             originalCursor.set()
         }
@@ -63,15 +60,14 @@ final class FullScreenEditorLayoutTests: XCTestCase {
                 ToastWindow.dismiss()
             }
             let scroll = try XCTUnwrap(host.subviews.compactMap { $0 as? EditorScrollView }.first)
-            let container = try XCTUnwrap(scroll.documentView as? BeautifyContainerView)
-            let canvas = try XCTUnwrap(container.canvasView)
+            let container = try XCTUnwrap(scroll.documentView as? CanvasDocumentView)
+            let canvas = container.canvas
             let originalState = try XCTUnwrap(controller.restorableState())
             let image = try makeLongImage(size: NSSize(width: screen.frame.width * 2, height: screen.frame.width * 8))
             canvas.setPresentationScale(2)
             canvas.loadPreviewImage(image)
             controller.restoreState(EditWindowController.RestorableState(
                 canvasState: canvas.restorableState(),
-                beautifyState: originalState.beautifyState,
                 overrideBaseImageCropRect: originalState.overrideBaseImageCropRect,
                 overrideBaseImage: originalState.overrideBaseImage,
                 selectionRect: originalState.selectionRect,
@@ -329,7 +325,6 @@ final class FullScreenEditorLayoutTests: XCTestCase {
         let imageSize = NSSize(width: 2_400, height: 12_000)
         let layout = EditorToolbarPlacement.fullScreenImageLayout(
             imageSize: imageSize,
-            padding: NSEdgeInsets(top: 0, left: 0, bottom: 0, right: 0),
             in: workspace
         )
 
@@ -338,11 +333,10 @@ final class FullScreenEditorLayoutTests: XCTestCase {
         XCTAssertGreaterThan(imageSize.height * layout.scale, layout.viewport.height)
     }
 
-    func testShortImageIsNotEnlargedAndBeautifyPaddingStaysInsideWorkspace() {
+    func testShortImageIsNotEnlargedAndCentered() {
         let workspace = NSRect(x: 100, y: 150, width: 900, height: 600)
         let shortImage = EditorToolbarPlacement.fullScreenImageLayout(
             imageSize: NSSize(width: 200, height: 100),
-            padding: NSEdgeInsets(top: 0, left: 0, bottom: 0, right: 0),
             in: workspace
         )
 
@@ -350,20 +344,6 @@ final class FullScreenEditorLayoutTests: XCTestCase {
         XCTAssertEqual(shortImage.viewport.size, NSSize(width: 200, height: 100))
         XCTAssertEqual(shortImage.viewport.midX, workspace.midX)
         XCTAssertEqual(shortImage.viewport.midY, workspace.midY)
-
-        let padding = NSEdgeInsets(top: 24, left: 40, bottom: 56, right: 60)
-        let paddedImage = EditorToolbarPlacement.fullScreenImageLayout(
-            imageSize: NSSize(width: 1_400, height: 1_800),
-            padding: padding,
-            in: workspace
-        )
-
-        XCTAssertEqual(paddedImage.scale, 800.0 / 1_400, accuracy: 0.001)
-        XCTAssertEqual(paddedImage.viewport.width, 1_400 * paddedImage.scale + padding.left + padding.right,
-                       accuracy: 0.001)
-        XCTAssertEqual(paddedImage.viewport.height, workspace.height)
-        XCTAssertEqual(paddedImage.viewport.midX, workspace.midX)
-        XCTAssertEqual(paddedImage.viewport.midY, workspace.midY)
-        XCTAssertTrue(workspace.contains(paddedImage.viewport))
+        XCTAssertTrue(workspace.contains(shortImage.viewport))
     }
 }

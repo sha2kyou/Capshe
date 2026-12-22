@@ -13,7 +13,7 @@ enum HistoryMediaBadgeKind {
             self = .mp4
         case .files(let files):
             self = .files(files.typeLabel)
-        case .image, .color, .text:
+        case .image, .text:
             return nil
         }
     }

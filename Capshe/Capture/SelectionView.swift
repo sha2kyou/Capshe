@@ -29,10 +29,8 @@ extension SelectionViewDelegate {
 
 class SelectionView: NSView {
     weak var delegate: SelectionViewDelegate?
-    var onFirstDrawCompleted: (() -> Void)?
     var onFirstFramePresented: (() -> Void)?
     private var firstFrameDisplayLink: CADisplayLink?
-    private var didReportFirstDraw = false
     private var didScheduleFirstFramePresentation = false
 
     // MARK: - State
@@ -136,7 +134,6 @@ class SelectionView: NSView {
     func cancelFirstFramePresentationTracking() {
         firstFrameDisplayLink?.invalidate()
         firstFrameDisplayLink = nil
-        onFirstDrawCompleted = nil
         onFirstFramePresented = nil
     }
 
@@ -624,7 +621,6 @@ class SelectionView: NSView {
     override func draw(_ dirtyRect: NSRect) {
         guard let context = NSGraphicsContext.current?.cgContext else { return }
         defer {
-            reportFirstDrawIfNeeded()
             scheduleFirstFramePresentationIfNeeded()
         }
 
@@ -699,13 +695,6 @@ class SelectionView: NSView {
         } else if state == .selected, let selectionSizeLabelOverride {
             drawSizeLabel(context: context, rect: rect, text: selectionSizeLabelOverride)
         }
-    }
-
-    private func reportFirstDrawIfNeeded() {
-        guard !didReportFirstDraw else { return }
-        didReportFirstDraw = true
-        onFirstDrawCompleted?()
-        onFirstDrawCompleted = nil
     }
 
     private func scheduleFirstFramePresentationIfNeeded() {

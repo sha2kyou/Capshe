@@ -5,7 +5,7 @@ let package = Package(
     name: "Capshe",
     defaultLocalization: "en",
     platforms: [
-        .macOS(.v14)
+        .macOS("26.0")
     ],
     products: [
         .executable(name: "Capshe", targets: ["Capshe"]),
@@ -37,7 +37,6 @@ let package = Package(
                 .linkedFramework("AVKit"),
                 .linkedFramework("ScreenCaptureKit"),
                 .linkedFramework("Vision"),
-                .linkedFramework("VisionKit"),
                 .linkedFramework("CoreImage"),
                 .linkedFramework("ImageIO"),
                 .linkedFramework("QuickLookThumbnailing"),

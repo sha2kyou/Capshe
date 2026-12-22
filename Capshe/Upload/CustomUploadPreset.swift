@@ -6,9 +6,8 @@ enum CustomUploadPreset: String, CaseIterable {
     case easyImages
     case other
 
-    static func selected(in config: ProviderConfig) -> Self {
-        // 老版本只保存通用字段，没有 preset 时继续按原接口上传。
-        Self(rawValue: config.value("preset")) ?? .other
+    static func selected(in config: ProviderConfig) -> Self? {
+        Self(rawValue: config.value("preset"))
     }
 
     var displayName: String {

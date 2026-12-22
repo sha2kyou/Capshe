@@ -17,7 +17,7 @@
 "showCopyToast" = "复制成功后显示提示";
 "showCopyToastHint" = "关闭后不再弹出已添加到剪贴板的提示，错误提示不受影响";
 "historyCacheToggleLabel" = "缓存截图";
-"historyCacheToggleHint" = "保存最近截图、取色和上传结果，便于从历史面板快速再次复制";
+"historyCacheToggleHint" = "保存最近截图和上传结果，便于从历史面板快速再次复制";
 "clipboardTextCacheToggleLabel" = "记录剪贴板文本与文件";
 "clipboardTextCacheToggleHint" = "保存文本和源文件引用，不复制文件副本";
 "clipboardTextHistoryLimitLabel" = "文本 / 文件历史数量";
@@ -77,18 +77,10 @@
 "clipboardImageEditShortcutHeader" = "编辑剪贴板图片";
 "clipboardImageEditShortcutHint" = "按下后直接编辑当前剪贴板里的图片。默认未设置";
 "clipboardImageEditShortcutDefaultDisplay" = "未设置";
-"textRecognitionShortcutHeader" = "文字识别";
-"textRecognitionShortcutDefaultDisplay" = "未设置";
-"copyImageTextShortcutHeader" = "复制图中文字";
-"copyImageTextShortcutDefaultDisplay" = "未设置";
-"screenshotTranslationShortcutHeader" = "截图翻译";
-"screenshotTranslationShortcutDefaultDisplay" = "未设置";
 "recordShortcutHeader" = "录制";
 "recordShortcutDefaultDisplay" = "未设置";
 "fullScreenScreenshotShortcutHeader" = "截全屏";
 "fullScreenScreenshotShortcutDefaultDisplay" = "未设置";
-"colorPickerShortcutHeader" = "取色器";
-"colorPickerShortcutDefaultDisplay" = "未设置";
 
 /* Copy-to-clipboard shortcut (editor confirm) */
 "clipboardShortcutHeader" = "复制到剪贴板";
@@ -118,18 +110,13 @@
 "shortcutConflictHistoryPanel" = "该按键组合已被历史面板快捷键占用，请换一个";
 "shortcutConflictSelectedImageEdit" = "该按键组合已被编辑选中图片快捷键占用，请换一个";
 "shortcutConflictClipboardImageEdit" = "该按键组合已被编辑剪贴板图片快捷键占用，请换一个";
-"shortcutConflictTextRecognition" = "该按键组合已被文字识别快捷键占用，请换一个";
-"shortcutConflictCopyImageText" = "该按键组合已被复制图中文字快捷键占用，请换一个";
-"shortcutConflictScreenshotTranslation" = "该按键组合已被截图翻译快捷键占用，请换一个";
 "shortcutConflictRecord" = "该按键组合已被录制快捷键占用，请换一个";
 "shortcutConflictFullScreenScreenshot" = "该按键组合已被截全屏快捷键占用，请换一个";
-"shortcutConflictColorPicker" = "该按键组合已被取色器快捷键占用，请换一个";
 
 /* Menu bar */
 "takeScreenshot" = "截图";
 "takeFullScreenScreenshot" = "截全屏";
 "record" = "录制";
-"colorPicker" = "取色器";
 "settings" = "设置";
 "quitApp" = "退出 Capshe";
 "historyMenu" = "历史";
@@ -154,19 +141,13 @@
 "historyPanelFilterScreenshots" = "截图";
 "historyPanelFilterGIF" = "GIF";
 "historyPanelFilterMP4" = "MP4";
-"historyPanelFilterColors" = "颜色";
 "historyPanelFilterText" = "文本";
-"historyPanelSearchColorsAndText" = "搜索颜色、文本和文件";
-"historyPanelSearchColors" = "搜索颜色";
+"historyPanelSearchTextAndFiles" = "搜索文本和文件";
 "historyPanelSearchText" = "搜索文本";
 "historyPanelClearSearch" = "清空搜索";
 "historyPanelSearchNoResults" = "没有匹配的历史";
 "historyPreviewCopyText" = "复制文本";
-"historyPreviewTranslateText" = "翻译文本";
-"historyPreviewConvertToQRCode" = "转成二维码";
-"historyPreviewQRCodeTooLong" = "文本太长，无法转换为二维码";
 "historyPreviewOriginalText" = "原文";
-"historyPreviewQRCodeTitle" = "文本二维码";
 "historyPanelCopyHint" = "点击复制";
 "historyPanelCopyDragHint" = "点击复制 · 拖拽到应用";
 "historyPanelCopyMarkdownLink" = "复制 MD 链接";
@@ -194,8 +175,6 @@
 "historyPanelShortcutEditImage" = "编辑图片";
 "historyPanelShortcutPinImage" = "贴图";
 "historyPanelShortcutUploadImage" = "上传图片";
-"historyPanelShortcutTranslateText" = "翻译文本";
-"historyPanelShortcutQRCode" = "生成二维码";
 "historyPanelShortcutToggleGuide" = "显示或隐藏快捷键说明";
 
 /* Cursor chip */
@@ -203,9 +182,6 @@
 "dragToScreenshot" = "点击窗口或拖动以截图";
 "dragToScreenshotAspectFree" = "点击窗口或拖动以截图 · 框选自由比例（R）";
 "dragToScreenshotAspect" = "点击窗口或拖动以截图 · 比例已锁定为 %@ · 按 R 直到自由";
-"dragToTextRecognition" = "点击窗口或框选区域识别文字";
-"dragToCopyImageText" = "点击窗口或框选区域复制文字";
-"dragToScreenshotTranslation" = "点击窗口或框选区域翻译内容";
 "dragToRecord" = "点击窗口或拖动以录制";
 "dragToRecordAspectFree" = "点击窗口或拖动以录制 · 框选自由比例（R）";
 "dragToRecordAspect" = "点击窗口或拖动以录制 · 比例已锁定为 %@ · 按 R 直到自由";
@@ -249,9 +225,6 @@
 "recordingStop" = "停止录制";
 "recordingPause" = "暂停";
 "recordingResume" = "继续";
-"colorCopied" = "已复制颜色 %@";
-"qrCodeCopied" = "已复制二维码内容";
-"qrCodeNotFound" = "未识别到二维码";
 
 /* Toolbar tooltips */
 "tipRectangle" = "矩形";
@@ -270,13 +243,8 @@
 "tipMagnifier" = "放大镜";
 "tipNumbered" = "序号";
 "tipText" = "文字";
-"tipQRCode" = "二维码";
 "tipEmoji" = "表情";
 "tipMoreEmoji" = "更多表情";
-"tipMoreBeautifyPresets" = "更多美化配色";
-"tipInsertImage" = "插入图片";
-"tipColorPicker" = "取色器";
-"tipPickedInkBottle" = "使用取色器提取颜色到墨水瓶";
 "tipUndo" = "撤销";
 "tipRedo" = "恢复撤销";
 "tipMoveSelection" = "移动选区";
@@ -286,44 +254,13 @@
 "tipRotate" = "旋转";
 "tipRotateLeft" = "向左旋转 90°";
 "tipRotateRight" = "向右旋转 90°";
-"tipBeautify" = "美化";
-"tipOCR" = "文字识别";
-"tipScreenshotTranslate" = "截图翻译";
 "tipSave" = "保存到文件";
 "tipPin" = "钉在屏幕";
 "tipRecord" = "录制";
 "tipCancel" = "取消";
 "tipConfirm" = "复制到剪贴板";
 "tipScrollCropConfirm" = "确认裁剪";
-"copyQRCodeContent" = "复制二维码内容";
 
-/* Beautify */
-"beautify" = "美化";
-"beautifyPresetTransparent" = "透明";
-"beautifyPresetPeachBlue" = "粉蓝";
-"beautifyPresetMintTeal" = "薄荷青";
-"beautifyPresetPeachPink" = "桃粉";
-"beautifyPresetBluePurple" = "蓝紫梦";
-"beautifyPresetWarmOrange" = "暖橘黄";
-"beautifyPresetTealPink" = "青粉";
-"beautifyPresetDeepPurple" = "深邃紫";
-"beautifyPresetNeutralGray" = "中性灰";
-"beautifyPresetWallpaper" = "壁纸";
-"beautifyPresetAurora" = "极光";
-"beautifyPresetSunsetGlow" = "落日霞光";
-"beautifyPresetOceanBlue" = "海洋蓝";
-"beautifyPresetLavenderMist" = "薰衣草雾";
-"beautifyPresetForestMint" = "森林薄荷";
-"beautifyPresetRoseGold" = "玫瑰金";
-"beautifyPresetMorningSky" = "晨曦天空";
-"beautifyPresetCandyPop" = "糖果色";
-"beautifyPresetCitrusGlow" = "柑橘光";
-"beautifyPresetMidnight" = "午夜蓝";
-"beautifyPresetCoralBloom" = "珊瑚花";
-"beautifyPresetArcticIce" = "极地冰蓝";
-"beautifyPresetSageCream" = "鼠尾草奶油";
-"beautifyPresetGraphite" = "石墨灰";
-"beautifyShadowSizeHint" = "仅调整美化投影，边距会随投影范围自动增加";
 "textStrokeEffect" = "描边";
 "textCalloutEffect" = "标注";
 "textFontLabel" = "字体";
@@ -339,10 +276,6 @@
 "arrowStyleDoubleEnded" = "双向箭头";
 "arrowStyleLine" = "线条箭头";
 "arrowStyleDotTail" = "圆点箭头";
-"insertImageFromClipboard" = "从剪贴板插入";
-"insertImageFromFile" = "从本地文件插入";
-"insertImageChooseFile" = "选择图片";
-"insertImageNoClipboardImage" = "剪贴板中没有图片";
 "scrollCaptureAutoScroll" = "自动滚动";
 "scrollCaptureAutoScrolling" = "自动滚动中";
 "scrollCaptureFinish" = "完成";
@@ -356,7 +289,6 @@
 "settingsTabPermissions" = "权限";
 "settingsTabUpload" = "图床";
 "settingsTabAbout" = "关于";
-"settingsTabTranslation" = "翻译";
 "settingsTabToolbar" = "工具栏";
 "settingsQuit" = "退出应用";
 
@@ -552,68 +484,6 @@
 "permissionGranted" = "已授权";
 "permissionNotGranted" = "未授权";
 
-/* OCR & Translation — result panel */
-"ocrTextHeader" = "识别文本";
-"ocrRecognizing" = "正在识别";
-"ocrNoText" = "未识别到文字";
-"ocrCopy" = "复制";
-"ocrCopied" = "已复制";
-"ocrRetry" = "重试";
-"ocrTranslating" = "翻译中";
-"ocrTranslateFailedPrefix" = "翻译失败";
-"ocrNoProviderTitle" = "未配置翻译服务";
-"ocrNoProviderHint" = "请前往「设置 → 翻译」启用翻译服务";
-"ocrOpenSettings" = "打开设置";
-"ocrLineCopied" = "已复制该行";
-"copyImageTextCopying" = "正在复制";
-"copyImageTextCopied" = "已复制图中文字";
-"copyImageTextNoText" = "未识别到文字";
-"screenshotTranslationHeader" = "翻译结果";
-"screenshotTranslationLanguageButton" = "翻译为 %@";
-"screenshotTranslationAutomatic" = "自动";
-"dictionaryEntryLabel" = "词条";
-"dictionaryPhoneticLabel" = "音标";
-"dictionaryPartOfSpeechLabel" = "词性";
-"dictionaryDefinitionLabel" = "释义";
-"dictionaryExampleLabel" = "例句";
-"dictionaryDifficultyLabel" = "难度";
-"dictionaryNoProviderTitle" = "未配置支持词典模式的 AI 服务";
-"dictionaryNoProviderHint" = "请启用 OpenAI、DeepSeek、Claude 或自定义 OpenAI 兼容服务";
-
-/* Translation — settings tab */
-"translationDictionaryModeTitle" = "词典模式";
-"translationDictionaryModeSubtitle" = "开启后，截图翻译识别出单个英文单词时，显示词条、音标、释义、例句和难度";
-"translationTargetLanguage" = "目标语言";
-"translationTargetHint" = "识别文本将翻译成该语言；若原文已是该语言则译为英文";
-"translationApiKey" = "API Key";
-"translationApiKeyOptional" = "可选 API Key";
-"translationModel" = "模型";
-"translationEndpoint" = "接口地址";
-"translationEndpointOptional" = "可选接口地址";
-"translationSave" = "保存";
-"translationClear" = "清空";
-"translationConfigSaved" = "已保存配置";
-"translationTesting" = "测试中";
-"translationTestPassed" = "测试通过";
-"translationTestFailed" = "测试失败";
-"translationTestFailedTitle" = "已保存，但连接测试失败";
-"translationProviderCustom" = "自定义 OpenAI 兼容";
-"translationAppleSubtitle" = "使用 Apple 设备端模型，可能需要下载语言数据";
-"translationErrAppleUnavailable" = "Apple Translation 需要 macOS 15 或更高版本";
-"translationMoveUp" = "上移";
-"translationMoveDown" = "下移";
-
-/* Translation — target language names */
-"transLangChinese" = "中文";
-"transLangEnglish" = "英文";
-"transLangJapanese" = "日文";
-"transLangKorean" = "韩文";
-
-/* Translation — errors */
-"translationErrMissingAPIKey" = "未配置 API Key";
-"translationErrBadEndpoint" = "接口地址无效";
-"translationErrBadResponse" = "响应格式异常";
-
 /* Image Merge */
 "imageMergeShortcutHeader" = "合并图片";
 "imageMergeShortcutDefaultDisplay" = "未设置";
@@ -699,13 +569,7 @@
 
 /* Magnifier lens panel */
 "magnifierLensPanelCoordinatesLabel" = "坐标";
-"magnifierLensPanelColorValueLabel" = "色值";
 "magnifierLensPanelCoordinates" = "坐标: %@, %@";
-"magnifierLensPanelHex" = "HEX: %@";
-"magnifierLensPanelRgb" = "RGB: %@";
-"magnifierLensPanelRgbString" = "rgb(%d, %d, %d)";
-"magnifierLensPanelCopyHint" = "复制颜色(C)";
-"magnifierLensPanelFormatHint" = "色值格式(F)";
 "magnifierLensPanelAspectFree" = "自由";
 "magnifierLensPanelAspectHint" = "切换比例(R)";
 /* 文件上传 */
@@ -741,32 +605,6 @@
 "historyPreviewTextSaveFailed" = "文本保存失败，请重试";
 
 "windowCapturePreparing" = "正在准备截图";
-
-// Configurable OCR providers
-"settingsTabOCR" = "文字识别";
-"ocrProviderApple" = "Apple · 本地识别";
-"ocrProviderBaidu" = "百度 OCR";
-"ocrProviderTencent" = "腾讯云 OCR";
-"ocrProviderCompatible" = "OpenAI 兼容视觉模型";
-"ocrProviderLabel" = "OCR 提供商";
-"ocrEndpointLabel" = "完整 API 地址";
-"ocrModelLabel" = "视觉模型名称";
-"ocrRegionLabel" = "地域";
-"ocrOptionalKey" = "无需认证的服务可留空";
-"ocrVisionModelHint" = "填写已安装或可用的视觉模型";
-"ocrLocalDescription" = "在这台 Mac 上识别文字，无需上传图片";
-"ocrCloudDescription" = "使用文字识别时会将图片发送至所选提供商，包括截图翻译、贴图和历史预览";
-"ocrCompatibleDescription" = "支持 OpenAI、通义千问或本地服务的视觉 Chat Completions 接口 · 图片会发送至你配置的地址";
-"ocrOllamaDescription" = "连接 Ollama 并填写已安装的视觉模型 · 图片会发送至你配置的 Ollama 服务";
-"ocrTextOnlyDescription" = "此模型只返回文字，不提供坐标 · 贴图和历史预览会打开文字结果面板，无法在图片上选字";
-"ocrDocumentation" = "提供商文档";
-"ocrSettingsSaved" = "设置自动保存 · 下次识别时生效";
-"ocrConfigurationError" = "请补全所需的密钥、API 地址和模型设置";
-"ocrEndpointError" = "请填写完整 HTTPS API 地址，本机服务可使用 HTTP";
-"ocrImageError" = "无法解码图片";
-"ocrResponseError" = "OCR 识别失败或返回了不完整的响应";
-"ocrTimeoutError" = "OCR 识别超时 · 请检查服务或重试";
-"ocrRequestFailed" = "OCR 请求失败";
 
 "historyPanelFilterFiles" = "文件";
 

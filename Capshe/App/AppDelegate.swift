@@ -130,29 +130,18 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }
 
         statusBarController = StatusBarController(
-            onTakeScreenshot: { [weak self] in
-                self?.handleTrigger(
-                    triggerContext: CaptureTriggerContext(source: .menu)
-                )
-            },
+            onTakeScreenshot: { [weak self] in self?.handleTrigger() },
             onTakeFullScreenScreenshot: { [weak self] in self?.handleFullScreenScreenshotTrigger() },
             onRecord: { [weak self] in self?.handleRecordingTrigger() },
             onMergeImages: { [weak self] in self?.handleImageMergeMenuTrigger() },
             onUploadFiles: { [weak self] in self?.handleFileUploadTrigger() },
-            onColorPicker: { [weak self] in self?.handleColorPickerTrigger() },
             onOpenHistoryPanel: { [weak self] in self?.handleHistoryPanelTrigger(holdOpenUntilMouseEnters: true) },
             onOpenSettings: { [weak self] in self?.openSettings() }
         )
         statusBarController.setMenuBarVisible(Defaults.showMenuBar)
 
         keyMonitor = KeyMonitor(
-            onTrigger: { [weak self] context in
-                guard let self else {
-                    context.finish(.ignored)
-                    return
-                }
-                self.handleDoubleTapCommand(triggerContext: context)
-            },
+            onTrigger: { [weak self] in self?.handleDoubleTapCommand() },
             onCountdownTrigger: { [weak self] in self?.handleCountdownTrigger() }
         )
 
@@ -180,14 +169,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             keyMonitor?.isEnabled = true
             keyMonitor?.isRegularDoubleTapEnabled = !Defaults.hasCustomScreenshotHotkey
             if Defaults.hasCustomScreenshotHotkey {
-                HotkeyManager.shared.register { [weak self] context in
-                    guard let self else {
-                        context.finish(.ignored)
-                        return
-                    }
-                    self.stopRecordingAndSave()
-                    context.finish(.rerouted)
-                }
+                HotkeyManager.shared.register { [weak self] in self?.stopRecordingAndSave() }
             } else {
                 HotkeyManager.shared.unregister()
             }
@@ -197,13 +179,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
         keyMonitor?.isEnabled = true
         if Defaults.hasCustomScreenshotHotkey {
-            HotkeyManager.shared.register { [weak self] context in
-                guard let self else {
-                    context.finish(.ignored)
-                    return
-                }
-                self.handleTrigger(fromShortcut: true, triggerContext: context)
-            }
+            HotkeyManager.shared.register { [weak self] in self?.handleTrigger(fromShortcut: true) }
             HotkeyManager.shared.registerCountdown { [weak self] in
                 self?.handleCountdownTrigger()
             }
@@ -269,30 +245,6 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             HotkeyManager.shared.unregisterClipboardImageEdit()
         }
 
-        if Defaults.hasCustomTextRecognitionHotkey {
-            HotkeyManager.shared.registerTextRecognition { [weak self] in
-                self?.handleTextRecognitionTrigger()
-            }
-        } else {
-            HotkeyManager.shared.unregisterTextRecognition()
-        }
-
-        if Defaults.hasCustomCopyImageTextHotkey {
-            HotkeyManager.shared.registerCopyImageText { [weak self] in
-                self?.handleCopyImageTextTrigger()
-            }
-        } else {
-            HotkeyManager.shared.unregisterCopyImageText()
-        }
-
-        if Defaults.hasCustomScreenshotTranslationHotkey {
-            HotkeyManager.shared.registerScreenshotTranslation { [weak self] in
-                self?.handleScreenshotTranslationTrigger()
-            }
-        } else {
-            HotkeyManager.shared.unregisterScreenshotTranslation()
-        }
-
         if Defaults.hasCustomRecordHotkey {
             HotkeyManager.shared.registerRecord { [weak self] in
                 self?.handleRecordingTrigger()
@@ -325,14 +277,6 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             HotkeyManager.shared.unregisterFullScreenScreenshot()
         }
 
-        if Defaults.hasCustomColorPickerHotkey {
-            HotkeyManager.shared.registerColorPicker { [weak self] in
-                self?.handleColorPickerTrigger()
-            }
-        } else {
-            HotkeyManager.shared.unregisterColorPicker()
-        }
-
         if Defaults.hasCustomHistoryPanelHotkey {
             HotkeyManager.shared.registerHistoryPanel { [weak self] in
                 self?.handleHistoryPanelTrigger(holdOpenUntilMouseEnters: true)
@@ -349,14 +293,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         HotkeyManager.shared.unregisterClipboardTextPin()
         HotkeyManager.shared.unregisterSelectedImageEdit()
         HotkeyManager.shared.unregisterClipboardImageEdit()
-        HotkeyManager.shared.unregisterTextRecognition()
-        HotkeyManager.shared.unregisterCopyImageText()
-        HotkeyManager.shared.unregisterScreenshotTranslation()
         HotkeyManager.shared.unregisterRecord()
         HotkeyManager.shared.unregisterImageMerge()
         HotkeyManager.shared.unregisterFinderUpload()
         HotkeyManager.shared.unregisterFullScreenScreenshot()
-        HotkeyManager.shared.unregisterColorPicker()
         HotkeyManager.shared.unregisterHistoryPanel()
     }
 
@@ -439,46 +379,32 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     /// KeyMonitor entry point for plain double-tap ⌘. While an overlay is
     /// active this is the default copy-to-clipboard hotkey; otherwise it falls
     /// through to the regular screenshot trigger.
-    private func handleDoubleTapCommand(triggerContext: CaptureTriggerContext) {
+    private func handleDoubleTapCommand() {
         if recordingEngine != nil {
             stopRecordingAndSave()
-            triggerContext.finish(.rerouted)
             return
         }
         if let overlay = overlayController {
             if !Defaults.hasCustomClipboardHotkey {
                 overlay.confirmFromKeyboard()
             }
-            triggerContext.finish(.rerouted)
             return
         }
-        handleTrigger(fromShortcut: true, triggerContext: triggerContext)
+        handleTrigger(fromShortcut: true)
     }
 
-    func handleTrigger(
-        fromShortcut: Bool = false,
-        triggerContext: CaptureTriggerContext? = nil
-    ) {
-        let context = triggerContext ?? CaptureTriggerContext(
-            source: fromShortcut ? .keyboardShortcut : .programmatic
-        )
-        context.mark(.handleTrigger)
-
+    func handleTrigger(fromShortcut: Bool = false) {
         if recordingEngine != nil {
             stopRecordingAndSave()
-            context.finish(.rerouted)
             return
         }
         guard overlayController == nil, recordingEngine == nil else {
-            context.finish(.ignored)
             return
         }
         if resumeSuspendedEditIfAvailable() {
-            context.finish(.rerouted)
             return
         }
         startCapture(
-            triggerContext: context,
             onFirstFramePresented: fromShortcut ? {
                 UpdateChecker.shared.checkFromScreenshotShortcutIfDue()
             } : nil
@@ -563,9 +489,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             seconds: Defaults.countdownSeconds,
             onFinish: { [weak self] in
                 self?.countdownActive = false
-                self?.startCapture(
-                    triggerContext: CaptureTriggerContext(source: .countdown)
-                )
+                self?.startCapture()
             },
             onCancel: { [weak self] in
                 self?.countdownActive = false
@@ -648,21 +572,6 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         return true
     }
 
-    func handleTextRecognitionTrigger() {
-        guard overlayController == nil, recordingEngine == nil, !countdownActive else { return }
-        startCapture(postCaptureAction: .textRecognition)
-    }
-
-    func handleCopyImageTextTrigger() {
-        guard overlayController == nil, recordingEngine == nil, !countdownActive else { return }
-        startCapture(postCaptureAction: .copyImageText)
-    }
-
-    func handleScreenshotTranslationTrigger() {
-        guard overlayController == nil, recordingEngine == nil, !countdownActive else { return }
-        startCapture(postCaptureAction: .screenshotTranslation)
-    }
-
     func handleImageMergeMenuTrigger() {
         guard overlayController == nil, recordingEngine == nil, !countdownActive else { return }
         ImageMergeLauncher.shared.openEmpty()
@@ -738,18 +647,6 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         controller.show()
     }
 
-    func handleColorPickerTrigger() {
-        guard overlayController == nil, recordingEngine == nil, !countdownActive else { return }
-        let focusRestorer = SourceAppFocusRestorer.captureFrontmostApplication()
-        NSApp.activate(ignoringOtherApps: true)
-        let didStart = ColorPickerRunner.shared.run(onFinished: {
-            focusRestorer.restore()
-        })
-        if !didStart {
-            focusRestorer.restore()
-        }
-    }
-
     func handleFullScreenScreenshotTrigger(fromShortcut: Bool = false) {
         guard overlayController == nil, recordingEngine == nil, !countdownActive else { return }
         if fromShortcut {
@@ -788,19 +685,14 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     func startCapture(
         postCaptureAction: OverlayWindowController.PostCaptureAction = .edit,
-        triggerContext: CaptureTriggerContext? = nil,
         onFirstFramePresented: (() -> Void)? = nil
     ) {
-        let context = triggerContext ?? CaptureTriggerContext(source: .programmatic)
-        context.mark(.startCapture)
         guard overlayController == nil, recordingEngine == nil else {
-            context.finish(.ignored)
             return
         }
         let focusRestorer = SourceAppFocusRestorer.captureFrontmostApplication()
         overlayController = OverlayWindowController(
             postCaptureAction: postCaptureAction,
-            triggerContext: context,
             onFirstFramePresented: onFirstFramePresented,
             onRecordingSelection: { [weak self] rect, screen in
                 self?.beginRecording(rect: rect, screen: screen)

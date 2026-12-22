@@ -4,7 +4,7 @@ import XCTest
 @testable import Capshe
 
 final class EditorShortcutRegistryTests: XCTestCase {
-    func testLegacyEditorDefaultsRemainStable() {
+    func testEditorDefaultBindings() {
         XCTAssertEqual(EditorShortcutAction.select.defaultBinding, binding(kVK_ANSI_V))
         XCTAssertEqual(EditorShortcutAction.shapeFill.defaultBinding, binding(kVK_ANSI_F))
         XCTAssertEqual(EditorShortcutAction.toolbar(.rectangle).defaultBinding, binding(kVK_ANSI_R))
@@ -31,7 +31,7 @@ final class EditorShortcutRegistryTests: XCTestCase {
             guard case .toolbar(let item) = action else { return nil }
             return item
         })
-        XCTAssertEqual(toolbarActions, Set(ToolbarLayout.canonicalOrder.filter { $0 != .moveSelection }))
+        XCTAssertEqual(toolbarActions, Set(ToolbarItemID.allCases.filter { $0 != .moveSelection }))
     }
 
     func testConfigurationSupportsCustomDisableAndRestoreWithoutLosingDefaults() {
@@ -66,19 +66,19 @@ final class EditorShortcutRegistryTests: XCTestCase {
         XCTAssertTrue(decoded.hasOverride(for: action))
     }
 
-    func testBareBindingPreservesLegacyShiftVariantButRejectsCommand() throws {
+    func testBareBindingRequiresNoModifiers() throws {
         let shortcut = binding(kVK_ANSI_R)
         XCTAssertTrue(shortcut.matches(try keyEvent(keyCode: kVK_ANSI_R, modifiers: [])))
-        XCTAssertTrue(shortcut.matches(try keyEvent(keyCode: kVK_ANSI_R, modifiers: .shift)))
+        XCTAssertFalse(shortcut.matches(try keyEvent(keyCode: kVK_ANSI_R, modifiers: .shift)))
         XCTAssertFalse(shortcut.matches(try keyEvent(keyCode: kVK_ANSI_R, modifiers: .command)))
     }
 
-    func testBareAndShiftBindingsConflict() {
+    func testModifiersDistinguishBindings() {
         let bare = binding(kVK_ANSI_R)
         let shifted = binding(kVK_ANSI_R, modifiers: UInt32(shiftKey))
         let commanded = binding(kVK_ANSI_R, modifiers: UInt32(cmdKey))
 
-        XCTAssertTrue(bare.conflicts(with: shifted))
+        XCTAssertFalse(bare.conflicts(with: shifted))
         XCTAssertFalse(bare.conflicts(with: commanded))
     }
 

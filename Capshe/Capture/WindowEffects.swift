@@ -467,20 +467,17 @@ enum WindowEffects {
         return out
     }
 
-    /// Cast from the image's actual alpha in both window and beautify output.
-    /// Raw bitmap callers supply their point-to-pixel scale; AppKit contexts
-    /// already establish a point-based shadow space.
-    static func drawShadow(
+    /// Cast from the image's actual alpha for window captures.
+    private static func drawShadow(
         image: CGImage,
         sourceRect: CGRect,
         size: CGFloat,
-        baseScale: CGSize = CGSize(width: 1, height: 1),
         context: CGContext
     ) {
         for layer in layers(forShadowSize: size) {
             drawShadowOnly(
                 image: image, sourceRect: sourceRect, layer: layer,
-                baseScale: baseScale, context: context
+                context: context
             )
         }
     }
@@ -514,9 +511,8 @@ enum WindowEffects {
         ]
     }
 
-    /// Shared by window screenshots and beautify preview/export. The downward
-    /// key shadow needs more room below the image than above it.
-    static func shadowPadding(forSize size: CGFloat) -> NSEdgeInsets {
+    /// The downward key shadow needs more room below the image than above it.
+    private static func shadowPadding(forSize size: CGFloat) -> NSEdgeInsets {
         let outsets = shadowOutsets(for: layers(forShadowSize: size))
         return NSEdgeInsets(
             top: ceil(outsets.top), left: ceil(outsets.left),
@@ -551,7 +547,6 @@ enum WindowEffects {
         image: CGImage,
         sourceRect: CGRect,
         layer: ShadowLayer,
-        baseScale: CGSize,
         context: CGContext
     ) {
         let clipOutset = shadowFringe(forBlur: layer.blur)
@@ -569,10 +564,10 @@ enum WindowEffects {
         context.interpolationQuality = .high
         context.setShadow(
             offset: CGSize(
-                width: (layer.offset.width - displacement) * baseScale.width,
-                height: layer.offset.height * baseScale.height
+                width: layer.offset.width - displacement,
+                height: layer.offset.height
             ),
-            blur: layer.blur * max(baseScale.width, baseScale.height),
+            blur: layer.blur,
             color: NSColor.black.withAlphaComponent(layer.opacity).cgColor
         )
         context.draw(image, in: sourceRect.offsetBy(dx: displacement, dy: 0))

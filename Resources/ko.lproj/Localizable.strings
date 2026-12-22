@@ -17,7 +17,7 @@
 "showCopyToast" = "복사 확인 알림 표시";
 "showCopyToastHint" = "끄면 클립보드에 복사할 때 알림이 표시되지 않습니다";
 "historyCacheToggleLabel" = "스크린샷 캐시";
-"historyCacheToggleHint" = "최근 스크린샷, 선택한 색상, 업로드 결과를 저장해 기록 패널에서 빠르게 다시 복사할 수 있습니다";
+"historyCacheToggleHint" = "최근 스크린샷, 업로드 결과를 저장해 기록 패널에서 빠르게 다시 복사할 수 있습니다";
 "clipboardTextCacheToggleLabel" = "클립보드 텍스트 및 파일 기록";
 "clipboardTextCacheToggleHint" = "파일을 복제하지 않고 텍스트와 원본 파일 참조 저장";
 "clipboardTextHistoryLimitLabel" = "텍스트 / 파일 기록 한도";
@@ -77,18 +77,10 @@
 "clipboardImageEditShortcutHeader" = "클립보드 이미지 편집";
 "clipboardImageEditShortcutHint" = "현재 클립보드에 있는 이미지를 바로 편집합니다. 기본값은 설정되어 있지 않습니다";
 "clipboardImageEditShortcutDefaultDisplay" = "설정 안 됨";
-"textRecognitionShortcutHeader" = "문자 인식";
-"textRecognitionShortcutDefaultDisplay" = "설정 안 됨";
-"copyImageTextShortcutHeader" = "이미지 텍스트 복사";
-"copyImageTextShortcutDefaultDisplay" = "설정 안 됨";
-"screenshotTranslationShortcutHeader" = "스크린샷 번역";
-"screenshotTranslationShortcutDefaultDisplay" = "설정 안 됨";
 "recordShortcutHeader" = "녹화";
 "recordShortcutDefaultDisplay" = "설정 안 됨";
 "fullScreenScreenshotShortcutHeader" = "전체 화면 스크린샷";
 "fullScreenScreenshotShortcutDefaultDisplay" = "설정 안 됨";
-"colorPickerShortcutHeader" = "색상 추출기";
-"colorPickerShortcutDefaultDisplay" = "설정 안 됨";
 
 /* Copy-to-clipboard shortcut (editor confirm) */
 "clipboardShortcutHeader" = "클립보드에 복사";
@@ -118,18 +110,13 @@
 "shortcutConflictHistoryPanel" = "이 키 조합은 이미 기록 패널 단축키에 사용되고 있습니다. 다른 조합을 선택하세요";
 "shortcutConflictSelectedImageEdit" = "이 키 조합은 이미 선택 이미지 편집 단축키에 사용되고 있습니다. 다른 조합을 선택하세요";
 "shortcutConflictClipboardImageEdit" = "이 키 조합은 이미 클립보드 이미지 편집 단축키에 사용되고 있습니다. 다른 조합을 선택하세요";
-"shortcutConflictTextRecognition" = "이 키 조합은 이미 문자 인식 단축키에 사용되고 있습니다. 다른 조합을 선택하세요";
-"shortcutConflictCopyImageText" = "이 키 조합은 이미 이미지 텍스트 복사 단축키에 사용되고 있습니다. 다른 조합을 선택하세요";
-"shortcutConflictScreenshotTranslation" = "이 키 조합은 이미 스크린샷 번역 단축키에 사용되고 있습니다. 다른 조합을 선택하세요";
 "shortcutConflictRecord" = "이 키 조합은 이미 녹화 단축키에 사용되고 있습니다. 다른 조합을 선택하세요";
 "shortcutConflictFullScreenScreenshot" = "이 키 조합은 이미 전체 화면 스크린샷 단축키에 사용되고 있습니다. 다른 조합을 선택하세요";
-"shortcutConflictColorPicker" = "이 키 조합은 이미 색상 추출기 단축키에 사용되고 있습니다. 다른 조합을 선택하세요";
 
 /* Menu bar */
 "takeScreenshot" = "스크린샷";
 "takeFullScreenScreenshot" = "전체 화면 스크린샷";
 "record" = "녹화";
-"colorPicker" = "색상 추출기";
 "settings" = "설정";
 "quitApp" = "Capshe 종료";
 "historyMenu" = "기록";
@@ -154,19 +141,13 @@
 "historyPanelFilterScreenshots" = "스크린샷";
 "historyPanelFilterGIF" = "GIF";
 "historyPanelFilterMP4" = "MP4";
-"historyPanelFilterColors" = "색상";
 "historyPanelFilterText" = "텍스트";
-"historyPanelSearchColorsAndText" = "색상, 텍스트 및 파일 검색";
-"historyPanelSearchColors" = "색상 검색";
+"historyPanelSearchTextAndFiles" = "텍스트 및 파일 검색";
 "historyPanelSearchText" = "텍스트 검색";
 "historyPanelClearSearch" = "검색 지우기";
 "historyPanelSearchNoResults" = "일치하는 기록 없음";
 "historyPreviewCopyText" = "텍스트 복사";
-"historyPreviewTranslateText" = "텍스트 번역";
-"historyPreviewConvertToQRCode" = "QR 코드로 변환";
-"historyPreviewQRCodeTooLong" = "텍스트가 너무 길어 QR 코드로 변환할 수 없습니다";
 "historyPreviewOriginalText" = "원문";
-"historyPreviewQRCodeTitle" = "텍스트 QR 코드";
 "historyPanelCopyHint" = "클릭해 복사";
 "historyPanelCopyDragHint" = "클릭해 복사 · 앱으로 드래그";
 "historyPanelCopyMarkdownLink" = "MD 링크 복사";
@@ -194,8 +175,6 @@
 "historyPanelShortcutEditImage" = "이미지 편집";
 "historyPanelShortcutPinImage" = "이미지 고정";
 "historyPanelShortcutUploadImage" = "이미지 업로드";
-"historyPanelShortcutTranslateText" = "텍스트 번역";
-"historyPanelShortcutQRCode" = "QR 코드 만들기";
 "historyPanelShortcutToggleGuide" = "키보드 단축키 표시 또는 숨기기";
 
 /* Cursor chip */
@@ -203,9 +182,6 @@
 "dragToScreenshot" = "창을 클릭하거나 드래그하여 스크린샷";
 "dragToScreenshotAspectFree" = "창을 클릭하거나 드래그하여 스크린샷 · 드래그 자유 비율(R)";
 "dragToScreenshotAspect" = "창을 클릭하거나 드래그하여 스크린샷 · 비율이 %@로 잠김 · R을 눌러 자유까지";
-"dragToTextRecognition" = "창을 클릭하거나 영역을 선택하여 문자 인식";
-"dragToCopyImageText" = "창을 클릭하거나 영역을 선택하여 텍스트 복사";
-"dragToScreenshotTranslation" = "창을 클릭하거나 영역을 선택하여 내용 번역";
 "dragToRecord" = "창을 클릭하거나 드래그하여 녹화";
 "dragToRecordAspectFree" = "창을 클릭하거나 드래그하여 녹화 · 드래그 자유 비율(R)";
 "dragToRecordAspect" = "창을 클릭하거나 드래그하여 녹화 · 비율이 %@로 잠김 · 자유가 될 때까지 R 누르기";
@@ -249,9 +225,6 @@
 "recordingStop" = "녹화 중지";
 "recordingPause" = "일시 정지";
 "recordingResume" = "재개";
-"colorCopied" = "색상 %@ 복사됨";
-"qrCodeCopied" = "QR 코드 내용을 복사함";
-"qrCodeNotFound" = "QR 코드를 찾을 수 없음";
 
 /* Toolbar tooltips */
 "tipRectangle" = "사각형";
@@ -270,13 +243,8 @@
 "tipMagnifier" = "돋보기";
 "tipNumbered" = "번호";
 "tipText" = "텍스트";
-"tipQRCode" = "QR 코드";
 "tipEmoji" = "이모지";
 "tipMoreEmoji" = "이모지 더 보기";
-"tipMoreBeautifyPresets" = "더 많은 꾸미기 프리셋";
-"tipInsertImage" = "이미지 삽입";
-"tipColorPicker" = "색상 추출기";
-"tipPickedInkBottle" = "색상 추출기로 잉크병에 색상 추출";
 "tipUndo" = "실행 취소";
 "tipRedo" = "다시 실행";
 "tipMoveSelection" = "선택 영역 이동";
@@ -286,44 +254,13 @@
 "tipRotate" = "회전";
 "tipRotateLeft" = "왼쪽으로 90° 회전";
 "tipRotateRight" = "오른쪽으로 90° 회전";
-"tipBeautify" = "꾸미기";
-"tipOCR" = "문자 인식";
-"tipScreenshotTranslate" = "스크린샷 번역";
 "tipSave" = "파일로 저장";
 "tipPin" = "화면에 고정";
 "tipRecord" = "녹화";
 "tipCancel" = "취소";
 "tipConfirm" = "클립보드에 복사";
 "tipScrollCropConfirm" = "자르기 확인";
-"copyQRCodeContent" = "QR 코드 내용 복사";
 
-/* Beautify */
-"beautify" = "꾸미기";
-"beautifyPresetTransparent" = "투명";
-"beautifyPresetPeachBlue" = "피치 블루";
-"beautifyPresetMintTeal" = "민트 틸";
-"beautifyPresetPeachPink" = "피치 핑크";
-"beautifyPresetBluePurple" = "블루 퍼플";
-"beautifyPresetWarmOrange" = "웜 오렌지";
-"beautifyPresetTealPink" = "틸 핑크";
-"beautifyPresetDeepPurple" = "딥 퍼플";
-"beautifyPresetNeutralGray" = "뉴트럴 그레이";
-"beautifyPresetWallpaper" = "배경화면";
-"beautifyPresetAurora" = "오로라";
-"beautifyPresetSunsetGlow" = "노을빛";
-"beautifyPresetOceanBlue" = "오션 블루";
-"beautifyPresetLavenderMist" = "라벤더 미스트";
-"beautifyPresetForestMint" = "포레스트 민트";
-"beautifyPresetRoseGold" = "로즈 골드";
-"beautifyPresetMorningSky" = "모닝 스카이";
-"beautifyPresetCandyPop" = "캔디 팝";
-"beautifyPresetCitrusGlow" = "시트러스 글로우";
-"beautifyPresetMidnight" = "미드나이트";
-"beautifyPresetCoralBloom" = "코럴 블룸";
-"beautifyPresetArcticIce" = "아틱 아이스";
-"beautifyPresetSageCream" = "세이지 크림";
-"beautifyPresetGraphite" = "그래파이트";
-"beautifyShadowSizeHint" = "꾸미기 그림자만 조절하며 그림자가 잘리지 않도록 여백이 자동으로 늘어납니다";
 "textStrokeEffect" = "테두리";
 "textCalloutEffect" = "콜아웃";
 "textFontLabel" = "글꼴";
@@ -339,10 +276,6 @@
 "arrowStyleDoubleEnded" = "양방향 화살표";
 "arrowStyleLine" = "선 화살표";
 "arrowStyleDotTail" = "원형 꼬리 화살표";
-"insertImageFromClipboard" = "클립보드에서";
-"insertImageFromFile" = "파일에서";
-"insertImageChooseFile" = "이미지 선택";
-"insertImageNoClipboardImage" = "클립보드에 이미지가 없습니다";
 "scrollCaptureAutoScroll" = "자동 스크롤";
 "scrollCaptureAutoScrolling" = "자동 스크롤 중";
 "scrollCaptureFinish" = "완료";
@@ -356,7 +289,6 @@
 "settingsTabPermissions" = "권한";
 "settingsTabUpload" = "이미지 호스트";
 "settingsTabAbout" = "정보";
-"settingsTabTranslation" = "번역";
 "settingsTabToolbar" = "도구 모음";
 "settingsQuit" = "앱 종료";
 
@@ -552,68 +484,6 @@
 "permissionGranted" = "허용됨";
 "permissionNotGranted" = "허용 안 됨";
 
-/* OCR & Translation — result panel */
-"ocrTextHeader" = "인식된 텍스트";
-"ocrRecognizing" = "인식 중";
-"ocrNoText" = "텍스트를 찾을 수 없음";
-"ocrCopy" = "복사";
-"ocrCopied" = "복사됨";
-"ocrRetry" = "다시 시도";
-"ocrTranslating" = "번역 중";
-"ocrTranslateFailedPrefix" = "실패";
-"ocrNoProviderTitle" = "번역 서비스가 설정되지 않음";
-"ocrNoProviderHint" = "설정 → 번역에서 번역 서비스를 활성화하세요";
-"ocrOpenSettings" = "설정 열기";
-"ocrLineCopied" = "줄 복사됨";
-"copyImageTextCopying" = "복사 중";
-"copyImageTextCopied" = "이미지 텍스트 복사됨";
-"copyImageTextNoText" = "텍스트를 찾을 수 없음";
-"screenshotTranslationHeader" = "번역";
-"screenshotTranslationLanguageButton" = "%@(으)로";
-"screenshotTranslationAutomatic" = "자동";
-"dictionaryEntryLabel" = "표제어";
-"dictionaryPhoneticLabel" = "발음 기호";
-"dictionaryPartOfSpeechLabel" = "품사";
-"dictionaryDefinitionLabel" = "뜻";
-"dictionaryExampleLabel" = "예문";
-"dictionaryDifficultyLabel" = "난이도";
-"dictionaryNoProviderTitle" = "사전 모드를 지원하는 AI 서비스가 설정되지 않음";
-"dictionaryNoProviderHint" = "설정 → 번역에서 OpenAI, DeepSeek, Claude 또는 OpenAI 호환 사용자 정의 서비스를 활성화하세요";
-
-/* Translation — settings tab */
-"translationDictionaryModeTitle" = "사전 모드";
-"translationDictionaryModeSubtitle" = "스크린샷 번역에서 영어 단어 하나만 인식되면 발음, 뜻, 예문, 번역, CEFR 수준을 표시합니다";
-"translationTargetLanguage" = "대상 언어";
-"translationTargetHint" = "인식된 텍스트는 이 언어로 번역됩니다. 이미 해당 언어인 경우 영어로 번역됩니다";
-"translationApiKey" = "API 키";
-"translationApiKeyOptional" = "선택 API 키";
-"translationModel" = "모델";
-"translationEndpoint" = "엔드포인트";
-"translationEndpointOptional" = "선택 엔드포인트";
-"translationSave" = "저장";
-"translationClear" = "지우기";
-"translationConfigSaved" = "설정이 저장됨";
-"translationTesting" = "테스트 중";
-"translationTestPassed" = "테스트 통과";
-"translationTestFailed" = "테스트 실패";
-"translationTestFailedTitle" = "저장했지만 연결 테스트에 실패했습니다";
-"translationProviderCustom" = "사용자 정의 OpenAI 호환";
-"translationAppleSubtitle" = "Apple 온디바이스 모델을 사용하며 언어 데이터를 다운로드할 수 있습니다";
-"translationErrAppleUnavailable" = "Apple Translation은 macOS 15 이상이 필요합니다";
-"translationMoveUp" = "위로 이동";
-"translationMoveDown" = "아래로 이동";
-
-/* Translation — target language names */
-"transLangChinese" = "중국어";
-"transLangEnglish" = "영어";
-"transLangJapanese" = "일본어";
-"transLangKorean" = "한국어";
-
-/* Translation — errors */
-"translationErrMissingAPIKey" = "API 키가 설정되지 않음";
-"translationErrBadEndpoint" = "잘못된 엔드포인트";
-"translationErrBadResponse" = "예기치 않은 응답";
-
 /* Image Merge */
 "imageMergeShortcutHeader" = "이미지 병합";
 "imageMergeShortcutDefaultDisplay" = "설정 안 됨";
@@ -699,13 +569,7 @@
 
 /* Magnifier lens panel */
 "magnifierLensPanelCoordinatesLabel" = "좌표";
-"magnifierLensPanelColorValueLabel" = "색상";
 "magnifierLensPanelCoordinates" = "좌표: %@, %@";
-"magnifierLensPanelHex" = "HEX: %@";
-"magnifierLensPanelRgb" = "RGB: %@";
-"magnifierLensPanelRgbString" = "rgb(%d, %d, %d)";
-"magnifierLensPanelCopyHint" = "색상 복사(C)";
-"magnifierLensPanelFormatHint" = "색상 형식(F)";
 "magnifierLensPanelAspectFree" = "자유";
 "magnifierLensPanelAspectHint" = "비율 전환(R)";
 /* 파일 업로드 */
@@ -741,32 +605,6 @@
 "historyPreviewTextSaveFailed" = "텍스트를 저장하지 못했습니다, 다시 시도해 주세요";
 
 "windowCapturePreparing" = "스크린샷 준비 중";
-
-// Configurable OCR providers
-"settingsTabOCR" = "문자 인식";
-"ocrProviderApple" = "Apple · 기기 내 인식";
-"ocrProviderBaidu" = "Baidu OCR";
-"ocrProviderTencent" = "Tencent Cloud OCR";
-"ocrProviderCompatible" = "OpenAI 호환 비전 모델";
-"ocrProviderLabel" = "OCR 제공업체";
-"ocrEndpointLabel" = "전체 API 주소";
-"ocrModelLabel" = "비전 모델 이름";
-"ocrRegionLabel" = "리전";
-"ocrOptionalKey" = "인증이 필요 없는 서버는 생략 가능";
-"ocrVisionModelHint" = "설치되었거나 사용 가능한 비전 모델 입력";
-"ocrLocalDescription" = "이미지를 업로드하지 않고 이 Mac에서 문자 인식";
-"ocrCloudDescription" = "스크린샷 번역, 고정 이미지, 기록 미리보기를 포함한 OCR 사용 시 선택한 제공업체로 이미지 전송";
-"ocrCompatibleDescription" = "OpenAI, Qwen 또는 로컬 서버의 비전 지원 Chat Completions API 사용 · 설정한 주소로 이미지 전송";
-"ocrOllamaDescription" = "Ollama에 연결하고 설치된 비전 모델 입력 · 설정한 Ollama 서버로 이미지 전송";
-"ocrTextOnlyDescription" = "이 모델은 좌표 없이 텍스트만 반환 · 고정 이미지와 기록에서는 이미지 내 문자 선택 대신 텍스트 결과 패널 표시";
-"ocrDocumentation" = "제공업체 문서";
-"ocrSettingsSaved" = "설정 자동 저장 · 다음 인식 요청부터 적용";
-"ocrConfigurationError" = "필수 인증 정보, API 주소 및 모델 설정을 입력하세요";
-"ocrEndpointError" = "전체 HTTPS API 주소를 입력하세요 · localhost는 HTTP 사용 가능";
-"ocrImageError" = "이미지를 디코딩할 수 없음";
-"ocrResponseError" = "OCR이 실패했거나 응답이 불완전함";
-"ocrTimeoutError" = "OCR 시간 초과 · 서비스를 확인하거나 다시 시도하세요";
-"ocrRequestFailed" = "OCR 요청 실패";
 
 "historyPanelFilterFiles" = "파일";
 

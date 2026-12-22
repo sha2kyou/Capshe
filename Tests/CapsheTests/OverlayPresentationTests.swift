@@ -98,9 +98,6 @@ final class OverlayPresentationTests: XCTestCase {
 
     func testWindowCaptureEditorActivatesHandlesOnInitialPresentation() throws {
         _ = NSApplication.shared
-        let previousBeautifyEnabled = Defaults.lastBeautifyEnabled
-        Defaults.lastBeautifyEnabled = false
-        defer { Defaults.lastBeautifyEnabled = previousBeautifyEnabled }
 
         let selectionView = SelectionView(frame: NSRect(x: 0, y: 0, width: 1000, height: 800))
         let selectionRect = NSRect(x: 160, y: 120, width: 480, height: 320)
@@ -376,19 +373,8 @@ final class OverlayPresentationTests: XCTestCase {
         XCTAssertEqual(completionCount, 1)
     }
 
-    func testLegacyDisabledMagnifierPreferenceIsIgnored() {
+    func testRegionSelectionDisplaysMagnifier() {
         _ = NSApplication.shared
-        let key = "magnifierLensPanelEnabled"
-        let previousValue = UserDefaults.standard.object(forKey: key)
-        UserDefaults.standard.set(false, forKey: key)
-        defer {
-            if let previousValue {
-                UserDefaults.standard.set(previousValue, forKey: key)
-            } else {
-                UserDefaults.standard.removeObject(forKey: key)
-            }
-        }
-
         let controller = OverlayWindowController(
             snapshotProvider: ControlledScreenSnapshotProvider(delay: 2),
             onComplete: { _ in }
@@ -399,19 +385,8 @@ final class OverlayPresentationTests: XCTestCase {
         XCTAssertTrue(controller.isMagnifierLensPanelPresented)
     }
 
-    func testLegacyDisabledDemoModePreferenceIsIgnoredForPooledOverlays() {
+    func testPooledOverlaysRemainVisibleToRecorders() {
         _ = NSApplication.shared
-        let key = "demoMode"
-        let previousValue = UserDefaults.standard.object(forKey: key)
-        UserDefaults.standard.set(false, forKey: key)
-        defer {
-            if let previousValue {
-                UserDefaults.standard.set(previousValue, forKey: key)
-            } else {
-                UserDefaults.standard.removeObject(forKey: key)
-            }
-        }
-
         let controller = OverlayWindowController(
             snapshotProvider: ControlledScreenSnapshotProvider(),
             onComplete: { _ in }
@@ -492,48 +467,6 @@ final class OverlayPresentationTests: XCTestCase {
             try XCTUnwrap(Defaults.selectionAspectRatioPresets.first),
             accuracy: 0.000_001
         )
-    }
-
-    func testFShortcutTogglesMagnifierColorFormat() throws {
-        _ = NSApplication.shared
-        let controller = OverlayWindowController(
-            snapshotProvider: ControlledScreenSnapshotProvider(delay: 2),
-            onComplete: { _ in }
-        )
-        controller.activate()
-        defer { controller.cancel() }
-
-        let selectionView = try XCTUnwrap(
-            controller.activeSelectionViews.first(where: { $0.window?.isKeyWindow == true })
-        )
-        let windowNumber = try XCTUnwrap(selectionView.window?.windowNumber)
-
-        func sendF(isARepeat: Bool = false) throws {
-            let event = try XCTUnwrap(
-                NSEvent.keyEvent(
-                    with: .keyDown,
-                    location: .zero,
-                    modifierFlags: [],
-                    timestamp: ProcessInfo.processInfo.systemUptime,
-                    windowNumber: windowNumber,
-                    context: nil,
-                    characters: "f",
-                    charactersIgnoringModifiers: "f",
-                    isARepeat: isARepeat,
-                    keyCode: 3
-                )
-            )
-            NSApp.sendEvent(event)
-            drainMainRunLoop()
-        }
-
-        XCTAssertEqual(controller.currentMagnifierLensPanelFormat, .hex)
-        try sendF()
-        XCTAssertEqual(controller.currentMagnifierLensPanelFormat, .rgb)
-        try sendF(isARepeat: true)
-        XCTAssertEqual(controller.currentMagnifierLensPanelFormat, .rgb)
-        try sendF()
-        XCTAssertEqual(controller.currentMagnifierLensPanelFormat, .hex)
     }
 
     func testCaptureStartsWithCrosshairAndPointerEventsKeepIt() throws {
@@ -1133,42 +1066,6 @@ final class OverlayPresentationTests: XCTestCase {
         XCTAssertTrue(controller.isCaptureSessionEnded)
         XCTAssertEqual(provider.cancellationCount, 1)
         XCTAssertEqual(completionCount, 1)
-    }
-
-    func testEscapeDoesNotCancelCaptureWhileColorSamplerIsActive() throws {
-        _ = NSApplication.shared
-        let provider = ControlledScreenSnapshotProvider(delay: 2)
-        var completionCount = 0
-        let controller = OverlayWindowController(
-            snapshotProvider: provider,
-            colorSamplerActiveProvider: { true }
-        ) { _ in
-            completionCount += 1
-        }
-        defer { controller.cancel() }
-        controller.activate()
-        let windowNumber = try XCTUnwrap(controller.activeSelectionViews.first?.window?.windowNumber)
-        let escape = try XCTUnwrap(
-            NSEvent.keyEvent(
-                with: .keyDown,
-                location: .zero,
-                modifierFlags: [],
-                timestamp: ProcessInfo.processInfo.systemUptime,
-                windowNumber: windowNumber,
-                context: nil,
-                characters: "\u{1B}",
-                charactersIgnoringModifiers: "\u{1B}",
-                isARepeat: false,
-                keyCode: 53
-            )
-        )
-
-        NSApp.sendEvent(escape)
-        drainMainRunLoop()
-
-        XCTAssertFalse(controller.isCaptureSessionEnded)
-        XCTAssertEqual(provider.cancellationCount, 0)
-        XCTAssertEqual(completionCount, 0)
     }
 
     func testOverlayPanelsAreReusedAcrossSessions() throws {

@@ -12,7 +12,7 @@
 
 ## Compiler et lancer Capshe
 
-Sur un Mac équipé de macOS 14 ou d’une version ultérieure et de Xcode, exécutez ces commandes dans Terminal.
+Sur un Mac équipé de macOS 26 ou d’une version ultérieure et de Xcode 26+, exécutez ces commandes dans Terminal.
 
 ```bash
 git clone https://github.com/sha2kyou/Capshe.git
@@ -35,7 +35,7 @@ Au premier lancement, autorisez Capshe à enregistrer l’écran pour effectuer 
 - **Modifier une image existante.** Dans les réglages, attribuez un raccourci distinct à « Modifier l'image sélectionnée ». Sélectionnez une seule image dans le Finder et utilisez ce raccourci pour ouvrir l’éditeur.
 - **Garder une image sous les yeux.** Épinglez une capture au-dessus des autres fenêtres ou retrouvez-la dans l’historique pour la copier à nouveau.
 
-L’historique reste sur votre Mac. Apple Vision reconnaît le texte sur l’appareil. La reconnaissance de texte en ligne, la traduction en ligne et l’hébergement d’images envoient des images ou du texte au service choisi.
+L’historique reste sur votre Mac. Lorsque vous téléversez une image, Capshe l’envoie au service de votre choix.
 
 ---
 

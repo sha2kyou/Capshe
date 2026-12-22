@@ -12,36 +12,20 @@ final class ToolbarLayoutTests: XCTestCase {
         XCTAssertNotNil(ToolbarItemID.crop.iconImage(pointSize: 16))
     }
 
-    func testOlderPersistedLayoutAddsCropBesideRotateInItsExistingBucket() {
-        for bucket in ["primary", "side", "hidden"] {
-            var dictionary = ToolbarLayout.default.dictionary
-            for key in ["primary", "side", "hidden"] {
-                dictionary[key]?.removeAll { $0 == "crop" || $0 == "rotate" }
-            }
-            dictionary[bucket, default: []].append("rotate")
-            let normalized = ToolbarLayout(dictionary: dictionary).normalized().dictionary
-
-            for key in ["primary", "side", "hidden"] {
-                let expected = dictionary[key]?.flatMap { $0 == "rotate" ? ["crop", "rotate"] : [$0] }
-                XCTAssertEqual(normalized[key], expected)
-            }
-        }
+    func testDefaultIncludesEveryToolOnce() {
+        let layout = ToolbarLayout.default
+        let tools = layout.primary + layout.side + layout.hidden
+        XCTAssertEqual(tools.count, ToolbarItemID.allCases.count)
+        XCTAssertEqual(Set(tools), Set(ToolbarItemID.allCases))
     }
 
-    func testOlderLayoutWithoutRotateAddsCropBeforeNewRotate() throws {
-        var oldLayout = ToolbarLayout.default
-        oldLayout.primary.removeAll { $0 == .crop || $0 == .rotate }
-        let normalized = oldLayout.normalized()
-        let cropIndex = try XCTUnwrap(normalized.primary.firstIndex(of: .crop))
-        XCTAssertEqual(normalized.primary[cropIndex + 1], .rotate)
-        XCTAssertEqual(normalized.primary[cropIndex + 2], .beautify)
-    }
-
-    func testExplicitlyHiddenCropRemainsHidden() {
+    func testCustomLayoutRoundTrip() throws {
         var layout = ToolbarLayout.default
         layout.primary.removeAll { $0 == .crop }
         layout.hidden.append(.crop)
-        XCTAssertEqual(layout.normalized(), layout)
+        layout.side.reverse()
+        let data = try JSONEncoder().encode(layout)
+        XCTAssertEqual(try JSONDecoder().decode(ToolbarLayout.self, from: data), layout)
     }
 
     func testDefaultPlacesSpotlightBetweenMarkerAndMosaic() throws {
@@ -49,24 +33,6 @@ final class ToolbarLayoutTests: XCTestCase {
         let markerIndex = try XCTUnwrap(primary.firstIndex(of: .marker))
         let spotlightIndex = try XCTUnwrap(primary.firstIndex(of: .spotlight))
         let mosaicIndex = try XCTUnwrap(primary.firstIndex(of: .mosaic))
-
-        XCTAssertEqual(spotlightIndex, markerIndex + 1)
-        XCTAssertEqual(mosaicIndex, spotlightIndex + 1)
-    }
-
-    func testOlderPersistedLayoutAddsSpotlightAfterMarker() throws {
-        let oldLayout = ToolbarLayout(
-            primary: [.rectangle, .marker, .mosaic],
-            side: [.save, .confirm],
-            hidden: ToolbarLayout.canonicalOrder.filter {
-                ![.rectangle, .marker, .spotlight, .mosaic, .save, .confirm].contains($0)
-            }
-        )
-
-        let normalized = oldLayout.normalized()
-        let markerIndex = try XCTUnwrap(normalized.primary.firstIndex(of: .marker))
-        let spotlightIndex = try XCTUnwrap(normalized.primary.firstIndex(of: .spotlight))
-        let mosaicIndex = try XCTUnwrap(normalized.primary.firstIndex(of: .mosaic))
 
         XCTAssertEqual(spotlightIndex, markerIndex + 1)
         XCTAssertEqual(mosaicIndex, spotlightIndex + 1)

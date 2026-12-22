@@ -7,7 +7,6 @@ class StatusBarController: NSObject {
     private let onRecord: () -> Void
     private let onMergeImages: () -> Void
     private let onUploadFiles: () -> Void
-    private let onColorPicker: () -> Void
     private let onOpenHistoryPanel: () -> Void
     private let onOpenSettings: () -> Void
 
@@ -17,7 +16,6 @@ class StatusBarController: NSObject {
         onRecord: @escaping () -> Void,
         onMergeImages: @escaping () -> Void,
         onUploadFiles: @escaping () -> Void,
-        onColorPicker: @escaping () -> Void,
         onOpenHistoryPanel: @escaping () -> Void,
         onOpenSettings: @escaping () -> Void
     ) {
@@ -26,7 +24,6 @@ class StatusBarController: NSObject {
         self.onRecord = onRecord
         self.onMergeImages = onMergeImages
         self.onUploadFiles = onUploadFiles
-        self.onColorPicker = onColorPicker
         self.onOpenHistoryPanel = onOpenHistoryPanel
         self.onOpenSettings = onOpenSettings
 
@@ -98,12 +95,6 @@ class StatusBarController: NSObject {
         HotkeyManager.applyFinderUploadToMenuItem(uploadItem)
         menu.addItem(uploadItem)
 
-        let colorPickerItem = NSMenuItem(title: L10n.colorPicker, action: #selector(colorPicker), keyEquivalent: "")
-        colorPickerItem.target = self
-        colorPickerItem.image = Self.menuIcon(systemName: "eyedropper")
-        HotkeyManager.applyColorPickerToMenuItem(colorPickerItem)
-        menu.addItem(colorPickerItem)
-
         menu.addItem(NSMenuItem.separator())
 
         if Defaults.isHistoryCacheAvailable {
@@ -174,10 +165,6 @@ class StatusBarController: NSObject {
 
     @objc private func uploadFiles() {
         onUploadFiles()
-    }
-
-    @objc private func colorPicker() {
-        onColorPicker()
     }
 
     @objc private func openSettings() {

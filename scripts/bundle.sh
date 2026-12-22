@@ -23,6 +23,11 @@ if [ ! -d "$MACOS_SDK_PATH" ] || [ ! -f "$MACOS_SDK_PATH/SDKSettings.plist" ]; t
     echo "error: macOS SDK not found at $MACOS_SDK_PATH" >&2
     exit 1
 fi
+MACOS_SDK_VERSION="$(xcrun --sdk macosx --show-sdk-version)"
+if [[ "${MACOS_SDK_VERSION%%.*}" -lt 26 ]]; then
+    echo "error: Capshe requires the macOS 26 SDK or later (found $MACOS_SDK_VERSION)" >&2
+    exit 1
+fi
 echo "Using macOS SDK: $MACOS_SDK_PATH"
 
 # Swift's Clang linker invocation can use --sysroot, which does not populate

@@ -53,7 +53,7 @@ body:
     attributes:
       label: macOS version / macOS 版本
       description: Apple menu → About This Mac. / 苹果菜单 → 关于本机。
-      placeholder: "macOS 14.5 (Sonoma)"
+      placeholder: "macOS 26 (Tahoe)"
     validations:
       required: true
 

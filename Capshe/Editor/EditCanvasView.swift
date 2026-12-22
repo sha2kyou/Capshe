@@ -112,31 +112,6 @@ class EditCanvasView: NSView {
         refreshCursorAtCurrentLocation()
     }
 
-    /// When non-nil, `draw(_:)` clips its drawing to a rounded rect of this
-    /// radius. Used by the beautify flow so the canvas content shows with
-    /// rounded corners matching the container's frame.
-    var beautifyCornerRadius: CGFloat?
-    private let beautifyCornerMask = BeautifyRenderer.CornerMask()
-
-    /// Fallback base image used during live drawing when `previewImage` is
-    /// nil. The beautify flow sets this to a snapshot of the current screen
-    /// area so the user sees the actual content under the gradient frame
-    /// (without it, normal screenshots show only gradient because the editor
-    /// overlay is transparent over the desktop passthrough).
-    var externalBaseImage: NSImage?
-    /// Normal editing sits above the frozen desktop snapshot. Give images
-    /// with an alpha channel an opaque, preview-only surface so their
-    /// translucent pixels are composited exactly once instead of revealing
-    /// the original window (and its shadow) underneath. Beautify disables
-    /// this because its container supplies the intended preview background.
-    var drawsTransparencyBackdrop = true {
-        didSet {
-            if oldValue != drawsTransparencyBackdrop {
-                needsDisplay = true
-            }
-        }
-    }
-
     // Current drawing properties (set by toolbar)
     var currentColor: NSColor = EditorStyleDefaults.primaryColor {
         didSet { activeTextField?.annotationColor = currentColor }
@@ -873,35 +848,6 @@ class EditCanvasView: NSView {
         return true
     }
 
-    @discardableResult
-    func insertImage(_ image: NSImage) -> Bool {
-        activeTextField?.commit()
-        let size = fittedInsertedImageSize(for: image)
-        guard size.width > 0, size.height > 0 else { return false }
-        let rect = insertionRect(size: size)
-        recordUndo()
-        annotations.append(ImageAnnotation(image: image, rect: rect))
-        selectedIndex = annotations.indices.last
-        needsDisplay = true
-        refreshCursorAtCurrentLocation()
-        return true
-    }
-
-    private func fittedInsertedImageSize(for image: NSImage) -> NSSize {
-        let imageSize = image.size
-        guard imageSize.width > 0, imageSize.height > 0 else { return .zero }
-        let maxWidth = min(max(24, bounds.width - 16), 360)
-        let maxHeight = min(max(24, bounds.height - 16), 360)
-        let scale = min(1, maxWidth / imageSize.width, maxHeight / imageSize.height)
-        return NSSize(width: imageSize.width * scale, height: imageSize.height * scale)
-    }
-
-    private func insertionRect(size: NSSize) -> NSRect {
-        let center = insertionCenter()
-        let origin = NSPoint(x: center.x - size.width / 2, y: center.y - size.height / 2)
-        return clampedInsertionRect(NSRect(origin: origin, size: size))
-    }
-
     private func emojiRect(centeredAt point: NSPoint) -> NSRect {
         let size = NSSize(width: 44, height: 44)
         return clampedInsertionRect(NSRect(
@@ -1164,9 +1110,6 @@ class EditCanvasView: NSView {
                 && a.color == b.color && a.lineWidth == b.lineWidth
                 && a.zoom == b.zoom && a.sourceImage === b.sourceImage
                 && a.sourceCenter == b.sourceCenter
-        }
-        if let a = a as? ImageAnnotation, let b = b as? ImageAnnotation {
-            return a.image === b.image && a.rect == b.rect && a.rotation == b.rotation
         }
         if let a = a as? EmojiAnnotation, let b = b as? EmojiAnnotation {
             return a.emoji == b.emoji && a.rect == b.rect && a.rotation == b.rotation
@@ -1727,23 +1670,43 @@ class EditCanvasView: NSView {
         super.flagsChanged(with: event)
     }
 
+    /// Checkerboard used only in the editor preview so transparent padding
+    /// and rounded corners stay visible. Never baked into exported images.
+    private static func drawCheckerboard(in rect: CGRect, square: CGFloat = 14) {
+        guard square > 0, rect.width > 0, rect.height > 0 else { return }
+        var y = rect.minY
+        var row = 0
+        while y < rect.maxY {
+            var x = rect.minX
+            var column = 0
+            while x < rect.maxX {
+                let isLight = (row + column).isMultiple(of: 2)
+                (isLight
+                    ? NSColor(calibratedWhite: 0.88, alpha: 1)
+                    : NSColor(calibratedWhite: 0.72, alpha: 1)
+                ).setFill()
+                NSRect(
+                    x: x,
+                    y: y,
+                    width: min(square, rect.maxX - x),
+                    height: min(square, rect.maxY - y)
+                ).fill()
+                x += square
+                column += 1
+            }
+            y += square
+            row += 1
+        }
+    }
+
     // MARK: - Drawing
 
     override func draw(_ dirtyRect: NSRect) {
         guard let context = NSGraphicsContext.current?.cgContext else { return }
 
-        let didClip: Bool
-        if let radius = beautifyCornerRadius {
-            context.saveGState()
-            beautifyCornerMask.clip(context, to: bounds, radius: radius)
-            didClip = true
-        } else {
-            didClip = false
-        }
-
-        if let image = previewImage ?? externalBaseImage ?? overrideBaseImage ?? windowBaseImage {
-            if drawsTransparencyBackdrop, Self.hasAlphaChannel(image) {
-                BeautifyRenderer.drawCheckerboard(in: bounds)
+        if let image = previewImage ?? overrideBaseImage ?? windowBaseImage {
+            if Self.hasAlphaChannel(image) {
+                Self.drawCheckerboard(in: bounds)
             }
             image.draw(in: NSRect(origin: .zero, size: bounds.size))
         }
@@ -1943,9 +1906,6 @@ class EditCanvasView: NSView {
 
         drawMarkerPreview()
 
-        if didClip {
-            context.restoreGState()
-        }
     }
 
     static func hasAlphaChannel(_ image: NSImage) -> Bool {
@@ -2038,11 +1998,7 @@ class EditCanvasView: NSView {
 
     func compositeImage(
         fallbackBaseImage: NSImage?,
-        beautifyPreset: BeautifyPreset? = nil,
-        beautifyShadowSize: CGFloat = BeautifyRenderer.shadowSizeDefault,
-        wallpaperImage: NSImage? = nil,
-        annotationClipMask: NSImage? = nil,
-        beautifyInnerClipRadius: CGFloat? = BeautifyRenderer.innerCornerRadius
+        annotationClipMask: NSImage? = nil
     ) -> NSImage? {
         guard let baseImage = previewImage ?? fallbackBaseImage else { return nil }
 
@@ -2089,18 +2045,7 @@ class EditCanvasView: NSView {
             innerImage = baseImage
         }
 
-        guard let orientedImage = imageRotation.render(innerImage) else { return nil }
-        if let preset = beautifyPreset {
-            let rendered = BeautifyRenderer.render(
-                innerImage: orientedImage,
-                preset: preset,
-                wallpaperImage: wallpaperImage,
-                shadowSize: beautifyShadowSize,
-                innerClipRadius: beautifyInnerClipRadius
-            )
-            return rendered
-        }
-        return orientedImage
+        return imageRotation.render(innerImage)
     }
 
     private static func makeCompositeBitmapRep(matching image: NSImage) -> NSBitmapImageRep? {
@@ -3262,7 +3207,6 @@ class EditCanvasView: NSView {
             || annotation is SpotlightAnnotation
             || annotation is MosaicAnnotation
             || annotation is MagnifierAnnotation
-            || annotation is ImageAnnotation
             || annotation is EmojiAnnotation
     }
 
@@ -3572,17 +3516,6 @@ class EditCanvasView: NSView {
                     roughStyle: ellipse.roughStyle.tuned(for: newRect, lineWidth: ellipse.lineWidth),
                     rotation: ellipse.rotation
                 )
-            } else if let image = state.original as? ImageAnnotation {
-                let newRect = resizedRotatedRect(
-                    from: image.rect,
-                    rotation: image.rotation,
-                    anchor: anchor,
-                    currentMouse: currentMouse,
-                    minimumSize: 12,
-                    constraint: shiftIsDown ? .preserveAspectRatio : .none
-                )
-                guard newRect.width >= 12, newRect.height >= 12 else { return }
-                annotations[state.index] = image.withRect(newRect)
             } else if let emoji = state.original as? EmojiAnnotation {
                 let newRect = resizedRotatedRect(
                     from: emoji.rect,

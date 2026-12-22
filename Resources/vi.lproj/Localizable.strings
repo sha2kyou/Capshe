@@ -17,7 +17,7 @@
 "showCopyToast" = "Hiện thông báo sao chép";
 "showCopyToastHint" = "Tắt để ẩn thông báo khi nội dung được sao chép vào bảng tạm";
 "historyCacheToggleLabel" = "Lưu ảnh chụp vào bộ nhớ";
-"historyCacheToggleHint" = "Lưu ảnh chụp gần đây, màu đã chọn và liên kết tải lên để sao chép lại nhanh từ bảng lịch sử";
+"historyCacheToggleHint" = "Lưu ảnh chụp gần đây và liên kết tải lên để sao chép lại nhanh từ bảng lịch sử";
 "clipboardTextCacheToggleLabel" = "Ghi lại văn bản và tệp bảng nhớ tạm";
 "clipboardTextCacheToggleHint" = "Lưu văn bản và tham chiếu tệp nguồn mà không sao chép tệp";
 "clipboardTextHistoryLimitLabel" = "Giới hạn lịch sử văn bản / tệp";
@@ -77,18 +77,10 @@
 "clipboardImageEditShortcutHeader" = "Chỉnh sửa ảnh từ clipboard";
 "clipboardImageEditShortcutHint" = "Nhấn để chỉnh sửa ảnh hiện có trong clipboard. Mặc định chưa đặt";
 "clipboardImageEditShortcutDefaultDisplay" = "Chưa đặt";
-"textRecognitionShortcutHeader" = "Nhận dạng văn bản";
-"textRecognitionShortcutDefaultDisplay" = "Chưa đặt";
-"copyImageTextShortcutHeader" = "Sao chép chữ trong ảnh";
-"copyImageTextShortcutDefaultDisplay" = "Chưa đặt";
-"screenshotTranslationShortcutHeader" = "Dịch ảnh chụp màn hình";
-"screenshotTranslationShortcutDefaultDisplay" = "Chưa đặt";
 "recordShortcutHeader" = "Ghi màn hình";
 "recordShortcutDefaultDisplay" = "Chưa đặt";
 "fullScreenScreenshotShortcutHeader" = "Chụp toàn màn hình";
 "fullScreenScreenshotShortcutDefaultDisplay" = "Chưa đặt";
-"colorPickerShortcutHeader" = "Chọn màu";
-"colorPickerShortcutDefaultDisplay" = "Chưa đặt";
 
 /* Copy-to-clipboard shortcut (editor confirm) */
 "clipboardShortcutHeader" = "Sao chép vào clipboard";
@@ -118,18 +110,13 @@
 "shortcutConflictHistoryPanel" = "Tổ hợp phím này đã được dùng cho phím tắt bảng lịch sử. Vui lòng chọn tổ hợp khác";
 "shortcutConflictSelectedImageEdit" = "Tổ hợp phím này đã được dùng cho phím tắt chỉnh sửa ảnh đã chọn. Vui lòng chọn tổ hợp khác";
 "shortcutConflictClipboardImageEdit" = "Tổ hợp phím này đã được dùng cho phím tắt chỉnh sửa ảnh từ clipboard. Vui lòng chọn tổ hợp khác";
-"shortcutConflictTextRecognition" = "Tổ hợp phím này đã được dùng cho phím tắt nhận dạng văn bản. Vui lòng chọn tổ hợp khác";
-"shortcutConflictCopyImageText" = "Tổ hợp phím này đã được dùng cho phím tắt sao chép chữ trong ảnh. Vui lòng chọn tổ hợp khác";
-"shortcutConflictScreenshotTranslation" = "Tổ hợp phím này đã được dùng cho phím tắt dịch ảnh chụp màn hình. Vui lòng chọn tổ hợp khác";
 "shortcutConflictRecord" = "Tổ hợp phím này đã được dùng cho phím tắt ghi màn hình. Vui lòng chọn tổ hợp khác";
 "shortcutConflictFullScreenScreenshot" = "Tổ hợp phím này đã được dùng cho phím tắt chụp toàn màn hình. Vui lòng chọn tổ hợp khác";
-"shortcutConflictColorPicker" = "Tổ hợp phím này đã được dùng cho phím tắt Chọn màu. Vui lòng chọn tổ hợp khác";
 
 /* Menu bar */
 "takeScreenshot" = "Chụp màn hình";
 "takeFullScreenScreenshot" = "Chụp toàn màn hình";
 "record" = "Ghi màn hình";
-"colorPicker" = "Chọn màu";
 "settings" = "Cài đặt";
 "quitApp" = "Thoát Capshe";
 "historyMenu" = "Lịch sử";
@@ -154,19 +141,13 @@
 "historyPanelFilterScreenshots" = "Ảnh chụp";
 "historyPanelFilterGIF" = "GIF";
 "historyPanelFilterMP4" = "MP4";
-"historyPanelFilterColors" = "Màu";
 "historyPanelFilterText" = "Văn bản";
-"historyPanelSearchColorsAndText" = "Tìm màu, văn bản và tệp";
-"historyPanelSearchColors" = "Tìm màu";
+"historyPanelSearchTextAndFiles" = "Tìm văn bản và tệp";
 "historyPanelSearchText" = "Tìm văn bản";
 "historyPanelClearSearch" = "Xóa tìm kiếm";
 "historyPanelSearchNoResults" = "Không có lịch sử phù hợp";
 "historyPreviewCopyText" = "Sao chép văn bản";
-"historyPreviewTranslateText" = "Dịch văn bản";
-"historyPreviewConvertToQRCode" = "Chuyển thành mã QR";
-"historyPreviewQRCodeTooLong" = "Văn bản quá dài nên không thể chuyển thành mã QR";
 "historyPreviewOriginalText" = "Văn bản gốc";
-"historyPreviewQRCodeTitle" = "Mã QR văn bản";
 "historyPanelCopyHint" = "Nhấp để sao chép";
 "historyPanelCopyDragHint" = "Nhấp để sao chép · kéo vào ứng dụng";
 "historyPanelCopyMarkdownLink" = "Sao chép liên kết MD";
@@ -194,8 +175,6 @@
 "historyPanelShortcutEditImage" = "Sửa ảnh";
 "historyPanelShortcutPinImage" = "Ghim ảnh";
 "historyPanelShortcutUploadImage" = "Tải ảnh lên";
-"historyPanelShortcutTranslateText" = "Dịch văn bản";
-"historyPanelShortcutQRCode" = "Tạo mã QR";
 "historyPanelShortcutToggleGuide" = "Hiện hoặc ẩn phím tắt";
 
 /* Cursor chip */
@@ -203,9 +182,6 @@
 "dragToScreenshot" = "Nhấp vào cửa sổ hoặc kéo để chụp";
 "dragToScreenshotAspectFree" = "Nhấp vào cửa sổ hoặc kéo để chụp · Tỷ lệ kéo tự do (R)";
 "dragToScreenshotAspect" = "Nhấp vào cửa sổ hoặc kéo để chụp · Tỷ lệ đã khóa thành %@ · Nhấn R đến khi Tự do";
-"dragToTextRecognition" = "Nhấp vào cửa sổ hoặc chọn vùng để nhận dạng văn bản";
-"dragToCopyImageText" = "Nhấp vào cửa sổ hoặc chọn vùng để sao chép văn bản";
-"dragToScreenshotTranslation" = "Nhấp vào cửa sổ hoặc chọn vùng để dịch nội dung";
 "dragToRecord" = "Nhấp vào cửa sổ hoặc kéo để ghi";
 "dragToRecordAspectFree" = "Nhấp vào cửa sổ hoặc kéo để ghi · Tỷ lệ kéo tự do (R)";
 "dragToRecordAspect" = "Nhấp vào cửa sổ hoặc kéo để ghi · Tỷ lệ đã khóa ở %@ · Nhấn R đến khi Tự do";
@@ -249,9 +225,6 @@
 "recordingStop" = "Dừng ghi";
 "recordingPause" = "Tạm dừng";
 "recordingResume" = "Tiếp tục";
-"colorCopied" = "Đã sao chép màu %@";
-"qrCodeCopied" = "Đã sao chép nội dung mã QR";
-"qrCodeNotFound" = "Không tìm thấy mã QR";
 
 /* Toolbar tooltips */
 "tipRectangle" = "Hình chữ nhật";
@@ -270,13 +243,8 @@
 "tipMagnifier" = "Kính lúp";
 "tipNumbered" = "Đánh số";
 "tipText" = "Văn bản";
-"tipQRCode" = "Mã QR";
 "tipEmoji" = "Emoji";
 "tipMoreEmoji" = "Thêm emoji";
-"tipMoreBeautifyPresets" = "Thêm mẫu làm đẹp";
-"tipInsertImage" = "Chèn ảnh";
-"tipColorPicker" = "Chọn màu";
-"tipPickedInkBottle" = "Dùng công cụ chọn màu để đổ màu vào lọ mực";
 "tipUndo" = "Hoàn tác";
 "tipRedo" = "Làm lại";
 "tipMoveSelection" = "Di chuyển vùng chọn";
@@ -286,44 +254,13 @@
 "tipRotate" = "Xoay";
 "tipRotateLeft" = "Xoay trái 90°";
 "tipRotateRight" = "Xoay phải 90°";
-"tipBeautify" = "Làm đẹp";
-"tipOCR" = "Nhận dạng văn bản";
-"tipScreenshotTranslate" = "Dịch ảnh chụp màn hình";
 "tipSave" = "Lưu vào tệp";
 "tipPin" = "Ghim lên màn hình";
 "tipRecord" = "Ghi màn hình";
 "tipCancel" = "Hủy";
 "tipConfirm" = "Sao chép vào clipboard";
 "tipScrollCropConfirm" = "Xác nhận cắt";
-"copyQRCodeContent" = "Sao chép nội dung mã QR";
 
-/* Beautify */
-"beautify" = "Làm đẹp";
-"beautifyPresetTransparent" = "Trong suốt";
-"beautifyPresetPeachBlue" = "Hồng đào xanh";
-"beautifyPresetMintTeal" = "Bạc hà lam ngọc";
-"beautifyPresetPeachPink" = "Hồng đào";
-"beautifyPresetBluePurple" = "Xanh tím";
-"beautifyPresetWarmOrange" = "Cam ấm";
-"beautifyPresetTealPink" = "Lam ngọc hồng";
-"beautifyPresetDeepPurple" = "Tím đậm";
-"beautifyPresetNeutralGray" = "Xám trung tính";
-"beautifyPresetWallpaper" = "Hình nền";
-"beautifyPresetAurora" = "Cực quang";
-"beautifyPresetSunsetGlow" = "Ánh hoàng hôn";
-"beautifyPresetOceanBlue" = "Xanh đại dương";
-"beautifyPresetLavenderMist" = "Sương oải hương";
-"beautifyPresetForestMint" = "Bạc hà rừng";
-"beautifyPresetRoseGold" = "Vàng hồng";
-"beautifyPresetMorningSky" = "Trời sớm";
-"beautifyPresetCandyPop" = "Kẹo ngọt";
-"beautifyPresetCitrusGlow" = "Ánh cam quýt";
-"beautifyPresetMidnight" = "Nửa đêm";
-"beautifyPresetCoralBloom" = "San hô nở";
-"beautifyPresetArcticIce" = "Băng Bắc Cực";
-"beautifyPresetSageCream" = "Kem xô thơm";
-"beautifyPresetGraphite" = "Than chì";
-"beautifyShadowSizeHint" = "Chỉ điều chỉnh bóng của hiệu ứng làm đẹp, lề tự động tăng để chứa toàn bộ bóng";
 "textStrokeEffect" = "Viền chữ";
 "textCalloutEffect" = "Chú thích";
 "textFontLabel" = "Phông chữ";
@@ -339,10 +276,6 @@
 "arrowStyleDoubleEnded" = "Mũi tên hai đầu";
 "arrowStyleLine" = "Mũi tên nét";
 "arrowStyleDotTail" = "Mũi tên đuôi chấm";
-"insertImageFromClipboard" = "Từ clipboard";
-"insertImageFromFile" = "Từ tệp";
-"insertImageChooseFile" = "Chọn ảnh";
-"insertImageNoClipboardImage" = "Không có ảnh trong clipboard";
 "scrollCaptureAutoScroll" = "Cuộn tự động";
 "scrollCaptureAutoScrolling" = "Đang cuộn tự động";
 "scrollCaptureFinish" = "Hoàn tất";
@@ -356,7 +289,6 @@
 "settingsTabPermissions" = "Quyền";
 "settingsTabUpload" = "Tải lên";
 "settingsTabAbout" = "Giới thiệu";
-"settingsTabTranslation" = "Dịch";
 "settingsTabToolbar" = "Thanh công cụ";
 "settingsQuit" = "Thoát ứng dụng";
 
@@ -552,68 +484,6 @@
 "permissionGranted" = "Đã cấp";
 "permissionNotGranted" = "Chưa cấp";
 
-/* OCR & Translation — result panel */
-"ocrTextHeader" = "Văn bản đã nhận dạng";
-"ocrRecognizing" = "Đang nhận dạng";
-"ocrNoText" = "Không tìm thấy văn bản";
-"ocrCopy" = "Sao chép";
-"ocrCopied" = "Đã sao chép";
-"ocrRetry" = "Thử lại";
-"ocrTranslating" = "Đang dịch";
-"ocrTranslateFailedPrefix" = "Thất bại";
-"ocrNoProviderTitle" = "Chưa cấu hình dịch vụ dịch";
-"ocrNoProviderHint" = "Bật nhà cung cấp trong Cài đặt → Dịch";
-"ocrOpenSettings" = "Mở Cài đặt";
-"ocrLineCopied" = "Đã sao chép dòng";
-"copyImageTextCopying" = "Đang sao chép";
-"copyImageTextCopied" = "Đã sao chép chữ trong ảnh";
-"copyImageTextNoText" = "Không tìm thấy văn bản";
-"screenshotTranslationHeader" = "Bản dịch";
-"screenshotTranslationLanguageButton" = "Sang %@";
-"screenshotTranslationAutomatic" = "Tự động";
-"dictionaryEntryLabel" = "Mục từ";
-"dictionaryPhoneticLabel" = "Phát âm";
-"dictionaryPartOfSpeechLabel" = "Từ loại";
-"dictionaryDefinitionLabel" = "Nghĩa";
-"dictionaryExampleLabel" = "Ví dụ";
-"dictionaryDifficultyLabel" = "Độ khó";
-"dictionaryNoProviderTitle" = "Chưa cấu hình dịch vụ AI hỗ trợ từ điển";
-"dictionaryNoProviderHint" = "Bật OpenAI, DeepSeek, Claude hoặc một dịch vụ tùy chỉnh tương thích OpenAI trong Cài đặt → Dịch";
-
-/* Translation — settings tab */
-"translationDictionaryModeTitle" = "Chế độ từ điển";
-"translationDictionaryModeSubtitle" = "Khi dịch ảnh chụp nhận ra một từ tiếng Anh đơn lẻ, hiển thị phát âm, nghĩa, ví dụ, bản dịch và cấp độ CEFR";
-"translationTargetLanguage" = "Ngôn ngữ đích";
-"translationTargetHint" = "Văn bản nhận dạng sẽ được dịch sang ngôn ngữ này; nếu đã ở ngôn ngữ đó, văn bản sẽ được dịch sang tiếng Anh";
-"translationApiKey" = "API Key";
-"translationApiKeyOptional" = "API Key tùy chọn";
-"translationModel" = "Model";
-"translationEndpoint" = "Endpoint";
-"translationEndpointOptional" = "Endpoint tùy chọn";
-"translationSave" = "Lưu";
-"translationClear" = "Xóa";
-"translationConfigSaved" = "Đã lưu cấu hình";
-"translationTesting" = "Đang kiểm tra";
-"translationTestPassed" = "Kiểm tra thành công";
-"translationTestFailed" = "Kiểm tra thất bại";
-"translationTestFailedTitle" = "Đã lưu, nhưng kiểm tra kết nối thất bại";
-"translationProviderCustom" = "Tùy chỉnh tương thích OpenAI";
-"translationAppleSubtitle" = "Sử dụng mô hình trên thiết bị của Apple và có thể cần tải dữ liệu ngôn ngữ";
-"translationErrAppleUnavailable" = "Apple Translation yêu cầu macOS 15 trở lên";
-"translationMoveUp" = "Di chuyển lên";
-"translationMoveDown" = "Di chuyển xuống";
-
-/* Translation — target language names */
-"transLangChinese" = "Tiếng Trung";
-"transLangEnglish" = "Tiếng Anh";
-"transLangJapanese" = "Tiếng Nhật";
-"transLangKorean" = "Tiếng Hàn";
-
-/* Translation — errors */
-"translationErrMissingAPIKey" = "Chưa cấu hình API key";
-"translationErrBadEndpoint" = "Endpoint không hợp lệ";
-"translationErrBadResponse" = "Phản hồi không mong đợi";
-
 /* Image Merge */
 "imageMergeShortcutHeader" = "Ghép ảnh";
 "imageMergeShortcutDefaultDisplay" = "Chưa đặt";
@@ -699,13 +569,7 @@
 
 /* Magnifier lens panel */
 "magnifierLensPanelCoordinatesLabel" = "Tọa độ";
-"magnifierLensPanelColorValueLabel" = "Màu";
 "magnifierLensPanelCoordinates" = "Tọa độ: %@, %@";
-"magnifierLensPanelHex" = "HEX: %@";
-"magnifierLensPanelRgb" = "RGB: %@";
-"magnifierLensPanelRgbString" = "rgb(%d, %d, %d)";
-"magnifierLensPanelCopyHint" = "Sao chép màu(C)";
-"magnifierLensPanelFormatHint" = "Định dạng(F)";
 "magnifierLensPanelAspectFree" = "Tự do";
 "magnifierLensPanelAspectHint" = "Đổi tỷ lệ(R)";
 /* Tải tệp lên */
@@ -741,32 +605,6 @@
 "historyPreviewTextSaveFailed" = "Không thể lưu văn bản, vui lòng thử lại";
 
 "windowCapturePreparing" = "Đang chuẩn bị ảnh chụp màn hình";
-
-// Configurable OCR providers
-"settingsTabOCR" = "Nhận dạng văn bản";
-"ocrProviderApple" = "Apple · Trên thiết bị";
-"ocrProviderBaidu" = "Baidu OCR";
-"ocrProviderTencent" = "Tencent Cloud OCR";
-"ocrProviderCompatible" = "Mô hình thị giác tương thích OpenAI";
-"ocrProviderLabel" = "Nhà cung cấp OCR";
-"ocrEndpointLabel" = "Địa chỉ API đầy đủ";
-"ocrModelLabel" = "Tên mô hình thị giác";
-"ocrRegionLabel" = "Khu vực";
-"ocrOptionalKey" = "Có thể bỏ trống nếu máy chủ không cần xác thực";
-"ocrVisionModelHint" = "Nhập mô hình thị giác đã cài hoặc có sẵn";
-"ocrLocalDescription" = "Nhận dạng văn bản trên máy Mac này mà không tải ảnh lên";
-"ocrCloudDescription" = "Ảnh được gửi đến nhà cung cấp đã chọn khi dùng OCR, bao gồm dịch ảnh chụp, ảnh ghim và xem trước lịch sử";
-"ocrCompatibleDescription" = "Dùng API Chat Completions hỗ trợ thị giác như OpenAI, Qwen hoặc máy chủ cục bộ · Ảnh được gửi đến địa chỉ bạn cấu hình";
-"ocrOllamaDescription" = "Kết nối Ollama và nhập mô hình thị giác đã cài · Ảnh được gửi đến máy chủ Ollama đã cấu hình";
-"ocrTextOnlyDescription" = "Mô hình này chỉ trả về văn bản, không có tọa độ · Ảnh ghim và lịch sử sẽ mở bảng kết quả thay vì chọn chữ trên ảnh";
-"ocrDocumentation" = "Tài liệu nhà cung cấp";
-"ocrSettingsSaved" = "Tự động lưu cài đặt · Áp dụng cho lần nhận dạng tiếp theo";
-"ocrConfigurationError" = "Điền thông tin xác thực, địa chỉ API và mô hình bắt buộc";
-"ocrEndpointError" = "Dùng URL API HTTPS đầy đủ hoặc HTTP trên localhost";
-"ocrImageError" = "Không thể giải mã ảnh";
-"ocrResponseError" = "OCR thất bại hoặc phản hồi không đầy đủ";
-"ocrTimeoutError" = "OCR hết thời gian chờ · Kiểm tra dịch vụ hoặc thử lại";
-"ocrRequestFailed" = "Yêu cầu OCR thất bại";
 
 "historyPanelFilterFiles" = "Tệp";
 

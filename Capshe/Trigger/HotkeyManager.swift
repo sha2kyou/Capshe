@@ -15,17 +15,13 @@ final class HotkeyManager {
     private var clipboardTextPinHotKeyRef: EventHotKeyRef?
     private var selectedImageEditHotKeyRef: EventHotKeyRef?
     private var clipboardImageEditHotKeyRef: EventHotKeyRef?
-    private var textRecognitionHotKeyRef: EventHotKeyRef?
-    private var copyImageTextHotKeyRef: EventHotKeyRef?
-    private var screenshotTranslationHotKeyRef: EventHotKeyRef?
     private var recordHotKeyRef: EventHotKeyRef?
     private var imageMergeHotKeyRef: EventHotKeyRef?
     private var finderUploadHotKeyRef: EventHotKeyRef?
     private var fullScreenScreenshotHotKeyRef: EventHotKeyRef?
-    private var colorPickerHotKeyRef: EventHotKeyRef?
     private var historyPanelHotKeyRef: EventHotKeyRef?
     private var historyPreviewHotKeyRef: EventHotKeyRef?
-    private var callback: ((CaptureTriggerContext) -> Void)?
+    private var callback: (() -> Void)?
     private var countdownCallback: (() -> Void)?
     private var quickPinCallback: (() -> Void)?
     private var selectedImagePinCallback: (() -> Void)?
@@ -33,14 +29,10 @@ final class HotkeyManager {
     private var clipboardTextPinCallback: (() -> Void)?
     private var selectedImageEditCallback: (() -> Void)?
     private var clipboardImageEditCallback: (() -> Void)?
-    private var textRecognitionCallback: (() -> Void)?
-    private var copyImageTextCallback: (() -> Void)?
-    private var screenshotTranslationCallback: (() -> Void)?
     private var recordCallback: (() -> Void)?
     private var imageMergeCallback: (() -> Void)?
     private var finderUploadCallback: (() -> Void)?
     private var fullScreenScreenshotCallback: (() -> Void)?
-    private var colorPickerCallback: (() -> Void)?
     private var historyPanelCallback: (() -> Void)?
     private var historyPreviewCallback: (() -> Void)?
     private var eventHandlerRef: EventHandlerRef?
@@ -52,13 +44,9 @@ final class HotkeyManager {
     private static let selectedImageEditHotKeyID: UInt32 = 4
     private static let clipboardImageEditHotKeyID: UInt32 = 5
     private static let clipboardImagePinHotKeyID: UInt32 = 6
-    private static let textRecognitionHotKeyID: UInt32 = 7
-    private static let screenshotTranslationHotKeyID: UInt32 = 8
     private static let recordHotKeyID: UInt32 = 9
     private static let imageMergeHotKeyID: UInt32 = 10
     private static let fullScreenScreenshotHotKeyID: UInt32 = 11
-    private static let colorPickerHotKeyID: UInt32 = 12
-    private static let copyImageTextHotKeyID: UInt32 = 13
     private static let clipboardTextPinHotKeyID: UInt32 = 14
     private static let historyPanelHotKeyID: UInt32 = 15
     private static let historyPreviewHotKeyID: UInt32 = 16
@@ -76,14 +64,10 @@ final class HotkeyManager {
         unregisterClipboardTextPin()
         unregisterSelectedImageEdit()
         unregisterClipboardImageEdit()
-        unregisterTextRecognition()
-        unregisterCopyImageText()
-        unregisterScreenshotTranslation()
         unregisterRecord()
         unregisterImageMerge()
         unregisterFinderUpload()
         unregisterFullScreenScreenshot()
-        unregisterColorPicker()
         unregisterHistoryPanel()
         unregisterHistoryPreview()
         if let handler = eventHandlerRef {
@@ -96,7 +80,7 @@ final class HotkeyManager {
 
     /// Register the saved screenshot hotkey, if any. Caller's `callback` is invoked when fired.
     /// If no hotkey is saved (key code == 0 with no function-key fallback), this no-ops.
-    func register(callback: @escaping (CaptureTriggerContext) -> Void) {
+    func register(callback: @escaping () -> Void) {
         self.callback = callback
         unregister()
 
@@ -310,84 +294,6 @@ final class HotkeyManager {
         }
     }
 
-    /// Register the saved text-recognition hotkey, if any.
-    func registerTextRecognition(callback: @escaping () -> Void) {
-        self.textRecognitionCallback = callback
-        unregisterTextRecognition()
-
-        guard let (keyCode, modifiers) = currentTextRecognitionHotkey() else { return }
-
-        installEventHandlerIfNeeded()
-        var ref: EventHotKeyRef?
-        let id = EventHotKeyID(signature: Self.regularHotKeySignature, id: Self.textRecognitionHotKeyID)
-        let status = RegisterEventHotKey(
-            keyCode, modifiers, id,
-            GetApplicationEventTarget(), 0, &ref
-        )
-        if status == noErr, let ref = ref {
-            textRecognitionHotKeyRef = ref
-        }
-    }
-
-    func unregisterTextRecognition() {
-        if let ref = textRecognitionHotKeyRef {
-            UnregisterEventHotKey(ref)
-            textRecognitionHotKeyRef = nil
-        }
-    }
-
-    /// Register the saved copy-image-text hotkey, if any.
-    func registerCopyImageText(callback: @escaping () -> Void) {
-        self.copyImageTextCallback = callback
-        unregisterCopyImageText()
-
-        guard let (keyCode, modifiers) = currentCopyImageTextHotkey() else { return }
-
-        installEventHandlerIfNeeded()
-        var ref: EventHotKeyRef?
-        let id = EventHotKeyID(signature: Self.regularHotKeySignature, id: Self.copyImageTextHotKeyID)
-        let status = RegisterEventHotKey(
-            keyCode, modifiers, id,
-            GetApplicationEventTarget(), 0, &ref
-        )
-        if status == noErr, let ref = ref {
-            copyImageTextHotKeyRef = ref
-        }
-    }
-
-    func unregisterCopyImageText() {
-        if let ref = copyImageTextHotKeyRef {
-            UnregisterEventHotKey(ref)
-            copyImageTextHotKeyRef = nil
-        }
-    }
-
-    /// Register the saved screenshot-translation hotkey, if any.
-    func registerScreenshotTranslation(callback: @escaping () -> Void) {
-        self.screenshotTranslationCallback = callback
-        unregisterScreenshotTranslation()
-
-        guard let (keyCode, modifiers) = currentScreenshotTranslationHotkey() else { return }
-
-        installEventHandlerIfNeeded()
-        var ref: EventHotKeyRef?
-        let id = EventHotKeyID(signature: Self.regularHotKeySignature, id: Self.screenshotTranslationHotKeyID)
-        let status = RegisterEventHotKey(
-            keyCode, modifiers, id,
-            GetApplicationEventTarget(), 0, &ref
-        )
-        if status == noErr, let ref = ref {
-            screenshotTranslationHotKeyRef = ref
-        }
-    }
-
-    func unregisterScreenshotTranslation() {
-        if let ref = screenshotTranslationHotKeyRef {
-            UnregisterEventHotKey(ref)
-            screenshotTranslationHotKeyRef = nil
-        }
-    }
-
     /// Register the saved recording hotkey, if any.
     func registerRecord(callback: @escaping () -> Void) {
         self.recordCallback = callback
@@ -492,32 +398,6 @@ final class HotkeyManager {
         }
     }
 
-    /// Register the saved color-picker hotkey, if any.
-    func registerColorPicker(callback: @escaping () -> Void) {
-        self.colorPickerCallback = callback
-        unregisterColorPicker()
-
-        guard let (keyCode, modifiers) = currentColorPickerHotkey() else { return }
-
-        installEventHandlerIfNeeded()
-        var ref: EventHotKeyRef?
-        let id = EventHotKeyID(signature: Self.regularHotKeySignature, id: Self.colorPickerHotKeyID)
-        let status = RegisterEventHotKey(
-            keyCode, modifiers, id,
-            GetApplicationEventTarget(), 0, &ref
-        )
-        if status == noErr, let ref = ref {
-            colorPickerHotKeyRef = ref
-        }
-    }
-
-    func unregisterColorPicker() {
-        if let ref = colorPickerHotKeyRef {
-            UnregisterEventHotKey(ref)
-            colorPickerHotKeyRef = nil
-        }
-    }
-
     /// Register the saved history panel hotkey, if any.
     func registerHistoryPanel(callback: @escaping () -> Void) {
         self.historyPanelCallback = callback
@@ -596,14 +476,10 @@ final class HotkeyManager {
         unregisterClipboardTextPin()
         unregisterSelectedImageEdit()
         unregisterClipboardImageEdit()
-        unregisterTextRecognition()
-        unregisterCopyImageText()
-        unregisterScreenshotTranslation()
         unregisterRecord()
         unregisterImageMerge()
         unregisterFinderUpload()
         unregisterFullScreenScreenshot()
-        unregisterColorPicker()
         unregisterHistoryPanel()
         NotificationCenter.default.post(name: .hotkeyDidChange, object: nil)
     }
@@ -731,54 +607,6 @@ final class HotkeyManager {
         return modifierString(mods) + keyString(kc)
     }
 
-    /// Returns (keyCode, carbonModifiers) for the saved text-recognition
-    /// hotkey, or nil when the user hasn't bound one.
-    func currentTextRecognitionHotkey() -> (keyCode: UInt32, modifiers: UInt32)? {
-        guard Defaults.hasCustomTextRecognitionHotkey else { return nil }
-        let kc = UInt32(Defaults.textRecognitionHotkeyKeyCode)
-        let mods = UInt32(Defaults.textRecognitionHotkeyModifiers)
-        guard mods != 0 || Self.isFunctionKey(kc) else { return nil }
-        return (kc, mods)
-    }
-
-    /// Display string for the text-recognition hotkey, or nil if not set.
-    static func currentTextRecognitionDisplayString() -> String? {
-        guard let (kc, mods) = HotkeyManager.shared.currentTextRecognitionHotkey() else { return nil }
-        return modifierString(mods) + keyString(kc)
-    }
-
-    /// Returns (keyCode, carbonModifiers) for the saved copy-image-text
-    /// hotkey, or nil when the user hasn't bound one.
-    func currentCopyImageTextHotkey() -> (keyCode: UInt32, modifiers: UInt32)? {
-        guard Defaults.hasCustomCopyImageTextHotkey else { return nil }
-        let kc = UInt32(Defaults.copyImageTextHotkeyKeyCode)
-        let mods = UInt32(Defaults.copyImageTextHotkeyModifiers)
-        guard mods != 0 || Self.isFunctionKey(kc) else { return nil }
-        return (kc, mods)
-    }
-
-    /// Display string for the copy-image-text hotkey, or nil if not set.
-    static func currentCopyImageTextDisplayString() -> String? {
-        guard let (kc, mods) = HotkeyManager.shared.currentCopyImageTextHotkey() else { return nil }
-        return modifierString(mods) + keyString(kc)
-    }
-
-    /// Returns (keyCode, carbonModifiers) for the saved screenshot-translation
-    /// hotkey, or nil when the user hasn't bound one.
-    func currentScreenshotTranslationHotkey() -> (keyCode: UInt32, modifiers: UInt32)? {
-        guard Defaults.hasCustomScreenshotTranslationHotkey else { return nil }
-        let kc = UInt32(Defaults.screenshotTranslationHotkeyKeyCode)
-        let mods = UInt32(Defaults.screenshotTranslationHotkeyModifiers)
-        guard mods != 0 || Self.isFunctionKey(kc) else { return nil }
-        return (kc, mods)
-    }
-
-    /// Display string for the screenshot-translation hotkey, or nil if not set.
-    static func currentScreenshotTranslationDisplayString() -> String? {
-        guard let (kc, mods) = HotkeyManager.shared.currentScreenshotTranslationHotkey() else { return nil }
-        return modifierString(mods) + keyString(kc)
-    }
-
     /// Returns (keyCode, carbonModifiers) for the saved recording hotkey.
     func currentRecordHotkey() -> (keyCode: UInt32, modifiers: UInt32)? {
         guard Defaults.hasCustomRecordHotkey else { return nil }
@@ -836,21 +664,6 @@ final class HotkeyManager {
     /// Display string for the full-screen screenshot hotkey, or nil if not set.
     static func currentFullScreenScreenshotDisplayString() -> String? {
         guard let (kc, mods) = HotkeyManager.shared.currentFullScreenScreenshotHotkey() else { return nil }
-        return modifierString(mods) + keyString(kc)
-    }
-
-    /// Returns (keyCode, carbonModifiers) for the saved color-picker hotkey.
-    func currentColorPickerHotkey() -> (keyCode: UInt32, modifiers: UInt32)? {
-        guard Defaults.hasCustomColorPickerHotkey else { return nil }
-        let kc = UInt32(Defaults.colorPickerHotkeyKeyCode)
-        let mods = UInt32(Defaults.colorPickerHotkeyModifiers)
-        guard mods != 0 || Self.isFunctionKey(kc) else { return nil }
-        return (kc, mods)
-    }
-
-    /// Display string for the color-picker hotkey, or nil if not set.
-    static func currentColorPickerDisplayString() -> String? {
-        guard let (kc, mods) = HotkeyManager.shared.currentColorPickerHotkey() else { return nil }
         return modifierString(mods) + keyString(kc)
     }
 
@@ -982,14 +795,10 @@ final class HotkeyManager {
         case clipboardTextPin
         case selectedImageEdit
         case clipboardImageEdit
-        case textRecognition
-        case copyImageText
-        case screenshotTranslation
         case record
         case imageMerge
         case finderUpload
         case fullScreenScreenshot
-        case colorPicker
         case clipboard
         case fileSave
         case previousHistoryImage
@@ -1078,39 +887,6 @@ final class HotkeyManager {
                 return L10n.shortcutConflictClipboardImageEdit
             }
         }
-        if slot != .textRecognition,
-           let (kc, m) = currentTextRecognitionHotkey(),
-           kc == keyCode {
-            if m == modifiers {
-                return L10n.shortcutConflictTextRecognition
-            }
-            if slot == .screenshot, modifiers & UInt32(optionKey) == 0,
-               m == modifiers | UInt32(optionKey) {
-                return L10n.shortcutConflictTextRecognition
-            }
-        }
-        if slot != .copyImageText,
-           let (kc, m) = currentCopyImageTextHotkey(),
-           kc == keyCode {
-            if m == modifiers {
-                return L10n.shortcutConflictCopyImageText
-            }
-            if slot == .screenshot, modifiers & UInt32(optionKey) == 0,
-               m == modifiers | UInt32(optionKey) {
-                return L10n.shortcutConflictCopyImageText
-            }
-        }
-        if slot != .screenshotTranslation,
-           let (kc, m) = currentScreenshotTranslationHotkey(),
-           kc == keyCode {
-            if m == modifiers {
-                return L10n.shortcutConflictScreenshotTranslation
-            }
-            if slot == .screenshot, modifiers & UInt32(optionKey) == 0,
-               m == modifiers | UInt32(optionKey) {
-                return L10n.shortcutConflictScreenshotTranslation
-            }
-        }
         if slot != .record,
            let (kc, m) = currentRecordHotkey(),
            kc == keyCode {
@@ -1153,17 +929,6 @@ final class HotkeyManager {
             if slot == .screenshot, modifiers & UInt32(optionKey) == 0,
                m == modifiers | UInt32(optionKey) {
                 return L10n.shortcutConflictFullScreenScreenshot
-            }
-        }
-        if slot != .colorPicker,
-           let (kc, m) = currentColorPickerHotkey(),
-           kc == keyCode {
-            if m == modifiers {
-                return L10n.shortcutConflictColorPicker
-            }
-            if slot == .screenshot, modifiers & UInt32(optionKey) == 0,
-               m == modifiers | UInt32(optionKey) {
-                return L10n.shortcutConflictColorPicker
             }
         }
         if slot != .historyPanel,
@@ -1241,22 +1006,10 @@ final class HotkeyManager {
                 )
                 guard status == noErr else { return OSStatus(eventNotHandledErr) }
 
-                if hkID.id == HotkeyManager.regularHotKeyID {
-                    guard let callback = mgr.callback else { return noErr }
-                    let context = CaptureTriggerContext(
-                        source: .keyboardShortcut,
-                        eventUptime: GetEventTime(eventRef)
-                    )
-                    context.mark(.carbonEventReceived)
-                    MainRunLoopScheduler.perform {
-                        context.mark(.mainRunLoopCallback)
-                        callback(context)
-                    }
-                    return noErr
-                }
-
                 let callback: (() -> Void)?
                 switch hkID.id {
+                case HotkeyManager.regularHotKeyID:
+                    callback = mgr.callback
                 case HotkeyManager.countdownHotKeyID:
                     callback = mgr.countdownCallback
                 case HotkeyManager.quickPinHotKeyID:
@@ -1271,12 +1024,6 @@ final class HotkeyManager {
                     callback = mgr.selectedImageEditCallback
                 case HotkeyManager.clipboardImageEditHotKeyID:
                     callback = mgr.clipboardImageEditCallback
-                case HotkeyManager.textRecognitionHotKeyID:
-                    callback = mgr.textRecognitionCallback
-                case HotkeyManager.copyImageTextHotKeyID:
-                    callback = mgr.copyImageTextCallback
-                case HotkeyManager.screenshotTranslationHotKeyID:
-                    callback = mgr.screenshotTranslationCallback
                 case HotkeyManager.recordHotKeyID:
                     callback = mgr.recordCallback
                 case HotkeyManager.imageMergeHotKeyID:
@@ -1285,8 +1032,6 @@ final class HotkeyManager {
                     callback = mgr.finderUploadCallback
                 case HotkeyManager.fullScreenScreenshotHotKeyID:
                     callback = mgr.fullScreenScreenshotCallback
-                case HotkeyManager.colorPickerHotKeyID:
-                    callback = mgr.colorPickerCallback
                 case HotkeyManager.historyPanelHotKeyID:
                     callback = mgr.historyPanelCallback
                 case HotkeyManager.historyPreviewHotKeyID:
@@ -1383,16 +1128,6 @@ final class HotkeyManager {
     static func applyRecordToMenuItem(_ item: NSMenuItem) {
         item.attributedTitle = nil
         guard let (kc, mods) = HotkeyManager.shared.currentRecordHotkey() else {
-            item.keyEquivalent = ""
-            item.keyEquivalentModifierMask = []
-            return
-        }
-        apply(keyCode: kc, modifiers: mods, to: item)
-    }
-
-    static func applyColorPickerToMenuItem(_ item: NSMenuItem) {
-        item.attributedTitle = nil
-        guard let (kc, mods) = HotkeyManager.shared.currentColorPickerHotkey() else {
             item.keyEquivalent = ""
             item.keyEquivalentModifierMask = []
             return

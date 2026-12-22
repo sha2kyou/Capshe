@@ -88,7 +88,7 @@ incomplete Computer Use observations as a limitation, not as proof that an
 
 - No SwiftUI — this project uses AppKit exclusively with programmatic UI.
 - No storyboards or XIBs.
-- Minimum deployment target: macOS 14.0.
+- Minimum deployment target: macOS 26.0.
 - All newly added user-facing copy must not end with punctuation. Punctuation
   inside the sentence is fine, but the final character of every visible string,
   tooltip, alert, toast, menu item, placeholder, and localized value must not be
@@ -123,12 +123,10 @@ Apply Build & Run above to changes in these files.
 - `Capshe/Editor/Annotations.swift` owns annotation model structs and drawing
   behavior. Keep drawing and hit-testing logic together for each annotation
   type.
-- `Capshe/Settings/SettingsView.swift` owns the settings window and preference
-  controls. Keep persisted defaults in `Defaults.swift` aligned with visible
+- `Capshe/Settings/SettingsView.swift` owns the preference controls. The window
+  and sidebar live in SettingsWindowController and SettingsSplitController.
+  Keep persisted defaults in `Defaults.swift` aligned with visible
   controls and localized strings.
-- `Capshe/Translation/OCRTranslatePanel.swift` owns OCR/translation result
-  presentation and provider interaction. Keep translation latency work off the
-  main actor except for UI updates.
 - `Capshe/Capture/PinLauncher.swift` owns pinned-image window behavior,
   toolbar visibility, drag/resize behavior, and zoom interaction. Keep hover
   affordances and the above/below-100% drag model stable.
@@ -150,9 +148,7 @@ Checklist:
 
 - Add the `ToolbarItemID` case and update `editTool`, `symbolName`, `tooltip`,
   and the `kind` switch in `ToolbarLayout.swift`.
-- Add the case to **both** `ToolbarLayout.canonicalOrder` and the `default`
-  layout's `primary`/`side`/`hidden` buckets. A tool missing from
-  `canonicalOrder` is invisible even though the enum case exists.
+- Place the item in exactly one group in `ToolbarLayout.default`.
 - Add the `tipXxx` localization key to `Defaults.swift` and to every
   `Resources/*.lproj/Localizable.strings` file.
 - Use the user's specified toolbar position. Otherwise, follow the layout of

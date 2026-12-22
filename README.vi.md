@@ -12,7 +12,7 @@
 
 ## Biên dịch và chạy từ mã nguồn
 
-Bạn cần macOS 14 trở lên và Xcode. Chạy các lệnh sau trong Terminal.
+Bạn cần macOS 26 trở lên và Xcode 26+. Chạy các lệnh sau trong Terminal.
 
 ```bash
 git clone https://github.com/sha2kyou/Capshe.git
@@ -35,7 +35,7 @@ Khi mở lần đầu, hãy cấp cho Capshe quyền **Ghi màn hình** để ch
 - **Chỉnh sửa ảnh có sẵn.** Trong phần cài đặt, gán phím tắt riêng cho mục **Chỉnh sửa ảnh đã chọn**. Chọn một ảnh trong Finder rồi nhấn phím tắt đó để mở trình chỉnh sửa.
 - **Xem lại và sử dụng ảnh.** Ghim ảnh chụp lên trên các cửa sổ khác hoặc tìm trong lịch sử để sao chép lại.
 
-Lịch sử được lưu trên máy Mac. Apple Vision nhận dạng văn bản ngay trên thiết bị. Khi bạn sử dụng tính năng nhận dạng văn bản trực tuyến, dịch trực tuyến hoặc tải ảnh lên, Capshe sẽ gửi ảnh hoặc văn bản đến dịch vụ bạn chọn.
+Lịch sử được lưu trên máy Mac. Khi bạn tải ảnh lên, Capshe gửi ảnh đến dịch vụ bạn chọn.
 
 ---
 

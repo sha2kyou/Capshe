@@ -1037,7 +1037,6 @@ enum HistoryPanelFilter: CaseIterable, Equatable {
     case screenshots
     case gif
     case mp4
-    case colors
     case text
     case files
 
@@ -1048,7 +1047,6 @@ enum HistoryPanelFilter: CaseIterable, Equatable {
         case .screenshots: return L10n.historyPanelFilterScreenshots
         case .gif: return L10n.historyPanelFilterGIF
         case .mp4: return L10n.historyPanelFilterMP4
-        case .colors: return L10n.historyPanelFilterColors
         case .text: return L10n.historyPanelFilterText
         case .files: return L10n.historyPanelFilterFiles
         }
@@ -1057,16 +1055,14 @@ enum HistoryPanelFilter: CaseIterable, Equatable {
     var symbolName: String? {
         switch self {
         case .favorites: return "star.fill"
-        case .all, .screenshots, .gif, .mp4, .colors, .text, .files: return nil
+        case .all, .screenshots, .gif, .mp4,  .text, .files: return nil
         }
     }
 
     var searchScope: HistorySearchScope? {
         switch self {
         case .all, .favorites:
-            return .colorsAndText
-        case .colors:
-            return .colors
+            return .textAndFiles
         case .text:
             return .text
         case .files:
@@ -1079,9 +1075,7 @@ enum HistoryPanelFilter: CaseIterable, Equatable {
     var searchPlaceholder: String? {
         switch self {
         case .all, .favorites:
-            return L10n.historyPanelSearchColorsAndText
-        case .colors:
-            return L10n.historyPanelSearchColors
+            return L10n.historyPanelSearchTextAndFiles
         case .text:
             return L10n.historyPanelSearchText
         case .files:
@@ -1904,7 +1898,7 @@ private final class HistoryPanelContentView: NSView, NSCollectionViewDataSource,
     }
 
     private func updateSearchPlaceholder() {
-        let placeholder = selectedFilter.searchPlaceholder ?? L10n.historyPanelSearchColorsAndText
+        let placeholder = selectedFilter.searchPlaceholder ?? L10n.historyPanelSearchTextAndFiles
         searchField.placeholder = placeholder
     }
 
@@ -2222,7 +2216,7 @@ private final class HistoryPanelContentView: NSView, NSCollectionViewDataSource,
         }
         let selected = selectedEntries().filter { entry in
             switch entry.kind {
-            case .color, .text:
+            case .text:
                 return false
             case .image, .video, .files:
                 return true
@@ -2660,7 +2654,6 @@ private final class HistoryPanelContentView: NSView, NSCollectionViewDataSource,
         case .video: return .video
         case .text: return .text
         case .files: return .files
-        case .color: return nil
         }
     }
 
@@ -2754,9 +2747,6 @@ private final class HistoryPanelContentView: NSView, NSCollectionViewDataSource,
             return entry.fileURL.pathExtension.lowercased() == "gif"
         case .mp4:
             guard case .video = entry.kind else { return false }
-            return true
-        case .colors:
-            guard case .color = entry.kind else { return false }
             return true
         case .text:
             guard case .text = entry.kind else { return false }
@@ -2885,7 +2875,7 @@ private final class HistoryPanelContentView: NSView, NSCollectionViewDataSource,
                 previewPrefetchRequests[entryID] = request
             case .text(let text):
                 text.preload()
-            case .color, .files:
+            case .files:
                 break
             }
         }
@@ -3348,8 +3338,6 @@ private final class HistoryPanelShortcutGuideView: NSView {
                 Item(shortcut: "U", description: L10n.historyPanelShortcutUploadImage),
             ],
             [
-                Item(shortcut: "T", description: L10n.historyPanelShortcutTranslateText),
-                Item(shortcut: "Q", description: L10n.historyPanelShortcutQRCode),
                 Item(shortcut: "⌘ ?", description: L10n.historyPanelShortcutToggleGuide),
             ],
         ]
@@ -4009,7 +3997,7 @@ private final class HistoryItemActionBarView: NSView {
         switch entry.kind {
         case .image, .video, .files:
             actions.append((.path, pathButton))
-        case .text, .color:
+        case .text:
             break
         }
         subviews = actions.map { $0.1 }
@@ -4584,8 +4572,6 @@ private final class HistoryPanelTileView: NSView, NSDraggingSource {
         case .video:
             configureVideoPlaceholder()
             previewLoadState = .idle
-        case .color(let hex):
-            configureColorPreview(hex: hex)
         case .text:
             imageView.layer?.backgroundColor = NSColor.white.withAlphaComponent(0.055).cgColor
             metaLabel.stringValue = Self.metadata(label: L10n.historyPanelFilterText, date: entry.createdAt)
@@ -4638,8 +4624,6 @@ private final class HistoryPanelTileView: NSView, NSDraggingSource {
         case .text(let text):
             guard let loadedValue = text.loadedValue else { return false }
             configureTextPreview(loadedValue)
-            return true
-        case .color:
             return true
         case .files:
             // Revalidate on each visible lifecycle; a path-only cache would keep
@@ -4809,7 +4793,7 @@ private final class HistoryPanelTileView: NSView, NSDraggingSource {
 
     private static func supportsDrag(_ entry: HistoryEntry) -> Bool {
         switch entry.kind {
-        case .color, .text:
+        case .text:
             return false
         case .image, .video, .files:
             return true
@@ -4892,8 +4876,6 @@ private final class HistoryPanelTileView: NSView, NSDraggingSource {
             loadPreview(generation: generation)
         case .video:
             loadVideoPreview(generation: generation)
-        case .color(let hex):
-            configureColorPreview(hex: hex)
         case .text(let text):
             text.load { [weak self] value in
                 guard let self,
@@ -5032,14 +5014,6 @@ private final class HistoryPanelTileView: NSView, NSDraggingSource {
         imageView.contentTintColor = NSColor.white.withAlphaComponent(0.86)
         imageView.layer?.backgroundColor = NSColor.black.withAlphaComponent(0.34).cgColor
         metaLabel.stringValue = Self.metadata(label: L10n.historyPanelFilterMP4, date: entry.createdAt)
-    }
-
-    private func configureColorPreview(hex: String) {
-        imageView.image = nil
-        imageView.layer?.backgroundColor = (NSColor(hex: hex) ?? .black).cgColor
-        metaLabel.stringValue = Self.metadata(label: hex.uppercased(), date: entry.createdAt)
-        previewRequest = nil
-        previewLoadState = .loaded
     }
 
     private func configureTextPreview(_ text: String) {
@@ -5254,14 +5228,10 @@ private final class HistoryPreviewWindowController: NSWindowController, NSWindow
     private let titlebarActionStack = NSStackView()
     private let tooltipController = HistoryPreviewTooltipController()
     private var editButton: HistoryPreviewActionButton?
-    private var ocrButton: HistoryPreviewActionButton?
-    private var ocrPreviewView: OCRPreviewView?
-    private var ocrTask: Task<Void, Never>?
     private var isEditingText = false
     private var isTextLoaded = false
     private var uploadButton: NSButton?
     private weak var hoveredActionButton: HistoryPreviewActionButton?
-    private var qrCodeButton: HistoryPreviewActionButton?
     private var actionButtons: [HistoryPreviewActionButton] = []
     private var actionHoverTimer: Timer?
     private var previewKeyMonitor: Any?
@@ -5280,7 +5250,7 @@ private final class HistoryPreviewWindowController: NSWindowController, NSWindow
             contentKind = .video
         case .text:
             contentKind = .text
-        case .image, .color, .files:
+        case .image, .files:
             contentKind = .image
         }
         currentIndex = entries.firstIndex(where: {
@@ -5334,7 +5304,6 @@ private final class HistoryPreviewWindowController: NSWindowController, NSWindow
 
     override func close() {
         guard saveTextBeforeClosing() else { return }
-        resetTextRecognition()
         windowSizingTask?.cancel()
         windowSizingTask = nil
         stopVideoPlayback()
@@ -5356,7 +5325,6 @@ private final class HistoryPreviewWindowController: NSWindowController, NSWindow
     }
 
     func windowWillClose(_ notification: Notification) {
-        resetTextRecognition()
         windowSizingTask?.cancel()
         windowSizingTask = nil
         stopVideoPlayback()
@@ -5451,7 +5419,6 @@ private final class HistoryPreviewWindowController: NSWindowController, NSWindow
         case .image:
             actions = [
                 ("pencil", L10n.imageMergeContinueEditing, "E", #selector(editCurrent)),
-                (ToolbarItemID.ocr.symbolName, L10n.tipOCR, "O", #selector(recognizeCurrent)),
                 ("doc.on.doc", L10n.tipConfirm, "C", #selector(copyCurrent)),
                 ("pin", L10n.tipPin, "P", #selector(pinCurrent)),
                 ("icloud.and.arrow.up", L10n.tipUpload, "U", #selector(uploadCurrent)),
@@ -5464,15 +5431,11 @@ private final class HistoryPreviewWindowController: NSWindowController, NSWindow
             actions = [
                 ("pencil", L10n.imageMergeContinueEditing, "E", #selector(editCurrent)),
                 ("doc.on.doc", L10n.historyPreviewCopyText, "C", #selector(copyCurrent)),
-                ("character.bubble", L10n.historyPreviewTranslateText, "T", #selector(translateCurrent)),
-                ("qrcode", L10n.historyPreviewConvertToQRCode, "Q", #selector(showQRCodeCurrent)),
             ]
         }
         for action in actions {
             let tooltip = Self.shortcutTooltip(action.1, key: action.2)
-            let symbol = action.3 == #selector(recognizeCurrent)
-                ? ToolbarItemID.ocr.iconImage(pointSize: 13) ?? NSImage()
-                : NSImage(systemSymbolName: action.0, accessibilityDescription: action.1)?
+            let symbol = NSImage(systemSymbolName: action.0, accessibilityDescription: action.1)?
                 .withSymbolConfiguration(NSImage.SymbolConfiguration(pointSize: 13, weight: .medium))
                 ?? NSImage()
             let button = HistoryPreviewActionButton(image: symbol, target: self, action: action.3)
@@ -5489,13 +5452,8 @@ private final class HistoryPreviewWindowController: NSWindowController, NSWindow
             actionButtons.append(button)
             if action.3 == #selector(editCurrent) {
                 editButton = button
-            } else if action.3 == #selector(recognizeCurrent) {
-                ocrButton = button
-                button.isEnabled = false
             } else if action.3 == #selector(uploadCurrent) {
                 uploadButton = button
-            } else if action.3 == #selector(showQRCodeCurrent) {
-                qrCodeButton = button
             }
         }
         updateTitlebarActionStackSize()
@@ -5510,16 +5468,6 @@ private final class HistoryPreviewWindowController: NSWindowController, NSWindow
     private func handleKeyDown(_ event: NSEvent) -> Bool {
         let blockingModifiers = event.modifierFlags.intersection([.command, .control, .option, .shift])
         guard window?.attachedSheet == nil, NSApp.modalWindow == nil else { return false }
-        if let ocrPreviewView, blockingModifiers == .command {
-            switch event.charactersIgnoringModifiers?.lowercased() {
-            case "a":
-                return ocrPreviewView.selectAllOverlayText() || ocrPreviewView.selectAllLiveText()
-            case "c":
-                return copyRecognizedSelection()
-            default:
-                break
-            }
-        }
         if isEditingText {
             if blockingModifiers == .command,
                event.charactersIgnoringModifiers?.lowercased() == "s" {
@@ -5546,20 +5494,11 @@ private final class HistoryPreviewWindowController: NSWindowController, NSWindow
         case kVK_ANSI_P:
             guard contentKind == .image else { return false }
             pinCurrent()
-        case kVK_ANSI_O:
-            guard contentKind == .image else { return false }
-            recognizeCurrent()
         case kVK_ANSI_C:
             copyCurrent()
         case kVK_ANSI_U:
             guard contentKind == .image else { return false }
             uploadCurrent()
-        case kVK_ANSI_T:
-            guard contentKind == .text else { return false }
-            translateCurrent()
-        case kVK_ANSI_Q:
-            guard contentKind == .text else { return false }
-            showQRCodeCurrent()
         default:
             return false
         }
@@ -5574,7 +5513,6 @@ private final class HistoryPreviewWindowController: NSWindowController, NSWindow
     }
 
     private func loadCurrentContent() {
-        resetTextRecognition()
         loadGeneration += 1
         let generation = loadGeneration
         titlebarPositionLabel.stringValue = "\(currentIndex + 1) / \(entries.count)"
@@ -5590,7 +5528,7 @@ private final class HistoryPreviewWindowController: NSWindowController, NSWindow
                 guard let self, self.loadGeneration == generation else { return }
                 self.loadCurrentText(value)
             }
-        case .color, .files:
+        case .files:
             return
         }
         updateTitlebarActionStackSize()
@@ -5604,7 +5542,6 @@ private final class HistoryPreviewWindowController: NSWindowController, NSWindow
         textScrollView.isHidden = true
         imageView.isHidden = false
         imageView.image = nil
-        ocrButton?.isEnabled = false
         window?.title = url.lastPathComponent
         titlebarFilenameLabel.stringValue = url.lastPathComponent
         titlebarFilenameLabel.toolTip = url.lastPathComponent
@@ -5615,7 +5552,6 @@ private final class HistoryPreviewWindowController: NSWindowController, NSWindow
                 guard let self, self.loadGeneration == generation else { return }
                 self.imageView.image = image
                 self.imageView.animates = url.pathExtension.lowercased() == "gif"
-                self.ocrButton?.isEnabled = image != nil
             }
         }
     }
@@ -5660,14 +5596,6 @@ private final class HistoryPreviewWindowController: NSWindowController, NSWindow
         window?.title = L10n.historyPanelFilterText
         titlebarFilenameLabel.stringValue = L10n.historyPanelFilterText
         titlebarFilenameLabel.toolTip = L10n.historyPanelFilterText
-        let canGenerateQRCode = TextQRCodeWindowController.canGenerateQRCode(for: text)
-        qrCodeButton?.isEnabled = canGenerateQRCode
-        qrCodeButton?.hoverTip = canGenerateQRCode
-            ? Self.shortcutTooltip(L10n.historyPreviewConvertToQRCode, key: "Q")
-            : L10n.historyPreviewQRCodeTooLong
-        if let qrCodeButton, hoveredActionButton === qrCodeButton {
-            tooltipController.show(qrCodeButton.hoverTip, relativeTo: qrCodeButton)
-        }
     }
 
     private func updateWindowFrame(
@@ -5926,115 +5854,7 @@ private final class HistoryPreviewWindowController: NSWindowController, NSWindow
         PinLauncher.pin(image: image, saveToHistory: false)
     }
 
-    @objc private func recognizeCurrent() {
-        guard contentKind == .image, ocrTask == nil else { return }
-        if ocrPreviewView != nil {
-            resetTextRecognition()
-            return
-        }
-        guard let image = imageView.image else { return }
-        let generation = loadGeneration
-        imageView.animates = false
-        updateOCRButton(isRecognizing: true)
-        ocrTask = Task { @MainActor [weak self] in
-            let result: OCRResult
-            do {
-                result = try await OCRService.recognizeResult(image: image)
-            } catch {
-                guard !Task.isCancelled, let self, self.loadGeneration == generation else { return }
-                self.ocrTask = nil
-                self.imageView.animates = self.currentEntry.fileURL.pathExtension.lowercased() == "gif"
-                self.updateOCRButton(isRecognizing: false)
-                ToastWindow.show(message: error.localizedDescription)
-                return
-            }
-            let lines = result.lines
-            guard !Task.isCancelled else { return }
-            // Match the existing OCR panel: use geometric text selection first,
-            // with native Live Text as the fallback when no lines are found.
-            let analysis = result.provider == .apple && lines.isEmpty ? await OCRService.analyzeText(image: image) : nil
-            guard !Task.isCancelled, let self, self.loadGeneration == generation else { return }
-            self.ocrTask = nil
-            if lines.isEmpty, !result.text.isEmpty, analysis == nil,
-               let window = self.window, let screen = window.screen ?? NSScreen.main {
-                self.imageView.animates = self.currentEntry.fileURL.pathExtension.lowercased() == "gif"
-                self.updateOCRButton(isRecognizing: false)
-                OCRTranslatePanel.presentTextRecognition(image: image, anchorRect: window.frame,
-                                                         screen: screen, initialResult: result)
-                return
-            }
-            guard !lines.isEmpty || analysis != nil,
-                  let content = self.window?.contentView else {
-                self.imageView.animates = self.currentEntry.fileURL.pathExtension.lowercased() == "gif"
-                self.updateOCRButton(isRecognizing: false)
-                ToastWindow.show(message: L10n.ocrNoText)
-                return
-            }
-            let preview = OCRPreviewView(image: image, showsChrome: false)
-            preview.translatesAutoresizingMaskIntoConstraints = true
-            preview.frame = content.bounds
-            preview.autoresizingMask = [.width, .height]
-            preview.showsLineBoxes = true
-            preview.lines = lines
-            preview.applyLiveTextAnalysis(analysis)
-            preview.onSelectText = { [weak self] _, lineIndices, isFinal in
-                guard isFinal else { return }
-                self?.copyRecognizedSelection(lineCount: lineIndices.count)
-            }
-            content.addSubview(preview)
-            self.ocrPreviewView = preview
-            self.imageView.isHidden = true
-            self.window?.makeFirstResponder(preview)
-            self.updateOCRButton(isRecognizing: false)
-        }
-    }
-
-    private func resetTextRecognition() {
-        ocrTask?.cancel()
-        ocrTask = nil
-        if let ocrPreviewView {
-            ocrPreviewView.removeFromSuperview()
-            self.ocrPreviewView = nil
-            imageView.isHidden = false
-            window?.makeFirstResponder(imageView)
-        }
-        if contentKind == .image {
-            imageView.animates = currentEntry.fileURL.pathExtension.lowercased() == "gif"
-        }
-        updateOCRButton(isRecognizing: false)
-    }
-
-    private func updateOCRButton(isRecognizing: Bool) {
-        guard let ocrButton else { return }
-        ocrButton.image = isRecognizing
-            ? NSImage(systemSymbolName: "hourglass", accessibilityDescription: L10n.ocrRecognizing)?
-                .withSymbolConfiguration(NSImage.SymbolConfiguration(pointSize: 13, weight: .medium))
-            : ToolbarItemID.ocr.iconImage(pointSize: 13)
-        ocrButton.isEnabled = !isRecognizing && imageView.image != nil
-        ocrButton.contentTintColor = ocrPreviewView != nil ? .systemGreen : .secondaryLabelColor
-        ocrButton.hoverTip = isRecognizing
-            ? L10n.ocrRecognizing
-            : Self.shortcutTooltip(L10n.tipOCR, key: "O")
-        ocrButton.setAccessibilityLabel(isRecognizing ? L10n.ocrRecognizing : L10n.tipOCR)
-        if hoveredActionButton === ocrButton {
-            tooltipController.show(ocrButton.hoverTip, relativeTo: ocrButton)
-        }
-    }
-
-    @discardableResult
-    private func copyRecognizedSelection(lineCount: Int? = nil) -> Bool {
-        guard let ocrPreviewView,
-              ocrPreviewView.copySelectedOverlayTextToClipboard()
-                || ocrPreviewView.copySelectedLiveTextToClipboard() else { return false }
-        ToastWindow.show(
-            message: lineCount == 1 ? L10n.ocrLineCopied : L10n.ocrCopied,
-            duration: 0.9
-        )
-        return true
-    }
-
     @objc private func copyCurrent() {
-        if copyRecognizedSelection() { return }
         guard HistoryPanelEntryActions.copy(currentEntry) else { return }
         close()
     }
@@ -6047,22 +5867,6 @@ private final class HistoryPreviewWindowController: NSWindowController, NSWindow
         UploadManager.shared.upload(image: image, on: screen)
     }
 
-    @objc private func translateCurrent() {
-        guard case .text(let text) = currentEntry.kind else { return }
-        let screen = window?.screen ?? placementScreen ?? NSScreen.main ?? NSScreen.screens.first
-        guard let screen else { return }
-        close()
-        OCRTranslatePanel.presentTextTranslation(text: text.value, screen: screen)
-    }
-
-    @objc private func showQRCodeCurrent() {
-        guard case .text(let text) = currentEntry.kind,
-              TextQRCodeWindowController.canGenerateQRCode(for: text.value) else { return }
-        let screen = window?.screen ?? placementScreen ?? NSScreen.main ?? NSScreen.screens.first
-        guard let screen else { return }
-        close()
-        TextQRCodeWindowController.present(text: text.value, screen: screen)
-    }
 }
 
 private enum HistoryPanelEntryActions {
@@ -6113,10 +5917,6 @@ private enum HistoryPanelEntryActions {
                 ToastWindow.show(message: L10n.copiedToClipboard)
             }
             return recordSuccessfulCopy(of: entry)
-        case .color(let hex):
-            ClipboardManager.copyColorToClipboard(hex: hex)
-            ToastWindow.show(message: L10n.colorCopied(hex.uppercased()))
-            return recordSuccessfulCopy(of: entry)
         case .text(let text):
             ClipboardManager.copyHistoryTextToClipboard(text.value)
             if Defaults.showCopyToast {
@@ -6164,18 +5964,6 @@ private enum HistoryPanelEntryActions {
     private static func recordSuccessfulCopy(of entry: HistoryEntry) -> Bool {
         HistoryManager.shared.promoteCopiedEntryIfNeeded(entry)
         return true
-    }
-}
-
-private extension NSColor {
-    convenience init?(hex: String) {
-        var trimmed = hex.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
-        if trimmed.hasPrefix("#") { trimmed.removeFirst() }
-        guard trimmed.count == 6, let value = UInt32(trimmed, radix: 16) else { return nil }
-        let r = CGFloat((value >> 16) & 0xFF) / 255.0
-        let g = CGFloat((value >> 8) & 0xFF) / 255.0
-        let b = CGFloat(value & 0xFF) / 255.0
-        self.init(srgbRed: r, green: g, blue: b, alpha: 1)
     }
 }
 

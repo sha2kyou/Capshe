@@ -17,7 +17,7 @@ concurrency:
 jobs:
   build:
     name: Build universal macOS app
-    runs-on: macos-latest
+    runs-on: macos-26
     outputs:
       version: ${{ steps.metadata.outputs.version }}
       product: ${{ steps.metadata.outputs.product }}
@@ -128,7 +128,7 @@ jobs:
             found { print }
           ' CHANGELOG.md > notes.md
           if ! grep -q '[^[:space:]]' notes.md; then
-            echo "$PRODUCT $VERSION for macOS 14+ (Apple Silicon and Intel)" > notes.md
+            echo "$PRODUCT $VERSION for macOS 26+ (Apple Silicon and Intel)" > notes.md
           fi
           gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" \
             --verify-tag --title "$PRODUCT $VERSION" --notes-file notes.md

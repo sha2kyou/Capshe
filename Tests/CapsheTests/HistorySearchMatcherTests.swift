@@ -17,9 +17,8 @@ final class HistorySearchMatcherTests: XCTestCase {
         }
     }
 
-    func testAllScopeMatchesColorAndTextButNeverMedia() throws {
+    func testAllScopeMatchesTextButNeverMedia() throws {
         let text = try textEntry("Release Café")
-        let color = colorEntry("#FF6A23")
         let image = HistoryEntry(
             fileURL: directoryURL.appendingPathComponent("image.png"),
             createdAt: Date(),
@@ -27,25 +26,8 @@ final class HistorySearchMatcherTests: XCTestCase {
             cloudURL: nil
         )
 
-        XCTAssertTrue(HistorySearchMatcher.matches(text, query: "cafe", scope: .colorsAndText))
-        XCTAssertTrue(HistorySearchMatcher.matches(color, query: "ff6a", scope: .colorsAndText))
-        XCTAssertFalse(HistorySearchMatcher.matches(image, query: "image", scope: .colorsAndText))
-    }
-
-    func testColorScopeExcludesMatchingText() throws {
-        let text = try textEntry("Use #FF6A23 for the accent")
-        let color = colorEntry("#FF6A23")
-
-        XCTAssertFalse(HistorySearchMatcher.matches(text, query: "FF6A", scope: .colors))
-        XCTAssertTrue(HistorySearchMatcher.matches(color, query: "ff6a", scope: .colors))
-    }
-
-    func testTextScopeExcludesMatchingColor() throws {
-        let text = try textEntry("Theme color is #FF6A23")
-        let color = colorEntry("#FF6A23")
-
-        XCTAssertTrue(HistorySearchMatcher.matches(text, query: "theme", scope: .text))
-        XCTAssertFalse(HistorySearchMatcher.matches(color, query: "FF6A", scope: .text))
+        XCTAssertTrue(HistorySearchMatcher.matches(text, query: "cafe", scope: .textAndFiles))
+        XCTAssertFalse(HistorySearchMatcher.matches(image, query: "image", scope: .textAndFiles))
     }
 
     func testEmptyQueryOnlyReportsEntriesSupportedByScope() throws {
@@ -53,7 +35,7 @@ final class HistorySearchMatcherTests: XCTestCase {
             HistorySearchMatcher.matches(try textEntry("Anything"), query: "  ", scope: .text)
         )
         XCTAssertFalse(
-            HistorySearchMatcher.matches(colorEntry("#123456"), query: "", scope: .text)
+            HistorySearchMatcher.matches(try textEntry("Other"), query: "", scope: .files)
         )
     }
 
@@ -64,15 +46,6 @@ final class HistorySearchMatcherTests: XCTestCase {
             fileURL: url,
             createdAt: Date(),
             kind: .text(HistoryTextContent(fileURL: url)),
-            cloudURL: nil
-        )
-    }
-
-    private func colorEntry(_ hex: String) -> HistoryEntry {
-        HistoryEntry(
-            fileURL: directoryURL.appendingPathComponent("\(UUID().uuidString).color"),
-            createdAt: Date(),
-            kind: .color(hex: hex),
             cloudURL: nil
         )
     }

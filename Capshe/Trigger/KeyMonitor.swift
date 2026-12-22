@@ -88,7 +88,7 @@ class KeyMonitor {
     private var eventTap: CFMachPort?
     private var eventTapSource: CFRunLoopSource?
     private var sequence = DoubleTapCommandSequence()
-    private let onTrigger: (CaptureTriggerContext) -> Void
+    private let onTrigger: () -> Void
     private let onCountdownTrigger: () -> Void
 
     private struct ModifierSample {
@@ -98,7 +98,7 @@ class KeyMonitor {
         let eventUptime: TimeInterval
     }
 
-    init(onTrigger: @escaping (CaptureTriggerContext) -> Void,
+    init(onTrigger: @escaping () -> Void,
          onCountdownTrigger: @escaping () -> Void) {
         self.onTrigger = onTrigger
         self.onCountdownTrigger = onCountdownTrigger
@@ -242,19 +242,7 @@ class KeyMonitor {
         switch outcome {
         case .doubleTap:
             guard isRegularDoubleTapEnabled else { return }
-            let context = CaptureTriggerContext(
-                source: .doubleCommand,
-                eventUptime: sample.eventUptime
-            )
-            context.mark(.doubleCommandDetected)
-            MainRunLoopScheduler.perform { [weak self] in
-                context.mark(.mainRunLoopCallback)
-                guard let self else {
-                    context.finish(.ignored)
-                    return
-                }
-                self.onTrigger(context)
-            }
+            MainRunLoopScheduler.perform { [weak self] in self?.onTrigger() }
         case .countdown:
             MainRunLoopScheduler.perform { [weak self] in self?.onCountdownTrigger() }
         case .armed, .idle:

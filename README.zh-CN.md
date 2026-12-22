@@ -2,7 +2,7 @@
 
 <p align="center"><img src="Resources/Assets.xcassets/AppIcon.appiconset/icon_128.png" width="80" alt="" /></p>
 <h1 align="center">Capshe</h1>
-<p align="center">macOS 菜单栏截图工具，支持标注、长截图和录屏。</p>
+<p align="center">macOS 菜单栏截图工具，支持标注和录屏。</p>
 
 <p align="center">
   <a href="README.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.en.md">English</a> ·
@@ -10,9 +10,18 @@
   <a href="README.ru.md">Русский</a> · <a href="README.vi.md">Tiếng Việt</a>
 </p>
 
+## 使用 Homebrew 安装
+
+需要 macOS 26 或更高版本。新版同步到 [sha2kyou/tap](https://github.com/sha2kyou/homebrew-tap) 后，即可在终端运行以下命令。
+
+```bash
+brew tap sha2kyou/tap
+brew install --cask sha2kyou/tap/capshe
+```
+
 ## 从源码运行
 
-Capshe 支持 macOS 14 及以上版本。安装 Xcode 后，打开「终端」运行以下命令。
+安装 Xcode 26 或更高版本后，在终端运行以下命令。
 
 ```bash
 git clone https://github.com/sha2kyou/Capshe.git
@@ -31,14 +40,14 @@ open build/Capshe.app
 
 ## 更多用法
 
-- **长截图与录屏**　框选区域后，开启长截图，滚动页面时就能预览拼接结果。也可以把选区录制为 MP4 或 GIF。
+- **录屏**　框选区域后点击录制按钮，可将录屏保存为 MP4 或 GIF。
 - **编辑已有图片**　在设置里为「编辑选中图片」单独指定快捷键。在 Finder 中选中一张图片，按这个快捷键即可编辑。
 - **钉图与历史记录**　把截图固定在其他窗口上方，方便对照。需要再次复制时，可以在历史记录里搜索。
 
-Capshe 在本机保存历史记录，也可以用 Apple Vision 在本机识别文字。使用在线文字识别、在线翻译或图床时，Capshe 会将图片或文字发送给你选择的服务。
+历史记录保存在本机。使用图床时，Capshe 会把图片上传到你选择的服务。
 
 ---
 
 [反馈问题](https://github.com/sha2kyou/Capshe/issues) · [更新日志](CHANGELOG.md) · [Agent Tools](capshe-agent-tools/README.md) · [发布与签名](RELEASING.md)
 
-第三方许可 · [PermissionFlow](ThirdParty/PermissionFlow/LICENSE) · [ScrollSnap](ThirdParty/ScrollSnap/LICENSE) ([改编说明](ThirdParty/ScrollSnap/README.md))
+第三方许可 · [PermissionFlow](ThirdParty/PermissionFlow/LICENSE)

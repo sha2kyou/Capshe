@@ -12,96 +12,6 @@ enum EditorToolbarPlacement {
                width: rect.width, height: rect.height)
     }
 
-    static func scrollCaptureControlRect(referenceRect: NSRect, in bounds: NSRect, size: NSSize) -> NSRect {
-        // 选区放不下控件时沿用外侧工具栏位置，避免整块正文都被按钮覆盖
-        if referenceRect.width < size.width + 16 || referenceRect.height < size.height + 16 {
-            return primaryToolbarRect(referenceRect: referenceRect, in: bounds, size: size, topSafeInset: 0)
-        }
-        let x = max(bounds.minX + edgeMargin, min(referenceRect.midX - size.width / 2,
-                                                   bounds.maxX - size.width - edgeMargin))
-        let y = max(bounds.minY + edgeMargin, min(referenceRect.minY + 12,
-                                                   min(referenceRect.maxY - size.height,
-                                                       bounds.maxY - size.height - edgeMargin)))
-        return NSRect(origin: NSPoint(x: x, y: y), size: size)
-    }
-
-    static func scrollCaptureHintRect(referenceRect: NSRect, in bounds: NSRect,
-                                      size: NSSize, avoiding controls: NSRect) -> NSRect? {
-        let safe = bounds.insetBy(dx: edgeMargin, dy: edgeMargin)
-        let x = max(safe.minX, min(referenceRect.midX - size.width / 2, safe.maxX - size.width))
-        let inside = NSRect(x: x, y: referenceRect.maxY - 12 - size.height,
-                            width: size.width, height: size.height)
-        var candidates = referenceRect.contains(inside) ? [inside] : []
-        // 矮选区无法上下并排时，把提示移到外侧，并始终保留按钮周围的间距
-        candidates += [referenceRect.maxY + edgeMargin,
-                       referenceRect.minY - edgeMargin - size.height,
-                       controls.maxY + edgeMargin,
-                       controls.minY - edgeMargin - size.height,
-                       safe.maxY - size.height, safe.minY].map {
-            NSRect(x: x, y: $0, width: size.width, height: size.height)
-        }
-        return candidates.first {
-            safe.contains($0) && !$0.intersects(controls.insetBy(dx: -edgeMargin, dy: -edgeMargin))
-        }
-    }
-
-    static func scrollCapturePreviewRect(referenceRect: NSRect, in bounds: NSRect,
-                                         size: NSSize, avoiding obstacles: [NSRect]) -> NSRect? {
-        let safe = bounds.insetBy(dx: edgeMargin, dy: edgeMargin)
-        guard safe.width > 0, safe.height > 0, size.width > 0, size.height > 0 else { return nil }
-        let blocked = obstacles.map { $0.insetBy(dx: -edgeMargin, dy: -edgeMargin) }.sorted {
-            ($0.minX, $0.minY, $0.width, $0.height) < ($1.minX, $1.minY, $1.width, $1.height)
-        }
-        let y = max(safe.minY, min(referenceRect.maxY - size.height, safe.maxY - size.height))
-        // 先保留选区两侧的完整预览；空间紧张时再寻找其他不挡操作的位置
-        if let preferred = [referenceRect.maxX + 12, referenceRect.minX - size.width - 12].map({
-            NSRect(x: $0, y: y, width: size.width, height: size.height)
-        }).first(where: { candidate in
-            safe.contains(candidate) && !blocked.contains { candidate.intersects($0) }
-        }) { return preferred }
-
-        var available = [safe]
-        for obstacle in blocked {
-            available = available.flatMap { area -> [NSRect] in
-                guard area.intersects(obstacle) else { return [area] }
-                let cut = area.intersection(obstacle)
-                // 保留障碍物四周的完整长条，避免无谓切碎可容纳较大预览的区域
-                return [
-                    NSRect(x: area.minX, y: area.minY, width: cut.minX - area.minX, height: area.height),
-                    NSRect(x: cut.maxX, y: area.minY, width: area.maxX - cut.maxX, height: area.height),
-                    NSRect(x: area.minX, y: area.minY, width: area.width, height: cut.minY - area.minY),
-                    NSRect(x: area.minX, y: cut.maxY, width: area.width, height: area.maxY - cut.maxY)
-                ].filter { $0.width > 0 && $0.height > 0 }
-            }
-        }
-        let candidates = available.flatMap { area -> [(frame: NSRect, scale: CGFloat, coversSelection: Bool, distance: CGFloat)] in
-            let scale = min(1, area.width / size.width, area.height / size.height)
-            let width = min(area.width, size.width * scale)
-            let height = min(area.height, size.height * scale)
-            let x = max(area.minX, min(referenceRect.maxX + 12, area.maxX - width))
-            let y = max(area.minY, min(referenceRect.maxY - height, area.maxY - height))
-            let origins = [NSPoint(x: x, y: y),
-                           NSPoint(x: referenceRect.minX - width - edgeMargin, y: y),
-                           NSPoint(x: referenceRect.maxX + edgeMargin, y: y),
-                           NSPoint(x: x, y: referenceRect.minY - height - edgeMargin),
-                           NSPoint(x: x, y: referenceRect.maxY + edgeMargin)]
-            return origins.map { NSRect(origin: $0, size: NSSize(width: width, height: height)) }
-                .filter { area.contains($0) }.map { frame in
-                    let dx = max(0, referenceRect.minX - frame.maxX, frame.minX - referenceRect.maxX)
-                    let dy = max(0, referenceRect.minY - frame.maxY, frame.minY - referenceRect.maxY)
-                    return (frame, scale, frame.intersects(referenceRect), dx * dx + dy * dy)
-                }
-        }
-        // 同尺寸先放选区外；完全同分时固定按上方、左方排序，避免跳位
-        return candidates.max {
-            if $0.scale != $1.scale { return $0.scale < $1.scale }
-            if $0.coversSelection != $1.coversSelection { return $0.coversSelection }
-            if $0.distance != $1.distance { return $0.distance > $1.distance }
-            if $0.frame.minY != $1.frame.minY { return $0.frame.minY < $1.frame.minY }
-            return $0.frame.minX > $1.frame.minX
-        }?.frame
-    }
-
     static func primaryToolbarRect(
         referenceRect: NSRect,
         in bounds: NSRect,
@@ -219,16 +129,15 @@ enum EditorToolbarPlacement {
     /// 编辑按宽度适配并保留滚动，裁剪时完整显示图片，短图不放大
     static func fullScreenImageLayout(
         imageSize: NSSize,
-        padding: NSEdgeInsets,
         in workspace: NSRect,
         fitEntireImage: Bool = false
     ) -> (scale: CGFloat, viewport: NSRect) {
-        let widthScale = max(1, workspace.width - padding.left - padding.right) / max(1, imageSize.width)
-        let heightScale = max(1, workspace.height - padding.top - padding.bottom) / max(1, imageSize.height)
+        let widthScale = max(1, workspace.width) / max(1, imageSize.width)
+        let heightScale = max(1, workspace.height) / max(1, imageSize.height)
         let scale = min(1, widthScale, fitEntireImage ? heightScale : 1)
         let size = NSSize(
-            width: min(workspace.width, imageSize.width * scale + padding.left + padding.right),
-            height: min(workspace.height, imageSize.height * scale + padding.top + padding.bottom)
+            width: min(workspace.width, imageSize.width * scale),
+            height: min(workspace.height, imageSize.height * scale)
         )
         return (scale, NSRect(
             x: workspace.midX - size.width / 2,
@@ -298,7 +207,7 @@ enum FixedImageCropRenderer {
 
 class EditWindowController {
     private var canvasView: EditCanvasView?
-    private var beautifyContainerView: BeautifyContainerView?
+    private var canvasDocumentView: CanvasDocumentView?
     private var canvasScrollView: EditorScrollView?
     private var fullScreenBackgroundView: NSView?
     private var selectionChromeOverlay: SelectionChromeOverlay?
@@ -310,8 +219,6 @@ class EditWindowController {
     private var subToolbarView: NSView? {
         didSet { updateSelectionChromePresentation() }
     }
-    private var qrCodeOverlayView: QRCodeChoiceOverlayView?
-    private var qrCodeDetectionGeneration = 0
     private var captureRect: CGRect
     private var screen: NSScreen
     private var selectionRect: NSRect
@@ -320,13 +227,6 @@ class EditWindowController {
     private let onRecordingSelection: ((NSRect, NSScreen) -> Void)?
     private let onRequestFocusReturn: (() -> Void)?
     private var activeTool: EditTool = .none
-    private var beautifySubToolbarView: BeautifySubToolbar? {
-        didSet { updateSelectionChromePresentation() }
-    }
-    private var isBeautifyActive: Bool = false
-    private var currentBeautifyPreset: BeautifyPreset?
-    private var currentBeautifyShadowSize: CGFloat = CGFloat(Defaults.lastBeautifyShadowSize)
-    private var isAdjustingBeautifyShadowSize = false
 
     /// True when the capture came from clicking a single window (not a free
     /// drag). Drives the rounded-corner + drop-shadow effect on the final
@@ -339,7 +239,7 @@ class EditWindowController {
 
     /// Image-edit mode: when set, this image replaces the screen-capture
     /// pipeline as the editor's base image (no live capture, no preSnapshot
-    /// crop). Also disables scroll capture, which is a screen-only concept.
+    /// crop).
     private var overrideBaseImage: NSImage?
     private var overrideBaseImageCropRect: NSRect?
     private var croppedOverrideBaseImage: NSImage?
@@ -360,65 +260,38 @@ class EditWindowController {
     var isWaitingForWindowCaptureOutput: Bool { windowCaptureWaitAlert != nil }
     private let keepsHostWindowAcrossSpaces: Bool
 
-    // Scroll capture state
-    private var scrollCapturer: ScrollCapturer?
-    private var scrollCaptureSessionID: UUID?
-    private var isScrollCapturing = false
-    private var isScrollCaptureFinalizing = false
-    private var scrollCaptureControlWindow: ScrollCaptureControlWindow?
-    private var scrollPreviewWindow: ScrollPreviewWindow?
-    /// Persistent finish hint shown inside the selection during scroll
-    /// capture. Excluded from the capture so it never appears in
-    /// the stitched long screenshot.
-    private var scrollCaptureHintWindow: ScrollCaptureHintWindow?
-    private var autoScroller: AutoScroller?
-    private var manualScrollCaptureTimer: DispatchSourceTimer?
-    private var scrollCaptureKeyState = ScrollCaptureKeyState()
-    private var scrollCaptureModeSwitchTap: CFMachPort?
-    private var scrollCaptureModeSwitchSource: CFRunLoopSource?
-
     // 裁剪直接覆盖同一张编辑画布，工具栏始终保留在全屏工作区
     private var isCropping = false
-    private var scrollCropView: ScrollCropView?
+    private var cropOverlay: ImageCropView?
     private var scrollOriginBeforeCrop: NSPoint?
+    private var stateBeforeCrop: RestorableState?
 
     private var isFullScreenImageEditor: Bool { canvasView?.hasPreviewImage == true }
 
     var blocksHistoryNavigation: Bool {
-        isWaitingForWindowCaptureOutput || isScrollCaptureBusy || isCropping
-    }
-
-    private var isScrollCaptureBusy: Bool {
-        isScrollCapturing || isScrollCaptureFinalizing
+        isWaitingForWindowCaptureOutput || isCropping
     }
 
     private var shouldShowSelectionChrome: Bool {
         Self.shouldShowSelectionChrome(
             hasPreviewImage: canvasView?.hasPreviewImage == true,
-            isScrollCaptureBusy: isScrollCaptureBusy,
             isCropping: isCropping
         )
     }
 
     static func shouldShowSelectionChrome(
         hasPreviewImage: Bool,
-        isScrollCaptureBusy: Bool,
         isCropping: Bool
     ) -> Bool {
-        !hasPreviewImage && !isScrollCaptureBusy && !isCropping
+        !hasPreviewImage && !isCropping
     }
 
     private var isLiveScreenCaptureSession: Bool {
         overrideBaseImage == nil && onRecordingSelection != nil
     }
 
-    private var isScrollCaptureAllowed: Bool {
-        isLiveScreenCaptureSession && !isWindowCapture
-    }
-
     struct RestorableState {
         let canvasState: EditCanvasView.RestorableState
-        let beautifyState: BeautifyState
         let overrideBaseImageCropRect: NSRect?
         let overrideBaseImage: NSImage?
         let selectionRect: NSRect
@@ -426,12 +299,6 @@ class EditWindowController {
         let captureRect: CGRect
         let selectionAdjustmentBounds: NSRect?
         var windowCapturePreparation: WindowCapturePreparation? = nil
-    }
-
-    struct BeautifyState {
-        let isActive: Bool
-        let presetID: String?
-        let shadowSize: CGFloat
     }
 
     // Drawing properties
@@ -459,18 +326,9 @@ class EditWindowController {
     private var currentEmoji: String?
     private var recentEmojis: [String] = Defaults.recentEmojis
     private var emojiPopover: NSPopover?
-    private var beautifyPresetPopover: NSPopover?
-    private var beautifyToolbarPresetIDs: [String] = Defaults.beautifyToolbarPresetIDs
-    /// Last color sampled from the toolbar eyedropper. Persisted locally and
-    /// shown as an ink-bottle control for color-capable annotation tools.
-    private var pickedColorSwatch: NSColor?
 
     var isTextEditing: Bool {
         canvasView?.isTextEditing == true
-    }
-
-    deinit {
-        removeScrollCaptureModeSwitchMonitor()
     }
 
     init(
@@ -509,7 +367,6 @@ class EditWindowController {
         self.onRecordingSelection = onRecordingSelection
         self.onRequestFocusReturn = onRequestFocusReturn
         self.onComplete = onComplete
-        self.pickedColorSwatch = Self.color(fromHex: Defaults.lastPickedColorHex)
     }
 
     func attachWindowCapturePreparation(_ preparation: WindowCapturePreparation?) {
@@ -545,9 +402,6 @@ class EditWindowController {
         if isWindowCapture {
             windowBaseImage = image
             canvasView.windowBaseImage = image
-        }
-        if isBeautifyActive, canvasView.previewImage == nil {
-            canvasView.externalBaseImage = effectiveOverrideBaseImage ?? image
         }
         canvasView.needsDisplay = true
         // No show(), restoreState(), focus change, or undo mutation here: an
@@ -600,7 +454,7 @@ class EditWindowController {
             self?.handleEmojiStamped()
         }
 
-        let container = BeautifyContainerView(canvasView: canvas)
+        let container = CanvasDocumentView(canvasView: canvas)
         container.autoresizingMask = []
 
         scrollView.documentView = container
@@ -609,11 +463,10 @@ class EditWindowController {
 
         self.canvasScrollView = scrollView
         self.canvasView = canvas
-        self.beautifyContainerView = container
+        self.canvasDocumentView = container
         hostSelectionView.addSubview(scrollView)
         resetCanvasScrollPosition()
 
-        // 边框和缩放点覆盖在美化背景上，普通的选区内部操作仍交给标注画布。
         let overlay = SelectionChromeOverlay(frame: hostSelectionView.bounds)
         overlay.autoresizingMask = [.width, .height]
         overlay.selectionView = hostSelectionView
@@ -632,9 +485,6 @@ class EditWindowController {
         repositionFloatingChrome()
         updateEditorInteractionState()
         updateHistoryButtons(canUndo: canvas.canUndo, canRedo: canvas.canRedo)
-        if Defaults.lastBeautifyEnabled {
-            activateBeautify()
-        }
         bringEditorToFront()
     }
 
@@ -698,28 +548,14 @@ class EditWindowController {
         }
 
         switch item {
-        case .insertImage:
-            showInsertImageMenu()
-        case .colorPicker:
-            runColorPicker()
         case .undo:
             _ = canvasView?.undo()
         case .redo:
             _ = canvasView?.redo()
-        case .scrollCapture:
-            toggleScrollCapture()
         case .crop:
             enterCropMode()
-        case .beautify:
-            toggleBeautify()
         case .rotate:
             showRotationSubToolbar()
-        case .qrCode:
-            performQRCodeRecognition()
-        case .ocr:
-            performOCR()
-        case .screenshotTranslate:
-            performScreenshotTranslation()
         case .save:
             save()
         case .upload:
@@ -728,7 +564,7 @@ class EditWindowController {
         case .pin:
             pin()
         case .record:
-            guard onRecordingSelection != nil else { return false }
+            guard isLiveScreenCaptureSession, !isFullScreenImageEditor else { return false }
             record()
         case .close:
             close()
@@ -753,7 +589,6 @@ class EditWindowController {
         guard let hostWindow = hostSelectionView?.window else { return true }
         canvasView?.commitActiveTextEditing()
         dismissEmojiPopover()
-        dismissBeautifyPresetPopover()
         pendingWindowCaptureAction = item
         let alert = NSAlert()
         alert.messageText = L10n.windowCapturePreparing
@@ -807,25 +642,19 @@ class EditWindowController {
     }
 
     private func updateCaptureActionAvailability() {
-        let scrollCaptureEnabled = isScrollCaptureAllowed && !isScrollCaptureBusy && canvasView?.hasPreviewImage != true
-        let recordingEnabled = isLiveScreenCaptureSession && !isScrollCaptureBusy && !isFullScreenImageEditor
+        let recordingEnabled = isLiveScreenCaptureSession && !isFullScreenImageEditor
         toolbars.forEach {
-            $0.setScrollCaptureEnabled(scrollCaptureEnabled)
-            $0.setEnabled(isFullScreenImageEditor && !isScrollCaptureBusy, for: .crop)
-            $0.setEnabled(!isFullScreenImageEditor && !isScrollCaptureBusy, for: .moveSelection)
+            $0.setEnabled(!isFullScreenImageEditor, for: .moveSelection)
             $0.setRecordingEnabled(recordingEnabled)
         }
     }
 
-    /// Frame the option sub-toolbars (color/size, text, beautify) anchor
-    /// against — the primary toolbar when it exists, otherwise the side
-    /// toolbar, so options still appear if the user emptied the primary bar.
+    /// Anchor tool options to the side toolbar when the primary bar is empty.
     private var subToolbarAnchorFrame: NSRect? {
         toolbarView?.frame ?? sideToolbarView?.frame
     }
 
     func updateLayout(selectionRect: NSRect, selectionViewRect: NSRect, captureRect: CGRect) {
-        dismissQRCodeOverlay()
         if !isWindowCapture, overrideBaseImage == nil {
             detachWindowCapturePreparation()
             windowBaseImage = nil
@@ -871,31 +700,13 @@ class EditWindowController {
             )
         }
         canvasView?.updateViewportSize(canvasSize)
-        beautifyContainerView?.canvasSizeDidChange()
+        canvasDocumentView?.canvasSizeDidChange()
         canvasView?.captureRect = captureRect
         canvasView?.captureScreen = screen
 
-        if isBeautifyActive {
-            canvasView?.beautifyCornerRadius = isWindowCapture ? nil : BeautifyRenderer.innerCornerRadius
-        }
-
-        // Beautify caches the cropped screenshot in `externalBaseImage` so the
-        // canvas can clip it to rounded corners. Without re-cropping here, a
-        // selection resize would just stretch the cached image to the new
-        // canvas frame instead of revealing a different region of the screen.
-        if isBeautifyActive,
-           let canvasView,
-           canvasView.previewImage == nil {
-            canvasView.externalBaseImage = windowShapedBaseImage(
-                from: canvasView.resolveBaseImageForEditing()
-            )
-        }
-
         canvasView?.needsDisplay = true
 
-        // Resize the scroll view (and beautified outer when active) before
-        // positioning floating chrome so toolbar anchors against the right rect.
-        updateCanvasFrameForBeautify()
+        updateCanvasFrame()
 
         updateCaptureActionAvailability()
         repositionFloatingChrome()
@@ -929,9 +740,6 @@ class EditWindowController {
     }
 
     private func selectTool(_ tool: EditTool) {
-        // Beautify stays active — tools and beautify coexist so the user
-        // can draw on top of the beautified live preview.
-        dismissQRCodeOverlay()
 
         if tool != .none {
             canvasView?.clearMultiSelection()
@@ -1070,7 +878,6 @@ class EditWindowController {
 
     private func showSubToolbar(for tool: EditTool) {
         dismissEmojiPopover()
-        dismissBeautifyPresetPopover()
         subToolbarView?.removeFromSuperview()
         subToolbarView = nil
         toolbars.forEach { $0.setActive(false, for: .rotate) }
@@ -1079,7 +886,6 @@ class EditWindowController {
         case .pen, .line:
             showColorSizeSubToolbar(
                 sizes: EditorStyleDefaults.standardLineSizes,
-                dynamicColor: pickedColorSwatch,
                 currentSize: currentLineWidth,
                 onSize: { [weak self] size in
                     self?.setCurrentDrawingLineWidth(size)
@@ -1088,11 +894,9 @@ class EditWindowController {
         case .arrow:
             showColorSizeSubToolbar(
                 sizes: EditorStyleDefaults.standardLineSizes,
-                dynamicColor: pickedColorSwatch,
                 currentSize: currentLineWidth,
                 width: ColorSizeSubToolbar.preferredWidth(
                     sizes: EditorStyleDefaults.standardLineSizes,
-                    dynamicColor: pickedColorSwatch,
                     showsShapeFillModes: false,
                     showsArrowStyles: true
                 ),
@@ -1107,11 +911,9 @@ class EditWindowController {
         case .rectangle, .ellipse:
             showColorSizeSubToolbar(
                 sizes: EditorStyleDefaults.standardLineSizes,
-                dynamicColor: pickedColorSwatch,
                 currentSize: currentLineWidth,
                 width: ColorSizeSubToolbar.preferredWidth(
                     sizes: EditorStyleDefaults.standardLineSizes,
-                    dynamicColor: pickedColorSwatch,
                     showsShapeFillModes: true,
                     showsShapeStrokeStyles: true,
                     shapeStrokePreviewShape: tool == .ellipse ? .ellipse : .rectangle
@@ -1132,7 +934,6 @@ class EditWindowController {
         case .magnifier:
             showColorSizeSubToolbar(
                 sizes: EditorStyleDefaults.standardLineSizes,
-                dynamicColor: pickedColorSwatch,
                 currentSize: currentLineWidth,
                 onSize: { [weak self] size in
                     self?.setCurrentDrawingLineWidth(size)
@@ -1142,7 +943,6 @@ class EditWindowController {
             showColorSizeSubToolbar(
                 sizes: EditorStyleDefaults.markerLineSizes,
                 currentColor: currentMarkerColor,
-                dynamicColor: pickedColorSwatch,
                 currentSize: currentMarkerLineWidth,
                 sizeMaxValue: CGFloat(Defaults.markerLineWidthMax),
                 onColor: { [weak self] color in
@@ -1159,7 +959,6 @@ class EditWindowController {
         case .numbered:
             showColorSizeSubToolbar(
                 sizes: [CGFloat(Defaults.numberSizeDefault)],
-                dynamicColor: pickedColorSwatch,
                 currentSize: currentNumberSize,
                 sizeMinValue: CGFloat(Defaults.numberSizeMin),
                 sizeMaxValue: CGFloat(Defaults.numberSizeMax),
@@ -1182,7 +981,6 @@ class EditWindowController {
     private func showColorSizeSubToolbar(
         sizes: [CGFloat],
         currentColor: NSColor? = nil,
-        dynamicColor: NSColor? = nil,
         currentSize: CGFloat,
         width: CGFloat? = nil,
         sizeMinValue: CGFloat = CGFloat(Defaults.editorLineWidthMin),
@@ -1198,10 +996,8 @@ class EditWindowController {
         onArrowStyle: ((ArrowStyle) -> Void)? = nil
     ) {
         guard let hostSelectionView, let toolbarFrame = subToolbarAnchorFrame else { return }
-        let offset: CGFloat = isBeautifyActive ? (36 + 4) : 0
         let resolvedWidth = width ?? ColorSizeSubToolbar.preferredWidth(
             sizes: sizes,
-            dynamicColor: dynamicColor,
             showsShapeFillModes: shapeFillMode != nil,
             showsArrowStyles: arrowStyle != nil,
             showsShapeStrokeStyles: shapeStrokeStyle != nil,
@@ -1211,8 +1007,7 @@ class EditWindowController {
             width: resolvedWidth,
             height: 36,
             toolbarFrame: toolbarFrame,
-            in: hostSelectionView.bounds,
-            offset: offset
+            in: hostSelectionView.bounds
         )
 
         let resolvedColor = currentColor ?? self.currentColor
@@ -1220,7 +1015,6 @@ class EditWindowController {
             frame: subRect,
             sizes: sizes,
             currentColor: resolvedColor,
-            dynamicColor: dynamicColor,
             currentSize: currentSize,
             sizeMinValue: sizeMinValue,
             sizeMaxValue: sizeMaxValue,
@@ -1260,13 +1054,11 @@ class EditWindowController {
 
     private func showTextSubToolbar() {
         guard let hostSelectionView, let toolbarFrame = subToolbarAnchorFrame else { return }
-        let offset: CGFloat = isBeautifyActive ? (36 + 4) : 0
         let subRect = subToolbarRect(
-            width: TextSubToolbar.preferredWidth(dynamicColor: pickedColorSwatch),
+            width: TextSubToolbar.preferredWidth(),
             height: 36,
             toolbarFrame: toolbarFrame,
-            in: hostSelectionView.bounds,
-            offset: offset
+            in: hostSelectionView.bounds
         )
 
         let view = TextSubToolbar(
@@ -1274,7 +1066,6 @@ class EditWindowController {
             currentColor: currentColor,
             currentFontSize: currentFontSize,
             currentFontName: currentFontName,
-            dynamicColor: pickedColorSwatch,
             strokeEnabled: currentTextStroke,
             calloutEnabled: currentTextCallout
         )
@@ -1335,8 +1126,7 @@ class EditWindowController {
             width: view.frame.width,
             height: view.frame.height,
             toolbarFrame: toolbarFrame,
-            in: hostSelectionView.bounds,
-            offset: isBeautifyActive ? 40 : 0
+            in: hostSelectionView.bounds
         )
         view.slider.target = self
         view.slider.action = #selector(spotlightBrightnessChanged(_:))
@@ -1357,13 +1147,11 @@ class EditWindowController {
 
     private func showMosaicSubToolbar() {
         guard let hostSelectionView, let toolbarFrame = subToolbarAnchorFrame else { return }
-        let offset: CGFloat = isBeautifyActive ? (36 + 4) : 0
         let subRect = subToolbarRect(
             width: MosaicSubToolbar.preferredWidth,
             height: 36,
             toolbarFrame: toolbarFrame,
-            in: hostSelectionView.bounds,
-            offset: offset
+            in: hostSelectionView.bounds
         )
 
         let view = MosaicSubToolbar(
@@ -1401,7 +1189,6 @@ class EditWindowController {
 
     private func showEmojiSubToolbar() {
         guard let hostSelectionView, let toolbarFrame = subToolbarAnchorFrame else { return }
-        let offset: CGFloat = isBeautifyActive ? (36 + 4) : 0
         let width = min(
             EmojiSubToolbar.preferredVisibleWidth,
             max(EmojiSubToolbar.minimumVisibleWidth, hostSelectionView.bounds.width - 16)
@@ -1410,8 +1197,7 @@ class EditWindowController {
             width: width,
             height: 42,
             toolbarFrame: toolbarFrame,
-            in: hostSelectionView.bounds,
-            offset: offset
+            in: hostSelectionView.bounds
         )
 
         let view = EmojiSubToolbar(
@@ -1444,7 +1230,6 @@ class EditWindowController {
     }
 
     private func showEmojiPicker(anchoredTo anchor: NSView, subToolbar: EmojiSubToolbar?) {
-        dismissBeautifyPresetPopover()
         dismissEmojiPopover()
 
         let picker = EmojiPickerView(
@@ -1471,11 +1256,6 @@ class EditWindowController {
     private func dismissEmojiPopover() {
         emojiPopover?.performClose(nil)
         emojiPopover = nil
-    }
-
-    private func dismissBeautifyPresetPopover() {
-        beautifyPresetPopover?.performClose(nil)
-        beautifyPresetPopover = nil
     }
 
     private func promoteRecentEmoji(_ emoji: String) {
@@ -1505,34 +1285,22 @@ class EditWindowController {
             let toolbarFrame = subToolbarAnchorFrame
         else { return }
 
-        // When the beautify gradient picker is up, keep the tool's color/size
-        // sub-toolbar shifted below it so the two rows don't overlap.
-        let offset: CGFloat = isBeautifyActive ? (36 + 4) : 0
         subToolbarView.frame = subToolbarRect(
             width: subToolbarView.frame.width,
             height: subToolbarView.frame.height,
             toolbarFrame: toolbarFrame,
-            in: hostSelectionView.bounds,
-            offset: offset
+            in: hostSelectionView.bounds
         )
     }
 
-    /// Reposition the main toolbar, beautify gradient row, tool color/size
-    /// row, and selection chrome overlay against the current `selectionViewRect`
-    /// and beautify state. Called whenever the underlying geometry changes —
-    /// beautify toggles, preset/projection changes, or the user resizes the
-    /// selection.
     private func repositionFloatingChrome() {
-        // Moving the slider while it tracks the pointer changes its local
-        // mouse coordinates, feeding a new value back into the layout again.
-        guard !isAdjustingBeautifyShadowSize else { return }
         guard let hostSelectionView else { return }
         let frames: (primary: NSRect?, side: NSRect?)
         if isFullScreenImageEditor {
             frames = fullScreenToolbarFrames
         } else {
             let bounds = hostSelectionView.bounds
-            let referenceRect = outerVisualRect(in: bounds)
+            let referenceRect = selectionViewRect
             let primary = toolbarView.map {
                 EditorToolbarPlacement.primaryToolbarRect(
                     referenceRect: referenceRect, in: bounds, size: $0.preferredSize,
@@ -1549,16 +1317,6 @@ class EditWindowController {
         if let primary = frames.primary { toolbarView?.setPresentationFrame(primary) }
         if let side = frames.side { sideToolbarView?.setPresentationFrame(side) }
         updateSubToolbarPosition()
-        if isBeautifyActive,
-           let toolbarFrame = subToolbarAnchorFrame,
-           let beautifySub = beautifySubToolbarView {
-            beautifySub.frame = subToolbarRect(
-                width: beautifySub.frame.width,
-                height: beautifySub.frame.height,
-                toolbarFrame: toolbarFrame,
-                in: hostSelectionView.bounds
-            )
-        }
         updateSelectionChromePresentation()
     }
 
@@ -1567,7 +1325,7 @@ class EditWindowController {
         hostSelectionView?.allowsFrameMove = isVisible && overrideBaseImage == nil
         // 提示显示在按钮上方 6 点、固定高 22 点，提前留白可避免悬停时遮住尺寸
         hostSelectionView?.sizeLabelAvoidanceRects = [toolbarView, sideToolbarView,
-                                                      subToolbarView, beautifySubToolbarView]
+                                                      subToolbarView]
             .compactMap { view in
                 guard let view, !view.isHidden else { return nil }
                 return NSRect(x: view.frame.minX, y: view.frame.minY,
@@ -1636,7 +1394,7 @@ class EditWindowController {
     // MARK: - Image Rotation
 
     private func showRotationSubToolbar() {
-        guard !isScrollCaptureBusy, !isCropping,
+        guard !isCropping,
               let hostSelectionView, let toolbarFrame = subToolbarAnchorFrame else { return }
         if subToolbarView is RotationSubToolbar {
             showSubToolbar(for: activeTool)
@@ -1645,7 +1403,7 @@ class EditWindowController {
         selectTool(.none)
         let view = RotationSubToolbar(frame: subToolbarRect(
             width: 92, height: 36, toolbarFrame: toolbarFrame,
-            in: hostSelectionView.bounds, offset: isBeautifyActive ? 40 : 0
+            in: hostSelectionView.bounds
         ))
         view.onRotate = { [weak self] clockwise in self?.rotateImage(clockwise: clockwise) }
         styleFloatingHUD(view)
@@ -1655,9 +1413,8 @@ class EditWindowController {
     }
 
     private func rotateImage(clockwise: Bool) {
-        guard !isScrollCaptureBusy, !isCropping, let canvasView else { return }
+        guard !isCropping, let canvasView else { return }
         canvasView.commitActiveTextEditing()
-        dismissQRCodeOverlay()
         // A screen selection becomes a fixed image at the first rotation.
         // Never recapture the desktop underneath the rotated document.
         if overrideBaseImage == nil, !canvasView.hasPreviewImage {
@@ -1676,7 +1433,6 @@ class EditWindowController {
             return
         }
         guard let canvasView, let hostSelectionView, let hostWindow = hostSelectionView.window else { return }
-        dismissQRCodeOverlay()
         let orientedSize = canvasView.imageRotation.orientedSize(canvasView.bounds.size)
         guard orientedSize.width > 0, orientedSize.height > 0 else { return }
         let visibleRect = NSRect(
@@ -1719,8 +1475,8 @@ class EditWindowController {
                 for: canvasView.imageRotation.orientedSize(image.size)
             )
         }
-        beautifyContainerView?.canvasSizeDidChange()
-        updateCanvasFrameForBeautify()
+        canvasDocumentView?.canvasSizeDidChange()
+        updateCanvasFrame()
         updateEditorInteractionState()
         updateCaptureActionAvailability()
         repositionFloatingChrome()
@@ -1748,7 +1504,7 @@ class EditWindowController {
     private func layoutFullScreenImageEditor(preservingScrollOrigin scrollOrigin: NSPoint? = nil) {
         guard let canvasView, let image = canvasView.previewImage,
               let hostSelectionView, let hostWindow = hostSelectionView.window,
-              let scrollView = canvasScrollView, let container = beautifyContainerView else { return }
+              let scrollView = canvasScrollView, let container = canvasDocumentView else { return }
 
         if fullScreenBackgroundView == nil {
             let background = FullScreenEditorBackgroundView(frame: hostSelectionView.bounds)
@@ -1767,7 +1523,6 @@ class EditWindowController {
         )
         let layout = EditorToolbarPlacement.fullScreenImageLayout(
             imageSize: canvasView.imageRotation.orientedSize(image.size),
-            padding: container.contentPadding,
             in: workspace,
             fitEntireImage: isCropping
         )
@@ -1795,7 +1550,7 @@ class EditWindowController {
         } else {
             resetCanvasScrollPosition()
         }
-        if let cropView = scrollCropView {
+        if let cropView = cropOverlay {
             // 选区层放在滚动视口外，圆点可跨过图像边缘且不被视口裁掉
             cropView.frame = hostSelectionView.bounds
             cropView.imageRect = canvasView.convert(canvasView.bounds, to: hostSelectionView)
@@ -1805,259 +1560,19 @@ class EditWindowController {
         repositionFloatingChrome()
     }
 
-    // MARK: - Beautify
-
-    private func toggleBeautify() {
-        dismissQRCodeOverlay()
-        if isBeautifyActive {
-            deactivateBeautify()
-        } else {
-            activateBeautify()
-        }
-        // Session teardown and scroll capture can disable beautify temporarily
-        // Only an explicit toggle changes the preference for the next editor
-        Defaults.lastBeautifyEnabled = isBeautifyActive
-    }
-
-    private func activateBeautify() {
-        guard let canvasView, let container = beautifyContainerView else {
-            return
-        }
-        let preset = BeautifyPreset.defaultPreset
-
-        // Beautify and annotation tools coexist — don't clear the active tool.
-
-        // The canvas draws its content (previewImage or externalBaseImage)
-        // inside the beautify card. Normal selections use a fixed card clip;
-        // clicked-window captures use the window's own rounded alpha mask.
-        canvasView.beautifyCornerRadius = isWindowCapture ? nil : BeautifyRenderer.innerCornerRadius
-        if canvasView.previewImage == nil, canvasView.externalBaseImage == nil {
-            canvasView.externalBaseImage = windowShapedBaseImage(
-                from: canvasView.resolveBaseImageForEditing()
-            )
-        }
-
-        currentBeautifyPreset = preset
-        if preset.isWallpaper {
-            container.wallpaperImage = nil
-            loadBeautifyWallpaper(presetID: preset.id)
-        }
-        container.setBeautify(preset: preset)
-        container.setShadowSize(currentBeautifyShadowSize)
-        isBeautifyActive = true
-        toolbars.forEach { $0.setBeautifyActive(true) }
-        showBeautifySubToolbar(selecting: preset)
-        Defaults.lastBeautifyPresetID = preset.id
-
-        updateCanvasFrameForBeautify()
-        repositionFloatingChrome()
-        updateEditorInteractionState()
-        canvasView.needsDisplay = true
-        bringEditorToFront()
-    }
-
-    private func deactivateBeautify() {
-        guard let canvasView, let container = beautifyContainerView else {
-            return
-        }
-        dismissBeautifyPresetPopover()
-        finishBeautifyShadowSizeAdjustment(repositionChrome: false)
-        currentBeautifyPreset = nil
-
-        canvasView.beautifyCornerRadius = nil
-        canvasView.externalBaseImage = nil
-
-        container.setBeautify(preset: nil)
-        isBeautifyActive = false
-        toolbars.forEach { $0.setBeautifyActive(false) }
-        beautifySubToolbarView?.removeFromSuperview()
-        beautifySubToolbarView = nil
-
-        updateCanvasFrameForBeautify()
-        repositionFloatingChrome()
-        updateEditorInteractionState()
-        canvasView.needsDisplay = true
-        bringEditorToFront()
-    }
-
-    private func applyBeautifyPreset(_ preset: BeautifyPreset) {
-        guard let container = beautifyContainerView else {
-            return
-        }
-        currentBeautifyPreset = preset
-
-        if preset.isWallpaper {
-            container.wallpaperImage = nil
-            loadBeautifyWallpaper(presetID: preset.id)
-        } else {
-            container.wallpaperImage = nil
-        }
-
-        container.setBeautify(preset: preset)
-        Defaults.lastBeautifyPresetID = preset.id
-        beautifySubToolbarView?.currentPresetID = preset.id
-        canvasView?.needsDisplay = true
-        updateCanvasFrameForBeautify()
-        repositionFloatingChrome()
-    }
-
-    private func applyBeautifyShadowSize(_ size: CGFloat) {
-        let size = BeautifyRenderer.normalizedShadowSize(size)
-        guard currentBeautifyShadowSize != size else { return }
-        let scrollOrigin = canvasScrollView?.contentView.bounds.origin
-        currentBeautifyShadowSize = size
-        if !isAdjustingBeautifyShadowSize {
-            Defaults.lastBeautifyShadowSize = Double(size)
-        }
-        beautifyContainerView?.setShadowSize(currentBeautifyShadowSize)
-        updateCanvasFrameForBeautify(preservingScrollOrigin: scrollOrigin)
-        repositionFloatingChrome()
-    }
-
-    private func finishBeautifyShadowSizeAdjustment(repositionChrome: Bool = true) {
-        guard isAdjustingBeautifyShadowSize else { return }
-        isAdjustingBeautifyShadowSize = false
-        Defaults.lastBeautifyShadowSize = Double(currentBeautifyShadowSize)
-        if repositionChrome {
-            repositionFloatingChrome()
-        }
-    }
-
-    private func loadBeautifyWallpaper(presetID: String) {
-        BeautifyRenderer.loadWallpaperImage(for: screen) { [weak self] image in
-            guard let self else { return }
-            guard self.isBeautifyActive,
-                  self.currentBeautifyPreset?.id == presetID,
-                  self.currentBeautifyPreset?.isWallpaper == true else {
-                return
-            }
-            self.beautifyContainerView?.wallpaperImage = image
-            self.beautifyContainerView?.needsDisplay = true
-            self.canvasView?.needsDisplay = true
-        }
-    }
-
-    private func showBeautifySubToolbar(selecting preset: BeautifyPreset) {
-        guard let hostSelectionView, let toolbarFrame = subToolbarAnchorFrame else {
-            return
-        }
-
-        dismissBeautifyPresetPopover()
-        finishBeautifyShadowSizeAdjustment(repositionChrome: false)
-        beautifySubToolbarView?.removeFromSuperview()
-
-        let toolbarPresets = BeautifyPreset.toolbarPresets(
-            preferredIDs: beautifyToolbarPresetIDs
-        )
-        let width = BeautifySubToolbar.preferredWidth(presetCount: toolbarPresets.count)
-        let height: CGFloat = 36
-        let subRect = subToolbarRect(
-            width: width,
-            height: height,
-            toolbarFrame: toolbarFrame,
-            in: hostSelectionView.bounds
-        )
-
-        let view = BeautifySubToolbar(
-            frame: subRect,
-            presets: toolbarPresets,
-            screen: screen,
-            initialShadowSize: currentBeautifyShadowSize
-        )
-        view.currentPresetID = preset.id
-        view.onPresetSelected = { [weak self] selected in
-            self?.dismissBeautifyPresetPopover()
-            self?.applyBeautifyPreset(selected)
-        }
-        view.onMoreRequested = { [weak self, weak view] anchor in
-            self?.showBeautifyPresetPicker(anchoredTo: anchor, subToolbar: view)
-        }
-        view.onShadowSizeChanged = { [weak self] size in
-            self?.applyBeautifyShadowSize(size)
-        }
-        view.onShadowSizeEditingBegan = { [weak self] in
-            self?.isAdjustingBeautifyShadowSize = true
-        }
-        view.onShadowSizeEditingEnded = { [weak self] in
-            self?.finishBeautifyShadowSizeAdjustment()
-        }
-        styleFloatingHUD(view)
-        hostSelectionView.addSubview(view)
-        beautifySubToolbarView = view
-    }
-
-    private func showBeautifyPresetPicker(
-        anchoredTo anchor: NSView,
-        subToolbar: BeautifySubToolbar?
-    ) {
-        dismissEmojiPopover()
-        dismissBeautifyPresetPopover()
-
-        let toolbarPresets = subToolbar?.presets ?? BeautifyPreset.toolbarPresets(
-            preferredIDs: beautifyToolbarPresetIDs
-        )
-        let pickerPresets = BeautifyPreset.pickerPresets(
-            excluding: toolbarPresets
-        )
-        let pickerSize = BeautifyPresetPickerView.preferredSize(
-            itemCount: pickerPresets.count
-        )
-        let picker = BeautifyPresetPickerView(
-            frame: NSRect(origin: .zero, size: pickerSize),
-            presets: pickerPresets,
-            screen: screen,
-            selectedPresetID: currentBeautifyPreset?.id
-        )
-        picker.onPresetSelected = { [weak self, weak subToolbar] preset in
-            self?.promoteBeautifyPresetToToolbar(preset, subToolbar: subToolbar)
-            self?.applyBeautifyPreset(preset)
-            self?.dismissBeautifyPresetPopover()
-        }
-
-        let viewController = NSViewController()
-        viewController.view = picker
-
-        let popover = NSPopover()
-        popover.behavior = .transient
-        popover.animates = true
-        popover.contentSize = pickerSize
-        popover.contentViewController = viewController
-        popover.show(relativeTo: anchor.bounds, of: anchor, preferredEdge: .maxY)
-        beautifyPresetPopover = popover
-    }
-
-    private func promoteBeautifyPresetToToolbar(
-        _ preset: BeautifyPreset,
-        subToolbar: BeautifySubToolbar?
-    ) {
-        beautifyToolbarPresetIDs = BeautifyPreset.promotedToolbarPresetIDs(
-            selecting: preset.id,
-            currentIDs: beautifyToolbarPresetIDs
-        )
-        Defaults.beautifyToolbarPresetIDs = beautifyToolbarPresetIDs
-        subToolbar?.updatePresets(
-            BeautifyPreset.toolbarPresets(preferredIDs: beautifyToolbarPresetIDs)
-        )
-        subToolbar?.currentPresetID = preset.id
-    }
-
-    private func updateCanvasFrameForBeautify(preservingScrollOrigin scrollOrigin: NSPoint? = nil) {
+    private func updateCanvasFrame(preservingScrollOrigin scrollOrigin: NSPoint? = nil) {
         if isFullScreenImageEditor {
             layoutFullScreenImageEditor(preservingScrollOrigin: scrollOrigin)
             return
         }
         guard
             let canvasView,
-            let canvasScrollView,
-            let hostSelectionView,
-            let container = beautifyContainerView
+            let canvasScrollView
         else {
             return
         }
 
-        let frame = isBeautifyActive
-            ? outerVisualRect(in: hostSelectionView.bounds)
-            : selectionViewRect
+        let frame = selectionViewRect
         if canvasScrollView.frame != frame {
             canvasScrollView.frame = frame
         }
@@ -2075,7 +1590,6 @@ class EditWindowController {
         } else {
             resetCanvasScrollPosition()
         }
-        container.needsDisplay = true
         canvasView.needsDisplay = true
     }
 
@@ -2107,402 +1621,31 @@ class EditWindowController {
         }
     }
 
-    /// The on-screen rect of the canvas/scroll view. When beautify is on this
-    /// is the outer (gradient + inner image) rect, anchored so the inner
-    /// image stays exactly where the user drew the selection — the gradient
-    /// is allowed to spill past the screen edges rather than shifting the
-    /// inner image to fit. The `bounds` parameter is kept for call-site
-    /// symmetry; it isn't read here.
-    private func outerVisualRect(in bounds: NSRect) -> NSRect {
-        _ = bounds
-        guard isBeautifyActive, let container = beautifyContainerView else {
-            return selectionViewRect
-        }
-        let outer = container.outerSize
-        guard outer.width > 0, outer.height > 0 else {
-            return selectionViewRect
-        }
-        let padding = container.contentPadding
-        // Compare content with the stable selection viewport. The scroll view
-        // still has its previous size while a new margin is being applied.
-        if container.innerImageSize.height > selectionViewRect.height + 0.5 {
-            return NSRect(
-                x: selectionViewRect.minX - padding.left,
-                y: selectionViewRect.minY - padding.bottom,
-                width: selectionViewRect.width + padding.left + padding.right,
-                height: selectionViewRect.height + padding.top + padding.bottom
-            )
-        }
-        return NSRect(
-            x: selectionViewRect.minX - padding.left,
-            y: selectionViewRect.minY - padding.bottom,
-            width: outer.width,
-            height: outer.height
-        )
-    }
-
-    // MARK: - Scroll Capture
-
-    private func toggleScrollCapture() {
-        // Scroll capture only makes sense for live screen content; in
-        // image-edit mode or clicked-window captures there's nothing to scroll.
-        guard isScrollCaptureAllowed else { return }
-        guard !isScrollCaptureFinalizing else { return }
-        if canvasView?.hasPreviewImage == true { return }
-        if isScrollCapturing {
-            stopScrollCapture()
-        } else {
-            startScrollCapture()
-        }
-    }
-
-    private var manualScrollCaptureHint: String {
-        // 无法拦截空格时不承诺快捷键，仍可通过按钮开始或结束截图
-        scrollCaptureModeSwitchTap != nil ? L10n.scrollCaptureManualHint : L10n.scrollCaptureManualHintNoKeyboard
-    }
-
-    private func startScrollCapture() {
-        guard isScrollCaptureAllowed else { return }
-        guard !isScrollCaptureBusy else { return }
-        guard canvasView?.hasPreviewImage != true else { return }
-        canvasView?.commitActiveTextEditing()
-
-        if isBeautifyActive {
-            deactivateBeautify()
-        }
-
-        isScrollCapturing = true
-        scrollCaptureSessionID = UUID()
-        scrollCaptureKeyState = ScrollCaptureKeyState(modifiers: NSEvent.modifierFlags)
-        installScrollCaptureModeSwitchMonitor()
-        activeTool = .none
-        canvasView?.activeTool = .none
-        toolbars.forEach { $0.updateSelection(tool: .none) }
-        dismissEmojiPopover()
-        subToolbarView?.removeFromSuperview()
-        subToolbarView = nil
-        toolbars.forEach { $0.setScrollCaptureActive(true) }
-        hostSelectionView?.scrollCaptureActive = true
-        updateEditorInteractionState()
-        // 在后台首帧开始前提交选区外观，避免旧边框进入捕获画面
-        hostSelectionView?.display()
-        CATransaction.flush()
-
-        // 提示窗口始终排除在采集之外，收尾补帧也沿用同一排除列表
-        showScrollCaptureControl()
-        let hintWindow = ScrollCaptureHintWindow(text: manualScrollCaptureHint)
-        scrollCaptureHintWindow = hintWindow
-        updateScrollCaptureHint(manualScrollCaptureHint)
-        let previewWindow = ScrollPreviewWindow()
-        scrollPreviewWindow = previewWindow
-
-        let capturer = ScrollCapturer(
-            rect: captureRect,
-            screen: screen,
-            // Exclude the entire selection overlay, not just the hint. Its
-            // dimming cutout can leave antialiased pixels at capture edges,
-            // which become horizontal bands when frame bottoms are stitched.
-            excludingWindowNumbers: Self.scrollCaptureExcludedWindowNumbers(
-                selectionWindow: hostSelectionView?.window,
-                hintWindow: hintWindow,
-                controlWindow: scrollCaptureControlWindow,
-                previewWindow: previewWindow
-            )
-        )
-        capturer.onPreviewUpdated = { [weak self, weak capturer] image in
-            guard let self, self.scrollCapturer === capturer else { return }
-            self.updateScrollPreview(image)
-        }
-        scrollCapturer = capturer
-        toolbars.forEach { $0.isHidden = true }
-        // The overlay stays click-through so scroll input reaches the page
-        // underneath. Automatic mode drops the user's input through
-        // AutoScroller's event tap; manual mode intentionally lets it pass.
-        hostSelectionView?.window?.ignoresMouseEvents = true
-        NSApp.deactivate()
-        capturer.start { [weak self, weak capturer] started in
-            guard let self, let capturer, self.isScrollCapturing,
-                  self.scrollCapturer === capturer else { return }
-            guard started else {
-                self.stopScrollCapture()
-                return
-            }
-            self.startManualScrollCapture(capturer: capturer)
-            self.scrollCaptureControlWindow?.setAutomatic(false, enabled: true)
-        }
-    }
-
-    private func toggleAutomaticScrollCapture() {
-        guard isScrollCapturing, let capturer = scrollCapturer else { return }
-        if let scroller = autoScroller {
-            scroller.stop()
-            autoScroller = nil
-            startManualScrollCapture(capturer: capturer)
-            scrollCaptureControlWindow?.setAutomatic(false, enabled: true)
-            updateScrollCaptureHint(manualScrollCaptureHint)
-        } else {
-            // 首帧完成前不启动自动滚动，避免丢失选区顶部；授权失败保留当前手动会话
-            guard manualScrollCaptureTimer != nil else { return }
-            guard AutoScroller.isPermitted else {
-                ToastWindow.show(message: L10n.autoScrollPermissionNeeded, on: screen)
-                return
-            }
-            stopManualScrollCapture()
-            scrollCaptureControlWindow?.setAutomatic(true, enabled: false)
-            let hint = scrollCaptureModeSwitchTap != nil ? L10n.scrollCaptureHint : L10n.scrollCaptureAutoScrolling
-            updateScrollCaptureHint(hint)
-            startAutoScroll(capturer: capturer)
-        }
-    }
-
-    func handleScrollCaptureKeyEvent(_ event: NSEvent) -> Bool {
-        guard isScrollCaptureBusy else { return false }
-        if event.type == .keyDown, Int(event.keyCode) == kVK_Escape {
-            // 采集和收尾阶段都允许取消；清理会话后，迟到的拼接结果会被丢弃
-            close()
-            return true
-        }
-        if ScrollCaptureKeyState.isModeSwitchKey(event) {
-            // 长按只吞掉重复事件；首帧未就绪或正在收尾时也不能重新启动
-            if event.type == .keyDown, !event.isARepeat, isScrollCapturing {
-                toggleAutomaticScrollCapture()
-            }
-            return true
-        }
-        guard scrollCaptureKeyState.isFinishKey(event) else { return false }
-        if isScrollCapturing { stopScrollCapture() }
-        // 收尾期间继续消费按键，避免同一次按键触发取消整个选区或直接保存
-        return true
-    }
-
-    private func installScrollCaptureModeSwitchMonitor() {
-        removeScrollCaptureModeSwitchMonitor()
-        guard AutoScroller.isPermitted else { return }
-        let mask = [CGEventType.keyDown, .keyUp].reduce(CGEventMask(0)) {
-            $0 | (CGEventMask(1) << $1.rawValue)
-        }
-        guard let tap = CGEvent.tapCreate(
-            tap: .cgSessionEventTap, place: .headInsertEventTap, options: .defaultTap,
-            eventsOfInterest: mask,
-            callback: { _, type, event, refcon in
-                let passthrough = Unmanaged.passUnretained(event)
-                guard let refcon else { return passthrough }
-                let controller = Unmanaged<EditWindowController>.fromOpaque(refcon).takeUnretainedValue()
-                if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
-                    if let tap = controller.scrollCaptureModeSwitchTap {
-                        CGEvent.tapEnable(tap: tap, enable: true)
-                    }
-                    return passthrough
-                }
-                guard let keyEvent = NSEvent(cgEvent: event),
-                      ScrollCaptureKeyState.isModeSwitchKey(keyEvent),
-                      controller.isScrollCaptureBusy else { return passthrough }
-                if type == .keyDown, !keyEvent.isARepeat {
-                    let sessionID = controller.scrollCaptureSessionID
-                    DispatchQueue.main.async { [weak controller] in
-                        guard let controller, controller.scrollCaptureSessionID == sessionID else { return }
-                        _ = controller.handleScrollCaptureKeyEvent(keyEvent)
-                    }
-                }
-                // 同时吞掉按下、重复和释放，底层网页不能因此额外翻页
-                return nil
-            },
-            userInfo: Unmanaged.passUnretained(self).toOpaque()
-        ) else { return }
-        let source = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, tap, 0)
-        scrollCaptureModeSwitchTap = tap
-        scrollCaptureModeSwitchSource = source
-        CFRunLoopAddSource(CFRunLoopGetMain(), source, .commonModes)
-        CGEvent.tapEnable(tap: tap, enable: true)
-    }
-
-    private func removeScrollCaptureModeSwitchMonitor() {
-        if let tap = scrollCaptureModeSwitchTap {
-            CGEvent.tapEnable(tap: tap, enable: false)
-            CFMachPortInvalidate(tap)
-        }
-        if let source = scrollCaptureModeSwitchSource {
-            CFRunLoopRemoveSource(CFRunLoopGetMain(), source, .commonModes)
-        }
-        scrollCaptureModeSwitchTap = nil
-        scrollCaptureModeSwitchSource = nil
-    }
-
-    static func scrollCaptureExcludedWindowNumbers(
-        selectionWindow: NSWindow?,
-        hintWindow: NSWindow,
-        controlWindow: NSWindow?,
-        previewWindow: NSWindow
-    ) -> [CGWindowID] {
-        [selectionWindow, hintWindow, controlWindow, previewWindow].compactMap { window in
-            guard let window, window.windowNumber > 0 else { return nil }
-            return CGWindowID(window.windowNumber)
-        }
-    }
-
-    static func scrollCaptureEventPoint(in rect: CGRect, avoiding controls: CGRect?) -> CGPoint {
-        let center = CGPoint(x: rect.midX, y: rect.midY)
-        guard let controls, controls.contains(center) else { return center }
-        // 控制条在选区内时，滚轮应投递到旁边的正文，不能投给 Capshe 自己的按钮
-        return [
-            CGPoint(x: controls.minX - 4, y: center.y),
-            CGPoint(x: controls.maxX + 4, y: center.y),
-            CGPoint(x: center.x, y: controls.minY - 4),
-            CGPoint(x: center.x, y: controls.maxY + 4)
-        ].first { rect.contains($0) && !controls.contains($0) } ?? center
-    }
-
-    /// 连续小步滚动与后台抓帧独立运行，停止按钮仍可由鼠标直接访问
-    private func startAutoScroll(capturer: ScrollCapturer) {
-        // 每秒移动约六成视口，同时保留慢机的未确认位移上限
-        let speed = max(80, min(480, selectionRect.height * 0.6))
-        let interactiveRect = scrollCaptureControlWindow.map { control in
-            CGRect(
-                x: captureRect.minX + control.frame.minX - selectionRect.minX,
-                y: captureRect.minY + selectionRect.maxY - control.frame.maxY,
-                width: control.frame.width,
-                height: control.frame.height
-            )
-        }
-        let center = Self.scrollCaptureEventPoint(in: captureRect, avoiding: interactiveRect)
-        let sessionID = scrollCaptureSessionID
-
-        let scroller = AutoScroller(
-            centerPoint: center,
-            blockingRect: captureRect,
-            interactiveRect: interactiveRect,
-            speedPointsPerSecond: speed,
-            onKeyPressed: { [weak self] event in
-                // 按键排队期间可能已进入收尾，但不能影响后来启动的截图会话
-                guard let self, self.scrollCaptureSessionID == sessionID else { return }
-                _ = self.handleScrollCaptureKeyEvent(event)
-            }
-        )
-        autoScroller = scroller
-        scroller.start(
-            captureStep: {
-                switch capturer.captureSynchronously(waitForStability: false) {
-                case .appended: return .progressed
-                case .revisited: return .revisited
-                case .noNewContent: return .stalled
-                case .retry: return .retry
-                case .atFrameLimit: return .finished
-                }
-            },
-            onFinished: { [weak self, weak capturer] reason in
-                guard let self, self.isScrollCapturing else { return }
-                guard self.scrollCapturer === capturer else { return }
-                self.stopScrollCapture(incomplete: reason == .failed)
-            }
-        )
-    }
-
-    /// Samples the selected region while the user scrolls manually. Duplicate
-    /// frames are ignored by `ScrollCapturer`, so steady polling gives the user
-    /// a forgiving capture window without adding a second stitching path.
-    private func startManualScrollCapture(capturer: ScrollCapturer) {
-        let timer = DispatchSource.makeTimerSource(
-            queue: DispatchQueue(label: "capshe.manual-scroll-capture", qos: .userInitiated)
-        )
-        manualScrollCaptureTimer = timer
-        timer.schedule(deadline: .now() + 0.25, repeating: 0.25, leeway: .milliseconds(80))
-        timer.setEventHandler { [weak self, weak capturer] in
-            guard let capturer else { return }
-            // 手动滚动直接采样，不等待逐像素静止，降低快速滚动漏帧概率
-            if capturer.captureSynchronously(waitForStability: false) == .atFrameLimit {
-                DispatchQueue.main.async { [weak self, weak capturer] in
-                    guard let self, self.scrollCapturer === capturer, self.isScrollCapturing else { return }
-                    self.stopScrollCapture()
-                }
-            }
-        }
-        timer.resume()
-    }
-
-    private func stopManualScrollCapture() {
-        manualScrollCaptureTimer?.setEventHandler {}
-        manualScrollCaptureTimer?.cancel()
-        manualScrollCaptureTimer = nil
-    }
-
-    private func stopScrollCapture(incomplete: Bool = false) {
-        guard isScrollCapturing else { return }
-        isScrollCapturing = false
-        isScrollCaptureFinalizing = true
-        removeScrollCaptureModeSwitchMonitor()
-        autoScroller?.stop()
-        autoScroller = nil
-        stopManualScrollCapture()
-        let finishingCapturer = scrollCapturer
-        finishingCapturer?.onPreviewUpdated = nil
-        scrollCapturer = nil
-        scrollCaptureControlWindow?.dismiss()
-        scrollCaptureControlWindow = nil
-        scrollPreviewWindow?.dismiss()
-        scrollPreviewWindow = nil
-        scrollCaptureHintWindow?.dismiss()
-        scrollCaptureHintWindow = nil
-        hostSelectionView?.window?.ignoresMouseEvents = false
-
-        guard let finishingCapturer else {
-            finishScrollCapture(stitchedImage: nil)
-            return
-        }
-        let sessionID = scrollCaptureSessionID
-        finishingCapturer.stopAndStitch { [weak self] result in
-            guard let self, self.scrollCaptureSessionID == sessionID else { return }
-            self.finishScrollCapture(stitchedImage: result.image, isIncomplete: result.isIncomplete || incomplete)
-            if result.image != nil, result.reachedFrameLimit {
-                ToastWindow.show(message: L10n.scrollCaptureLimitReached, on: self.screen, duration: 5)
-            } else if result.image != nil, result.isIncomplete || incomplete {
-                ToastWindow.show(message: L10n.scrollCaptureIncomplete, on: self.screen, duration: 5)
-            }
-        }
-    }
-
-    private func finishScrollCapture(stitchedImage: NSImage?, isIncomplete: Bool = false) {
-        guard isScrollCaptureFinalizing else { return }
-        isScrollCaptureFinalizing = false
-        scrollCaptureSessionID = nil
-        hostSelectionView?.scrollCaptureActive = false
-        hostSelectionView?.needsDisplay = true
-        toolbars.forEach { $0.setScrollCaptureActive(false) }
-        defer {
-            updateEditorInteractionState()
-            updateCaptureActionAvailability()
-        }
-
-        guard let stitchedImage else {
-            toolbars.forEach { $0.isHidden = false }
-            bringEditorToFront()
-            ToastWindow.show(message: L10n.scrollCaptureFailed, on: screen)
-            return
-        }
-
-        // 拼接完成即可编辑；裁剪由工具栏按需进入，避免强制多走一步
-        loadScrollCaptureImageIntoEditor(stitchedImage)
-        toolbars.forEach { $0.isHidden = false }
-        bringEditorToFront()
-        ToastWindow.show(message: isIncomplete ? L10n.scrollCaptureIncomplete : L10n.mergedLongScreenshot, on: screen)
-    }
-
     // MARK: - Crop Mode
 
-    /// 裁剪预览包含已有标注，但不把美化背景或标注合并进底图
+    /// 裁剪预览包含已有标注，保留独立标注图层
     private func enterCropMode() {
-        guard !isScrollCaptureBusy, !isCropping,
-              let canvasView, let image = canvasView.previewImage,
-              let hostSelectionView, let scrollView = canvasScrollView else { return }
+        guard !isCropping, !deferUntilWindowCaptureReady(.crop),
+              let canvasView, let hostSelectionView, let scrollView = canvasScrollView else { return }
         canvasView.commitActiveTextEditing()
+        // Use the full-resolution backing pixels while keeping the annotation coordinate space.
+        if !canvasView.hasPreviewImage {
+            guard let source = canvasView.resolveBaseImageForEditing(),
+                  let pixels = source.cgImagePreservingBacking(),
+                  let state = restorableState() else { return }
+            stateBeforeCrop = state
+            canvasView.loadPreviewImage(NSImage(cgImage: pixels, size: canvasView.bounds.size))
+        }
+        guard let image = canvasView.previewImage else { return }
 
         selectTool(.none)
-        scrollOriginBeforeCrop = canvasScrollView?.contentView.bounds.origin
+        scrollOriginBeforeCrop = scrollView.contentView.bounds.origin
         isCropping = true
         toolbars.forEach { $0.setActive(true, for: .crop) }
         // 裁剪时显示完整图像，四角和四边的控制点才能同时留在可视区
         layoutFullScreenImageEditor()
 
-        let cropView = ScrollCropView(
+        let cropView = ImageCropView(
             frame: hostSelectionView.bounds,
             image: image,
             rotation: canvasView.imageRotation,
@@ -2510,7 +1653,7 @@ class EditWindowController {
         )
         // 覆盖图片但位于工具栏下方，保持裁剪操作按钮可点击
         hostSelectionView.addSubview(cropView, positioned: .above, relativeTo: scrollView)
-        scrollCropView = cropView
+        cropOverlay = cropView
 
         showCropControl()
         bringEditorToFront()
@@ -2519,19 +1662,22 @@ class EditWindowController {
 
     @discardableResult
     private func confirmCrop() -> Bool {
-        guard isCropping, let cropView = scrollCropView else {
+        guard isCropping, let cropView = cropOverlay else {
             exitCropMode()
             return false
         }
 
         let cropRect = cropView.cropRect
-        // 旧遮罩仍按裁剪前的整张图定位，先撤下再重排，避免它覆盖缩小后的画布
+        if let canvasView, cropRect == NSRect(origin: .zero, size: canvasView.imageRotation.orientedSize(canvasView.bounds.size)) {
+            exitCropMode()
+            return true
+        }
         cropView.removeFromSuperview()
-        scrollCropView = nil
+        cropOverlay = nil
         isCropping = false
         guard canvasView?.cropPreviewImage(to: cropRect) == true else {
             isCropping = true
-            scrollCropView = cropView
+            cropOverlay = cropView
             layoutFullScreenImageEditor()
             hostSelectionView?.addSubview(cropView, positioned: .above, relativeTo: canvasScrollView)
             return false
@@ -2543,11 +1689,6 @@ class EditWindowController {
         return true
     }
 
-    private func loadScrollCaptureImageIntoEditor(_ image: NSImage) {
-        canvasView?.loadPreviewImage(image)
-        layoutFullScreenImageEditor()
-    }
-
     private static func sizeLabelText(for size: NSSize) -> String? {
         guard size.width > 0, size.height > 0 else { return nil }
         return "\(Int(size.width.rounded())) x \(Int(size.height.rounded()))"
@@ -2557,14 +1698,25 @@ class EditWindowController {
         let scrollOrigin = restoringScrollPosition ? scrollOriginBeforeCrop : nil
         scrollOriginBeforeCrop = nil
         isCropping = false
-        scrollCropView?.removeFromSuperview()
-        scrollCropView = nil
-        if subToolbarView is ScrollCropControlView {
+        cropOverlay?.removeFromSuperview()
+        cropOverlay = nil
+        if subToolbarView is ImageCropControlView {
             subToolbarView?.removeFromSuperview()
             subToolbarView = nil
         }
         toolbars.forEach { $0.setActive(false, for: .crop) }
-        layoutFullScreenImageEditor(preservingScrollOrigin: scrollOrigin)
+        if restoringScrollPosition, let previous = stateBeforeCrop {
+            stateBeforeCrop = nil
+            restoreState(previous)
+            updateCaptureActionAvailability()
+            if let scrollOrigin, let scroll = canvasScrollView {
+                scroll.contentView.scroll(to: scrollOrigin)
+                scroll.reflectScrolledClipView(scroll.contentView)
+            }
+        } else {
+            stateBeforeCrop = nil
+            layoutFullScreenImageEditor(preservingScrollOrigin: scrollOrigin)
+        }
         bringEditorToFront()
     }
 
@@ -2577,7 +1729,7 @@ class EditWindowController {
 
     private func showCropControl() {
         guard let hostSelectionView, let toolbarFrame = subToolbarAnchorFrame else { return }
-        let control = ScrollCropControlView(
+        let control = ImageCropControlView(
             frame: subToolbarRect(width: 96, height: 44, toolbarFrame: toolbarFrame, in: hostSelectionView.bounds),
             onConfirm: { [weak self] in _ = self?.confirmCrop() },
             onCancel: { [weak self] in _ = self?.cancelCrop() }
@@ -2719,154 +1871,6 @@ class EditWindowController {
         UploadManager.shared.upload(image: finalImage, on: targetScreen)
     }
 
-    /// Text-recognition action: exits the selection/editor, then opens the OCR
-    /// panel anchored to the original selection. Uses the raw capture (no
-    /// annotations) so recognition is not polluted by drawn marks.
-    private func performOCR() {
-        guard !deferUntilWindowCaptureReady(.ocr) else { return }
-        canvasView?.commitActiveTextEditing()
-        let baseImage = orientedBaseImageForOutput() ?? currentCompositeImage()
-        let anchorRect = selectionRect
-        let targetScreen = screen
-        tearDown()
-        onComplete(nil)
-        guard let baseImage else { return }
-        OCRTranslatePanel.presentTextRecognition(image: baseImage, anchorRect: anchorRect, screen: targetScreen)
-    }
-
-    private func performQRCodeRecognition() {
-        guard !deferUntilWindowCaptureReady(.qrCode) else { return }
-        canvasView?.commitActiveTextEditing()
-        dismissQRCodeOverlay()
-        clearActiveToolForQRCodeRecognition()
-
-        guard
-            let canvasView,
-            let hostSelectionView,
-            let image = canvasView.resolveBaseImageForEditing() ?? currentCompositeImage(),
-            let cgImage = image.cgImagePreservingBacking()
-        else {
-            ToastWindow.show(message: L10n.qrCodeNotFound, on: screen)
-            return
-        }
-
-        qrCodeDetectionGeneration += 1
-        let generation = qrCodeDetectionGeneration
-        toolbars.forEach { $0.setActive(true, for: .qrCode) }
-
-        DispatchQueue.global(qos: .userInitiated).async {
-            let detections = QRCodeDetector.detect(in: cgImage)
-            DispatchQueue.main.async { [weak self, weak canvasView, weak hostSelectionView] in
-                guard let self,
-                      let canvasView,
-                      let hostSelectionView,
-                      generation == self.qrCodeDetectionGeneration
-                else { return }
-                self.handleQRCodeDetections(
-                    detections,
-                    canvasView: canvasView,
-                    hostSelectionView: hostSelectionView
-                )
-            }
-        }
-    }
-
-    private func clearActiveToolForQRCodeRecognition() {
-        activeTool = .none
-        canvasView?.activeTool = .none
-        canvasView?.clearMultiSelection()
-        toolbars.forEach { $0.updateSelection(tool: .none) }
-        dismissEmojiPopover()
-        subToolbarView?.removeFromSuperview()
-        subToolbarView = nil
-        updateEditorInteractionState()
-        bringEditorToFront()
-    }
-
-    private func handleQRCodeDetections(
-        _ detections: [QRCodeDetection],
-        canvasView: EditCanvasView,
-        hostSelectionView: SelectionView
-    ) {
-        guard !detections.isEmpty else {
-            dismissQRCodeOverlay()
-            ToastWindow.show(message: L10n.qrCodeNotFound, on: screen)
-            return
-        }
-
-        guard detections.count > 1 else {
-            copyQRCodePayload(detections[0].payload)
-            return
-        }
-
-        let choices = detections.map { detection in
-            let canvasRect = canvasRect(
-                fromNormalizedBoundingBox: detection.normalizedBoundingBox,
-                in: canvasView.bounds
-            )
-            return QRCodeChoice(
-                payload: detection.payload,
-                anchorRect: canvasView.convert(canvasRect, to: hostSelectionView)
-            )
-        }
-
-        let overlay = QRCodeChoiceOverlayView(
-            frame: hostSelectionView.bounds,
-            choices: choices
-        ) { [weak self] choice in
-            self?.copyQRCodePayload(choice.payload)
-        }
-        qrCodeOverlayView?.removeFromSuperview()
-        qrCodeOverlayView = overlay
-        hostSelectionView.addSubview(overlay)
-        toolbars.forEach { $0.setActive(true, for: .qrCode) }
-        bringEditorToFront()
-    }
-
-    private func copyQRCodePayload(_ payload: String) {
-        let targetScreen = screen
-        ClipboardManager.copyToClipboard(text: payload)
-        tearDown()
-        onComplete(nil)
-        ToastWindow.show(message: L10n.qrCodeCopied, on: targetScreen)
-        requestFocusReturn()
-    }
-
-    private func dismissQRCodeOverlay() {
-        qrCodeDetectionGeneration += 1
-        qrCodeOverlayView?.removeFromSuperview()
-        qrCodeOverlayView = nil
-        toolbars.forEach { $0.setActive(false, for: .qrCode) }
-    }
-
-    private func canvasRect(fromNormalizedBoundingBox box: CGRect, in bounds: NSRect) -> NSRect {
-        let standardized = box.standardized
-        let minX = max(0, min(1, standardized.minX))
-        let minY = max(0, min(1, standardized.minY))
-        let maxX = max(0, min(1, standardized.maxX))
-        let maxY = max(0, min(1, standardized.maxY))
-        return NSRect(
-            x: bounds.minX + minX * bounds.width,
-            y: bounds.minY + minY * bounds.height,
-            width: max(0, maxX - minX) * bounds.width,
-            height: max(0, maxY - minY) * bounds.height
-        )
-    }
-
-    /// Screenshot-translation action: uses OCR internally, but only shows the
-    /// translated result to the user.
-    private func performScreenshotTranslation() {
-        guard !deferUntilWindowCaptureReady(.screenshotTranslate) else { return }
-        canvasView?.commitActiveTextEditing()
-        let baseImage = orientedBaseImageForOutput() ?? currentCompositeImage()
-        let anchorRect = selectionRect
-        let targetScreen = screen
-        tearDown()
-        onComplete(nil)
-        guard let baseImage else { return }
-        OCRTranslatePanel.presentScreenshotTranslation(image: baseImage, anchorRect: anchorRect, screen: targetScreen)
-    }
-
     private func pin() {
         guard !deferUntilWindowCaptureReady(.pin) else { return }
         canvasView?.commitActiveTextEditing()
@@ -2879,7 +1883,6 @@ class EditWindowController {
     }
 
     private func record() {
-        guard !isFullScreenImageEditor else { return }
         guard let onRecordingSelection else { return }
         canvasView?.commitActiveTextEditing()
         let rect = selectionRect
@@ -2893,15 +1896,6 @@ class EditWindowController {
         tearDown()
         onComplete(nil)
         requestFocusReturn()
-    }
-
-    private func toolUsesPickedColorSwatch(_ tool: EditTool) -> Bool {
-        switch tool {
-        case .rectangle, .ellipse, .line, .arrow, .pen, .marker, .numbered, .text:
-            return true
-        default:
-            return false
-        }
     }
 
     private func setShapeFillMode(_ mode: ShapeFillMode) {
@@ -2964,18 +1958,6 @@ class EditWindowController {
         }
     }
 
-    private static func color(fromHex hex: String?) -> NSColor? {
-        guard var trimmed = hex?.trimmingCharacters(in: .whitespacesAndNewlines).uppercased() else {
-            return nil
-        }
-        if trimmed.hasPrefix("#") { trimmed.removeFirst() }
-        guard trimmed.count == 6, let value = UInt32(trimmed, radix: 16) else { return nil }
-        let r = CGFloat((value >> 16) & 0xFF) / 255.0
-        let g = CGFloat((value >> 8) & 0xFF) / 255.0
-        let b = CGFloat(value & 0xFF) / 255.0
-        return NSColor(srgbRed: r, green: g, blue: b, alpha: 1.0)
-    }
-
     private static func hex(from color: NSColor) -> String? {
         guard let rgb = color.usingColorSpace(.sRGB) ?? color.usingColorSpace(.deviceRGB) else {
             return nil
@@ -2984,116 +1966,6 @@ class EditWindowController {
         let g = Int(round(max(0, min(1, rgb.greenComponent)) * 255))
         let b = Int(round(max(0, min(1, rgb.blueComponent)) * 255))
         return String(format: "#%02X%02X%02X", r, g, b)
-    }
-
-    /// Trigger the system color sampler (loupe). The picked color's hex is
-    /// copied to the clipboard and the color becomes the toolbar ink-bottle
-    /// color for color-capable tools. It does not directly change the active
-    /// tool color.
-    private func runColorPicker() {
-        canvasView?.commitActiveTextEditing()
-        ColorPickerRunner.shared.run(on: screen) { [weak self] swatchColor, _ in
-            guard let self else { return }
-            self.pickedColorSwatch = swatchColor
-            if self.toolUsesPickedColorSwatch(self.activeTool) {
-                self.showSubToolbar(for: self.activeTool)
-            }
-        }
-    }
-
-    private func showInsertImageMenu() {
-        canvasView?.commitActiveTextEditing()
-        let menu = NSMenu()
-        menu.autoenablesItems = false
-        menu.addItem(ClosureMenuItem(title: L10n.insertImageFromClipboard) { [weak self] in
-            self?.insertImageFromClipboard()
-        })
-        menu.addItem(ClosureMenuItem(title: L10n.insertImageFromFile) { [weak self] in
-            self?.insertImageFromFile()
-        })
-        popUpToolbarMenu(menu, anchoredTo: .insertImage)
-    }
-
-    private func insertImageFromClipboard() {
-        guard let image = ClipboardImageSource.currentImage() else {
-            ToastWindow.show(message: L10n.insertImageNoClipboardImage, on: screen)
-            bringEditorToFront()
-            return
-        }
-        insertImage(image)
-    }
-
-    private func insertImageFromFile() {
-        canvasView?.commitActiveTextEditing()
-        let panel = NSOpenPanel()
-        panel.title = L10n.insertImageChooseFile
-        panel.canChooseFiles = true
-        panel.canChooseDirectories = false
-        panel.allowsMultipleSelection = false
-        panel.allowedContentTypes = [.image]
-
-        let completion: (NSApplication.ModalResponse) -> Void = { [weak self, panel] response in
-            guard
-                response == .OK,
-                let url = panel.url,
-                let image = Self.loadImageForInsertion(from: url)
-            else {
-                self?.bringEditorToFront()
-                return
-            }
-            self?.insertImage(image)
-        }
-
-        if let hostWindow = hostSelectionView?.window {
-            panel.beginSheetModal(for: hostWindow, completionHandler: completion)
-        } else {
-            panel.begin(completionHandler: completion)
-        }
-    }
-
-    private func insertImage(_ image: NSImage) {
-        selectTool(.none)
-        _ = canvasView?.insertImage(image)
-        bringEditorToFront()
-    }
-
-    private func popUpToolbarMenu(_ menu: NSMenu, anchoredTo itemID: ToolbarItemID) {
-        guard let hostSelectionView else { return }
-        let anchor = toolbarItemFrameInHost(for: itemID) ?? NSRect(
-            x: hostSelectionView.bounds.midX,
-            y: hostSelectionView.bounds.midY,
-            width: 1,
-            height: 1
-        )
-        menu.popUp(
-            positioning: nil,
-            at: NSPoint(x: anchor.minX, y: anchor.maxY + 4),
-            in: hostSelectionView
-        )
-        bringEditorToFront()
-    }
-
-    private func toolbarItemFrameInHost(for itemID: ToolbarItemID) -> NSRect? {
-        guard let hostSelectionView else { return nil }
-        for toolbar in toolbars {
-            if let frame = toolbar.frame(for: itemID) {
-                return toolbar.convert(frame, to: hostSelectionView)
-            }
-        }
-        return nil
-    }
-
-    private static func loadImageForInsertion(from url: URL) -> NSImage? {
-        if let data = try? Data(contentsOf: url),
-           let rep = NSBitmapImageRep(data: data) {
-            let pixelSize = NSSize(width: rep.pixelsWide, height: rep.pixelsHigh)
-            guard pixelSize.width > 0, pixelSize.height > 0 else { return nil }
-            rep.size = pixelSize
-            let image = NSImage(size: pixelSize)
-            image.addRepresentation(rep)
-            return image
-        }
-        return NSImage(contentsOf: url)
     }
 
     private static let recentEmojiLimit = 10
@@ -3121,20 +1993,8 @@ class EditWindowController {
         return result
     }
 
-    private func cancelActiveColorSampler() {
-        ColorPickerRunner.shared.cancel()
-    }
-
     func confirmFromKeyboard() {
         guard !isWaitingForWindowCaptureOutput else { return }
-        // 截图时快捷键只结束采集；同页编辑时先应用裁剪，再执行用户的输出动作
-        if isScrollCaptureFinalizing {
-            return
-        }
-        if isScrollCapturing {
-            stopScrollCapture()
-            return
-        }
         if isCropping {
             guard confirmCrop() else { return }
         }
@@ -3144,7 +2004,6 @@ class EditWindowController {
     @discardableResult
     func pinFromKeyboard() -> Bool {
         guard !isWaitingForWindowCaptureOutput else { return true }
-        guard !isScrollCaptureBusy else { return false }
         if isCropping, !confirmCrop() { return false }
         pin()
         return true
@@ -3157,8 +2016,7 @@ class EditWindowController {
     func handleCanvasConfirmDoubleClick(_ event: NSEvent) -> Bool {
         guard let canvasView, let hostSelectionView else { return false }
 
-        guard !isScrollCaptureBusy,
-              !isCropping,
+        guard !isCropping,
               event.modifierFlags.intersection([.command, .shift]).isEmpty,
               hostSelectionView.selectionLocked,
               hostSelectionView.selectionInteractionEnabled,
@@ -3204,17 +2062,8 @@ class EditWindowController {
         )
     }
 
-    /// Save-to-file (⌘S) entry point — mirrors `confirmFromKeyboard`'s phased
-    /// behavior so the hotkey works regardless of which stage the editor is in.
     func saveFromKeyboard() {
         guard !isWaitingForWindowCaptureOutput else { return }
-        if isScrollCaptureFinalizing {
-            return
-        }
-        if isScrollCapturing {
-            stopScrollCapture()
-            return
-        }
         if isCropping {
             guard confirmCrop() else { return }
         }
@@ -3240,22 +2089,22 @@ class EditWindowController {
     }
 
     func undoFromKeyboard(for event: NSEvent) -> Bool {
-        guard !isScrollCaptureBusy, !isCropping else { return false }
+        guard !isCropping else { return false }
         return canvasView?.undoFromKeyboard(for: event) ?? false
     }
 
     func redoFromKeyboard(for event: NSEvent) -> Bool {
-        guard !isScrollCaptureBusy, !isCropping else { return false }
+        guard !isCropping else { return false }
         return canvasView?.redoFromKeyboard(for: event) ?? false
     }
 
     func handleAnnotationClipboardShortcutFromKeyboard(for event: NSEvent) -> Bool {
-        guard !isScrollCaptureBusy, !isCropping else { return false }
+        guard !isCropping else { return false }
         return canvasView?.handleAnnotationClipboardShortcutFromKeyboard(for: event) ?? false
     }
 
     func nudgeSelectedAnnotationFromKeyboard(for event: NSEvent) -> Bool {
-        guard !isScrollCaptureBusy, !isCropping else { return false }
+        guard !isCropping else { return false }
         if let view = subToolbarView as? SpotlightSubToolbar,
            event.window?.firstResponder === view.slider {
             return false
@@ -3264,12 +2113,11 @@ class EditWindowController {
     }
 
     func deleteSelectedAnnotationFromKeyboard(for event: NSEvent) -> Bool {
-        guard !isScrollCaptureBusy, !isCropping else { return false }
+        guard !isCropping else { return false }
         return canvasView?.deleteSelectedAnnotationFromKeyboard(for: event) ?? false
     }
 
     func handleEditorShortcutFromKeyboard(for event: NSEvent) -> Bool {
-        guard !isScrollCaptureBusy else { return false }
         guard let shortcut = EditorShortcutRegistry.action(matching: event) else { return false }
 
         switch shortcut {
@@ -3323,7 +2171,6 @@ class EditWindowController {
     }
 
     func tearDown() {
-        finishBeautifyShadowSizeAdjustment(repositionChrome: false)
         detachWindowCapturePreparation()
         pendingWindowCaptureAction = nil
         if let alert = windowCaptureWaitAlert {
@@ -3331,32 +2178,16 @@ class EditWindowController {
             alert.window.sheetParent?.endSheet(alert.window, returnCode: .cancel)
         }
         moveSelectionStartRect = nil
-        dismissQRCodeOverlay()
-        cancelActiveColorSampler()
-        isScrollCapturing = false
-        isScrollCaptureFinalizing = false
-        scrollCaptureSessionID = nil
-        removeScrollCaptureModeSwitchMonitor()
-        autoScroller?.stop()
-        autoScroller = nil
-        stopManualScrollCapture()
-        scrollCapturer?.onPreviewUpdated = nil
-        scrollCapturer = nil
         isCropping = false
+        stateBeforeCrop = nil
         scrollOriginBeforeCrop = nil
-        scrollCropView?.removeFromSuperview()
-        scrollCropView = nil
+        cropOverlay?.removeFromSuperview()
+        cropOverlay = nil
         fullScreenBackgroundView?.removeFromSuperview()
         fullScreenBackgroundView = nil
-        scrollCaptureControlWindow?.dismiss()
-        scrollCaptureControlWindow = nil
-        scrollPreviewWindow?.dismiss()
-        scrollPreviewWindow = nil
-        scrollCaptureHintWindow?.dismiss()
-        scrollCaptureHintWindow = nil
-        hostSelectionView?.window?.ignoresMouseEvents = false
         canvasScrollView?.removeFromSuperview()
         canvasScrollView = nil
+        canvasDocumentView = nil
         canvasView?.discardPotentialConfirmDoubleClick()
         canvasView = nil
         selectionChromeOverlay?.removeFromSuperview()
@@ -3365,17 +2196,12 @@ class EditWindowController {
         hostSelectionView?.sizeLabelAvoidanceRects = []
         hostSelectionView?.annotationToolActive = false
         hostSelectionView?.selectionInteractionEnabled = true
-        hostSelectionView?.scrollCaptureActive = false
         toolbars.forEach { $0.isHidden = false; $0.removeFromSuperview() }
         toolbarView = nil
         sideToolbarView = nil
         dismissEmojiPopover()
-        dismissBeautifyPresetPopover()
         subToolbarView?.removeFromSuperview()
         subToolbarView = nil
-        beautifySubToolbarView?.removeFromSuperview()
-        beautifySubToolbarView = nil
-        isBeautifyActive = false
     }
 
     private func bringEditorToFront() {
@@ -3395,14 +2221,10 @@ class EditWindowController {
     }
 
     func restorableState() -> RestorableState? {
+        if let stateBeforeCrop { return stateBeforeCrop }
         guard let canvasView else { return nil }
         return RestorableState(
             canvasState: canvasView.restorableState(),
-            beautifyState: BeautifyState(
-                isActive: isBeautifyActive,
-                presetID: currentBeautifyPreset?.id,
-                shadowSize: currentBeautifyShadowSize
-            ),
             overrideBaseImageCropRect: overrideBaseImageCropRect,
             overrideBaseImage: overrideBaseImage,
             selectionRect: selectionRect,
@@ -3433,15 +2255,9 @@ class EditWindowController {
             canvasView?.overrideBaseImage = effectiveOverrideBaseImage
             let canvasSize = canvasContentSize(for: selectionViewRect.size)
             canvasView?.updateViewportSize(canvasSize)
-            beautifyContainerView?.canvasSizeDidChange()
-        }
-        if state.beautifyState.isActive {
-            applyBeautifyState(state.beautifyState)
-        } else if isBeautifyActive {
-            deactivateBeautify()
+            canvasDocumentView?.canvasSizeDidChange()
         }
         canvasView?.restoreState(state.canvasState)
-        // 美化切换可能按旧长图重新布局，最后还原目标会话的几何再决定呈现方式
         selectionRect = state.selectionRect
         selectionViewRect = state.selectionViewRect
         captureRect = state.captureRect
@@ -3455,37 +2271,13 @@ class EditWindowController {
         if let image = canvasView?.resolveBaseImageForEditing(), let rotation = canvasView?.imageRotation {
             hostSelectionView?.selectionSizeLabelOverride = Self.sizeLabelText(for: rotation.orientedSize(image.size))
         }
-        beautifyContainerView?.canvasSizeDidChange()
-        updateCanvasFrameForBeautify()
+        canvasDocumentView?.canvasSizeDidChange()
+        updateCanvasFrame()
         repositionFloatingChrome()
         updateCanvasScrollAvailability()
         updateEditorInteractionState()
         updateHistoryButtons(canUndo: canvasView?.canUndo == true, canRedo: canvasView?.canRedo == true)
         attachWindowCapturePreparation(state.windowCapturePreparation)
-    }
-
-    private func applyBeautifyState(_ state: BeautifyState) {
-        guard let canvasView, let container = beautifyContainerView else { return }
-        let preset = BeautifyPreset.preset(forID: state.presetID) ?? .defaultPreset
-
-        canvasView.beautifyCornerRadius = isWindowCapture ? nil : BeautifyRenderer.innerCornerRadius
-        if canvasView.previewImage == nil, canvasView.externalBaseImage == nil {
-            canvasView.externalBaseImage = windowShapedBaseImage(
-                from: canvasView.resolveBaseImageForEditing()
-            )
-        }
-
-        currentBeautifyPreset = preset
-        currentBeautifyShadowSize = state.shadowSize
-        if preset.isWallpaper {
-            container.wallpaperImage = nil
-            loadBeautifyWallpaper(presetID: preset.id)
-        }
-        container.setBeautify(preset: preset)
-        container.setShadowSize(state.shadowSize)
-        isBeautifyActive = true
-        toolbars.forEach { $0.setBeautifyActive(true) }
-        showBeautifySubToolbar(selecting: preset)
     }
 
     private func currentCompositeImage() -> NSImage? {
@@ -3512,18 +2304,10 @@ class EditWindowController {
 
         guard let composite = canvasView?.compositeImage(
             fallbackBaseImage: fallbackBaseImage,
-            beautifyPreset: currentBeautifyPreset,
-            beautifyShadowSize: currentBeautifyShadowSize,
-            wallpaperImage: isBeautifyActive ? beautifyContainerView?.wallpaperImage : nil,
-            annotationClipMask: annotationClipMask,
-            beautifyInnerClipRadius: isBeautifyActive && isWindowCapture ? nil : BeautifyRenderer.innerCornerRadius
+            annotationClipMask: annotationClipMask
         ) else { return nil }
 
-        // Window captures get rounded corners — and, when enabled, a
-        // macOS-style drop shadow — mimicking the system's native window
-        // screenshots. Skipped while beautify is active (beautify supplies its
-        // own card styling) and for scroll-capture stitched results.
-        guard isWindowCapture, !isBeautifyActive, canvasView?.hasPreviewImage != true else {
+        guard isWindowCapture, canvasView?.hasPreviewImage != true else {
             return composite
         }
 
@@ -3532,60 +2316,20 @@ class EditWindowController {
         return WindowEffects.withShadow(rounded, size: CGFloat(Defaults.windowShadowSize))
     }
 
-    private func orientedBaseImageForOutput() -> NSImage? {
-        guard let canvasView, let image = canvasView.resolveBaseImageForEditing() else { return nil }
-        return canvasView.imageRotation.render(image)
-    }
-
     private func windowShapedBaseImage(from image: NSImage?) -> NSImage? {
         guard let image else { return nil }
         guard isWindowCapture, canvasView?.hasPreviewImage != true else { return image }
         return windowBaseImage ?? WindowEffects.roundedCorners(image)
     }
 
-    private func updateScrollPreview(_ image: NSImage) {
-        guard isScrollCapturing else { return }
-        scrollPreviewWindow?.updatePreview(image)
-        positionScrollPreview()
-    }
-
-    private func updateScrollCaptureHint(_ text: String) {
-        guard let controls = scrollCaptureControlWindow else { return }
-        scrollCaptureHintWindow?.updateText(text, in: selectionRect,
-                                            screenRect: screen.visibleFrame, avoiding: controls.frame)
-        positionScrollPreview()
-    }
-
-    private func positionScrollPreview() {
-        let windows: [NSWindow?] = [scrollCaptureControlWindow, scrollCaptureHintWindow]
-        let obstacles = windows.compactMap { window -> NSRect? in
-            guard let window, window.isVisible else { return nil }
-            return window.frame
-        }
-        scrollPreviewWindow?.position(anchorRect: selectionRect, screenRect: screen.visibleFrame,
-                                       avoiding: obstacles)
-    }
-
-    private func showScrollCaptureControl() {
-        let controlWindow = ScrollCaptureControlWindow(
-            selectionRect: selectionRect,
-            screenRect: screen.visibleFrame,
-            onToggleAutomatic: { [weak self] in self?.toggleAutomaticScrollCapture() },
-            onFinish: { [weak self] in self?.stopScrollCapture() }
-        )
-        scrollCaptureControlWindow = controlWindow
-        controlWindow.orderFrontRegardless()
-    }
-
     private func updateEditorInteractionState() {
         let hasPreview = canvasView?.hasPreviewImage == true
         let hasFixedImage = overrideBaseImage != nil
-        let isBlocked = isScrollCaptureBusy || isCropping
-        canvasView?.isHoverTrackingEnabled = !isBlocked
+        canvasView?.isHoverTrackingEnabled = !isCropping
         // 浮层只接管缩放点、边框和空格拖动，保留普通拖动的绘制、框选与标注调整。
-        hostSelectionView?.annotationToolActive = !isBlocked
-        hostSelectionView?.selectionInteractionEnabled = !(isBlocked || hasPreview)
-        canvasScrollView?.isInteractionEnabled = (activeTool != .none) || hasPreview || hasFixedImage || isBeautifyActive
+        hostSelectionView?.annotationToolActive = !isCropping
+        hostSelectionView?.selectionInteractionEnabled = !isCropping && !hasPreview
+        canvasScrollView?.isInteractionEnabled = (activeTool != .none) || hasPreview || hasFixedImage
         updateSelectionChromePresentation()
         hostSelectionView?.needsDisplay = true
     }
@@ -3594,22 +2338,21 @@ class EditWindowController {
         width: CGFloat,
         height: CGFloat,
         toolbarFrame: NSRect,
-        in bounds: NSRect,
-        offset: CGFloat = 0
+        in bounds: NSRect
     ) -> NSRect {
         if isFullScreenImageEditor {
             let area = fullScreenEditorBounds
             return EditorToolbarPlacement.aligned(NSRect(
                 x: max(area.minX + 8, min(area.midX - width / 2, area.maxX - width - 8)),
-                y: area.minY + 24 + (toolbarView?.frame.height ?? 0) + offset,
+                y: area.minY + 24 + (toolbarView?.frame.height ?? 0),
                 width: width, height: height
             ), in: area)
         }
         let margin: CGFloat = 8
         let x = clampedX(toolbarFrame.midX - width / 2, width: width, in: bounds, margin: margin)
-        var y = toolbarFrame.minY - height - 4 - offset
+        var y = toolbarFrame.minY - height - 4
         if y < margin {
-            y = min(toolbarFrame.maxY + 4 + offset, bounds.maxY - height - margin)
+            y = min(toolbarFrame.maxY + 4, bounds.maxY - height - margin)
         }
         y = max(margin, min(bounds.maxY - height - margin, y))
 
@@ -3670,7 +2413,7 @@ final class EditorScrollView: NSScrollView {
 
     override func scrollWheel(with event: NSEvent) {
         // Screen-backed annotations must stay aligned with the frozen desktop.
-        // Only a taller, self-contained image (such as a scroll capture) pans.
+        // Only self-contained images taller than the viewport pan.
         guard let canvas = editorCanvasView,
               canvas.hasPreviewImage || canvas.overrideBaseImage != nil,
               let documentView,
@@ -3679,8 +2422,8 @@ final class EditorScrollView: NSScrollView {
     }
 
     weak var editorCanvasView: EditCanvasView?
-    /// When `true`, every viewport click is captured (drawing tools, long
-    /// screenshot preview, beautify chrome). When `false` the scroll view
+    /// Drawing tools and fixed images capture viewport clicks.
+    /// When disabled the scroll view
     /// only forwards clicks claimed by the canvas (including empty space
     /// for marquee selection), leaving the surrounding viewport available
     /// to SelectionView and its resize handles.
@@ -3814,8 +2557,6 @@ class ToolbarView: NSView {
         }
     }
 
-    /// Sets the active highlight on a stateful button (scroll capture,
-    /// beautify). No-op if this toolbar doesn't hold the item.
     func setActive(_ active: Bool, for id: ToolbarItemID) {
         (buttons[id] as? ToolButton)?.isSelected = active
     }
@@ -3831,12 +2572,8 @@ class ToolbarView: NSView {
     func contains(_ id: ToolbarItemID) -> Bool { buttons[id] != nil }
 
     /// Frame of an item's button in this toolbar's coordinate space.
-    func frame(for id: ToolbarItemID) -> NSRect? { buttons[id]?.frame }
 
     // Convenience wrappers so callers don't repeat the id literals.
-    func setScrollCaptureActive(_ active: Bool) { setActive(active, for: .scrollCapture) }
-    func setScrollCaptureEnabled(_ enabled: Bool) { setEnabled(enabled, for: .scrollCapture) }
-    func setBeautifyActive(_ active: Bool) { setActive(active, for: .beautify) }
     func setUndoEnabled(_ enabled: Bool) { setEnabled(enabled, for: .undo) }
     func setRedoEnabled(_ enabled: Bool) { setEnabled(enabled, for: .redo) }
     func setRecordingEnabled(_ enabled: Bool) {
@@ -4133,236 +2870,6 @@ final class MoveSelectionDragHandle: NSView {
     }
 }
 
-/// 提示独立成窗以排除在截图外，位置会避让控制条并限制在当前屏幕内
-private final class ScrollCaptureHintWindow: NSPanel {
-    private let label = NSTextField(labelWithString: "")
-    private let horizontalPadding: CGFloat = 14
-    private let verticalPadding: CGFloat = 8
-
-    init(text: String) {
-        super.init(
-            contentRect: NSRect(x: 0, y: 0, width: 10, height: 10),
-            styleMask: [.borderless, .nonactivatingPanel],
-            backing: .buffered,
-            defer: false
-        )
-
-        level = .screenSaver + 3
-        isOpaque = false
-        backgroundColor = .clear
-        hasShadow = true
-        ignoresMouseEvents = true
-        hidesOnDeactivate = false
-        collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
-
-        let container = AdaptiveChromeSurfaceView(style: .floating, cornerRadius: 8)
-
-        label.stringValue = text
-        label.font = NSFont.systemFont(ofSize: 13, weight: .medium)
-        label.textColor = .labelColor
-        label.alignment = .center
-        label.maximumNumberOfLines = 0
-        label.lineBreakMode = .byWordWrapping
-        label.cell?.usesSingleLineMode = false
-        label.cell?.wraps = true
-        label.cell?.isScrollable = false
-        container.addSubview(label)
-        contentView = container
-    }
-
-    func present(in selectionRect: NSRect, screenRect: NSRect, avoiding controls: NSRect) {
-        let maxTextWidth = max(1, min(520, screenRect.width - 16) - horizontalPadding * 2)
-        // NSTextField 两侧还有内部留白，测量时扣除它，避免换行后末行被裁切
-        let textBounds = (label.stringValue as NSString).boundingRect(
-            with: NSSize(width: max(1, maxTextWidth - 4), height: .greatestFiniteMagnitude),
-            options: [.usesLineFragmentOrigin, .usesFontLeading],
-            attributes: [.font: label.font!]
-        )
-        let textSize = NSSize(width: min(maxTextWidth, ceil(textBounds.width) + 4),
-                              height: ceil(textBounds.height) + 2)
-        let size = NSSize(width: textSize.width + horizontalPadding * 2,
-                          height: textSize.height + verticalPadding * 2)
-        guard let frame = EditorToolbarPlacement.scrollCaptureHintRect(
-            referenceRect: selectionRect, in: screenRect, size: size, avoiding: controls
-        ) else {
-            // 显示区域连两块控件都容不下时，优先保留可结束截图的按钮
-            orderOut(nil)
-            return
-        }
-        contentView?.frame = NSRect(origin: .zero, size: size)
-        label.frame = NSRect(origin: NSPoint(x: horizontalPadding, y: verticalPadding), size: textSize)
-        setFrame(frame, display: true)
-        orderFrontRegardless()
-    }
-
-    func updateText(_ text: String, in selectionRect: NSRect, screenRect: NSRect, avoiding controls: NSRect) {
-        label.stringValue = text
-        present(in: selectionRect, screenRect: screenRect, avoiding: controls)
-    }
-
-    func dismiss() {
-        orderOut(nil)
-        contentView = nil
-    }
-}
-
-private final class ScrollCaptureControlWindow: NSPanel {
-    private let controls: ScrollCaptureControlView
-
-    init(selectionRect: NSRect, screenRect: NSRect,
-         onToggleAutomatic: @escaping () -> Void, onFinish: @escaping () -> Void) {
-        controls = ScrollCaptureControlView(
-            // 小选区允许把控制条放在外侧，不为迁就选区宽度而隐藏按钮文字
-            maximumWidth: screenRect.width - 16,
-            onToggleAutomatic: onToggleAutomatic,
-            onFinish: onFinish
-        )
-        let windowRect = EditorToolbarPlacement.scrollCaptureControlRect(
-            referenceRect: selectionRect, in: screenRect, size: controls.frame.size
-        )
-
-        super.init(
-            contentRect: windowRect,
-            styleMask: [.borderless, .nonactivatingPanel],
-            backing: .buffered,
-            defer: false
-        )
-
-        level = .screenSaver + 4
-        isOpaque = false
-        backgroundColor = .clear
-        hasShadow = true
-        ignoresMouseEvents = false
-        hidesOnDeactivate = false
-        collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
-
-        contentView = controls
-    }
-
-    func setAutomatic(_ automatic: Bool, enabled: Bool) {
-        controls.setAutomatic(automatic, enabled: enabled)
-    }
-
-    func dismiss() {
-        orderOut(nil)
-        contentView = nil
-    }
-}
-
-private final class ScrollCaptureControlView: NSView {
-    private let automaticButton = NSButton(title: "", target: nil, action: nil)
-    private let finishButton = NSButton(title: "", target: nil, action: nil)
-    private let automaticStatusLabel = NSTextField(labelWithString: "")
-    private let automaticStatusIcon = NSImageView()
-    private let onToggleAutomatic: () -> Void
-    private let onFinish: () -> Void
-    private var compact = false
-    private var isAutomatic = false
-
-    init(maximumWidth: CGFloat, onToggleAutomatic: @escaping () -> Void, onFinish: @escaping () -> Void) {
-        self.onToggleAutomatic = onToggleAutomatic
-        self.onFinish = onFinish
-        super.init(frame: .zero)
-
-        for button in [automaticButton, finishButton] {
-            // 普通 push 样式固定绘制高度，使用可伸缩样式让视觉与 44 点点击区一致
-            button.bezelStyle = .flexiblePush
-            button.controlSize = .large
-            button.font = NSFont.systemFont(ofSize: 14, weight: .semibold)
-            button.symbolConfiguration = NSImage.SymbolConfiguration(pointSize: 14, weight: .semibold)
-            button.imagePosition = .imageLeading
-            button.target = self
-            addSubview(button)
-        }
-        let attributes: [NSAttributedString.Key: Any] = [.font: automaticButton.font!]
-        let automaticWidth = ceil(max(
-            (L10n.scrollCaptureAutoScroll as NSString).size(withAttributes: attributes).width,
-            (L10n.scrollCaptureAutoScrolling as NSString).size(withAttributes: attributes).width
-        )) + 56
-        let finishWidth = max(88, ceil((L10n.scrollCaptureFinish as NSString).size(withAttributes: attributes).width) + 48)
-        // 两种滚动状态共用宽度，避免文字切换时控制条左右跳动
-        let primaryWidth = max(148, automaticWidth)
-        compact = primaryWidth + finishWidth + 30 > maximumWidth
-        let leftWidth: CGFloat = compact ? 44 : primaryWidth
-        let rightWidth: CGFloat = compact ? 44 : finishWidth
-        setFrameSize(NSSize(width: leftWidth + rightWidth + 30, height: 64))
-        automaticButton.frame = NSRect(x: 10, y: 10, width: leftWidth, height: 44)
-        finishButton.frame = NSRect(x: leftWidth + 20, y: 10, width: rightWidth, height: 44)
-
-        // 两种状态共用文字和图标，固定左边距与基线，不随标题长度重新居中
-        automaticStatusLabel.font = automaticButton.font
-        automaticStatusLabel.textColor = .white
-        automaticStatusLabel.alignment = .left
-        automaticStatusLabel.frame = NSRect(x: 54, y: 22, width: max(0, leftWidth - 52), height: 20)
-        automaticStatusIcon.symbolConfiguration = automaticButton.symbolConfiguration
-        automaticStatusIcon.contentTintColor = .white
-        automaticStatusIcon.frame = NSRect(x: compact ? 24 : 26, y: 24, width: 16, height: 16)
-        automaticStatusIcon.setAccessibilityElement(false)
-        addSubview(automaticStatusLabel)
-        addSubview(automaticStatusIcon)
-
-        automaticButton.action = #selector(toggleAutomatic)
-        // 手动采集用蓝色操作按钮，与自动采集的绿色状态背景区分
-        automaticButton.bezelColor = NSColor(calibratedRed: 0.08, green: 0.36, blue: 0.76, alpha: 1)
-        automaticButton.setAccessibilityIdentifier("capshe.scroll.automatic")
-        finishButton.action = #selector(finish)
-        finishButton.title = compact ? "" : L10n.scrollCaptureFinish
-        finishButton.image = NSImage(systemSymbolName: "checkmark", accessibilityDescription: nil)
-        finishButton.toolTip = L10n.scrollCaptureFinish
-        finishButton.setAccessibilityLabel(L10n.scrollCaptureFinish)
-        finishButton.setAccessibilityIdentifier("capshe.scroll.finish")
-        setAutomatic(false, enabled: false)
-    }
-
-    required init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
-    }
-
-    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
-
-    override func hitTest(_ point: NSPoint) -> NSView? {
-        let hit = super.hitTest(point)
-        // 共享内容位于按钮之上，手动模式的点击仍交给原生按钮处理
-        if !isAutomatic, hit === automaticStatusLabel || hit === automaticStatusIcon {
-            return automaticButton
-        }
-        return hit
-    }
-
-    func setAutomatic(_ automatic: Bool, enabled: Bool) {
-        isAutomatic = automatic
-        let title = automatic ? L10n.scrollCaptureAutoScrolling : L10n.scrollCaptureAutoScroll
-        automaticButton.toolTip = title
-        automaticButton.setAccessibilityLabel(title)
-        automaticButton.isEnabled = enabled && !automatic
-        automaticButton.isHidden = automatic
-        automaticStatusLabel.stringValue = title
-        automaticStatusLabel.isHidden = compact
-        automaticStatusLabel.setAccessibilityElement(automatic && !compact)
-        let contentColor: NSColor = automatic || enabled ? .white : .secondaryLabelColor
-        automaticStatusLabel.textColor = contentColor
-        automaticStatusIcon.contentTintColor = contentColor
-        automaticStatusIcon.image = NSImage(systemSymbolName: automatic ? "arrow.down" : "play.fill",
-                                            accessibilityDescription: nil)
-        automaticStatusIcon.setAccessibilityLabel(title)
-        automaticStatusIcon.setAccessibilityElement(automatic && compact)
-        needsDisplay = true
-    }
-
-    @objc private func toggleAutomatic() { onToggleAutomatic() }
-    @objc private func finish() { onFinish() }
-
-    override func draw(_ dirtyRect: NSRect) {
-        let path = NSBezierPath(roundedRect: bounds.insetBy(dx: 2, dy: 2), xRadius: 18, yRadius: 18)
-        AdaptiveChrome.toolbarBackground.setFill()
-        path.fill()
-        if isAutomatic {
-            (accentGreen.blended(withFraction: 0.4, of: .black) ?? accentGreen).setFill()
-            NSBezierPath(roundedRect: automaticButton.frame, xRadius: 22, yRadius: 22).fill()
-        }
-    }
-}
-
 private final class RotationSubToolbar: NSView {
     var onRotate: ((Bool) -> Void)?
 
@@ -4398,7 +2905,7 @@ private final class RotationSubToolbar: NSView {
 // MARK: - Crop Controls
 
 /// 裁剪操作使用同一编辑页的属性工具栏，不再打开独立浮窗
-private final class ScrollCropControlView: NSView {
+private final class ImageCropControlView: NSView {
     private let onConfirm: () -> Void
     private let onCancel: () -> Void
 
@@ -4432,7 +2939,7 @@ private final class ScrollCropControlView: NSView {
             normalColor: accentGreen,
             selectedColor: accentGreen
         )
-        button.hoverTip = L10n.tipScrollCropConfirm
+        button.hoverTip = L10n.tipCropConfirm
         button.target = self
         button.action = #selector(confirmTapped)
         addSubview(button)
@@ -4450,82 +2957,6 @@ private final class ScrollCropControlView: NSView {
         let path = NSBezierPath(roundedRect: bounds.insetBy(dx: 2, dy: 2), xRadius: 8, yRadius: 8)
         AdaptiveChrome.toolbarBackground.setFill()
         path.fill()
-    }
-}
-
-// MARK: - Scroll Preview Window
-
-private final class ScrollPreviewWindow: NSPanel {
-    private let imageView = NSImageView()
-    private let maxPreviewWidth: CGFloat = 120
-    private let maxPreviewHeight: CGFloat = 400
-    private let contentInset: CGFloat = 4
-
-    init() {
-        let initialRect = NSRect(
-            x: 0,
-            y: 0,
-            width: maxPreviewWidth + contentInset * 2,
-            height: maxPreviewHeight + contentInset * 2
-        )
-        super.init(
-            contentRect: initialRect,
-            styleMask: [.borderless, .nonactivatingPanel],
-            backing: .buffered,
-            defer: false
-        )
-        level = .screenSaver + 3
-        isOpaque = false
-        backgroundColor = .clear
-        hasShadow = true
-        ignoresMouseEvents = true
-        hidesOnDeactivate = false
-        collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
-
-        let containerRect = NSRect(origin: .zero, size: initialRect.size)
-        let container = AdaptiveChromeSurfaceView(
-            style: .floating,
-            cornerRadius: 8,
-            borderWidth: 0.5
-        )
-        container.frame = containerRect
-        container.autoresizingMask = [.width, .height]
-
-        imageView.imageScaling = .scaleProportionallyUpOrDown
-        imageView.imageAlignment = .alignTop
-        imageView.frame = containerRect.insetBy(dx: contentInset, dy: contentInset)
-        imageView.autoresizingMask = [.width, .height]
-        container.addSubview(imageView)
-
-        contentView = container
-    }
-
-    func updatePreview(_ image: NSImage) {
-        imageView.image = image
-    }
-
-    func position(anchorRect: NSRect, screenRect: NSRect, avoiding obstacles: [NSRect]) {
-        guard imageView.image != nil else { return }
-        let size = NSSize(width: maxPreviewWidth + contentInset * 2,
-                          height: maxPreviewHeight + contentInset * 2)
-        guard let frame = EditorToolbarPlacement.scrollCapturePreviewRect(
-            referenceRect: anchorRect, in: screenRect, size: size, avoiding: obstacles
-        ) else {
-            // 只有屏幕可用区域被完全占用时才收起，普通小选区会换位或等比缩小
-            orderOut(nil)
-            return
-        }
-        setFrame(frame, display: true)
-
-        if !isVisible {
-            orderFrontRegardless()
-        }
-    }
-
-    func dismiss() {
-        orderOut(nil)
-        imageView.image = nil
-        contentView = nil
     }
 }
 
@@ -4928,15 +3359,10 @@ private class ColorSizeSubToolbar: NSView {
     private let sizes: [CGFloat]
     private let sizeMinValue: CGFloat
     private let sizeMaxValue: CGFloat
-    private let dynamicColor: NSColor?
     private let showsShapeFillModes: Bool
     private let showsShapeStrokeStyles: Bool
     private let shapeStrokePreviewShape: ShapeStrokePreviewShape
-    private let baseColors: [NSColor] = EditorStyleDefaults.paletteColors
-    private var colors: [NSColor] {
-        guard let dynamicColor else { return baseColors }
-        return baseColors + [dynamicColor]
-    }
+    private let colors: [NSColor] = EditorStyleDefaults.paletteColors
 
     private static let leadingPad: CGFloat = 12
     private static let sizeSliderWidth: CGFloat = 136
@@ -4954,7 +3380,6 @@ private class ColorSizeSubToolbar: NSView {
 
     static func preferredWidth(
         sizes: [CGFloat],
-        dynamicColor: NSColor?,
         showsShapeFillModes: Bool,
         showsArrowStyles: Bool = false,
         showsShapeStrokeStyles: Bool = false,
@@ -4978,7 +3403,7 @@ private class ColorSizeSubToolbar: NSView {
             x += 8 + 1 + 9
         }
 
-        let colorCount = baseColorCount + (dynamicColor == nil ? 0.0 : 1.0)
+        let colorCount = baseColorCount
         x += colorCount * swatchSize + max(colorCount - 1, 0) * swatchGap
 
         if showsShapeFillModes {
@@ -5002,7 +3427,6 @@ private class ColorSizeSubToolbar: NSView {
         frame: NSRect,
         sizes: [CGFloat] = [2, 4, 6],
         currentColor: NSColor = .red,
-        dynamicColor: NSColor? = nil,
         currentSize: CGFloat = 3.0,
         sizeMinValue: CGFloat = CGFloat(Defaults.editorLineWidthMin),
         sizeMaxValue: CGFloat = CGFloat(Defaults.editorLineWidthMax),
@@ -5015,7 +3439,6 @@ private class ColorSizeSubToolbar: NSView {
         self.sizeMinValue = sizeMinValue
         self.sizeMaxValue = max(sizeMinValue, sizeMaxValue)
         self.currentColor = currentColor
-        self.dynamicColor = dynamicColor
         self.currentSize = min(max(currentSize, sizeMinValue), max(sizeMinValue, sizeMaxValue))
         self.currentShapeFillMode = shapeFillMode
         self.currentShapeStrokeStyle = shapeStrokeStyle
@@ -5121,22 +3544,13 @@ private class ColorSizeSubToolbar: NSView {
             x += 1 + 9
         }
 
-        // Color swatches. The dynamic picked color uses an ink-bottle glyph
-        // rather than another static-looking palette dot.
         let swatchSize: CGFloat = ColorSizeSubToolbar.swatchSize
         for (i, color) in colors.enumerated() {
-            let style: ColorSwatchView.Style = (dynamicColor != nil && i == baseColors.count)
-                ? .pickedInkBottle
-                : .paletteDot
             let swatch = ColorSwatchView(
                 frame: NSRect(x: x, y: midY - swatchSize/2, width: swatchSize, height: swatchSize),
                 color: color,
-                isSelected: colorsMatch(color, currentColor),
-                style: style
+                isSelected: colorsMatch(color, currentColor)
             )
-            if style == .pickedInkBottle {
-                swatch.hoverTip = L10n.tipPickedInkBottle
-            }
             swatch.itemIndex = i
             let click = NSClickGestureRecognizer(target: self, action: #selector(colorTapped(_:)))
             swatch.addGestureRecognizer(click)
@@ -5439,12 +3853,7 @@ private class TextSubToolbar: NSView {
     private var strokeCheckbox: HUDCheckboxButton!
     private var calloutCheckbox: HUDCheckboxButton!
 
-    private let dynamicColor: NSColor?
-    private let baseColors: [NSColor] = EditorStyleDefaults.paletteColors
-    private var colors: [NSColor] {
-        guard let dynamicColor else { return baseColors }
-        return baseColors + [dynamicColor]
-    }
+    private let colors: [NSColor] = EditorStyleDefaults.paletteColors
 
     // Layout metrics, shared between `setup()` and `preferredWidth` so the
     // view is always wide enough for everything it lays out.
@@ -5470,8 +3879,8 @@ private class TextSubToolbar: NSView {
     }
 
     /// Right edge of the last color swatch — the swatch row's extent.
-    private static func swatchRowEnd(hasDynamicColor: Bool) -> CGFloat {
-        let colorCount = baseColorCount + (hasDynamicColor ? 1.0 : 0.0)
+    private static func swatchRowEnd() -> CGFloat {
+        let colorCount = baseColorCount
         return sliderStartX + sliderWidth + 8 + 1 + 9
             + colorCount * swatchSize + max(colorCount - 1, 0) * swatchGap
     }
@@ -5490,8 +3899,8 @@ private class TextSubToolbar: NSView {
         checkboxWidth(title: L10n.textCalloutEffect)
     }
 
-    static func preferredWidth(dynamicColor: NSColor?) -> CGFloat {
-        swatchRowEnd(hasDynamicColor: dynamicColor != nil)
+    static func preferredWidth() -> CGFloat {
+        swatchRowEnd()
             + separatorGap + 1 + checkboxGap
             + strokeCheckboxWidth + checkboxGap + calloutCheckboxWidth
             + trailingPad
@@ -5502,14 +3911,12 @@ private class TextSubToolbar: NSView {
         currentColor: NSColor,
         currentFontSize: CGFloat,
         currentFontName: String?,
-        dynamicColor: NSColor? = nil,
         strokeEnabled: Bool,
         calloutEnabled: Bool
     ) {
         self.currentColor = currentColor
         self.currentFontSize = currentFontSize
         self.currentFontName = currentFontName
-        self.dynamicColor = dynamicColor
         self.strokeEnabled = strokeEnabled
         self.calloutEnabled = calloutEnabled
         super.init(frame: frame)
@@ -5575,22 +3982,13 @@ private class TextSubToolbar: NSView {
         addSubview(sep)
         x += 1 + 9
 
-        // Color swatches. The dynamic picked color uses an ink-bottle glyph
-        // rather than another static-looking palette dot.
         let swatchSize: CGFloat = TextSubToolbar.swatchSize
         for (i, color) in colors.enumerated() {
-            let style: ColorSwatchView.Style = (dynamicColor != nil && i == baseColors.count)
-                ? .pickedInkBottle
-                : .paletteDot
             let swatch = ColorSwatchView(
                 frame: NSRect(x: x, y: midY - swatchSize / 2, width: swatchSize, height: swatchSize),
                 color: color,
-                isSelected: colorsMatch(color, currentColor),
-                style: style
+                isSelected: colorsMatch(color, currentColor)
             )
-            if style == .pickedInkBottle {
-                swatch.hoverTip = L10n.tipPickedInkBottle
-            }
             swatch.itemIndex = i
             let click = NSClickGestureRecognizer(target: self, action: #selector(colorTapped(_:)))
             swatch.addGestureRecognizer(click)
@@ -5877,24 +4275,15 @@ private final class ArrowStyleButtonView: StyleOptionView {
 // MARK: - Color Swatch View
 
 private class ColorSwatchView: NSView {
-    enum Style {
-        case paletteDot
-        case pickedInkBottle
-    }
-
     let color: NSColor
-    private let style: Style
-    var hoverTip: String?
     var isSelected: Bool = false {
         didSet { needsDisplay = true }
     }
     var itemIndex: Int = 0
-    private var hoverTrackingArea: NSTrackingArea?
 
-    init(frame: NSRect, color: NSColor, isSelected: Bool, style: Style = .paletteDot) {
+    init(frame: NSRect, color: NSColor, isSelected: Bool) {
         self.color = color
         self.isSelected = isSelected
-        self.style = style
         super.init(frame: frame)
     }
 
@@ -5904,50 +4293,7 @@ private class ColorSwatchView: NSView {
 
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 
-    override func updateTrackingAreas() {
-        super.updateTrackingAreas()
-        if let area = hoverTrackingArea {
-            removeTrackingArea(area)
-        }
-        let area = NSTrackingArea(
-            rect: bounds,
-            options: [.mouseEnteredAndExited, .activeAlways, .inVisibleRect],
-            owner: self,
-            userInfo: nil
-        )
-        addTrackingArea(area)
-        hoverTrackingArea = area
-    }
-
-    override func mouseEntered(with event: NSEvent) {
-        super.mouseEntered(with: event)
-        guard let tip = hoverTip, let window else { return }
-        let frameInWindow = convert(bounds, to: nil)
-        let frameOnScreen = window.convertToScreen(frameInWindow)
-        ToolTipWindow.show(text: tip, anchor: frameOnScreen)
-    }
-
-    override func mouseExited(with event: NSEvent) {
-        super.mouseExited(with: event)
-        ToolTipWindow.hide()
-    }
-
-    override func mouseDown(with event: NSEvent) {
-        ToolTipWindow.hide()
-        super.mouseDown(with: event)
-    }
-
-    override func viewDidMoveToWindow() {
-        super.viewDidMoveToWindow()
-        if window == nil { ToolTipWindow.hide() }
-    }
-
     override func draw(_ dirtyRect: NSRect) {
-        if style == .pickedInkBottle {
-            drawInkBottle()
-            return
-        }
-
         // Draw color circle
         let inset: CGFloat = isSelected ? 1 : 2
         let path = NSBezierPath(ovalIn: bounds.insetBy(dx: inset, dy: inset))
@@ -5971,87 +4317,6 @@ private class ColorSwatchView: NSView {
         }
     }
 
-    private func drawInkBottle() {
-        let unit = min(bounds.width, bounds.height) / 18.0
-        let origin = NSPoint(
-            x: bounds.midX - 9.0 * unit,
-            y: bounds.midY - 9.0 * unit
-        )
-
-        func rect(_ x: CGFloat, _ y: CGFloat, _ width: CGFloat, _ height: CGFloat) -> NSRect {
-            NSRect(
-                x: origin.x + x * unit,
-                y: origin.y + y * unit,
-                width: width * unit,
-                height: height * unit
-            )
-        }
-
-        if isSelected {
-            let ring = NSBezierPath(ovalIn: bounds.insetBy(dx: 0.75, dy: 0.75))
-            accentGreen.setStroke()
-            ring.lineWidth = 2
-            ring.stroke()
-        }
-
-        let bodyRect = rect(4.5, 4.0, 9.0, 9.8)
-        let bodyPath = NSBezierPath(
-            roundedRect: bodyRect,
-            xRadius: 2.2 * unit,
-            yRadius: 2.2 * unit
-        )
-
-        AdaptiveChrome.subtleFill.setFill()
-        bodyPath.fill()
-
-        let inkPath = NSBezierPath()
-        let inset = 0.75 * unit
-        let inkBottom = bodyRect.minY + inset
-        let inkLeft = bodyRect.minX + inset
-        let inkRight = bodyRect.maxX - inset
-        let inkTop = bodyRect.minY + bodyRect.height * 0.58
-        inkPath.move(to: NSPoint(x: inkLeft, y: inkBottom))
-        inkPath.line(to: NSPoint(x: inkLeft, y: inkTop))
-        inkPath.curve(
-            to: NSPoint(x: inkRight, y: inkTop - 0.2 * unit),
-            controlPoint1: NSPoint(x: bodyRect.minX + bodyRect.width * 0.36, y: inkTop + 1.15 * unit),
-            controlPoint2: NSPoint(x: bodyRect.minX + bodyRect.width * 0.62, y: inkTop - 1.05 * unit)
-        )
-        inkPath.line(to: NSPoint(x: inkRight, y: inkBottom))
-        inkPath.close()
-
-        NSGraphicsContext.current?.saveGraphicsState()
-        bodyPath.addClip()
-        color.setFill()
-        inkPath.fill()
-        NSGraphicsContext.current?.restoreGraphicsState()
-
-        let neckRect = rect(7.0, 12.7, 4.0, 2.0)
-        let neckPath = NSBezierPath(roundedRect: neckRect, xRadius: 0.7 * unit, yRadius: 0.7 * unit)
-        NSColor.secondaryLabelColor.setFill()
-        neckPath.fill()
-
-        let capRect = rect(6.2, 14.2, 5.6, 1.8)
-        let capPath = NSBezierPath(roundedRect: capRect, xRadius: 0.8 * unit, yRadius: 0.8 * unit)
-        NSColor.labelColor.setFill()
-        capPath.fill()
-
-        let highlight = NSBezierPath()
-        highlight.move(to: NSPoint(x: bodyRect.minX + 2.5 * unit, y: bodyRect.minY + 2.1 * unit))
-        highlight.line(to: NSPoint(x: bodyRect.minX + 2.5 * unit, y: bodyRect.maxY - 2.3 * unit))
-        NSColor.quaternaryLabelColor.setStroke()
-        highlight.lineWidth = 1
-        highlight.lineCapStyle = .round
-        highlight.stroke()
-
-        NSColor.secondaryLabelColor.setStroke()
-        bodyPath.lineWidth = 1
-        bodyPath.stroke()
-
-        AdaptiveChrome.border.setStroke()
-        capPath.lineWidth = 0.6
-        capPath.stroke()
-    }
 }
 
 // MARK: - HUD Slider
@@ -6827,384 +5092,6 @@ private final class HUDCheckboxButton: NSButton {
     }
 }
 
-// MARK: - Beautify Sub-toolbar
-
-private class BeautifySubToolbar: NSView {
-    var onPresetSelected: ((BeautifyPreset) -> Void)?
-    var onMoreRequested: ((NSView) -> Void)?
-    var currentPresetID: String? {
-        didSet { updateSelection() }
-    }
-
-    var onShadowSizeChanged: ((CGFloat) -> Void)?
-    var onShadowSizeEditingBegan: (() -> Void)?
-    var onShadowSizeEditingEnded: (() -> Void)?
-
-    private var swatchButtons: [BeautifySwatchView] = []
-    private(set) var presets: [BeautifyPreset]
-    private let initialShadowSize: CGFloat
-    private let screen: NSScreen
-    private let moreButton = MoreOptionsButton(
-        frame: .zero,
-        toolTip: L10n.tipMoreBeautifyPresets
-    )
-    private var shadowSizeSlider: HUDSlider?
-    private let swatchDiameter: CGFloat = BeautifySubToolbar.swatchDiameter
-    private let swatchSpacing: CGFloat = BeautifySubToolbar.swatchSpacing
-    private let innerPadding: CGFloat = BeautifySubToolbar.innerPadding
-    private let sliderWidth: CGFloat = BeautifySubToolbar.sliderWidth
-    private let sliderHeight: CGFloat = BeautifySubToolbar.sliderHeight
-
-    private static let swatchDiameter: CGFloat = 24
-    private static let swatchSpacing: CGFloat = 8
-    private static let innerPadding: CGFloat = 12
-    private static let sectionGap: CGFloat = 6
-    private static let separatorWidth: CGFloat = 1
-    private static let moreButtonSize: CGFloat = 30
-    private static let sliderWidth: CGFloat = 120
-    private static let sliderHeight: CGFloat = 20
-    private static let trailingPadding: CGFloat = 12
-
-    init(
-        frame: NSRect,
-        presets: [BeautifyPreset],
-        screen: NSScreen,
-        initialShadowSize: CGFloat = BeautifyRenderer.shadowSizeDefault
-    ) {
-        self.presets = presets
-        self.screen = screen
-        self.initialShadowSize = initialShadowSize
-        super.init(frame: frame)
-        setup()
-    }
-
-    required init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
-    }
-
-    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
-
-    static func preferredWidth(presetCount: Int) -> CGFloat {
-        let swatches = CGFloat(presetCount) * swatchDiameter
-            + CGFloat(max(presetCount - 1, 0)) * swatchSpacing
-        let moreButtonSection = sectionGap + moreButtonSize
-        let separatedSlider = sectionGap + separatorWidth + sectionGap
-            + sliderWidth
-        return innerPadding + swatches + moreButtonSection + separatedSlider
-            + trailingPadding
-    }
-
-    private func setup() {
-        rebuildSwatches()
-
-        var x = innerPadding
-            + CGFloat(presets.count) * swatchDiameter
-            + CGFloat(max(presets.count - 1, 0)) * swatchSpacing
-        let midY = bounds.midY
-        x += Self.sectionGap
-
-        moreButton.frame = NSRect(
-            x: x,
-            y: midY - Self.moreButtonSize / 2,
-            width: Self.moreButtonSize,
-            height: Self.moreButtonSize
-        )
-        moreButton.target = self
-        moreButton.action = #selector(showMorePresets)
-        addSubview(moreButton)
-        x = addSeparator(after: moreButton.frame.maxX)
-
-        let slider = HUDSlider(
-            value: Double(initialShadowSize),
-            minValue: Double(BeautifyRenderer.shadowSizeMin),
-            maxValue: Double(BeautifyRenderer.shadowSizeMax),
-            target: self,
-            action: #selector(shadowSizeSliderChanged(_:))
-        )
-        slider.isContinuous = true
-        slider.frame = NSRect(
-            x: x,
-            y: midY - sliderHeight / 2,
-            width: sliderWidth,
-            height: sliderHeight
-        )
-        slider.toolTip = L10n.beautifyShadowSizeHint
-        slider.setAccessibilityLabel(L10n.shadowSizeLabel)
-        slider.onEditingBegan = { [weak self] in self?.onShadowSizeEditingBegan?() }
-        slider.onEditingEnded = { [weak self] in self?.onShadowSizeEditingEnded?() }
-        addSubview(slider)
-        shadowSizeSlider = slider
-
-        updateSelection()
-    }
-
-    func updatePresets(_ presets: [BeautifyPreset]) {
-        self.presets = presets
-        rebuildSwatches()
-    }
-
-    private func rebuildSwatches() {
-        for swatch in swatchButtons {
-            swatch.removeFromSuperview()
-        }
-        swatchButtons.removeAll()
-
-        var x: CGFloat = innerPadding
-        let midY = bounds.midY
-        for (index, preset) in presets.enumerated() {
-            let rect = NSRect(
-                x: x,
-                y: midY - swatchDiameter / 2,
-                width: swatchDiameter,
-                height: swatchDiameter
-            )
-            let swatch = BeautifySwatchView(
-                frame: rect,
-                preset: preset,
-                isSelected: preset.id == currentPresetID
-            )
-            swatch.itemIndex = index
-            if preset.isWallpaper {
-                BeautifyRenderer.loadWallpaperImage(for: screen) { [weak swatch] image in
-                    swatch?.wallpaperThumbnail = image
-                }
-            }
-            let click = NSClickGestureRecognizer(target: self, action: #selector(swatchTapped(_:)))
-            swatch.addGestureRecognizer(click)
-            addSubview(swatch)
-            swatchButtons.append(swatch)
-            x += swatchDiameter + swatchSpacing
-        }
-        updateSelection()
-    }
-
-    private func addSeparator(after rightEdge: CGFloat) -> CGFloat {
-        let separatorX = rightEdge + Self.sectionGap
-        let separator = AdaptiveSeparatorView(
-            frame: NSRect(
-                x: separatorX,
-                y: 6,
-                width: Self.separatorWidth,
-                height: bounds.height - 12
-            )
-        )
-        addSubview(separator)
-        return separatorX + Self.separatorWidth + Self.sectionGap
-    }
-
-    @objc private func swatchTapped(_ gesture: NSGestureRecognizer) {
-        guard let view = gesture.view as? BeautifySwatchView else { return }
-        let index = view.itemIndex
-        guard index < presets.count else { return }
-        let preset = presets[index]
-        currentPresetID = preset.id
-        onPresetSelected?(preset)
-    }
-
-    @objc private func shadowSizeSliderChanged(_ sender: HUDSlider) {
-        let clamped = max(
-            BeautifyRenderer.shadowSizeMin,
-            min(BeautifyRenderer.shadowSizeMax, CGFloat(sender.doubleValue))
-        )
-        onShadowSizeChanged?(clamped)
-    }
-
-    @objc private func showMorePresets() {
-        onMoreRequested?(moreButton)
-    }
-
-    private func updateSelection() {
-        for swatch in swatchButtons {
-            swatch.isSelected = (swatch.preset.id == currentPresetID)
-        }
-        moreButton.isActive = currentPresetID.map { selectedID in
-            !presets.contains(where: { $0.id == selectedID })
-        } ?? false
-    }
-
-    override func draw(_ dirtyRect: NSRect) {
-        let path = NSBezierPath(roundedRect: bounds.insetBy(dx: 2, dy: 2), xRadius: 8, yRadius: 8)
-        AdaptiveChrome.toolbarBackground.setFill()
-        path.fill()
-    }
-}
-
-private final class BeautifyPresetPickerView: NSView {
-    var selectedPresetID: String? {
-        didSet { updateSelection() }
-    }
-    var onPresetSelected: ((BeautifyPreset) -> Void)?
-
-    private let presets: [BeautifyPreset]
-    private let screen: NSScreen
-    private var swatchViews: [BeautifySwatchView] = []
-
-    private static let gridColumns = 6
-    private static let swatchDiameter: CGFloat = 32
-    private static let columnGap: CGFloat = 18
-    private static let rowGap: CGFloat = 12
-    private static let horizontalPadding: CGFloat = 18
-    private static let verticalPadding: CGFloat = 18
-    private static let maxGridItems = 24
-
-    static func preferredSize(itemCount: Int) -> NSSize {
-        let visibleCount = min(max(itemCount, 1), maxGridItems)
-        let rowCount = (visibleCount + gridColumns - 1) / gridColumns
-        let height = verticalPadding * 2
-            + CGFloat(rowCount) * swatchDiameter
-            + CGFloat(max(rowCount - 1, 0)) * rowGap
-        return NSSize(width: 318, height: height)
-    }
-
-    init(
-        frame: NSRect,
-        presets: [BeautifyPreset],
-        screen: NSScreen,
-        selectedPresetID: String?
-    ) {
-        self.presets = presets
-        self.screen = screen
-        self.selectedPresetID = selectedPresetID
-        super.init(frame: frame)
-        setup()
-    }
-
-    required init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
-    }
-
-    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
-
-    private func setup() {
-        wantsLayer = true
-
-        let firstRowY = bounds.maxY - Self.verticalPadding - Self.swatchDiameter
-        for (index, preset) in presets.prefix(Self.maxGridItems).enumerated() {
-            let row = index / Self.gridColumns
-            let column = index % Self.gridColumns
-            let swatch = BeautifySwatchView(
-                frame: NSRect(
-                    x: Self.horizontalPadding
-                        + CGFloat(column) * (Self.swatchDiameter + Self.columnGap),
-                    y: firstRowY
-                        - CGFloat(row) * (Self.swatchDiameter + Self.rowGap),
-                    width: Self.swatchDiameter,
-                    height: Self.swatchDiameter
-                ),
-                preset: preset,
-                isSelected: preset.id == selectedPresetID
-            )
-            swatch.itemIndex = index
-            if preset.isWallpaper {
-                BeautifyRenderer.loadWallpaperImage(for: screen) { [weak swatch] image in
-                    swatch?.wallpaperThumbnail = image
-                }
-            }
-            let click = NSClickGestureRecognizer(target: self, action: #selector(swatchTapped(_:)))
-            swatch.addGestureRecognizer(click)
-            addSubview(swatch)
-            swatchViews.append(swatch)
-        }
-    }
-
-    @objc private func swatchTapped(_ gesture: NSGestureRecognizer) {
-        guard let swatch = gesture.view as? BeautifySwatchView else { return }
-        let index = swatch.itemIndex
-        guard presets.indices.contains(index) else { return }
-        let preset = presets[index]
-        selectedPresetID = preset.id
-        onPresetSelected?(preset)
-    }
-
-    private func updateSelection() {
-        for swatch in swatchViews {
-            swatch.isSelected = swatch.preset.id == selectedPresetID
-        }
-    }
-
-    override func draw(_ dirtyRect: NSRect) {
-        let rect = bounds.insetBy(dx: 1, dy: 1)
-        let path = NSBezierPath(roundedRect: rect, xRadius: 14, yRadius: 14)
-        AdaptiveChrome.popoverBackground.setFill()
-        path.fill()
-
-        AdaptiveChrome.border.setStroke()
-        path.lineWidth = 1
-        path.stroke()
-    }
-}
-
-private class BeautifySwatchView: NSView {
-    let preset: BeautifyPreset
-    var isSelected: Bool = false {
-        didSet { needsDisplay = true }
-    }
-    var itemIndex: Int = 0
-    var wallpaperThumbnail: NSImage? {
-        didSet { needsDisplay = true }
-    }
-
-    init(frame: NSRect, preset: BeautifyPreset, isSelected: Bool) {
-        self.preset = preset
-        self.isSelected = isSelected
-        super.init(frame: frame)
-        toolTip = preset.displayName
-        setAccessibilityLabel(preset.displayName)
-    }
-
-    required init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
-    }
-
-    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
-
-    override func resetCursorRects() {
-        super.resetCursorRects()
-        addCursorRect(bounds, cursor: .pointingHand)
-    }
-
-    override func draw(_ dirtyRect: NSRect) {
-        let inset: CGFloat = isSelected ? 1 : 2
-        let circleRect = bounds.insetBy(dx: inset, dy: inset)
-        let clipPath = NSBezierPath(ovalIn: circleRect)
-        NSGraphicsContext.saveGraphicsState()
-        clipPath.addClip()
-
-        if preset.isTransparent {
-            BeautifyRenderer.drawCheckerboard(in: circleRect, square: 4)
-        } else if preset.isWallpaper, let wpImage = wallpaperThumbnail {
-            wpImage.draw(in: circleRect, from: .zero, operation: .sourceOver, fraction: 1.0)
-        } else if preset.isWallpaper {
-            // Fallback: draw a landscape-like icon
-            NSColor(red: 0.4, green: 0.65, blue: 0.45, alpha: 1).setFill()
-            circleRect.fill()
-            let sky = NSRect(x: circleRect.origin.x, y: circleRect.midY,
-                             width: circleRect.width, height: circleRect.height / 2)
-            NSColor(red: 0.55, green: 0.75, blue: 0.92, alpha: 1).setFill()
-            sky.fill()
-        } else if let gradient = NSGradient(starting: preset.startColor, ending: preset.endColor) {
-            gradient.draw(in: circleRect, angle: preset.angleDegrees)
-        } else {
-            preset.startColor.setFill()
-            circleRect.fill()
-        }
-        NSGraphicsContext.restoreGraphicsState()
-
-        // Subtle outer border keeps both light and dark presets visible
-        let border = NSBezierPath(ovalIn: circleRect)
-        AdaptiveChrome.border.setStroke()
-        border.lineWidth = 0.5
-        border.stroke()
-
-        if isSelected {
-            let ring = NSBezierPath(ovalIn: bounds)
-            accentGreen.setStroke()
-            ring.lineWidth = 2
-            ring.stroke()
-        }
-    }
-}
-
 // MARK: - Selection Chrome Overlay
 
 /// 只有在鼠标按下时决定本次拖动的目标，途中松开空格也不会切换到画布工具。
@@ -7387,7 +5274,7 @@ final class SelectionChromeOverlay: NSView {
         })
 
         // The SelectionView draws its own size label underneath, but the
-        // editor image/beautify frame covers it. Re-draw it here, above the
+        // editor image frame covers it. Re-draw it here, above the
         // frame, preserving the original-pixel label used by fixed images.
         selectionView?.drawSizeLabel(
             context: context,

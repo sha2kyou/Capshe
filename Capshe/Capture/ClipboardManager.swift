@@ -4,17 +4,6 @@ private let skipClipboardHistoryPasteboardType = NSPasteboard.PasteboardType(
     "io.github.sha2kyou.capshe.skip-clipboard-text-history"
 )
 
-enum ClipboardColorParser {
-    static func normalizedHex(from text: String) -> String? {
-        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard trimmed.hasPrefix("#") else { return nil }
-
-        let digits = trimmed.dropFirst()
-        guard digits.count == 6, UInt32(digits, radix: 16) != nil else { return nil }
-        return "#" + digits.uppercased()
-    }
-}
-
 struct ClipboardManager {
     static func copyToClipboard(
         image: NSImage,
@@ -42,14 +31,6 @@ struct ClipboardManager {
 
     static func copyToClipboard(text: String, skipHistory: Bool = false) {
         writeTextToClipboard(text, skipHistory: skipHistory)
-    }
-
-    static func copyColorToClipboard(hex: String) {
-        guard let normalizedHex = ClipboardColorParser.normalizedHex(from: hex) else {
-            writeTextToClipboard(hex)
-            return
-        }
-        writeTextToClipboard(normalizedHex, skipHistory: true)
     }
 
     static func copyHistoryTextToClipboard(_ text: String) {
@@ -149,13 +130,9 @@ final class ClipboardTextHistoryMonitor: NSObject {
 
         // Inspect declared file types before requesting a text representation.
         // A pasted path string must remain text even if it names a real file.
-        let legacyFiles = NSPasteboard.PasteboardType("NSFilenamesPboardType")
-        if pasteboard.availableType(from: [.fileURL, legacyFiles]) != nil {
-            var urls = pasteboard.readObjects(forClasses: [NSURL.self],
+        if pasteboard.availableType(from: [.fileURL]) != nil {
+            let urls = pasteboard.readObjects(forClasses: [NSURL.self],
                 options: [.urlReadingFileURLsOnly: true]) as? [URL] ?? []
-            if urls.isEmpty, let paths = pasteboard.propertyList(forType: legacyFiles) as? [String] {
-                urls = paths.map { URL(fileURLWithPath: $0) }
-            }
             guard pasteboard.changeCount == changeCount else { return }
             HistoryManager.shared.addFileReferences(urls)
             return
@@ -167,11 +144,6 @@ final class ClipboardTextHistoryMonitor: NSObject {
         guard
               let text = pasteboard.string(forType: .string),
               !text.isEmpty, pasteboard.changeCount == changeCount else { return }
-        if Defaults.historyCacheEnabled,
-           let hex = ClipboardColorParser.normalizedHex(from: text) {
-            HistoryManager.shared.addColor(hex: hex)
-        } else {
-            HistoryManager.shared.addText(text)
-        }
+        HistoryManager.shared.addText(text)
     }
 }

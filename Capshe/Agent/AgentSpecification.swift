@@ -27,10 +27,8 @@ enum AgentSpecification {
          "coordinateSpace": "pixels", "origin": "top-left",
          "captureCoordinates": "global CG points, top-left of primary display; not image pixels",
          "workflow": ["windows --owner APP --pretty", "capture --window-id ID --out shot.png", "inspect shot.png at its actual pixel dimensions", "validate --input shot.png --spec marks.json", "annotate --input shot.png --spec marks.json --out result.png"],
-         "documentFields": ["version", "coordinateSpace", "origin", "imageSize", "annotations", "crop", "beautify"],
-         "presentation": ["crop": "Optional [x,y,width,height] in integer input pixels, inside input bounds; applied AFTER annotations",
-                          "beautify": "Optional {preset,padding,shadow}; padding is 0...512 pixels (default 64), shadow defaults true; applied AFTER crop",
-                          "presets": BeautifyPreset.defaults.filter { !$0.isWallpaper }.map { $0.id }],
+         "documentFields": ["version", "coordinateSpace", "origin", "imageSize", "annotations", "crop"],
+         "presentation": ["crop": "Optional [x,y,width,height] in integer input pixels, inside input bounds; applied AFTER annotations"],
          "imageSize": "Optional [pixelWidth, pixelHeight]; rejects specs prepared for a different image size",
          "types": fields.mapValues { common + $0 }, "aliases": aliases,
          "required": ["rect": ["rect"], "ellipse": ["rect"], "arrow": ["from", "to"], "line": ["from", "to"],
@@ -51,10 +49,7 @@ enum AgentSpecification {
         do { raw = try JSONSerialization.jsonObject(with: data) }
         catch { throw AgentCLIError.failure("Invalid spec JSON: \(error.localizedDescription)") }
         guard let document = raw as? [String: Any] else { throw AgentCLIError.failure("Spec must be a JSON object") }
-        try check(document, allowed: ["version", "coordinateSpace", "origin", "imageSize", "annotations", "crop", "beautify"], path: "spec")
-        if let beautify = document["beautify"] as? [String: Any] {
-            try check(beautify, allowed: ["preset", "padding", "shadow"], path: "beautify")
-        }
+        try check(document, allowed: ["version", "coordinateSpace", "origin", "imageSize", "annotations", "crop"], path: "spec")
         guard let annotations = document["annotations"] as? [[String: Any]] else {
             throw AgentCLIError.failure("annotations must be an array of objects")
         }

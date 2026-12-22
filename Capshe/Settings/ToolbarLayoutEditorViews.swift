@@ -129,15 +129,15 @@ final class ToolbarItemTile: NSView {
         switch itemID {
         case .close:   return toolbarDangerRed
         case .confirm: return accentGreen
-        default:       return NSColor.white.withAlphaComponent(0.85)
+        default:       return NSColor.labelColor
         }
     }
 
     override func draw(_ dirtyRect: NSRect) {
         let body = NSBezierPath(roundedRect: bounds.insetBy(dx: 1, dy: 1), xRadius: 8, yRadius: 8)
-        NSColor.white.withAlphaComponent(0.08).setFill()
+        NSColor.quaternaryLabelColor.setFill()
         body.fill()
-        (isRecordingShortcut ? accentGreen : NSColor.white.withAlphaComponent(0.10)).setStroke()
+        (isRecordingShortcut ? NSColor.controlAccentColor : NSColor.separatorColor).setStroke()
         body.lineWidth = isRecordingShortcut ? 2 : 1
         body.stroke()
 
@@ -161,7 +161,7 @@ final class ToolbarItemTile: NSView {
     private func drawShortcutBadge(_ display: String) {
         let badgeRect = NSRect(x: 3, y: 3, width: bounds.width - 6, height: 13)
         let badge = NSBezierPath(roundedRect: badgeRect, xRadius: 4.5, yRadius: 4.5)
-        (isRecordingShortcut ? accentGreen.withAlphaComponent(0.28) : NSColor.black.withAlphaComponent(0.48)).setFill()
+        (isRecordingShortcut ? NSColor.controlAccentColor.withAlphaComponent(0.28) : NSColor.controlBackgroundColor).setFill()
         badge.fill()
 
         let paragraph = NSMutableParagraphStyle()
@@ -170,7 +170,7 @@ final class ToolbarItemTile: NSView {
         let font = NSFont.monospacedSystemFont(ofSize: 8, weight: .semibold)
         let attributes: [NSAttributedString.Key: Any] = [
             .font: font,
-            .foregroundColor: NSColor.white.withAlphaComponent(0.95),
+            .foregroundColor: NSColor.labelColor,
             .paragraphStyle: paragraph,
         ]
         let textRect = badgeRect.insetBy(dx: 2, dy: 0)
@@ -385,7 +385,7 @@ final class ToolbarSlotGridView: NSView {
         // Empty placeholder slots out to the displayed row count.
         let total = displayRows * columns
         if items.count < total {
-            NSColor.white.withAlphaComponent(0.12).setStroke()
+            NSColor.separatorColor.setStroke()
             for index in items.count..<total {
                 let rect = slotFrame(at: index).insetBy(dx: 1, dy: 1)
                 let path = NSBezierPath(roundedRect: rect, xRadius: 7, yRadius: 7)
@@ -404,7 +404,7 @@ final class ToolbarSlotGridView: NSView {
                 width: 3,
                 height: Self.tileHeight
             )
-            accentGreen.setFill()
+            NSColor.controlAccentColor.setFill()
             NSBezierPath(roundedRect: bar, xRadius: 1.5, yRadius: 1.5).fill()
         }
     }
@@ -612,21 +612,18 @@ final class ToolbarLayoutPreviewView: NSView {
     override func draw(_ dirtyRect: NSRect) {
         let b = bounds
 
-        // Backdrop — a soft lake-ish gradient standing in for a screenshot.
-        if let gradient = NSGradient(colors: [
-            NSColor(srgbRed: 0.17, green: 0.33, blue: 0.50, alpha: 1),
-            NSColor(srgbRed: 0.13, green: 0.42, blue: 0.45, alpha: 1),
-        ]) {
-            gradient.draw(in: b, angle: -90)
-        }
+        NSColor.controlBackgroundColor.setFill()
+        b.fill()
 
         let selection = selectionRect(in: b)
         guard selection.width > 20, selection.height > 20 else { return }
 
         let dashed = NSBezierPath(rect: selection)
+        NSColor.controlAccentColor.withAlphaComponent(0.08).setFill()
+        dashed.fill()
         dashed.lineWidth = 1.5
         dashed.setLineDash([5, 3], count: 2, phase: 0)
-        accentGreen.setStroke()
+        NSColor.controlAccentColor.setStroke()
         dashed.stroke()
         drawHandles(around: selection)
     }
@@ -694,7 +691,7 @@ final class ToolbarLayoutPreviewView: NSView {
             NSPoint(x: rect.maxX, y: rect.midY), NSPoint(x: rect.minX, y: rect.maxY),
             NSPoint(x: rect.midX, y: rect.maxY), NSPoint(x: rect.maxX, y: rect.maxY),
         ]
-        accentGreen.setFill()
+        NSColor.controlAccentColor.setFill()
         for point in points {
             let dot = NSRect(x: point.x - 2.5, y: point.y - 2.5, width: 5, height: 5)
             NSBezierPath(ovalIn: dot).fill()
@@ -764,7 +761,7 @@ private final class ToolbarPreviewStripView: NSView {
 
     override func draw(_ dirtyRect: NSRect) {
         let body = NSBezierPath(roundedRect: bounds, xRadius: 7, yRadius: 7)
-        NSColor(white: 0.12, alpha: 0.95).setFill()
+        NSColor.windowBackgroundColor.setFill()
         body.fill()
 
         for (index, id) in items.enumerated() {
@@ -787,7 +784,7 @@ private final class ToolbarPreviewStripView: NSView {
             switch id {
             case .close:   color = toolbarDangerRed
             case .confirm: color = accentGreen
-            default:       color = .white
+            default:       color = .labelColor
             }
             if let icon = tintedToolbarIcon(id, pointSize: 9, color: color) {
                 let size = icon.size

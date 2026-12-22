@@ -23,9 +23,6 @@ class OverlayWindowController {
     enum PostCaptureAction {
         case edit
         case quickPin
-        case textRecognition
-        case copyImageText
-        case screenshotTranslation
         case record
 
         var cursorChipText: String {
@@ -36,12 +33,6 @@ class OverlayWindowController {
                 return L10n.dragToScreenshot
             case .quickPin:
                 return L10n.dragToQuickPin
-            case .textRecognition:
-                return L10n.dragToTextRecognition
-            case .copyImageText:
-                return L10n.dragToCopyImageText
-            case .screenshotTranslation:
-                return L10n.dragToScreenshotTranslation
             }
         }
     }
@@ -68,10 +59,8 @@ class OverlayWindowController {
     private var preparedOverlayPanels: [CGDirectDisplayID: OverlayPanel] = [:]
     private var chipWindow: CursorChipWindow?
     private var magnifierLensPanel: MagnifierLensPanelWindow?
-    private var magnifierLensPanelFormat: MagnifierLensPanelWindow.Format = .hex
     private var mouseMovedLocalMonitor: Any?
     private var mouseMovedGlobalMonitor: Any?
-    private var magnifierLensPanelKeyDownGlobalMonitor: Any?
     private var magnifierLensPanelActive: Bool { magnifierLensPanel != nil }
     private var screenFramesByDisplayID: [CGDirectDisplayID: NSRect] = [:]
     private var escLocalMonitor: Any?
@@ -94,10 +83,8 @@ class OverlayWindowController {
     private let focusSensitiveDisplaysProvider: ([ScreenSnapshotTarget]) -> Set<CGDirectDisplayID>
     private let eventTrackingStateProvider: () -> Bool
     private let eventTrackingDismissal: () -> Void
-    private let colorSamplerActiveProvider: () -> Bool
     private let modalWindowProvider: () -> NSWindow?
     private let modalWindowDismissal: (NSWindow) -> Void
-    private let triggerContext: CaptureTriggerContext?
     private let onFirstFramePresented: (() -> Void)?
     private var screenSnapshots: [CGDirectDisplayID: CGImage] = [:]
     private var selectionViewsByDisplayID: [CGDirectDisplayID: SelectionView] = [:]
@@ -251,7 +238,6 @@ class OverlayWindowController {
 
     init(
         postCaptureAction: PostCaptureAction = .edit,
-        triggerContext: CaptureTriggerContext = CaptureTriggerContext(source: .programmatic),
         snapshotProvider: ScreenSnapshotProviding = ScreenSnapshotProvider.shared,
         windowSnapshotLoader: @escaping WindowSnapshotLoader = {
             WindowDetector.snapshot(primaryScreenArea: $0)
@@ -267,9 +253,6 @@ class OverlayWindowController {
         },
         eventTrackingDismissal: @escaping () -> Void = {
             OverlayWindowController.dismissActiveEventTrackingSurface()
-        },
-        colorSamplerActiveProvider: @escaping () -> Bool = {
-            ColorPickerRunner.shared.isActive
         },
         modalWindowProvider: @escaping () -> NSWindow? = {
             OverlayWindowController.currentApplicationModalWindow()
@@ -288,7 +271,6 @@ class OverlayWindowController {
         self.suspendedDraft = nil
         self.keepsEditorAcrossSpaces = false
         self.postCaptureAction = postCaptureAction
-        self.triggerContext = triggerContext
         self.snapshotProvider = snapshotProvider
         self.windowSnapshotLoader = windowSnapshotLoader
         self.windowImageLoader = windowImageLoader ?? WindowCaptureSource.makeLoader()
@@ -297,7 +279,6 @@ class OverlayWindowController {
         self.focusSensitiveDisplaysProvider = focusSensitiveDisplaysProvider
         self.eventTrackingStateProvider = eventTrackingStateProvider
         self.eventTrackingDismissal = eventTrackingDismissal
-        self.colorSamplerActiveProvider = colorSamplerActiveProvider
         self.modalWindowProvider = modalWindowProvider
         self.modalWindowDismissal = modalWindowDismissal
         self.onFirstFramePresented = onFirstFramePresented
@@ -320,7 +301,6 @@ class OverlayWindowController {
         self.suspendedDraft = nil
         self.keepsEditorAcrossSpaces = keepsEditorAcrossSpaces
         self.postCaptureAction = .edit
-        self.triggerContext = nil
         self.snapshotProvider = ScreenSnapshotProvider.shared
         self.focusSensitiveDisplaysProvider = { WindowDetector.displaysWithFocusSensitiveWindows(in: $0) }
         self.windowSnapshotLoader = { WindowDetector.snapshot(primaryScreenArea: $0) }
@@ -336,7 +316,6 @@ class OverlayWindowController {
         self.eventTrackingDismissal = {
             OverlayWindowController.dismissActiveEventTrackingSurface()
         }
-        self.colorSamplerActiveProvider = { ColorPickerRunner.shared.isActive }
         self.modalWindowProvider = {
             OverlayWindowController.currentApplicationModalWindow()
         }
@@ -362,7 +341,6 @@ class OverlayWindowController {
         self.suspendedDraft = suspendedDraft
         self.keepsEditorAcrossSpaces = suspendedDraft.keepsEditorAcrossSpaces
         self.postCaptureAction = .edit
-        self.triggerContext = nil
         self.snapshotProvider = ScreenSnapshotProvider.shared
         self.focusSensitiveDisplaysProvider = { WindowDetector.displaysWithFocusSensitiveWindows(in: $0) }
         self.windowSnapshotLoader = { WindowDetector.snapshot(primaryScreenArea: $0) }
@@ -378,7 +356,6 @@ class OverlayWindowController {
         self.eventTrackingDismissal = {
             OverlayWindowController.dismissActiveEventTrackingSurface()
         }
-        self.colorSamplerActiveProvider = { ColorPickerRunner.shared.isActive }
         self.modalWindowProvider = {
             OverlayWindowController.currentApplicationModalWindow()
         }
@@ -395,7 +372,6 @@ class OverlayWindowController {
     func activate() {
         guard !presentationScheduled else { return }
         presentationScheduled = true
-        triggerContext?.mark(.activateRequested)
         ToastWindow.dismiss()
         beginOverlaySession()
     }
@@ -406,10 +382,6 @@ class OverlayWindowController {
 
     var isMagnifierLensPanelPresented: Bool {
         magnifierLensPanelActive
-    }
-
-    var currentMagnifierLensPanelFormat: MagnifierLensPanelWindow.Format {
-        magnifierLensPanelFormat
     }
 
     var isSelectionInteractive: Bool {
@@ -453,7 +425,6 @@ class OverlayWindowController {
         deferredPresentationBlocker = shouldCaptureSnapshots
             ? presentationBlocker
             : nil
-        triggerContext?.mark(.backgroundPreparationStarted)
 
         if shouldCaptureSnapshots {
             for screen in NSScreen.screens {
@@ -482,8 +453,6 @@ class OverlayWindowController {
         guard shouldCaptureSnapshots,
               generation == presentationGeneration,
               !sessionEnded else { return }
-        triggerContext?.mark(.snapshotCaptureStarted)
-        let context = triggerContext
         let deadline = DispatchWorkItem { [weak self] in
             guard let self, self.presentationGeneration == generation,
                   !self.sessionEnded, !self.snapshotCaptureFinished else { return }
@@ -497,7 +466,6 @@ class OverlayWindowController {
             window.windowNumber > 0 ? CGWindowID(window.windowNumber) : nil
         })
         snapshotCancellation = snapshotProvider.capture(targets: targets, excludingWindowIDs: excludedWindowIDs) { [weak self] event in
-            context?.mark(.snapshotResultReady)
             MainRunLoopScheduler.perform {
                 self?.handleSnapshotEvent(event, generation: generation)
             }
@@ -530,7 +498,6 @@ class OverlayWindowController {
         let primaryScreenArea = primaryFrame.width * primaryFrame.height
 
         let snapshotLoader = windowSnapshotLoader
-        let context = triggerContext
         if pendingFocusSensitiveForegroundClaim {
             // 瞬态面板可能在激活后消失，冻结像素和枚举窗口都完成后才能取焦点
             pendingFocusSensitiveWindowEnumeration = true
@@ -547,12 +514,10 @@ class OverlayWindowController {
         }
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
             let result = snapshotLoader(primaryScreenArea)
-            context?.mark(.windowEnumerationReady)
             MainRunLoopScheduler.perform {
                 guard let self,
                       generation == self.presentationGeneration,
                       !self.sessionEnded else { return }
-                self.triggerContext?.mark(.windowEnumerationApplied)
                 switch result {
                 case .success(let windows):
                     self.windowDetector.apply(windows)
@@ -574,7 +539,6 @@ class OverlayWindowController {
     private func handleSnapshotEvent(_ event: ScreenSnapshotEvent, generation: Int) {
         guard generation == presentationGeneration, !sessionEnded,
               !snapshotCaptureFinished else { return }
-        triggerContext?.mark(.snapshotResultApplied)
 
         switch event {
         case .image(let displayID, let image):
@@ -724,9 +688,6 @@ class OverlayWindowController {
             selectionView.delegate = self
             selectionView.windowDetector = windowDetector
             selectionView.aspectRatio = usesAspectRatioSelection ? Self.persistedSelectionAspectRatio : nil
-            selectionView.onFirstDrawCompleted = { [weak self] in
-                self?.recordFirstDraw(generation: generation)
-            }
             selectionView.onFirstFramePresented = { [weak self] in
                 guard OverlayPanelPool.shared.markSurfacePresented(
                     window,
@@ -765,7 +726,6 @@ class OverlayWindowController {
         }
 
         // Show all overlay windows in one batch with animations disabled.
-        triggerContext?.mark(.overlayInitialized)
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         for window in windows {
@@ -774,7 +734,6 @@ class OverlayWindowController {
         CATransaction.commit()
         // 弹窗枚举可能早于选区视图创建，首帧就初始化悬停，不要求鼠标再移动一次。
         activeSelectionViews.forEach { $0.refreshHoverAtCurrentMouseLocation() }
-        triggerContext?.mark(.overlayOrderedFront)
 
         if shouldShowMagnifierLensPanel {
             // Lens replaces the drag-to-screenshot hint while the overlay is
@@ -786,8 +745,7 @@ class OverlayWindowController {
             chipWindow?.show()
         }
 
-        escLocalMonitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .keyUp, .flagsChanged]) { [weak self] event in
-            if self?.editController?.handleScrollCaptureKeyEvent(event) == true { return nil }
+        escLocalMonitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .keyUp]) { [weak self] event in
             if event.type == .keyUp {
                 return self?.editController?.handleSelectionMoveKey(event) == true ? nil : event
             }
@@ -795,12 +753,6 @@ class OverlayWindowController {
             if self?.editController?.handleWindowCaptureWaitKeyDown(event) == true { return nil }
             if self?.editController?.isTextEditing == true {
                 return event
-            }
-            if self?.toggleMagnifierLensPanelFormatFromKeyboard(for: event) == true {
-                return nil
-            }
-            if self?.handleMagnifierLensPanelCopyShortcut(for: event, allowsPlainC: true) == true {
-                return nil
             }
             if self?.editController?.confirmCropFromKeyboard(for: event) == true {
                 return nil
@@ -824,9 +776,6 @@ class OverlayWindowController {
                 return nil
             }
             if event.keyCode == 53 { // Escape
-                if self?.colorSamplerActiveProvider() == true {
-                    return event
-                }
                 self?.cancel()
                 return nil
             }
@@ -856,26 +805,14 @@ class OverlayWindowController {
             self?.editController?.confirmFromKeyboard()
             return nil
         }
-        escGlobalMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.keyDown, .flagsChanged]) { [weak self] event in
-            // 全局 monitor 不能吞键；空格只由可拦截事件的会话 tap 或本地监听处理
-            if !ScrollCaptureKeyState.isModeSwitchKey(event),
-               self?.editController?.handleScrollCaptureKeyEvent(event) == true { return }
-            guard event.type == .keyDown else { return }
+        escGlobalMonitor = NSEvent.addGlobalMonitorForEvents(matching: .keyDown) { [weak self] event in
             if self?.editController?.isTextEditing == true {
                 return
             }
             if event.keyCode == 53 {
-                guard self?.colorSamplerActiveProvider() != true else { return }
                 if self?.editController?.cancelCrop() == true { return }
                 self?.cancel()
             }
-        }
-        // The overlay is a non-activating panel, so keyboard events routed
-        // to the foreground app never reach our local monitor. Mirror the
-        // legacy ⌘+C handling with a global monitor so it still fires when
-        // another app is focused underneath.
-        magnifierLensPanelKeyDownGlobalMonitor = NSEvent.addGlobalMonitorForEvents(matching: .keyDown) { [weak self] event in
-            _ = self?.handleMagnifierLensPanelCopyShortcut(for: event, allowsPlainC: false)
         }
         mouseMovedLocalMonitor = NSEvent.addLocalMonitorForEvents(matching: [.mouseMoved, .leftMouseDragged]) { [weak self] event in
             self?.refreshMagnifierLensPanelContent()
@@ -976,11 +913,6 @@ class OverlayWindowController {
         activeSelectionViews.forEach { $0.refreshCursorRects() }
     }
 
-    private func recordFirstDraw(generation: Int) {
-        guard generation == presentationGeneration, !sessionEnded else { return }
-        triggerContext?.mark(.firstDrawCompleted)
-    }
-
     private func recordFirstFrame(
         generation: Int,
         displayID: CGDirectDisplayID?
@@ -991,8 +923,6 @@ class OverlayWindowController {
               firstFrameTargetDisplayID == nil
                 || displayID == firstFrameTargetDisplayID else { return }
         firstFrameReported = true
-        triggerContext?.mark(.firstFrame)
-        triggerContext?.finish(.presented)
         onFirstFramePresented?()
     }
 
@@ -1047,7 +977,7 @@ class OverlayWindowController {
         switch postCaptureAction {
         case .edit, .record:
             return true
-        case .quickPin, .textRecognition, .copyImageText, .screenshotTranslation:
+        case .quickPin:
             return false
         }
     }
@@ -1062,8 +992,6 @@ class OverlayWindowController {
         case .record:
             guard let aspectRatio else { return L10n.dragToRecordAspectFree }
             return L10n.dragToRecordAspect(aspectRatioLabel(for: aspectRatio))
-        case .textRecognition, .copyImageText, .screenshotTranslation:
-            return action.cursorChipText
         }
     }
 
@@ -1301,7 +1229,6 @@ class OverlayWindowController {
     func cancel() {
         if editController?.cancelWindowCaptureOutput() == true { return }
         guard !sessionEnded else { return }
-        triggerContext?.finish(.cancelled)
         editController?.tearDown()
         editController = nil
         tearDown()
@@ -1380,11 +1307,9 @@ class OverlayWindowController {
 
         magnifierLensPanel?.dismiss()
         magnifierLensPanel = nil
-        magnifierLensPanelFormat = .hex
 
         if let m = escLocalMonitor { NSEvent.removeMonitor(m); escLocalMonitor = nil }
         if let m = escGlobalMonitor { NSEvent.removeMonitor(m); escGlobalMonitor = nil }
-        if let m = magnifierLensPanelKeyDownGlobalMonitor { NSEvent.removeMonitor(m); magnifierLensPanelKeyDownGlobalMonitor = nil }
         if let m = mouseMovedLocalMonitor { NSEvent.removeMonitor(m); mouseMovedLocalMonitor = nil }
         if let m = mouseMovedGlobalMonitor { NSEvent.removeMonitor(m); mouseMovedGlobalMonitor = nil }
         if let m = leftMouseLocalMonitor { NSEvent.removeMonitor(m); leftMouseLocalMonitor = nil }
@@ -1448,7 +1373,6 @@ class OverlayWindowController {
             aspectRatio: Self.persistedSelectionAspectRatio.map(Self.aspectRatioLabel(for:))
         )
         magnifierLensPanel = lens
-        magnifierLensPanelFormat = .hex
         lens.show()
         refreshMagnifierLensPanelContent()
     }
@@ -1468,72 +1392,16 @@ class OverlayWindowController {
               let displayID = screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? CGDirectDisplayID,
               let snapshot = screenSnapshots[displayID],
               let screenFrame = screenFramesByDisplayID[displayID] else {
-            lens.update(snapshot: nil, screenFrame: .zero, mouseLocation: mouseLocation, format: magnifierLensPanelFormat)
+            lens.update(snapshot: nil, screenFrame: .zero, mouseLocation: mouseLocation)
             return
         }
         lens.update(
             snapshot: snapshot,
             screenFrame: screenFrame,
-            mouseLocation: mouseLocation,
-            format: magnifierLensPanelFormat
+            mouseLocation: mouseLocation
         )
     }
 
-    private func toggleMagnifierLensPanelFormatFromKeyboard(for event: NSEvent) -> Bool {
-        guard magnifierLensPanelActive else { return false }
-        guard event.keyCode == 3 else { return false } // kVK_ANSI_F
-        let modifierMask: NSEvent.ModifierFlags = [.command, .option, .control, .shift]
-        guard event.modifierFlags.intersection(modifierMask).isEmpty else { return false }
-        if !event.isARepeat {
-            toggleMagnifierLensPanelFormat()
-        }
-        return true
-    }
-
-    private func toggleMagnifierLensPanelFormat() {
-        magnifierLensPanelFormat = (magnifierLensPanelFormat == .hex) ? .rgb : .hex
-        magnifierLensPanel?.setFormat(magnifierLensPanelFormat)
-    }
-
-    /// Returns `true` when the event represents C (locally) or legacy ⌘+C.
-    /// Plain C is never claimed from the global monitor because that would also
-    /// type into whichever source app remains active beneath the overlay.
-    private func handleMagnifierLensPanelCopyShortcut(
-        for event: NSEvent,
-        allowsPlainC: Bool
-    ) -> Bool {
-        guard magnifierLensPanelActive else { return false }
-        guard event.keyCode == 8 else { return false } // kVK_ANSI_C
-        let mods = event.modifierFlags.intersection([.command, .option, .control])
-        let isLegacyCommandC = mods == .command
-        let isPlainC = allowsPlainC
-            && mods.isEmpty
-            && !event.modifierFlags.contains(.shift)
-        guard isPlainC || isLegacyCommandC else { return false }
-        guard let lens = magnifierLensPanel, let sample = lens.currentSample else { return false }
-        copyMagnifierLensPanelColor(sample)
-        return true
-    }
-
-    private func copyMagnifierLensPanelColor(_ sample: MagnifierLensPanelWindow.Sample) {
-        let hex = String(format: "#%02X%02X%02X", sample.r, sample.g, sample.b)
-        let rgb = L10n.magnifierLensPanelRgbString(r: sample.r, g: sample.g, b: sample.b)
-        let value: String
-        switch magnifierLensPanelFormat {
-        case .hex:
-            value = hex
-            ClipboardManager.copyColorToClipboard(hex: hex)
-        case .rgb:
-            value = rgb
-            ClipboardManager.copyToClipboard(text: rgb, skipHistory: true)
-        }
-        if Defaults.historyCacheEnabled {
-            HistoryManager.shared.addColor(hex: hex)
-            Defaults.lastPickedColorHex = hex
-        }
-        let toastScreen = NSScreen.screens.first(where: { $0.frame.contains(NSEvent.mouseLocation) }) ?? NSScreen.main
-        ToastWindow.show(message: L10n.colorCopied(value), on: toastScreen)
-    }
 }
 
 // MARK: - SelectionViewDelegate
@@ -1868,7 +1736,7 @@ extension OverlayWindowController: SelectionViewDelegate {
                 windowBaseImage: windowBaseImage,
                 isWindowCapture: shouldApplyWindowEffects
             )
-        case .quickPin, .textRecognition, .copyImageText, .screenshotTranslation:
+        case .quickPin:
             completeImmediateAction(request, preSnapshot: preSnapshot, windowBaseImage: windowBaseImage)
         case .record:
             tearDown()
@@ -1895,35 +1763,11 @@ extension OverlayWindowController: SelectionViewDelegate {
             return
         }
 
-        switch postCaptureAction {
-        case .quickPin:
-            PinLauncher.pin(image: baseImage, at: request.screenRect.origin)
-        case .textRecognition:
-            OCRTranslatePanel.presentTextRecognition(
-                image: baseImage,
-                anchorRect: request.screenRect,
-                screen: request.screen
-            )
-        case .copyImageText:
-            copyRecognizedTextToClipboard(
-                from: baseImage,
-                screen: request.screen,
-                anchorRect: request.screenRect
-            )
-        case .screenshotTranslation:
-            OCRTranslatePanel.presentScreenshotTranslation(
-                image: baseImage,
-                anchorRect: request.screenRect,
-                screen: request.screen
-            )
-        case .edit, .record:
-            break
-        }
+        PinLauncher.pin(image: baseImage, at: request.screenRect.origin)
     }
 
     private func finishSelectionCaptureFailure() {
         guard !sessionEnded else { return }
-        triggerContext?.finish(.failed)
         tearDown()
         onComplete(nil)
         onRequestFocusReturn?()
@@ -2201,45 +2045,6 @@ extension OverlayWindowController: SelectionViewDelegate {
             return ScreenCapturer.crop(from: preSnapshot, captureRect: captureRect, screen: screen)
         }
         return nil
-    }
-
-    private func copyRecognizedTextToClipboard(from image: NSImage, screen: NSScreen, anchorRect: NSRect) {
-        let centerAnchor = NSPoint(x: anchorRect.midX, y: anchorRect.midY)
-        ToastWindow.show(
-            message: L10n.copyImageTextCopying,
-            on: screen,
-            centerAnchor: centerAnchor,
-            duration: 60
-        )
-
-        Task { @MainActor in
-            let text: String
-            do {
-                text = try await OCRService.recognizeResult(image: image).text
-            } catch {
-                guard !Task.isCancelled else { return }
-                ToastWindow.show(message: error.localizedDescription, on: screen,
-                                 centerAnchor: centerAnchor, duration: 2.5)
-                return
-            }
-            guard !Task.isCancelled else { return }
-            if text.isEmpty {
-                ToastWindow.show(
-                    message: L10n.copyImageTextNoText,
-                    on: screen,
-                    centerAnchor: centerAnchor,
-                    duration: 1.5
-                )
-            } else {
-                ClipboardManager.copyToClipboard(text: text)
-                ToastWindow.show(
-                    message: L10n.copyImageTextCopied,
-                    on: screen,
-                    centerAnchor: centerAnchor,
-                    duration: 1.5
-                )
-            }
-        }
     }
 
     private func imageForWindowSelection(

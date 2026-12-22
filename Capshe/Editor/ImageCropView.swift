@@ -1,7 +1,7 @@
 import AppKit
 
 /// 覆盖当前编辑画布的透明裁剪层，图片和标注仍由下方画布绘制
-final class ScrollCropView: NSView {
+final class ImageCropView: NSView {
     private let imageSize: NSSize
     private let pixelSize: NSSize
     var imageRect: NSRect {

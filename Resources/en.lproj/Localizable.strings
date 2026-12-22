@@ -17,7 +17,7 @@
 "showCopyToast" = "Show Copy Confirmation";
 "showCopyToastHint" = "Show the toast after an image or file is copied to the clipboard";
 "historyCacheToggleLabel" = "Cache Screenshots";
-"historyCacheToggleHint" = "Store recent screenshots, picked colors, and upload links for quick reuse from the history panel";
+"historyCacheToggleHint" = "Store recent screenshots and upload links for quick reuse from the history panel";
 "clipboardTextCacheToggleLabel" = "Record Clipboard Text and Files";
 "clipboardTextCacheToggleHint" = "Keep text and source file references without copying files";
 "clipboardTextHistoryLimitLabel" = "Text / File History Limit";
@@ -77,18 +77,10 @@
 "clipboardImageEditShortcutHeader" = "Edit Clipboard Image";
 "clipboardImageEditShortcutHint" = "Press it to edit the current image on the clipboard. Not set by default";
 "clipboardImageEditShortcutDefaultDisplay" = "Not set";
-"textRecognitionShortcutHeader" = "Text Recognition";
-"textRecognitionShortcutDefaultDisplay" = "Not set";
-"copyImageTextShortcutHeader" = "Copy Image Text";
-"copyImageTextShortcutDefaultDisplay" = "Not set";
-"screenshotTranslationShortcutHeader" = "Screenshot Translation";
-"screenshotTranslationShortcutDefaultDisplay" = "Not set";
 "recordShortcutHeader" = "Record";
 "recordShortcutDefaultDisplay" = "Not set";
 "fullScreenScreenshotShortcutHeader" = "Full Screen Screenshot";
 "fullScreenScreenshotShortcutDefaultDisplay" = "Not set";
-"colorPickerShortcutHeader" = "Color Picker";
-"colorPickerShortcutDefaultDisplay" = "Not set";
 
 /* Copy-to-clipboard shortcut (editor confirm) */
 "clipboardShortcutHeader" = "Copy to Clipboard";
@@ -118,18 +110,13 @@
 "shortcutConflictHistoryPanel" = "This key combination is already used by the History Panel shortcut. Please choose a different one";
 "shortcutConflictSelectedImageEdit" = "This key combination is already used by the Edit Selected Image shortcut. Please choose a different one";
 "shortcutConflictClipboardImageEdit" = "This key combination is already used by the Edit Clipboard Image shortcut. Please choose a different one";
-"shortcutConflictTextRecognition" = "This key combination is already used by the Text Recognition shortcut. Please choose a different one";
-"shortcutConflictCopyImageText" = "This key combination is already used by the Copy Image Text shortcut. Please choose a different one";
-"shortcutConflictScreenshotTranslation" = "This key combination is already used by the Screenshot Translation shortcut. Please choose a different one";
 "shortcutConflictRecord" = "This key combination is already used by the Record shortcut. Please choose a different one";
 "shortcutConflictFullScreenScreenshot" = "This key combination is already used by the Full Screen Screenshot shortcut. Please choose a different one";
-"shortcutConflictColorPicker" = "This key combination is already used by the Color Picker shortcut. Please choose a different one";
 
 /* Menu bar */
 "takeScreenshot" = "Take Screenshot";
 "takeFullScreenScreenshot" = "Capture Full Screen";
 "record" = "Record";
-"colorPicker" = "Color Picker";
 "settings" = "Settings";
 "quitApp" = "Quit Capshe";
 "historyMenu" = "History";
@@ -154,19 +141,13 @@
 "historyPanelFilterScreenshots" = "Screenshots";
 "historyPanelFilterGIF" = "GIF";
 "historyPanelFilterMP4" = "MP4";
-"historyPanelFilterColors" = "Colors";
 "historyPanelFilterText" = "Text";
-"historyPanelSearchColorsAndText" = "Search colors, text, and files";
-"historyPanelSearchColors" = "Search colors";
+"historyPanelSearchTextAndFiles" = "Search text and files";
 "historyPanelSearchText" = "Search text";
 "historyPanelClearSearch" = "Clear search";
 "historyPanelSearchNoResults" = "No matching history";
 "historyPreviewCopyText" = "Copy Text";
-"historyPreviewTranslateText" = "Translate Text";
-"historyPreviewConvertToQRCode" = "Convert to QR Code";
-"historyPreviewQRCodeTooLong" = "Text is too long to convert to a QR code";
 "historyPreviewOriginalText" = "Original Text";
-"historyPreviewQRCodeTitle" = "Text QR Code";
 "historyPanelCopyHint" = "Click to copy";
 "historyPanelCopyDragHint" = "Click to copy · drag into an app";
 "historyPanelCopyMarkdownLink" = "Copy MD link";
@@ -194,8 +175,6 @@
 "historyPanelShortcutEditImage" = "Edit image";
 "historyPanelShortcutPinImage" = "Pin image";
 "historyPanelShortcutUploadImage" = "Upload image";
-"historyPanelShortcutTranslateText" = "Translate text";
-"historyPanelShortcutQRCode" = "Create QR code";
 "historyPanelShortcutToggleGuide" = "Show or hide keyboard shortcuts";
 
 /* Cursor chip */
@@ -203,25 +182,12 @@
 "dragToScreenshot" = "Click window or drag to screenshot";
 "dragToScreenshotAspectFree" = "Click window or drag to screenshot · Drag selection free ratio (R)";
 "dragToScreenshotAspect" = "Click window or drag to screenshot · Ratio locked to %@ · Press R until Free";
-"dragToTextRecognition" = "Click window or select area to recognize text";
-"dragToCopyImageText" = "Click window or select area to copy text";
-"dragToScreenshotTranslation" = "Click window or select area to translate content";
 "dragToRecord" = "Click window or drag to record";
 "dragToRecordAspectFree" = "Click window or drag to record · Drag selection free ratio (R)";
 "dragToRecordAspect" = "Click window or drag to record · Ratio locked to %@ · Press R until Free";
 
 /* Toast */
 "copiedToClipboard" = "Copied to clipboard";
-"mergedLongScreenshot" = "Long screenshot merged";
-"autoScrollPermissionNeeded" = "Scroll capture needs Accessibility access — grant Capshe in System Settings → Privacy & Security → Accessibility";
-"cropLongScreenshotHint" = "Drag the top/bottom edges to crop — press Enter or tap ✓";
-"scrollCaptureHint" = "Auto-scrolling · Space: manual scrolling · Esc: cancel · Other keys or Finish: end";
-"scrollCaptureManualHint" = "Scroll manually · Space: auto scroll · Esc: cancel · Other keys or Finish: end";
-"scrollCaptureManualHintNoKeyboard" = "Scroll the page, then click Finish to end";
-"scrollCaptureFailed" = "Could not capture the scrolling area, please try again";
-"scrollCaptureIncomplete" = "Some content may be missing · Crop the captured portion";
-"scrollCaptureLimitReached" = "The capture limit was reached, the captured portion has been kept";
-"scrollCaptureUnavailable" = "Couldn’t capture the scrolling area";
 "finderEditExitHint" = "Editing from Finder. Press X to exit editing";
 "clipboardEditExitHint" = "Editing from clipboard. Press X to exit editing";
 "pinEditExitHint" = "Editing pinned image. Press X to exit editing";
@@ -249,9 +215,6 @@
 "recordingStop" = "Stop Recording";
 "recordingPause" = "Pause";
 "recordingResume" = "Resume";
-"colorCopied" = "Copied color %@";
-"qrCodeCopied" = "QR code content copied";
-"qrCodeNotFound" = "No QR code found";
 
 /* Toolbar tooltips */
 "tipRectangle" = "Rectangle";
@@ -270,60 +233,23 @@
 "tipMagnifier" = "Magnifier";
 "tipNumbered" = "Numbered";
 "tipText" = "Text";
-"tipQRCode" = "QR Code";
 "tipEmoji" = "Emoji";
 "tipMoreEmoji" = "More Emoji";
-"tipMoreBeautifyPresets" = "More Beautify Presets";
-"tipInsertImage" = "Insert Image";
-"tipColorPicker" = "Color Picker";
-"tipPickedInkBottle" = "Use the color picker to fill the ink bottle";
 "tipUndo" = "Undo";
 "tipRedo" = "Redo";
 "tipMoveSelection" = "Move Selection";
-"tipScrollCapture" = "Scroll Capture";
 "tipCrop" = "Crop image";
 "imageCropHint" = "Drag corners or edges to crop, then press Enter or click the checkmark to confirm";
 "tipRotate" = "Rotate";
 "tipRotateLeft" = "Rotate left 90°";
 "tipRotateRight" = "Rotate right 90°";
-"tipBeautify" = "Beautify";
-"tipOCR" = "Text Recognition";
-"tipScreenshotTranslate" = "Screenshot Translation";
 "tipSave" = "Save to File";
 "tipPin" = "Pin to Screen";
 "tipRecord" = "Record";
 "tipCancel" = "Cancel";
 "tipConfirm" = "Copy to Clipboard";
-"tipScrollCropConfirm" = "Confirm crop";
-"copyQRCodeContent" = "Copy QR code content";
+"tipCropConfirm" = "Confirm crop";
 
-/* Beautify */
-"beautify" = "Beautify";
-"beautifyPresetTransparent" = "Transparent";
-"beautifyPresetPeachBlue" = "Peach Blue";
-"beautifyPresetMintTeal" = "Mint Teal";
-"beautifyPresetPeachPink" = "Peach Pink";
-"beautifyPresetBluePurple" = "Blue Purple";
-"beautifyPresetWarmOrange" = "Warm Orange";
-"beautifyPresetTealPink" = "Teal Pink";
-"beautifyPresetDeepPurple" = "Deep Purple";
-"beautifyPresetNeutralGray" = "Neutral Gray";
-"beautifyPresetWallpaper" = "Wallpaper";
-"beautifyPresetAurora" = "Aurora";
-"beautifyPresetSunsetGlow" = "Sunset Glow";
-"beautifyPresetOceanBlue" = "Ocean Blue";
-"beautifyPresetLavenderMist" = "Lavender Mist";
-"beautifyPresetForestMint" = "Forest Mint";
-"beautifyPresetRoseGold" = "Rose Gold";
-"beautifyPresetMorningSky" = "Morning Sky";
-"beautifyPresetCandyPop" = "Candy Pop";
-"beautifyPresetCitrusGlow" = "Citrus Glow";
-"beautifyPresetMidnight" = "Midnight";
-"beautifyPresetCoralBloom" = "Coral Bloom";
-"beautifyPresetArcticIce" = "Arctic Ice";
-"beautifyPresetSageCream" = "Sage Cream";
-"beautifyPresetGraphite" = "Graphite";
-"beautifyShadowSizeHint" = "Adjust only the beautify shadow, with margins that grow automatically to fit it";
 "textStrokeEffect" = "Stroke";
 "textCalloutEffect" = "Callout";
 "textFontLabel" = "Font";
@@ -339,13 +265,6 @@
 "arrowStyleDoubleEnded" = "Double-headed arrow";
 "arrowStyleLine" = "Line arrow";
 "arrowStyleDotTail" = "Dot-tail arrow";
-"insertImageFromClipboard" = "From Clipboard";
-"insertImageFromFile" = "From File";
-"insertImageChooseFile" = "Choose Image";
-"insertImageNoClipboardImage" = "No image in clipboard";
-"scrollCaptureAutoScroll" = "Auto Scroll";
-"scrollCaptureAutoScrolling" = "Auto-scrolling";
-"scrollCaptureFinish" = "Finish";
 
 /* Language */
 "languageHeader" = "Language";
@@ -356,7 +275,6 @@
 "settingsTabPermissions" = "Permissions";
 "settingsTabUpload" = "Upload";
 "settingsTabAbout" = "About";
-"settingsTabTranslation" = "Translation";
 "settingsTabToolbar" = "Toolbar";
 "settingsQuit" = "Quit App";
 
@@ -552,68 +470,6 @@
 "permissionGranted" = "Granted";
 "permissionNotGranted" = "Not granted";
 
-/* OCR & Translation — result panel */
-"ocrTextHeader" = "Recognized Text";
-"ocrRecognizing" = "Recognizing";
-"ocrNoText" = "No text found";
-"ocrCopy" = "Copy";
-"ocrCopied" = "Copied";
-"ocrRetry" = "Retry";
-"ocrTranslating" = "Translating";
-"ocrTranslateFailedPrefix" = "Failed";
-"ocrNoProviderTitle" = "No translation service configured";
-"ocrNoProviderHint" = "Enable a provider in Settings → Translation";
-"ocrOpenSettings" = "Open Settings";
-"ocrLineCopied" = "Line copied";
-"copyImageTextCopying" = "Copying";
-"copyImageTextCopied" = "Image text copied";
-"copyImageTextNoText" = "No text found";
-"screenshotTranslationHeader" = "Translation";
-"screenshotTranslationLanguageButton" = "To %@";
-"screenshotTranslationAutomatic" = "Auto";
-"dictionaryEntryLabel" = "Entry";
-"dictionaryPhoneticLabel" = "Pronunciation";
-"dictionaryPartOfSpeechLabel" = "Part of speech";
-"dictionaryDefinitionLabel" = "Meaning";
-"dictionaryExampleLabel" = "Example";
-"dictionaryDifficultyLabel" = "Difficulty";
-"dictionaryNoProviderTitle" = "No dictionary-capable AI service configured";
-"dictionaryNoProviderHint" = "Enable OpenAI, DeepSeek, Claude, or a custom OpenAI-compatible service in Settings → Translation";
-
-/* Translation — settings tab */
-"translationDictionaryModeTitle" = "Dictionary Mode";
-"translationDictionaryModeSubtitle" = "When screenshot translation recognizes a single English word, show pronunciation, meaning, example, translation, and CEFR level";
-"translationTargetLanguage" = "Target Language";
-"translationTargetHint" = "Recognized text is translated into this language; if it is already in that language, it is translated to English instead";
-"translationApiKey" = "API Key";
-"translationApiKeyOptional" = "Optional API Key";
-"translationModel" = "Model";
-"translationEndpoint" = "Endpoint";
-"translationEndpointOptional" = "Optional endpoint";
-"translationSave" = "Save";
-"translationClear" = "Clear";
-"translationConfigSaved" = "Config saved";
-"translationTesting" = "Testing";
-"translationTestPassed" = "Test passed";
-"translationTestFailed" = "Test failed";
-"translationTestFailedTitle" = "Saved, but the connection test failed";
-"translationProviderCustom" = "Custom OpenAI-compatible";
-"translationAppleSubtitle" = "Uses Apple’s on-device models and may download language data";
-"translationErrAppleUnavailable" = "Apple Translation requires macOS 15 or later";
-"translationMoveUp" = "Move up";
-"translationMoveDown" = "Move down";
-
-/* Translation — target language names */
-"transLangChinese" = "Chinese";
-"transLangEnglish" = "English";
-"transLangJapanese" = "Japanese";
-"transLangKorean" = "Korean";
-
-/* Translation — errors */
-"translationErrMissingAPIKey" = "API key not configured";
-"translationErrBadEndpoint" = "Invalid endpoint";
-"translationErrBadResponse" = "Unexpected response";
-
 /* Image Merge */
 "imageMergeShortcutHeader" = "Merge Images";
 "imageMergeShortcutDefaultDisplay" = "Not set";
@@ -699,13 +555,7 @@
 
 /* Magnifier lens panel */
 "magnifierLensPanelCoordinatesLabel" = "Coordinates";
-"magnifierLensPanelColorValueLabel" = "Color";
 "magnifierLensPanelCoordinates" = "Coordinates: %@, %@";
-"magnifierLensPanelHex" = "HEX: %@";
-"magnifierLensPanelRgb" = "RGB: %@";
-"magnifierLensPanelRgbString" = "rgb(%d, %d, %d)";
-"magnifierLensPanelCopyHint" = "Copy color(C)";
-"magnifierLensPanelFormatHint" = "Color format(F)";
 "magnifierLensPanelAspectFree" = "Free";
 "magnifierLensPanelAspectHint" = "Switch ratio(R)";
 /* File upload */
@@ -741,32 +591,6 @@
 "historyPreviewTextSaveFailed" = "Unable to save text, please try again";
 
 "windowCapturePreparing" = "Preparing screenshot";
-
-// Configurable OCR providers
-"settingsTabOCR" = "OCR";
-"ocrProviderApple" = "Apple · On-device";
-"ocrProviderBaidu" = "Baidu OCR";
-"ocrProviderTencent" = "Tencent Cloud OCR";
-"ocrProviderCompatible" = "OpenAI-compatible vision model";
-"ocrProviderLabel" = "OCR provider";
-"ocrEndpointLabel" = "Full API endpoint";
-"ocrModelLabel" = "Vision model name";
-"ocrRegionLabel" = "Region";
-"ocrOptionalKey" = "Optional for servers without authentication";
-"ocrVisionModelHint" = "Enter an installed or available vision model";
-"ocrLocalDescription" = "Recognize text on this Mac without uploading images";
-"ocrCloudDescription" = "Images are sent to the selected provider when you use OCR, including screenshot translation, pins and history previews";
-"ocrCompatibleDescription" = "Use a vision-capable Chat Completions API, including OpenAI, Qwen or a local server · Images are sent to the endpoint you configure";
-"ocrOllamaDescription" = "Connect to Ollama and enter an installed vision model · Images are sent to your configured Ollama server";
-"ocrTextOnlyDescription" = "This model returns text without coordinates · Pins and history open the text result panel instead of image text selection";
-"ocrDocumentation" = "Provider documentation";
-"ocrSettingsSaved" = "Settings saved automatically · Applies to the next recognition request";
-"ocrConfigurationError" = "Complete the required credentials, endpoint and model settings";
-"ocrEndpointError" = "Use a full HTTPS API URL or HTTP on localhost";
-"ocrImageError" = "Unable to decode the image";
-"ocrResponseError" = "OCR failed or returned an incomplete response";
-"ocrTimeoutError" = "OCR timed out · Check the service or try again";
-"ocrRequestFailed" = "OCR request failed";
 
 "historyPanelFilterFiles" = "Files";
 

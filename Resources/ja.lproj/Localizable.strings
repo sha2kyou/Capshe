@@ -17,7 +17,7 @@
 "showCopyToast" = "コピー時に通知を表示";
 "showCopyToastHint" = "オフにするとクリップボードへコピーした際の通知を表示しません";
 "historyCacheToggleLabel" = "スクリーンショットをキャッシュ";
-"historyCacheToggleHint" = "最近のスクリーンショット、取得した色、アップロード結果を保存し、履歴パネルからすばやく再コピーできます";
+"historyCacheToggleHint" = "最近のスクリーンショット、アップロード結果を保存し、履歴パネルからすばやく再コピーできます";
 "clipboardTextCacheToggleLabel" = "クリップボードのテキストとファイルを記録";
 "clipboardTextCacheToggleHint" = "ファイルを複製せずテキストと元ファイルへの参照を保存";
 "clipboardTextHistoryLimitLabel" = "テキスト / ファイル履歴の上限";
@@ -77,18 +77,10 @@
 "clipboardImageEditShortcutHeader" = "クリップボード画像を編集";
 "clipboardImageEditShortcutHint" = "現在クリップボードにある画像を直接編集します。デフォルトでは未設定です";
 "clipboardImageEditShortcutDefaultDisplay" = "未設定";
-"textRecognitionShortcutHeader" = "文字認識";
-"textRecognitionShortcutDefaultDisplay" = "未設定";
-"copyImageTextShortcutHeader" = "画像内テキストをコピー";
-"copyImageTextShortcutDefaultDisplay" = "未設定";
-"screenshotTranslationShortcutHeader" = "スクリーンショット翻訳";
-"screenshotTranslationShortcutDefaultDisplay" = "未設定";
 "recordShortcutHeader" = "録画";
 "recordShortcutDefaultDisplay" = "未設定";
 "fullScreenScreenshotShortcutHeader" = "フルスクリーンショット";
 "fullScreenScreenshotShortcutDefaultDisplay" = "未設定";
-"colorPickerShortcutHeader" = "カラーピッカー";
-"colorPickerShortcutDefaultDisplay" = "未設定";
 
 /* Copy-to-clipboard shortcut (editor confirm) */
 "clipboardShortcutHeader" = "クリップボードへコピー";
@@ -118,18 +110,13 @@
 "shortcutConflictHistoryPanel" = "このキーの組み合わせは履歴パネルのショートカットで既に使用されています。別の組み合わせを選んでください";
 "shortcutConflictSelectedImageEdit" = "このキーの組み合わせは選択画像を編集のショートカットで既に使用されています。別の組み合わせを選んでください";
 "shortcutConflictClipboardImageEdit" = "このキーの組み合わせはクリップボード画像を編集のショートカットで既に使用されています。別の組み合わせを選んでください";
-"shortcutConflictTextRecognition" = "このキーの組み合わせは文字認識ショートカットで既に使用されています。別の組み合わせを選んでください";
-"shortcutConflictCopyImageText" = "このキーの組み合わせは画像内テキストをコピーのショートカットで既に使用されています。別の組み合わせを選んでください";
-"shortcutConflictScreenshotTranslation" = "このキーの組み合わせはスクリーンショット翻訳ショートカットで既に使用されています。別の組み合わせを選んでください";
 "shortcutConflictRecord" = "このキーの組み合わせは録画ショートカットで既に使用されています。別の組み合わせを選んでください";
 "shortcutConflictFullScreenScreenshot" = "このキーの組み合わせはフルスクリーンショットのショートカットで既に使用されています。別の組み合わせを選んでください";
-"shortcutConflictColorPicker" = "このキーの組み合わせはカラーピッカーのショートカットで既に使用されています。別の組み合わせを選んでください";
 
 /* Menu bar */
 "takeScreenshot" = "スクリーンショット";
 "takeFullScreenScreenshot" = "フルスクリーンショット";
 "record" = "録画";
-"colorPicker" = "カラーピッカー";
 "settings" = "設定";
 "quitApp" = "Capshe を終了";
 "historyMenu" = "履歴";
@@ -154,19 +141,13 @@
 "historyPanelFilterScreenshots" = "スクリーンショット";
 "historyPanelFilterGIF" = "GIF";
 "historyPanelFilterMP4" = "MP4";
-"historyPanelFilterColors" = "カラー";
 "historyPanelFilterText" = "テキスト";
-"historyPanelSearchColorsAndText" = "色、テキスト、ファイルを検索";
-"historyPanelSearchColors" = "色を検索";
+"historyPanelSearchTextAndFiles" = "テキスト、ファイルを検索";
 "historyPanelSearchText" = "テキストを検索";
 "historyPanelClearSearch" = "検索をクリア";
 "historyPanelSearchNoResults" = "一致する履歴はありません";
 "historyPreviewCopyText" = "テキストをコピー";
-"historyPreviewTranslateText" = "テキストを翻訳";
-"historyPreviewConvertToQRCode" = "QRコードに変換";
-"historyPreviewQRCodeTooLong" = "テキストが長すぎるためQRコードに変換できません";
 "historyPreviewOriginalText" = "原文";
-"historyPreviewQRCodeTitle" = "テキストのQRコード";
 "historyPanelCopyHint" = "クリックでコピー";
 "historyPanelCopyDragHint" = "クリックでコピー · アプリへドラッグ";
 "historyPanelCopyMarkdownLink" = "MD リンクをコピー";
@@ -194,8 +175,6 @@
 "historyPanelShortcutEditImage" = "画像を編集";
 "historyPanelShortcutPinImage" = "画像をピン留め";
 "historyPanelShortcutUploadImage" = "画像をアップロード";
-"historyPanelShortcutTranslateText" = "テキストを翻訳";
-"historyPanelShortcutQRCode" = "QRコードを作成";
 "historyPanelShortcutToggleGuide" = "ショートカット一覧を表示または非表示";
 
 /* Cursor chip */
@@ -203,25 +182,12 @@
 "dragToScreenshot" = "ウィンドウをクリックまたはドラッグして撮影";
 "dragToScreenshotAspectFree" = "ウィンドウをクリックまたはドラッグして撮影 · ドラッグ自由比率（R）";
 "dragToScreenshotAspect" = "ウィンドウをクリックまたはドラッグして撮影 · 比率を %@ に固定 · R を押して自由まで";
-"dragToTextRecognition" = "ウィンドウをクリックまたは範囲選択して文字認識";
-"dragToCopyImageText" = "ウィンドウをクリックまたは範囲選択してテキストをコピー";
-"dragToScreenshotTranslation" = "ウィンドウをクリックまたは範囲選択して内容を翻訳";
 "dragToRecord" = "ウィンドウをクリックまたはドラッグして録画";
 "dragToRecordAspectFree" = "ウィンドウをクリックまたはドラッグして録画 · ドラッグ自由比率（R）";
 "dragToRecordAspect" = "ウィンドウをクリックまたはドラッグして録画 · 比率を %@ に固定 · 自由になるまで R を押す";
 
 /* Toast */
 "copiedToClipboard" = "クリップボードにコピーしました";
-"mergedLongScreenshot" = "長いスクリーンショットを結合しました";
-"autoScrollPermissionNeeded" = "スクロールキャプチャにはアクセシビリティ権限が必要です。システム設定 → プライバシーとセキュリティ → アクセシビリティ で Capshe を許可してください";
-"cropLongScreenshotHint" = "上下の端をドラッグしてトリミング — Enter キーまたは ✓ をタップ";
-"scrollCaptureHint" = "自動スクロール中 · スペースで手動に切り替え · Escでキャンセル · 他のキーまたは完了で終了";
-"scrollCaptureManualHint" = "手動でスクロール · スペースで自動に切り替え · Escでキャンセル · 他のキーまたは完了で終了";
-"scrollCaptureManualHintNoKeyboard" = "手動でスクロールし、完了ボタンで終了";
-"scrollCaptureFailed" = "スクロール領域を撮影できませんでした、再試行してください";
-"scrollCaptureIncomplete" = "一部の内容が欠けている可能性があります。撮影できた範囲をトリミングできます";
-"scrollCaptureLimitReached" = "撮影上限に達しました、撮影済みの部分は保持されています";
-"scrollCaptureUnavailable" = "スクロール範囲を撮影できませんでした";
 "finderEditExitHint" = "Finder から編集中。X キーで編集を終了";
 "clipboardEditExitHint" = "クリップボードから編集中。X キーで編集を終了";
 "pinEditExitHint" = "ピン留め画像を編集中。X キーで編集を終了";
@@ -249,9 +215,6 @@
 "recordingStop" = "録画を停止";
 "recordingPause" = "一時停止";
 "recordingResume" = "再開";
-"colorCopied" = "カラー %@ をコピーしました";
-"qrCodeCopied" = "QRコードの内容をコピーしました";
-"qrCodeNotFound" = "QRコードが見つかりません";
 
 /* Toolbar tooltips */
 "tipRectangle" = "長方形";
@@ -270,60 +233,23 @@
 "tipMagnifier" = "拡大鏡";
 "tipNumbered" = "番号";
 "tipText" = "テキスト";
-"tipQRCode" = "QRコード";
 "tipEmoji" = "絵文字";
 "tipMoreEmoji" = "その他の絵文字";
-"tipMoreBeautifyPresets" = "美化プリセットを追加";
-"tipInsertImage" = "画像を挿入";
-"tipColorPicker" = "カラーピッカー";
-"tipPickedInkBottle" = "カラーピッカーでインク瓶に色を抽出";
 "tipUndo" = "取り消す";
 "tipRedo" = "やり直す";
 "tipMoveSelection" = "選択範囲を移動";
-"tipScrollCapture" = "長いスクリーンショット";
 "tipCrop" = "画像を切り抜く";
 "imageCropHint" = "四隅または辺をドラッグして切り抜き範囲を調整し、Enter キーかチェックマークで確定";
 "tipRotate" = "回転";
 "tipRotateLeft" = "左に90°回転";
 "tipRotateRight" = "右に90°回転";
-"tipBeautify" = "装飾";
-"tipOCR" = "文字認識";
-"tipScreenshotTranslate" = "スクリーンショット翻訳";
 "tipSave" = "ファイルへ保存";
 "tipPin" = "画面に固定";
 "tipRecord" = "録画";
 "tipCancel" = "キャンセル";
 "tipConfirm" = "クリップボードへコピー";
-"tipScrollCropConfirm" = "切り抜きを確定";
-"copyQRCodeContent" = "QRコードの内容をコピー";
+"tipCropConfirm" = "切り抜きを確定";
 
-/* Beautify */
-"beautify" = "装飾";
-"beautifyPresetTransparent" = "透明";
-"beautifyPresetPeachBlue" = "ピーチブルー";
-"beautifyPresetMintTeal" = "ミントティール";
-"beautifyPresetPeachPink" = "ピーチピンク";
-"beautifyPresetBluePurple" = "ブルーパープル";
-"beautifyPresetWarmOrange" = "ウォームオレンジ";
-"beautifyPresetTealPink" = "ティールピンク";
-"beautifyPresetDeepPurple" = "ディープパープル";
-"beautifyPresetNeutralGray" = "ニュートラルグレー";
-"beautifyPresetWallpaper" = "壁紙";
-"beautifyPresetAurora" = "オーロラ";
-"beautifyPresetSunsetGlow" = "夕焼け";
-"beautifyPresetOceanBlue" = "オーシャンブルー";
-"beautifyPresetLavenderMist" = "ラベンダーミスト";
-"beautifyPresetForestMint" = "フォレストミント";
-"beautifyPresetRoseGold" = "ローズゴールド";
-"beautifyPresetMorningSky" = "朝空";
-"beautifyPresetCandyPop" = "キャンディポップ";
-"beautifyPresetCitrusGlow" = "シトラスグロー";
-"beautifyPresetMidnight" = "ミッドナイト";
-"beautifyPresetCoralBloom" = "コーラルブルーム";
-"beautifyPresetArcticIce" = "アークティックアイス";
-"beautifyPresetSageCream" = "セージクリーム";
-"beautifyPresetGraphite" = "グラファイト";
-"beautifyShadowSizeHint" = "美化の影のみを調整し、影が収まるよう余白を自動で広げます";
 "textStrokeEffect" = "縁取り";
 "textCalloutEffect" = "吹き出し";
 "textFontLabel" = "フォント";
@@ -339,13 +265,6 @@
 "arrowStyleDoubleEnded" = "両矢印";
 "arrowStyleLine" = "線の矢印";
 "arrowStyleDotTail" = "丸付き矢印";
-"insertImageFromClipboard" = "クリップボードから";
-"insertImageFromFile" = "ファイルから";
-"insertImageChooseFile" = "画像を選択";
-"insertImageNoClipboardImage" = "クリップボードに画像がありません";
-"scrollCaptureAutoScroll" = "自動スクロール";
-"scrollCaptureAutoScrolling" = "自動スクロール中";
-"scrollCaptureFinish" = "完了";
 
 /* Language */
 "languageHeader" = "言語";
@@ -356,7 +275,6 @@
 "settingsTabPermissions" = "権限";
 "settingsTabUpload" = "画像ホスト";
 "settingsTabAbout" = "情報";
-"settingsTabTranslation" = "翻訳";
 "settingsTabToolbar" = "ツールバー";
 "settingsQuit" = "アプリを終了";
 
@@ -552,68 +470,6 @@
 "permissionGranted" = "許可済み";
 "permissionNotGranted" = "未許可";
 
-/* OCR & Translation — result panel */
-"ocrTextHeader" = "認識されたテキスト";
-"ocrRecognizing" = "認識中";
-"ocrNoText" = "テキストが見つかりません";
-"ocrCopy" = "コピー";
-"ocrCopied" = "コピーしました";
-"ocrRetry" = "再試行";
-"ocrTranslating" = "翻訳中";
-"ocrTranslateFailedPrefix" = "失敗";
-"ocrNoProviderTitle" = "翻訳サービスが設定されていません";
-"ocrNoProviderHint" = "設定 → 翻訳 で翻訳サービスを有効にしてください";
-"ocrOpenSettings" = "設定を開く";
-"ocrLineCopied" = "行をコピーしました";
-"copyImageTextCopying" = "コピー中";
-"copyImageTextCopied" = "画像内テキストをコピーしました";
-"copyImageTextNoText" = "テキストが見つかりません";
-"screenshotTranslationHeader" = "翻訳";
-"screenshotTranslationLanguageButton" = "%@へ";
-"screenshotTranslationAutomatic" = "自動";
-"dictionaryEntryLabel" = "見出し語";
-"dictionaryPhoneticLabel" = "発音記号";
-"dictionaryPartOfSpeechLabel" = "品詞";
-"dictionaryDefinitionLabel" = "意味";
-"dictionaryExampleLabel" = "例文";
-"dictionaryDifficultyLabel" = "難易度";
-"dictionaryNoProviderTitle" = "辞書モード対応の AI サービスが設定されていません";
-"dictionaryNoProviderHint" = "設定 → 翻訳で OpenAI、DeepSeek、Claude、または OpenAI 互換のカスタムサービスを有効にしてください";
-
-/* Translation — settings tab */
-"translationDictionaryModeTitle" = "辞書モード";
-"translationDictionaryModeSubtitle" = "スクリーンショット翻訳で英単語を 1 つだけ認識した場合、発音、意味、例文、翻訳、CEFR レベルを表示します";
-"translationTargetLanguage" = "翻訳先の言語";
-"translationTargetHint" = "認識されたテキストはこの言語に翻訳されます。すでにこの言語の場合は英語に翻訳されます";
-"translationApiKey" = "API キー";
-"translationApiKeyOptional" = "任意の API キー";
-"translationModel" = "モデル";
-"translationEndpoint" = "エンドポイント";
-"translationEndpointOptional" = "任意のエンドポイント";
-"translationSave" = "保存";
-"translationClear" = "クリア";
-"translationConfigSaved" = "設定を保存しました";
-"translationTesting" = "テスト中";
-"translationTestPassed" = "テスト成功";
-"translationTestFailed" = "テスト失敗";
-"translationTestFailedTitle" = "保存しましたが、接続テストに失敗しました";
-"translationProviderCustom" = "カスタム OpenAI 互換";
-"translationAppleSubtitle" = "Apple のオンデバイスモデルを使用し、言語データのダウンロードが必要な場合があります";
-"translationErrAppleUnavailable" = "Apple Translation には macOS 15 以降が必要です";
-"translationMoveUp" = "上へ移動";
-"translationMoveDown" = "下へ移動";
-
-/* Translation — target language names */
-"transLangChinese" = "中国語";
-"transLangEnglish" = "英語";
-"transLangJapanese" = "日本語";
-"transLangKorean" = "韓国語";
-
-/* Translation — errors */
-"translationErrMissingAPIKey" = "API キーが設定されていません";
-"translationErrBadEndpoint" = "エンドポイントが無効です";
-"translationErrBadResponse" = "予期しない応答";
-
 /* Image Merge */
 "imageMergeShortcutHeader" = "画像を結合";
 "imageMergeShortcutDefaultDisplay" = "未設定";
@@ -699,13 +555,7 @@
 
 /* Magnifier lens panel */
 "magnifierLensPanelCoordinatesLabel" = "座標";
-"magnifierLensPanelColorValueLabel" = "色";
 "magnifierLensPanelCoordinates" = "座標: %@, %@";
-"magnifierLensPanelHex" = "HEX: %@";
-"magnifierLensPanelRgb" = "RGB: %@";
-"magnifierLensPanelRgbString" = "rgb(%d, %d, %d)";
-"magnifierLensPanelCopyHint" = "色をコピー(C)";
-"magnifierLensPanelFormatHint" = "カラー形式(F)";
 "magnifierLensPanelAspectFree" = "自由";
 "magnifierLensPanelAspectHint" = "比率を切り替え(R)";
 /* ファイルのアップロード */
@@ -741,32 +591,6 @@
 "historyPreviewTextSaveFailed" = "テキストを保存できませんでした、再試行してください";
 
 "windowCapturePreparing" = "スクリーンショットを準備中";
-
-// Configurable OCR providers
-"settingsTabOCR" = "文字認識";
-"ocrProviderApple" = "Apple · デバイス内";
-"ocrProviderBaidu" = "Baidu OCR";
-"ocrProviderTencent" = "Tencent Cloud OCR";
-"ocrProviderCompatible" = "OpenAI 互換の視覚モデル";
-"ocrProviderLabel" = "OCR プロバイダー";
-"ocrEndpointLabel" = "完全な API URL";
-"ocrModelLabel" = "視覚モデル名";
-"ocrRegionLabel" = "リージョン";
-"ocrOptionalKey" = "認証不要のサーバーでは省略可能";
-"ocrVisionModelHint" = "インストール済みまたは利用可能な視覚モデルを入力";
-"ocrLocalDescription" = "画像をアップロードせずにこの Mac で文字を認識";
-"ocrCloudDescription" = "スクリーンショット翻訳、ピン留め、履歴プレビューを含む OCR の使用時に、選択したプロバイダーへ画像を送信";
-"ocrCompatibleDescription" = "OpenAI、Qwen、ローカルサーバーなどの視覚対応 Chat Completions API を使用 · 設定した URL に画像を送信";
-"ocrOllamaDescription" = "Ollama に接続してインストール済みの視覚モデルを入力 · 設定した Ollama サーバーに画像を送信";
-"ocrTextOnlyDescription" = "このモデルは座標なしのテキストを返します · ピン留めと履歴では画像内の文字選択の代わりに結果パネルを表示";
-"ocrDocumentation" = "プロバイダーのドキュメント";
-"ocrSettingsSaved" = "設定を自動保存 · 次の認識から適用";
-"ocrConfigurationError" = "必要な認証情報、API URL、モデル設定を入力してください";
-"ocrEndpointError" = "完全な HTTPS API URL を入力してください · localhost は HTTP も利用可能";
-"ocrImageError" = "画像をデコードできません";
-"ocrResponseError" = "OCR が失敗したか、応答が不完全です";
-"ocrTimeoutError" = "OCR がタイムアウトしました · サービスを確認するか再試行してください";
-"ocrRequestFailed" = "OCR リクエストが失敗しました";
 
 "historyPanelFilterFiles" = "ファイル";
 

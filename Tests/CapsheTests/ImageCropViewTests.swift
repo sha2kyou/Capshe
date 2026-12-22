@@ -3,7 +3,7 @@ import XCTest
 @testable import Capshe
 
 @MainActor
-final class ScrollCropViewTests: XCTestCase {
+final class ImageCropViewTests: XCTestCase {
     func testHoveringEachHandleUpdatesCursorBeforeMouseDown() throws {
         _ = NSApplication.shared
         let originalCursor = NSCursor.current
@@ -137,7 +137,7 @@ final class ScrollCropViewTests: XCTestCase {
 
     func testDefaultImageRectTracksOverlayResizeWithoutChangingCrop() throws {
         _ = NSApplication.shared
-        let view = ScrollCropView(frame: NSRect(x: 0, y: 0, width: 100, height: 200), image: try makeImage())
+        let view = ImageCropView(frame: NSRect(x: 0, y: 0, width: 100, height: 200), image: try makeImage())
         let window = makeWindow(for: view)
         defer { window.orderOut(nil) }
         try drag(.bottomLeft, on: view, by: NSPoint(x: 10, y: 20), window: window)
@@ -174,7 +174,7 @@ final class ScrollCropViewTests: XCTestCase {
         }
     }
 
-    private func assertHandles(on rect: NSRect, view: ScrollCropView,
+    private func assertHandles(on rect: NSRect, view: ImageCropView,
                                file: StaticString = #filePath, line: UInt = #line) {
         XCTAssertEqual(view.handleRects.count, 8, file: file, line: line)
         let centers = SelectionView.handlePositions(for: rect)
@@ -187,8 +187,8 @@ final class ScrollCropViewTests: XCTestCase {
         }
     }
 
-    private func makePaddedView(size: NSSize, rotation: ImageRotation = .none) throws -> ScrollCropView {
-        ScrollCropView(
+    private func makePaddedView(size: NSSize, rotation: ImageRotation = .none) throws -> ImageCropView {
+        ImageCropView(
             frame: NSRect(x: 0, y: 0, width: size.width + 24, height: size.height + 24),
             image: try makeImage(),
             rotation: rotation,
@@ -223,7 +223,7 @@ final class ScrollCropViewTests: XCTestCase {
         return window
     }
 
-    private func drag(_ handle: SelectionView.HandlePosition, on view: ScrollCropView,
+    private func drag(_ handle: SelectionView.HandlePosition, on view: ImageCropView,
                       by delta: NSPoint, window: NSWindow) throws {
         let index = try XCTUnwrap(SelectionView.HandlePosition.allCases.firstIndex(of: handle))
         let rect = view.handleRects[index]

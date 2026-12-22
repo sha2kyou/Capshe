@@ -480,9 +480,7 @@ final class RecordingEngine: NSObject {
             config.channelCount = 2
             config.pixelFormat = kCVPixelFormatType_32BGRA
             config.scalesToFit = false
-            if #available(macOS 14.0, *) {
-                config.colorSpaceName = CGColorSpace.sRGB
-            }
+            config.colorSpaceName = CGColorSpace.sRGB
 
             let outputURL = Self.makeOutputURL()
             self.outputURL = outputURL
@@ -1243,7 +1241,7 @@ private final class MicrophoneRecorder {
         )
         guard replaceStatus == kCMBlockBufferNoErr else { return nil }
 
-        // sampleSizeArray is UnsafePointer<Int> on macOS 14, not Int32.
+        // sampleSizeArray is UnsafePointer<Int>, not Int32.
         let sampleSize = MemoryLayout<Int16>.size
         var sampleSizes: [Int] = [sampleSize]
         var sampleBuffer: CMSampleBuffer?

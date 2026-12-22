@@ -43,7 +43,7 @@ final class AgentContractTests: XCTestCase {
         defer { try? FileManager.default.removeItem(at: directory) }
         let spec = directory.appendingPathComponent("marks.json")
         let out = directory.appendingPathComponent("out.png")
-        let json = #"{"imageSize":[200,160],"crop":[10,20,180,120],"beautify":{"preset":"blue-purple","padding":20},"annotations":[{"type":"rect","rect":[20,30,40,50],"strokeStyle":"standard"},{"type":"arrow","from":[30,40],"to":[100,110],"style":"tapered"}]}"#
+        let json = #"{"imageSize":[200,160],"crop":[10,20,180,120],"annotations":[{"type":"rect","rect":[20,30,40,50],"strokeStyle":"standard"},{"type":"arrow","from":[30,40],"to":[100,110],"style":"tapered"}]}"#
         try Data(json.utf8).write(to: spec)
         let context = try XCTUnwrap(CGContext(data: nil, width: 200, height: 160, bitsPerComponent: 8, bytesPerRow: 800, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
         context.setFillColor(NSColor.white.cgColor)
@@ -51,8 +51,8 @@ final class AgentContractTests: XCTestCase {
         let image = NSImage(cgImage: try XCTUnwrap(context.makeImage()), size: NSSize(width: 200, height: 160))
         let result = try AgentAnnotator.annotate(baseImage: image, inputDescription: "test", specURL: spec, outputURL: out, command: "test", extraMetadata: [:])
         let dimensions = try XCTUnwrap(result.metadata["image"] as? [String: Int])
-        XCTAssertEqual(dimensions["width"], 220)
-        XCTAssertEqual(dimensions["height"], 160)
+        XCTAssertEqual(dimensions["width"], 180)
+        XCTAssertEqual(dimensions["height"], 120)
         XCTAssertTrue(FileManager.default.fileExists(atPath: out.path))
         try Data(json.replacingOccurrences(of: "[200,160]", with: "[201,160]").utf8).write(to: spec)
         XCTAssertThrowsError(try AgentAnnotator.annotate(baseImage: image, inputDescription: "test", specURL: spec, outputURL: out, command: "test", extraMetadata: [:]))

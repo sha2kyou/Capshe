@@ -2,7 +2,7 @@
 
 <p align="center"><img src="Resources/Assets.xcassets/AppIcon.appiconset/icon_128.png" width="80" alt="" /></p>
 <h1 align="center">Capshe</h1>
-<p align="center">Приложение в строке меню macOS для снимков экрана, аннотаций, съёмки с прокруткой и записи видео.</p>
+<p align="center">Приложение в строке меню macOS для снимков экрана, аннотаций и записи видео.</p>
 
 <p align="center">
   <a href="README.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.en.md">English</a> ·
@@ -10,9 +10,18 @@
   <a href="README.ru.md">Русский</a> · <a href="README.vi.md">Tiếng Việt</a>
 </p>
 
+## Установка через Homebrew
+
+Требуется macOS 26 или новее. Когда версия появится в [sha2kyou/tap](https://github.com/sha2kyou/homebrew-tap), выполните в Терминале следующие команды.
+
+```bash
+brew tap sha2kyou/tap
+brew install --cask sha2kyou/tap/capshe
+```
+
 ## Сборка и запуск
 
-Для сборки нужны macOS 14 или новее и Xcode. Выполните в Терминале следующие команды.
+Установите Xcode 26 или новее и выполните в Терминале следующие команды.
 
 ```bash
 git clone https://github.com/sha2kyou/Capshe.git
@@ -31,14 +40,14 @@ open build/Capshe.app
 
 ## Другие возможности
 
-- **Снимок с прокруткой и запись экрана.** Выделите область и начните съёмку с прокруткой. По мере прокрутки страницы вы увидите, как кадры соединяются в один снимок. Выделенную область также можно записать в формате MP4 или GIF.
+- **Запись экрана** — Выделите область и нажмите кнопку записи, чтобы сохранить видео в формате MP4 или GIF.
 - **Редактирование изображений.** В настройках назначьте отдельное сочетание клавиш для команды «Редактировать выбранное изображение». Выберите в Finder одно изображение и нажмите это сочетание, чтобы открыть редактор.
 - **Повторное использование снимков.** Закрепите снимок поверх других окон или найдите его в истории и скопируйте ещё раз.
 
-История хранится на вашем Mac. Apple Vision распознаёт текст на устройстве. При использовании онлайн-сервисов распознавания текста, перевода или хостинга изображений Capshe отправляет изображение или текст выбранному сервису.
+История хранится на вашем Mac. При загрузке Capshe отправляет изображение в выбранный вами сервис.
 
 ---
 
 [Сообщить о проблеме](https://github.com/sha2kyou/Capshe/issues) · [История изменений](CHANGELOG.md) · [Agent Tools](capshe-agent-tools/README.md) · [Выпуск и подпись](RELEASING.md)
 
-Сторонние лицензии · [PermissionFlow](ThirdParty/PermissionFlow/LICENSE) · [ScrollSnap](ThirdParty/ScrollSnap/LICENSE) ([Описание изменений](ThirdParty/ScrollSnap/README.md))
+Сторонние лицензии · [PermissionFlow](ThirdParty/PermissionFlow/LICENSE)

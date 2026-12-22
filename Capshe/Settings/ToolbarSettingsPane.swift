@@ -14,7 +14,7 @@ enum ToolbarSection {
 final class ToolbarSettingsPane: NSView {
     /// Layout currently shown in the grids and preview. Drag edits persist
     /// immediately, so the settings page has no separate apply step.
-    private var workingLayout: ToolbarLayout = Defaults.toolbarLayout.normalized()
+    private var workingLayout: ToolbarLayout = Defaults.toolbarLayout
 
     private let preview = ToolbarLayoutPreviewView()
     private var previewHeightConstraint: NSLayoutConstraint!
@@ -87,7 +87,7 @@ final class ToolbarSettingsPane: NSView {
         preview.translatesAutoresizingMaskIntoConstraints = false
         preview.setContentCompressionResistancePriority(.required, for: .vertical)
         preview.setContentHuggingPriority(.required, for: .vertical)
-        previewCard.addSubview(preview)
+        previewCard.contentView?.addSubview(preview)
         previewHeightConstraint = preview.heightAnchor.constraint(equalToConstant: preview.preferredHeight)
         NSLayoutConstraint.activate([
             preview.topAnchor.constraint(equalTo: previewCard.topAnchor, constant: 14),
@@ -122,7 +122,7 @@ final class ToolbarSettingsPane: NSView {
         sectionsStack.alignment = .leading
         sectionsStack.spacing = 8
         sectionsStack.translatesAutoresizingMaskIntoConstraints = false
-        sectionsCard.addSubview(sectionsStack)
+        sectionsCard.contentView?.addSubview(sectionsStack)
         NSLayoutConstraint.activate([
             sectionsStack.topAnchor.constraint(equalTo: sectionsCard.topAnchor, constant: 16),
             sectionsStack.leadingAnchor.constraint(equalTo: sectionsCard.leadingAnchor, constant: 16),
@@ -134,14 +134,10 @@ final class ToolbarSettingsPane: NSView {
         addSection(to: sectionsStack, title: sideTitle, hint: sideHint, grid: sideGrid)
         addSection(to: sectionsStack, title: hiddenTitle, hint: hiddenHint, grid: hiddenGrid)
 
-        footnote.lineBreakMode = .byWordWrapping
-        footnote.maximumNumberOfLines = 2
         sectionsStack.setCustomSpacing(14, after: hiddenGrid)
         sectionsStack.addArrangedSubview(footnote)
         footnote.widthAnchor.constraint(equalTo: sectionsStack.widthAnchor).isActive = true
 
-        shortcutHint.lineBreakMode = .byWordWrapping
-        shortcutHint.maximumNumberOfLines = 2
         sectionsStack.setCustomSpacing(8, after: footnote)
         sectionsStack.addArrangedSubview(shortcutHint)
         shortcutHint.widthAnchor.constraint(equalTo: sectionsStack.widthAnchor).isActive = true
@@ -177,11 +173,11 @@ final class ToolbarSettingsPane: NSView {
         footer.spacing = 10
         footer.translatesAutoresizingMaskIntoConstraints = false
 
-        Self.styleButton(resetButton, title: "", prominent: false)
+        resetButton.bezelStyle = .rounded
         resetButton.target = self
         resetButton.action = #selector(resetTapped)
 
-        Self.styleButton(shortcutResetButton, title: "", prominent: false)
+        shortcutResetButton.bezelStyle = .rounded
         shortcutResetButton.target = self
         shortcutResetButton.action = #selector(resetShortcutsTapped)
 
@@ -195,10 +191,10 @@ final class ToolbarSettingsPane: NSView {
         footer.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
 
         NSLayoutConstraint.activate([
-            stack.topAnchor.constraint(equalTo: topAnchor, constant: 4),
-            stack.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 22),
-            stack.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -22),
-            stack.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -22),
+            stack.topAnchor.constraint(equalTo: topAnchor),
+            stack.leadingAnchor.constraint(equalTo: leadingAnchor),
+            stack.trailingAnchor.constraint(equalTo: trailingAnchor),
+            stack.bottomAnchor.constraint(equalTo: bottomAnchor),
         ])
 
         applyLocalizedStrings()
@@ -210,8 +206,6 @@ final class ToolbarSettingsPane: NSView {
         hint: NSTextField,
         grid: ToolbarSlotGridView
     ) {
-        hint.lineBreakMode = .byWordWrapping
-        hint.maximumNumberOfLines = 2
         stack.addArrangedSubview(title)
         stack.addArrangedSubview(hint)
         hint.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
@@ -242,7 +236,7 @@ final class ToolbarSettingsPane: NSView {
             primary: primaryGrid.items,
             side: sideGrid.items,
             hidden: hiddenGrid.items
-        ).normalized()
+        )
         preview.layout = workingLayout
         updatePreviewHeight()
         Defaults.toolbarLayout = workingLayout
@@ -404,13 +398,10 @@ final class ToolbarSettingsPane: NSView {
 
     // MARK: - Shared builders
 
-    private static func makeCard() -> NSView {
-        let card = NSView()
-        card.wantsLayer = true
-        card.layer?.cornerRadius = 12
-        card.layer?.backgroundColor = NSColor.white.withAlphaComponent(0.04).cgColor
-        card.layer?.borderWidth = 1
-        card.layer?.borderColor = NSColor.white.withAlphaComponent(0.06).cgColor
+    private static func makeCard() -> NSBox {
+        let card = NSBox()
+        card.titlePosition = .noTitle
+        card.contentViewMargins = .zero
         card.translatesAutoresizingMaskIntoConstraints = false
         return card
     }
@@ -418,28 +409,19 @@ final class ToolbarSettingsPane: NSView {
     private static func sectionTitleLabel() -> NSTextField {
         let label = NSTextField(labelWithString: "")
         label.font = NSFont.systemFont(ofSize: 13, weight: .semibold)
-        label.textColor = NSColor.white.withAlphaComponent(0.92)
+        label.textColor = NSColor.labelColor
         label.translatesAutoresizingMaskIntoConstraints = false
         return label
     }
 
     private static func hintLabel() -> NSTextField {
-        let label = NSTextField(labelWithString: "")
-        label.font = NSFont.systemFont(ofSize: 11)
-        label.textColor = NSColor.white.withAlphaComponent(0.45)
+        let label = NSTextField(wrappingLabelWithString: "")
+        label.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        label.maximumNumberOfLines = 0
+        label.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
+        label.textColor = NSColor.secondaryLabelColor
         label.translatesAutoresizingMaskIntoConstraints = false
         return label
-    }
-
-    private static func styleButton(_ button: NSButton, title: String, prominent: Bool) {
-        button.title = title
-        button.bezelStyle = .rounded
-        button.controlSize = .large
-        button.translatesAutoresizingMaskIntoConstraints = false
-        button.setContentHuggingPriority(.required, for: .horizontal)
-        if prominent {
-            button.bezelColor = NSColor.controlAccentColor
-        }
     }
 }
 
@@ -455,7 +437,6 @@ private final class EditorShortcutActionButton: NSButton {
         shortcutAction = action
         super.init(frame: .zero)
         bezelStyle = .rounded
-        controlSize = .large
         target = self
         self.action = #selector(activate)
         translatesAutoresizingMaskIntoConstraints = false

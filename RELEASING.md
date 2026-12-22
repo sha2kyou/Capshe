@@ -15,11 +15,11 @@ gh repo edit sha2kyou/Capshe --enable-issues --homepage https://github.com/sha2k
 
 ## 发布稳定版
 
-先在 `CHANGELOG.md` 中写入与版本号匹配的条目，例如 `## [1.7.32]`，并让 `Capshe/App/Info.plist` 中的本地版本号与计划发布的版本一致。将改动合入本仓库后，给要发布的提交打标签。以下命令会正式发布，请替换示例版本号。
+Capshe 使用年.月.日格式的日期版本号。先在 `CHANGELOG.md` 中写入对应条目，例如 `## [2026.12.22] - 2026-12-22`，并同步更新 `Capshe/App/Info.plist` 和 `CapsheShareExtension/Info.plist` 中的 `CFBundleShortVersionString`。将改动合入本仓库后，给要发布的提交打标签。以下命令会正式发布，请替换示例版本号。
 
 ```bash
-git tag v1.7.32
-git push origin refs/tags/v1.7.32
+git tag v2026.12.22
+git push origin refs/tags/v2026.12.22
 ```
 
 工作流接受 `vX.Y.Z` 和 `release-vX.Y.Z`。同一个版本只推送一种标签。工作流用标签设置应用和扩展的版本号，运行测试，调用与本地相同的打包脚本，生成 Intel 和 Apple Silicon 通用安装包。

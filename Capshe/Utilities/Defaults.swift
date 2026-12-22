@@ -1,17 +1,6 @@
 import Foundation
 
-extension Defaults {
-    /// An explicit selection applies to every image-to-text entry point.
-    static var ocrProviderKind: OCRProviderKind {
-        get {
-            OCRProviderKind(rawValue: UserDefaults.standard.string(forKey: "ocr.provider") ?? "") ?? .apple
-        }
-        set { UserDefaults.standard.set(newValue.rawValue, forKey: "ocr.provider") }
-    }
-}
-
-/// A language the app's UI can be displayed in. Raw values double as the
-/// `appLanguage` UserDefaults value (kept stable for backward compatibility).
+/// Supported languages for the app interface.
 enum AppLanguage: String, CaseIterable {
     case zh
     case zhTW = "zh-Hant"
@@ -80,12 +69,9 @@ extension Notification.Name {
     static let historyPanelDisplayModesDidChange = Notification.Name("capshe.historyPanelDisplayModesDidChange")
     static let hotkeyDidChange = Notification.Name("capshe.hotkeyDidChange")
     static let editorShortcutsDidChange = Notification.Name("capshe.editorShortcutsDidChange")
-    static let translationConfigDidChange = Notification.Name("capshe.translationConfigDidChange")
 }
 
-/// Centralized accessor for every user-facing string. Each property resolves a
-/// key from the current language's `Localizable.strings`; the translations
-/// themselves live in `Resources/<lang>.lproj/Localizable.strings`.
+/// Resolve user-facing strings from the selected language’s Localizable.strings.
 enum L10n {
     static var lang: AppLanguage { Defaults.language }
 
@@ -197,12 +183,6 @@ enum L10n {
     static var clipboardImageEditShortcutHeader: String { s("clipboardImageEditShortcutHeader") }
     static var clipboardImageEditShortcutHint: String { s("clipboardImageEditShortcutHint") }
     static var clipboardImageEditShortcutDefaultDisplay: String { s("clipboardImageEditShortcutDefaultDisplay") }
-    static var textRecognitionShortcutHeader: String { s("textRecognitionShortcutHeader") }
-    static var textRecognitionShortcutDefaultDisplay: String { s("textRecognitionShortcutDefaultDisplay") }
-    static var copyImageTextShortcutHeader: String { s("copyImageTextShortcutHeader") }
-    static var copyImageTextShortcutDefaultDisplay: String { s("copyImageTextShortcutDefaultDisplay") }
-    static var screenshotTranslationShortcutHeader: String { s("screenshotTranslationShortcutHeader") }
-    static var screenshotTranslationShortcutDefaultDisplay: String { s("screenshotTranslationShortcutDefaultDisplay") }
     static var recordShortcutHeader: String { s("recordShortcutHeader") }
     static var recordShortcutDefaultDisplay: String { s("recordShortcutDefaultDisplay") }
     static var imageMergeShortcutHeader: String { s("imageMergeShortcutHeader") }
@@ -211,22 +191,12 @@ enum L10n {
     static var finderUploadShortcutDefaultDisplay: String { s("finderUploadShortcutDefaultDisplay") }
     static var fullScreenScreenshotShortcutHeader: String { s("fullScreenScreenshotShortcutHeader") }
     static var fullScreenScreenshotShortcutDefaultDisplay: String { s("fullScreenScreenshotShortcutDefaultDisplay") }
-    static var colorPickerShortcutHeader: String { s("colorPickerShortcutHeader") }
-    static var colorPickerShortcutDefaultDisplay: String { s("colorPickerShortcutDefaultDisplay") }
 
     // Magnifier lens panel (overlay magnifier lens panel)
     static var magnifierLensPanelCoordinatesLabel: String { s("magnifierLensPanelCoordinatesLabel") }
-    static var magnifierLensPanelColorValueLabel: String { s("magnifierLensPanelColorValueLabel") }
     static var magnifierLensPanelCoordinates: String { s("magnifierLensPanelCoordinates") }
-    static var magnifierLensPanelHex: String { s("magnifierLensPanelHex") }
-    static var magnifierLensPanelRgb: String { s("magnifierLensPanelRgb") }
-    static var magnifierLensPanelCopyHint: String { s("magnifierLensPanelCopyHint") }
-    static var magnifierLensPanelFormatHint: String { s("magnifierLensPanelFormatHint") }
     static var magnifierLensPanelAspectFree: String { s("magnifierLensPanelAspectFree") }
     static var magnifierLensPanelAspectHint: String { s("magnifierLensPanelAspectHint") }
-    static func magnifierLensPanelRgbString(r: Int, g: Int, b: Int) -> String {
-        String(format: s("magnifierLensPanelRgbString"), r, g, b)
-    }
 
     // Copy-to-clipboard shortcut (editor confirm)
     static var clipboardShortcutHeader: String { s("clipboardShortcutHeader") }
@@ -258,14 +228,10 @@ enum L10n {
     static var shortcutConflictHistoryPanel: String { s("shortcutConflictHistoryPanel") }
     static var shortcutConflictSelectedImageEdit: String { s("shortcutConflictSelectedImageEdit") }
     static var shortcutConflictClipboardImageEdit: String { s("shortcutConflictClipboardImageEdit") }
-    static var shortcutConflictTextRecognition: String { s("shortcutConflictTextRecognition") }
-    static var shortcutConflictCopyImageText: String { s("shortcutConflictCopyImageText") }
-    static var shortcutConflictScreenshotTranslation: String { s("shortcutConflictScreenshotTranslation") }
     static var shortcutConflictRecord: String { s("shortcutConflictRecord") }
     static var shortcutConflictImageMerge: String { s("shortcutConflictImageMerge") }
     static var shortcutConflictFileUpload: String { s("shortcutConflictFileUpload") }
     static var shortcutConflictFullScreenScreenshot: String { s("shortcutConflictFullScreenScreenshot") }
-    static var shortcutConflictColorPicker: String { s("shortcutConflictColorPicker") }
 
     // Menu bar
     static var takeScreenshot: String { s("takeScreenshot") }
@@ -273,7 +239,6 @@ enum L10n {
     static var record: String { s("record") }
     static var mergeImages: String { s("mergeImages") }
     static var uploadFilesMenu: String { s("uploadFilesMenu") }
-    static var colorPicker: String { s("colorPicker") }
     static var settings: String { s("settings") }
     static var quitApp: String { s("quitApp") }
     static var historyMenu: String { s("historyMenu") }
@@ -304,7 +269,6 @@ enum L10n {
     static var historyPanelFilterScreenshots: String { s("historyPanelFilterScreenshots") }
     static var historyPanelFilterGIF: String { s("historyPanelFilterGIF") }
     static var historyPanelFilterMP4: String { s("historyPanelFilterMP4") }
-    static var historyPanelFilterColors: String { s("historyPanelFilterColors") }
     static var historyPanelFilterText: String { s("historyPanelFilterText") }
     static var historyPanelFilterFiles: String { s("historyPanelFilterFiles") }
     static var historyPanelFolder: String { s("historyPanelFolder") }
@@ -316,18 +280,13 @@ enum L10n {
     static var historyFilePreviewLoading: String { s("historyFilePreviewLoading") }
     static var historyFilePreviewRetry: String { s("historyFilePreviewRetry") }
     static var historyFilePreviewUnavailable: String { s("historyFilePreviewUnavailable") }
-    static var historyPanelSearchColorsAndText: String { s("historyPanelSearchColorsAndText") }
-    static var historyPanelSearchColors: String { s("historyPanelSearchColors") }
+    static var historyPanelSearchTextAndFiles: String { s("historyPanelSearchTextAndFiles") }
     static var historyPanelSearchText: String { s("historyPanelSearchText") }
     static var historyPanelClearSearch: String { s("historyPanelClearSearch") }
     static var historyPanelSearchNoResults: String { s("historyPanelSearchNoResults") }
     static var historyPreviewTextSaveFailed: String { s("historyPreviewTextSaveFailed") }
     static var historyPreviewCopyText: String { s("historyPreviewCopyText") }
-    static var historyPreviewTranslateText: String { s("historyPreviewTranslateText") }
-    static var historyPreviewConvertToQRCode: String { s("historyPreviewConvertToQRCode") }
-    static var historyPreviewQRCodeTooLong: String { s("historyPreviewQRCodeTooLong") }
     static var historyPreviewOriginalText: String { s("historyPreviewOriginalText") }
-    static var historyPreviewQRCodeTitle: String { s("historyPreviewQRCodeTitle") }
     static var historyPanelCopyHint: String { s("historyPanelCopyHint") }
     static var historyPanelCopyDragHint: String { s("historyPanelCopyDragHint") }
     static var historyPanelCopyMarkdownLink: String { s("historyPanelCopyMarkdownLink") }
@@ -355,8 +314,6 @@ enum L10n {
     static var historyPanelShortcutEditImage: String { s("historyPanelShortcutEditImage") }
     static var historyPanelShortcutPinImage: String { s("historyPanelShortcutPinImage") }
     static var historyPanelShortcutUploadImage: String { s("historyPanelShortcutUploadImage") }
-    static var historyPanelShortcutTranslateText: String { s("historyPanelShortcutTranslateText") }
-    static var historyPanelShortcutQRCode: String { s("historyPanelShortcutQRCode") }
     static var historyPanelShortcutToggleGuide: String { s("historyPanelShortcutToggleGuide") }
 
     // Cursor chip
@@ -366,9 +323,6 @@ enum L10n {
     static func dragToScreenshotAspect(_ ratio: String) -> String {
         String(format: s("dragToScreenshotAspect"), ratio)
     }
-    static var dragToTextRecognition: String { s("dragToTextRecognition") }
-    static var dragToCopyImageText: String { s("dragToCopyImageText") }
-    static var dragToScreenshotTranslation: String { s("dragToScreenshotTranslation") }
     static var dragToRecord: String { s("dragToRecord") }
     static var dragToRecordAspectFree: String { s("dragToRecordAspectFree") }
     static func dragToRecordAspect(_ ratio: String) -> String {
@@ -377,16 +331,6 @@ enum L10n {
 
     // Toast
     static var copiedToClipboard: String { s("copiedToClipboard") }
-    static var mergedLongScreenshot: String { s("mergedLongScreenshot") }
-    static var autoScrollPermissionNeeded: String { s("autoScrollPermissionNeeded") }
-    static var cropLongScreenshotHint: String { s("cropLongScreenshotHint") }
-    static var scrollCaptureHint: String { s("scrollCaptureHint") }
-    static var scrollCaptureManualHint: String { s("scrollCaptureManualHint") }
-    static var scrollCaptureManualHintNoKeyboard: String { s("scrollCaptureManualHintNoKeyboard") }
-    static var scrollCaptureFailed: String { s("scrollCaptureFailed") }
-    static var scrollCaptureIncomplete: String { s("scrollCaptureIncomplete") }
-    static var scrollCaptureLimitReached: String { s("scrollCaptureLimitReached") }
-    static var scrollCaptureUnavailable: String { s("scrollCaptureUnavailable") }
     static var finderEditExitHint: String { s("finderEditExitHint") }
     static var clipboardEditExitHint: String { s("clipboardEditExitHint") }
     static var pinEditExitHint: String { s("pinEditExitHint") }
@@ -450,11 +394,6 @@ enum L10n {
     static func screenshotSaveFailed(_ message: String) -> String {
         String(format: s("screenshotSaveFailed"), message)
     }
-    static func colorCopied(_ hex: String) -> String {
-        String(format: s("colorCopied"), hex)
-    }
-    static var qrCodeCopied: String { s("qrCodeCopied") }
-    static var qrCodeNotFound: String { s("qrCodeNotFound") }
 
     // Toolbar tooltips
     static var tipRectangle: String { s("tipRectangle") }
@@ -473,62 +412,23 @@ enum L10n {
     static var tipMagnifier: String { s("tipMagnifier") }
     static var tipNumbered: String { s("tipNumbered") }
     static var tipText: String { s("tipText") }
-    static var tipQRCode: String { s("tipQRCode") }
     static var tipEmoji: String { s("tipEmoji") }
     static var tipMoreEmoji: String { s("tipMoreEmoji") }
-    static var tipMoreBeautifyPresets: String { s("tipMoreBeautifyPresets") }
-    static var tipInsertImage: String { s("tipInsertImage") }
-    static var tipColorPicker: String { s("tipColorPicker") }
-    static var tipPickedInkBottle: String { s("tipPickedInkBottle") }
     static var tipUndo: String { s("tipUndo") }
     static var tipRedo: String { s("tipRedo") }
     static var tipMoveSelection: String { s("tipMoveSelection") }
-    static var tipScrollCapture: String { s("tipScrollCapture") }
-    static var tipBeautify: String { s("tipBeautify") }
     static var tipCrop: String { s("tipCrop") }
     static var imageCropHint: String { s("imageCropHint") }
     static var tipRotate: String { s("tipRotate") }
     static var tipRotateLeft: String { s("tipRotateLeft") }
     static var tipRotateRight: String { s("tipRotateRight") }
-    static var tipOCR: String { s("tipOCR") }
-    static var tipScreenshotTranslate: String { s("tipScreenshotTranslate") }
     static var tipSave: String { s("tipSave") }
     static var tipPin: String { s("tipPin") }
     static var tipRecord: String { s("tipRecord") }
     static var windowCapturePreparing: String { s("windowCapturePreparing") }
     static var tipCancel: String { s("tipCancel") }
     static var tipConfirm: String { s("tipConfirm") }
-    static var tipScrollCropConfirm: String { s("tipScrollCropConfirm") }
-    static var copyQRCodeContent: String { s("copyQRCodeContent") }
-
-    // Beautify
-    static var beautify: String { s("beautify") }
-    static var beautifyPresetTransparent: String { s("beautifyPresetTransparent") }
-    static var beautifyPresetPeachBlue: String { s("beautifyPresetPeachBlue") }
-    static var beautifyPresetMintTeal: String { s("beautifyPresetMintTeal") }
-    static var beautifyPresetPeachPink: String { s("beautifyPresetPeachPink") }
-    static var beautifyPresetBluePurple: String { s("beautifyPresetBluePurple") }
-    static var beautifyPresetWarmOrange: String { s("beautifyPresetWarmOrange") }
-    static var beautifyPresetTealPink: String { s("beautifyPresetTealPink") }
-    static var beautifyPresetDeepPurple: String { s("beautifyPresetDeepPurple") }
-    static var beautifyPresetNeutralGray: String { s("beautifyPresetNeutralGray") }
-    static var beautifyPresetWallpaper: String { s("beautifyPresetWallpaper") }
-    static var beautifyPresetAurora: String { s("beautifyPresetAurora") }
-    static var beautifyPresetSunsetGlow: String { s("beautifyPresetSunsetGlow") }
-    static var beautifyPresetOceanBlue: String { s("beautifyPresetOceanBlue") }
-    static var beautifyPresetLavenderMist: String { s("beautifyPresetLavenderMist") }
-    static var beautifyPresetForestMint: String { s("beautifyPresetForestMint") }
-    static var beautifyPresetRoseGold: String { s("beautifyPresetRoseGold") }
-    static var beautifyPresetMorningSky: String { s("beautifyPresetMorningSky") }
-    static var beautifyPresetCandyPop: String { s("beautifyPresetCandyPop") }
-    static var beautifyPresetCitrusGlow: String { s("beautifyPresetCitrusGlow") }
-    static var beautifyPresetMidnight: String { s("beautifyPresetMidnight") }
-    static var beautifyPresetCoralBloom: String { s("beautifyPresetCoralBloom") }
-    static var beautifyPresetArcticIce: String { s("beautifyPresetArcticIce") }
-    static var beautifyPresetSageCream: String { s("beautifyPresetSageCream") }
-    static var beautifyPresetGraphite: String { s("beautifyPresetGraphite") }
-    static var beautifyShadowSizeHint: String { s("beautifyShadowSizeHint") }
-
+    static var tipCropConfirm: String { s("tipCropConfirm") }
     // Text tool
     static var textStrokeEffect: String { s("textStrokeEffect") }
     static var textCalloutEffect: String { s("textCalloutEffect") }
@@ -548,15 +448,6 @@ enum L10n {
     static var arrowStyleLine: String { s("arrowStyleLine") }
     static var arrowStyleDotTail: String { s("arrowStyleDotTail") }
 
-    // Insert tools
-    static var insertImageFromClipboard: String { s("insertImageFromClipboard") }
-    static var insertImageFromFile: String { s("insertImageFromFile") }
-    static var insertImageChooseFile: String { s("insertImageChooseFile") }
-    static var insertImageNoClipboardImage: String { s("insertImageNoClipboardImage") }
-    static var scrollCaptureAutoScroll: String { s("scrollCaptureAutoScroll") }
-    static var scrollCaptureAutoScrolling: String { s("scrollCaptureAutoScrolling") }
-    static var scrollCaptureFinish: String { s("scrollCaptureFinish") }
-
     // Language
     static var languageHeader: String { s("languageHeader") }
 
@@ -571,7 +462,6 @@ enum L10n {
     static var settingsTabPermissions: String { s("settingsTabPermissions") }
     static var settingsTabUpload: String { s("settingsTabUpload") }
     static var settingsTabAbout: String { s("settingsTabAbout") }
-    static var settingsTabTranslation: String { s("settingsTabTranslation") }
     static var settingsTabToolbar: String { s("settingsTabToolbar") }
     static var settingsQuit: String { s("settingsQuit") }
 
@@ -828,94 +718,6 @@ enum L10n {
     static var permissionGranted: String { s("permissionGranted") }
     static var permissionNotGranted: String { s("permissionNotGranted") }
 
-    // OCR & Translation — result panel
-    static var ocrTextHeader: String { s("ocrTextHeader") }
-    static var settingsTabOCR: String { s("settingsTabOCR") }
-    static var ocrProviderApple: String { s("ocrProviderApple") }
-    static var ocrProviderBaidu: String { s("ocrProviderBaidu") }
-    static var ocrProviderTencent: String { s("ocrProviderTencent") }
-    static var ocrProviderCompatible: String { s("ocrProviderCompatible") }
-    static var ocrProviderLabel: String { s("ocrProviderLabel") }
-    static var ocrEndpointLabel: String { s("ocrEndpointLabel") }
-    static var ocrModelLabel: String { s("ocrModelLabel") }
-    static var ocrRegionLabel: String { s("ocrRegionLabel") }
-    static var ocrOptionalKey: String { s("ocrOptionalKey") }
-    static var ocrVisionModelHint: String { s("ocrVisionModelHint") }
-    static var ocrLocalDescription: String { s("ocrLocalDescription") }
-    static var ocrCloudDescription: String { s("ocrCloudDescription") }
-    static var ocrCompatibleDescription: String { s("ocrCompatibleDescription") }
-    static var ocrOllamaDescription: String { s("ocrOllamaDescription") }
-    static var ocrTextOnlyDescription: String { s("ocrTextOnlyDescription") }
-    static var ocrDocumentation: String { s("ocrDocumentation") }
-    static var ocrSettingsSaved: String { s("ocrSettingsSaved") }
-    static var ocrConfigurationError: String { s("ocrConfigurationError") }
-    static var ocrEndpointError: String { s("ocrEndpointError") }
-    static var ocrImageError: String { s("ocrImageError") }
-    static var ocrResponseError: String { s("ocrResponseError") }
-    static var ocrTimeoutError: String { s("ocrTimeoutError") }
-    static var ocrRequestFailed: String { s("ocrRequestFailed") }
-    static var ocrRecognizing: String { s("ocrRecognizing") }
-    static var ocrNoText: String { s("ocrNoText") }
-    static var ocrCopy: String { s("ocrCopy") }
-    static var ocrCopied: String { s("ocrCopied") }
-    static var ocrRetry: String { s("ocrRetry") }
-    static var ocrTranslating: String { s("ocrTranslating") }
-    static var ocrTranslateFailedPrefix: String { s("ocrTranslateFailedPrefix") }
-    static var ocrNoProviderTitle: String { s("ocrNoProviderTitle") }
-    static var ocrNoProviderHint: String { s("ocrNoProviderHint") }
-    static var ocrOpenSettings: String { s("ocrOpenSettings") }
-    static var ocrLineCopied: String { s("ocrLineCopied") }
-    static var copyImageTextCopying: String { s("copyImageTextCopying") }
-    static var copyImageTextCopied: String { s("copyImageTextCopied") }
-    static var copyImageTextNoText: String { s("copyImageTextNoText") }
-    static var screenshotTranslationHeader: String { s("screenshotTranslationHeader") }
-    static var screenshotTranslationAutomatic: String { s("screenshotTranslationAutomatic") }
-    static func screenshotTranslationLanguageButton(_ language: String) -> String {
-        String(format: s("screenshotTranslationLanguageButton"), language)
-    }
-    static var dictionaryEntryLabel: String { s("dictionaryEntryLabel") }
-    static var dictionaryPhoneticLabel: String { s("dictionaryPhoneticLabel") }
-    static var dictionaryPartOfSpeechLabel: String { s("dictionaryPartOfSpeechLabel") }
-    static var dictionaryDefinitionLabel: String { s("dictionaryDefinitionLabel") }
-    static var dictionaryExampleLabel: String { s("dictionaryExampleLabel") }
-    static var dictionaryDifficultyLabel: String { s("dictionaryDifficultyLabel") }
-    static var dictionaryNoProviderTitle: String { s("dictionaryNoProviderTitle") }
-    static var dictionaryNoProviderHint: String { s("dictionaryNoProviderHint") }
-
-    // Translation — settings tab
-    static var translationDictionaryModeTitle: String { s("translationDictionaryModeTitle") }
-    static var translationDictionaryModeSubtitle: String { s("translationDictionaryModeSubtitle") }
-    static var translationTargetLanguage: String { s("translationTargetLanguage") }
-    static var translationTargetHint: String { s("translationTargetHint") }
-    static var translationApiKey: String { s("translationApiKey") }
-    static var translationApiKeyOptional: String { s("translationApiKeyOptional") }
-    static var translationModel: String { s("translationModel") }
-    static var translationEndpoint: String { s("translationEndpoint") }
-    static var translationEndpointOptional: String { s("translationEndpointOptional") }
-    static var translationSave: String { s("translationSave") }
-    static var translationClear: String { s("translationClear") }
-    static var translationConfigSaved: String { s("translationConfigSaved") }
-    static var translationTesting: String { s("translationTesting") }
-    static var translationTestPassed: String { s("translationTestPassed") }
-    static var translationTestFailed: String { s("translationTestFailed") }
-    static var translationTestFailedTitle: String { s("translationTestFailedTitle") }
-    static var translationProviderCustom: String { s("translationProviderCustom") }
-    static var translationAppleSubtitle: String { s("translationAppleSubtitle") }
-    static var translationErrAppleUnavailable: String { s("translationErrAppleUnavailable") }
-    static var translationMoveUp: String { s("translationMoveUp") }
-    static var translationMoveDown: String { s("translationMoveDown") }
-
-    // Translation — target language names
-    static var transLangChinese: String { s("transLangChinese") }
-    static var transLangEnglish: String { s("transLangEnglish") }
-    static var transLangJapanese: String { s("transLangJapanese") }
-    static var transLangKorean: String { s("transLangKorean") }
-
-    // Translation — errors
-    static var translationErrMissingAPIKey: String { s("translationErrMissingAPIKey") }
-    static var translationErrBadEndpoint: String { s("translationErrBadEndpoint") }
-    static var translationErrBadResponse: String { s("translationErrBadResponse") }
-
     // Image Merge workbench
     static var imageMergeWindowTitle: String { s("imageMergeWindowTitle") }
     static var imageMergeSources: String { s("imageMergeSources") }
@@ -1017,11 +819,6 @@ struct Defaults {
         defaults.removeObject(forKey: "selectionAspectRatio")
     }
 
-    private static func clearLegacyPinHotkey() {
-        defaults.removeObject(forKey: "pinHotkeyKeyCode")
-        defaults.removeObject(forKey: "pinHotkeyModifiers")
-    }
-
     // Custom pin-image hotkeys. They are global Carbon hotkeys with no
     // defaults: users opt in from Settings. Quick Pin captures a screen
     // selection; the other shortcuts read Finder or clipboard content.
@@ -1104,21 +901,16 @@ struct Defaults {
 
     static func resetShortcutHotkeysToDefaults() {
         clearScreenshotHotkey()
-        clearLegacyPinHotkey()
         clearQuickPinHotkey()
         clearSelectedImagePinHotkey()
         clearClipboardImagePinHotkey()
         clearClipboardTextPinHotkey()
         clearSelectedImageEditHotkey()
         clearClipboardImageEditHotkey()
-        clearTextRecognitionHotkey()
-        clearCopyImageTextHotkey()
-        clearScreenshotTranslationHotkey()
         clearRecordHotkey()
         clearImageMergeHotkey()
         clearFinderUploadHotkey()
         clearFullScreenScreenshotHotkey()
-        clearColorPickerHotkey()
         clearClipboardHotkey()
         clearFileSaveHotkey()
         clearPreviousHistoryImageHotkey()
@@ -1167,67 +959,6 @@ struct Defaults {
     static func clearClipboardImageEditHotkey() {
         defaults.removeObject(forKey: "clipboardImageEditHotkeyKeyCode")
         defaults.removeObject(forKey: "clipboardImageEditHotkeyModifiers")
-    }
-
-    // Custom OCR/translation hotkeys. They are global Carbon hotkeys with no
-    // defaults: users opt in from Settings, then select a region that is sent
-    // straight to the corresponding result panel.
-
-    static var textRecognitionHotkeyKeyCode: Int {
-        get { defaults.integer(forKey: "textRecognitionHotkeyKeyCode") }
-        set { defaults.set(newValue, forKey: "textRecognitionHotkeyKeyCode") }
-    }
-
-    static var textRecognitionHotkeyModifiers: Int {
-        get { defaults.integer(forKey: "textRecognitionHotkeyModifiers") }
-        set { defaults.set(newValue, forKey: "textRecognitionHotkeyModifiers") }
-    }
-
-    static var hasCustomTextRecognitionHotkey: Bool {
-        defaults.object(forKey: "textRecognitionHotkeyKeyCode") != nil
-    }
-
-    static func clearTextRecognitionHotkey() {
-        defaults.removeObject(forKey: "textRecognitionHotkeyKeyCode")
-        defaults.removeObject(forKey: "textRecognitionHotkeyModifiers")
-    }
-
-    static var copyImageTextHotkeyKeyCode: Int {
-        get { defaults.integer(forKey: "copyImageTextHotkeyKeyCode") }
-        set { defaults.set(newValue, forKey: "copyImageTextHotkeyKeyCode") }
-    }
-
-    static var copyImageTextHotkeyModifiers: Int {
-        get { defaults.integer(forKey: "copyImageTextHotkeyModifiers") }
-        set { defaults.set(newValue, forKey: "copyImageTextHotkeyModifiers") }
-    }
-
-    static var hasCustomCopyImageTextHotkey: Bool {
-        defaults.object(forKey: "copyImageTextHotkeyKeyCode") != nil
-    }
-
-    static func clearCopyImageTextHotkey() {
-        defaults.removeObject(forKey: "copyImageTextHotkeyKeyCode")
-        defaults.removeObject(forKey: "copyImageTextHotkeyModifiers")
-    }
-
-    static var screenshotTranslationHotkeyKeyCode: Int {
-        get { defaults.integer(forKey: "screenshotTranslationHotkeyKeyCode") }
-        set { defaults.set(newValue, forKey: "screenshotTranslationHotkeyKeyCode") }
-    }
-
-    static var screenshotTranslationHotkeyModifiers: Int {
-        get { defaults.integer(forKey: "screenshotTranslationHotkeyModifiers") }
-        set { defaults.set(newValue, forKey: "screenshotTranslationHotkeyModifiers") }
-    }
-
-    static var hasCustomScreenshotTranslationHotkey: Bool {
-        defaults.object(forKey: "screenshotTranslationHotkeyKeyCode") != nil
-    }
-
-    static func clearScreenshotTranslationHotkey() {
-        defaults.removeObject(forKey: "screenshotTranslationHotkeyKeyCode")
-        defaults.removeObject(forKey: "screenshotTranslationHotkeyModifiers")
     }
 
     static var recordHotkeyKeyCode: Int {
@@ -1306,25 +1037,6 @@ struct Defaults {
     static func clearFullScreenScreenshotHotkey() {
         defaults.removeObject(forKey: "fullScreenScreenshotHotkeyKeyCode")
         defaults.removeObject(forKey: "fullScreenScreenshotHotkeyModifiers")
-    }
-
-    static var colorPickerHotkeyKeyCode: Int {
-        get { defaults.integer(forKey: "colorPickerHotkeyKeyCode") }
-        set { defaults.set(newValue, forKey: "colorPickerHotkeyKeyCode") }
-    }
-
-    static var colorPickerHotkeyModifiers: Int {
-        get { defaults.integer(forKey: "colorPickerHotkeyModifiers") }
-        set { defaults.set(newValue, forKey: "colorPickerHotkeyModifiers") }
-    }
-
-    static var hasCustomColorPickerHotkey: Bool {
-        defaults.object(forKey: "colorPickerHotkeyKeyCode") != nil
-    }
-
-    static func clearColorPickerHotkey() {
-        defaults.removeObject(forKey: "colorPickerHotkeyKeyCode")
-        defaults.removeObject(forKey: "colorPickerHotkeyModifiers")
     }
 
     static var imageMergeTemplate: ImageMergeTemplate {
@@ -1625,40 +1337,18 @@ struct Defaults {
     // may be bare (no modifiers). Presence must be checked via
     // `hasCustomClipboardHotkey` since key code 0 (`A`) is a valid value.
 
-    private static func migrateLegacySaveHotkeyIfNeeded() {
-        // Older builds stored this same hotkey under "saveHotkey*". Migrate
-        // once on first read so existing users don't lose their binding.
-        let migratedKey = "clipboardHotkeyMigrated"
-        guard !defaults.bool(forKey: migratedKey) else { return }
-        defaults.set(true, forKey: migratedKey)
-        guard defaults.object(forKey: "saveHotkeyKeyCode") != nil,
-              defaults.object(forKey: "clipboardHotkeyKeyCode") == nil
-        else { return }
-        defaults.set(defaults.integer(forKey: "saveHotkeyKeyCode"), forKey: "clipboardHotkeyKeyCode")
-        defaults.set(defaults.integer(forKey: "saveHotkeyModifiers"), forKey: "clipboardHotkeyModifiers")
-        defaults.removeObject(forKey: "saveHotkeyKeyCode")
-        defaults.removeObject(forKey: "saveHotkeyModifiers")
-    }
-
     static var clipboardHotkeyKeyCode: Int {
-        get {
-            migrateLegacySaveHotkeyIfNeeded()
-            return defaults.integer(forKey: "clipboardHotkeyKeyCode")
-        }
+        get { defaults.integer(forKey: "clipboardHotkeyKeyCode") }
         set { defaults.set(newValue, forKey: "clipboardHotkeyKeyCode") }
     }
 
     static var clipboardHotkeyModifiers: Int {
-        get {
-            migrateLegacySaveHotkeyIfNeeded()
-            return defaults.integer(forKey: "clipboardHotkeyModifiers")
-        }
+        get { defaults.integer(forKey: "clipboardHotkeyModifiers") }
         set { defaults.set(newValue, forKey: "clipboardHotkeyModifiers") }
     }
 
     static var hasCustomClipboardHotkey: Bool {
-        migrateLegacySaveHotkeyIfNeeded()
-        return defaults.object(forKey: "clipboardHotkeyKeyCode") != nil
+        defaults.object(forKey: "clipboardHotkeyKeyCode") != nil
     }
 
     static func clearClipboardHotkey() {
@@ -1924,19 +1614,16 @@ struct Defaults {
         set { defaults.set(newValue, forKey: "lastTextCallout") }
     }
 
-    /// Last rectangle/ellipse fill mode. Migrates the previous checkbox
-    /// preference by treating its "on" state as the old opaque fill.
     static var lastShapeFillMode: ShapeFillMode {
         get {
             guard let raw = defaults.string(forKey: "lastShapeFillMode"),
                   let mode = ShapeFillMode(rawValue: raw) else {
-                return defaults.bool(forKey: "lastShapeFill") ? .opaque : .none
+                return .none
             }
             return mode
         }
         set {
             defaults.set(newValue.rawValue, forKey: "lastShapeFillMode")
-            defaults.set(newValue.isFilled, forKey: "lastShapeFill")
         }
     }
 
@@ -1953,12 +1640,6 @@ struct Defaults {
         }
     }
 
-    /// Whether the rectangle/ellipse tool's legacy fill checkbox was last left on.
-    static var lastShapeFill: Bool {
-        get { lastShapeFillMode.isFilled }
-        set { lastShapeFillMode = newValue ? .opaque : .none }
-    }
-
     static var lastArrowStyle: ArrowStyle {
         get {
             guard let raw = defaults.string(forKey: "lastArrowStyle"),
@@ -1969,20 +1650,6 @@ struct Defaults {
         }
         set {
             defaults.set(newValue.rawValue, forKey: "lastArrowStyle")
-        }
-    }
-
-    static var lastPickedColorHex: String? {
-        get {
-            guard historyCacheEnabled else { return nil }
-            return normalizedHexColor(defaults.string(forKey: "lastPickedColorHex"))
-        }
-        set {
-            if let normalized = normalizedHexColor(newValue) {
-                defaults.set(normalized, forKey: "lastPickedColorHex")
-            } else {
-                defaults.removeObject(forKey: "lastPickedColorHex")
-            }
         }
     }
 
@@ -2050,77 +1717,6 @@ struct Defaults {
         return min(16.0, max(1.0, value))
     }
 
-    static var lastBeautifyPresetID: String? {
-        get { defaults.string(forKey: "lastBeautifyPresetID") }
-        set { defaults.set(newValue, forKey: "lastBeautifyPresetID") }
-    }
-
-    static var beautifyToolbarPresetIDs: [String] {
-        get {
-            normalizedUniqueStringList(
-                defaults.stringArray(forKey: "beautifyToolbarPresetIDs") ?? [],
-                limit: 8
-            )
-        }
-        set {
-            let normalized = normalizedUniqueStringList(newValue, limit: 8)
-            if normalized.isEmpty {
-                defaults.removeObject(forKey: "beautifyToolbarPresetIDs")
-            } else {
-                defaults.set(normalized, forKey: "beautifyToolbarPresetIDs")
-            }
-        }
-    }
-
-    static var lastBeautifyShadowSize: Double {
-        get {
-            // Preserve the old slider position once, without sharing any state
-            // with the window-capture projection preferences.
-            if defaults.object(forKey: "lastBeautifyShadowSize") == nil {
-                let legacy = defaults.object(forKey: "lastBeautifyPadding") as? NSNumber
-                let size = BeautifyRenderer.normalizedShadowSize(
-                    CGFloat(legacy?.doubleValue ?? Double(BeautifyRenderer.shadowSizeDefault))
-                )
-                defaults.set(Double(size), forKey: "lastBeautifyShadowSize")
-            }
-            return Double(BeautifyRenderer.normalizedShadowSize(
-                CGFloat(defaults.double(forKey: "lastBeautifyShadowSize"))
-            ))
-        }
-        set {
-            defaults.set(
-                Double(BeautifyRenderer.normalizedShadowSize(CGFloat(newValue))),
-                forKey: "lastBeautifyShadowSize"
-            )
-        }
-    }
-
-    private static func normalizedUniqueStringList(_ values: [String], limit: Int) -> [String] {
-        var result: [String] = []
-        for value in values {
-            let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !trimmed.isEmpty, !result.contains(trimmed) else { continue }
-            result.append(trimmed)
-            if result.count == limit { break }
-        }
-        return result
-    }
-
-    /// The user's last explicit beautify toggle, independent of temporary editor state
-    static var lastBeautifyEnabled: Bool {
-        get {
-            if defaults.object(forKey: "lastBeautifyEnabled") == nil {
-                defaults.set(defaults.bool(forKey: "beautifyAutoEnabled"), forKey: "lastBeautifyEnabled")
-                defaults.removeObject(forKey: "beautifyAutoEnabled")
-            }
-            return defaults.bool(forKey: "lastBeautifyEnabled")
-        }
-        set {
-            defaults.set(newValue, forKey: "lastBeautifyEnabled")
-            defaults.removeObject(forKey: "beautifyAutoEnabled")
-        }
-    }
-
     static let historyCacheMin: Int = 10
     static let historyCacheMax: Int = 200
     static let historyCacheStep: Int = 10
@@ -2138,9 +1734,6 @@ struct Defaults {
         set {
             let oldValue = historyCacheEnabled
             defaults.set(newValue, forKey: "historyCacheEnabled")
-            if !newValue {
-                lastPickedColorHex = nil
-            }
             if oldValue != newValue {
                 NotificationCenter.default.post(name: .historyCacheEnabledDidChange, object: nil)
             }
@@ -2257,33 +1850,6 @@ struct Defaults {
         }
         set {
             defaults.set(newValue, forKey: "magnifierLensPanelOffsetY")
-        }
-    }
-
-    /// Whether to show the "Press ⌘+C to copy color" hint row in the lens.
-    static var magnifierLensPanelShowCopyHint: Bool {
-        get {
-            if defaults.object(forKey: "magnifierLensPanelShowCopyHint") == nil {
-                return true
-            }
-            return defaults.bool(forKey: "magnifierLensPanelShowCopyHint")
-        }
-        set {
-            defaults.set(newValue, forKey: "magnifierLensPanelShowCopyHint")
-        }
-    }
-
-    /// Whether to show the "Press F to switch color format" hint row in the lens.
-    /// The stored key keeps its original name for preference compatibility.
-    static var magnifierLensPanelShowFormatHint: Bool {
-        get {
-            if defaults.object(forKey: "magnifierLensPanelShowShiftHint") == nil {
-                return true
-            }
-            return defaults.bool(forKey: "magnifierLensPanelShowShiftHint")
-        }
-        set {
-            defaults.set(newValue, forKey: "magnifierLensPanelShowShiftHint")
         }
     }
 

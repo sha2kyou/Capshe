@@ -186,12 +186,12 @@ final class PinWindowInteractionTests: XCTestCase {
         assertVisiblePinToolbarItems(
             in: toolbar,
             width: 191,
-            optionalLabels: [L10n.pinToolbarEdit, L10n.tipOCR, L10n.pinToolbarCopy]
+            optionalLabels: [L10n.pinToolbarDrag, L10n.pinToolbarEdit, L10n.pinToolbarCopy]
         )
         assertVisiblePinToolbarItems(
             in: toolbar,
             width: 163,
-            optionalLabels: [L10n.tipOCR, L10n.pinToolbarCopy]
+            optionalLabels: [L10n.pinToolbarEdit, L10n.pinToolbarCopy]
         )
         assertVisiblePinToolbarItems(
             in: toolbar,

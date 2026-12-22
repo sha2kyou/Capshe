@@ -11,7 +11,9 @@ enum CustomHTTPUploader: UploaderProtocol {
     static let kind: UploadProviderKind = .custom
 
     static func validate(_ config: ProviderConfig) -> String? {
-        let preset = CustomUploadPreset.selected(in: config)
+        guard let preset = CustomUploadPreset.selected(in: config) else {
+            return L10n.uploadCustomInvalidEndpoint
+        }
         if let tokenKey = preset.tokenKey {
             let token = config.fields[tokenKey] ?? ""
             guard config.nonEmpty(tokenKey) != nil,
@@ -59,7 +61,7 @@ enum CustomHTTPUploader: UploaderProtocol {
             completion(.failure(error))
             return
         }
-        let config = CustomUploadPreset.selected(in: config).resolvedConfig(from: config)
+        let responsePath = CustomUploadPreset.selected(in: config)?.resolvedConfig(from: config).nonEmpty("responsePath")
 
         let client = UploadHTTPClient()
         client.upload(request: request, body: body, progress: progress) { result in
@@ -76,7 +78,7 @@ enum CustomHTTPUploader: UploaderProtocol {
                     }
                     guard let publicURL = responseURL(
                         from: responseData,
-                        path: config.nonEmpty("responsePath")
+                        path: responsePath
                     ) else {
                         completion(.failure(UploadError.unexpectedResponse(
                             L10n.uploadCustomResponseURLMissing
@@ -97,7 +99,10 @@ enum CustomHTTPUploader: UploaderProtocol {
         config: ProviderConfig
     ) throws -> (request: URLRequest, body: Data) {
         if let error = validate(config) { throw UploadError.invalidConfig(error) }
-        let config = CustomUploadPreset.selected(in: config).resolvedConfig(from: config)
+        guard let preset = CustomUploadPreset.selected(in: config) else {
+            throw UploadError.invalidConfig(L10n.uploadCustomInvalidEndpoint)
+        }
+        let config = preset.resolvedConfig(from: config)
         guard let endpoint = config.nonEmpty("endpoint"), let url = URL(string: endpoint) else {
             throw UploadError.invalidConfig(L10n.uploadCustomInvalidEndpoint)
         }

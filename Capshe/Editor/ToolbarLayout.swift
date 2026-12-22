@@ -1,8 +1,6 @@
 import AppKit
 
-/// Stable identifier for every button that can appear in the editor's
-/// toolbars. Raw values are persisted in `UserDefaults`, so existing cases
-/// must never be renamed — only added or deprecated.
+/// Buttons available in the editor and toolbar settings.
 enum ToolbarItemID: String, Codable, CaseIterable {
     // Annotation tools (toggle an `EditTool`)
     case rectangle
@@ -17,20 +15,15 @@ enum ToolbarItemID: String, Codable, CaseIterable {
     case magnifier
     case numbered
     case text
-    case qrCode
     case emoji
-    case insertImage
+
     // Stateful actions
-    case colorPicker
     case undo
     case redo
     case moveSelection
-    case scrollCapture
     case crop
     case rotate
-    case beautify
-    case ocr
-    case screenshotTranslate
+
     // Output actions
     case save
     case upload
@@ -46,7 +39,7 @@ extension ToolbarItemID {
     enum Kind {
         /// Annotation tool — selecting it toggles an `EditTool`.
         case toggleTool
-        /// Has an on/off state but is not an `EditTool` (scroll capture, beautify).
+        /// Toggles an option such as crop or rotation.
         case toggleAction
         /// Fires once on click, no persistent state.
         case momentary
@@ -58,11 +51,11 @@ extension ToolbarItemID {
         switch self {
         case .rectangle, .ellipse, .arrow, .line, .pen, .marker, .spotlight, .mosaic, .eraser, .magnifier, .numbered, .text, .emoji:
             return .toggleTool
-        case .scrollCapture, .crop, .rotate, .beautify, .qrCode:
+        case .crop, .rotate:
             return .toggleAction
         case .moveSelection:
             return .dragHandle
-        case .insertImage, .colorPicker, .undo, .redo, .ocr, .screenshotTranslate, .save, .upload, .pin, .record, .close, .confirm:
+        case .undo, .redo, .save, .upload, .pin, .record, .close, .confirm:
             return .momentary
         }
     }
@@ -101,19 +94,14 @@ extension ToolbarItemID {
         case .magnifier:     return "plus.magnifyingglass"
         case .numbered:      return "1.circle"
         case .text:          return "textformat"
-        case .qrCode:        return "qrcode.viewfinder"
         case .emoji:         return "face.smiling"
-        case .insertImage:   return "photo"
-        case .colorPicker:   return "eyedropper"
+
         case .undo:          return "arrow.uturn.backward"
         case .redo:          return "arrow.uturn.forward"
         case .moveSelection: return "arrow.up.and.down.and.arrow.left.and.right"
-        case .scrollCapture: return "viewfinder"
         case .crop:          return "crop"
         case .rotate:        return "rotate.left"
-        case .beautify:      return "sparkles"
-        case .ocr:           return "character.bubble"
-        case .screenshotTranslate: return "translate"
+
         case .save:          return "square.and.arrow.down"
         case .upload:        return "icloud.and.arrow.up"
         case .pin:           return "pin"
@@ -123,32 +111,12 @@ extension ToolbarItemID {
         }
     }
 
-    /// Keep the OCR symbol's Chinese glyph fixed regardless of the system locale.
     func iconImage(pointSize: CGFloat) -> NSImage? {
         guard let base = NSImage(systemSymbolName: symbolName, accessibilityDescription: nil) else {
             return nil
         }
         let config = NSImage.SymbolConfiguration(pointSize: pointSize, weight: .medium)
-        if self == .scrollCapture,
-           let frame = base.withSymbolConfiguration(config),
-           let chevrons = NSImage(systemSymbolName: "chevron.down.2", accessibilityDescription: nil)?
-            .withSymbolConfiguration(NSImage.SymbolConfiguration(pointSize: pointSize * 0.55, weight: .medium)) {
-            // 组合原生符号保留矢量与模板着色，工具栏和布局设置共用同一图标
-            let image = NSImage(size: frame.size, flipped: false) { rect in
-                frame.draw(in: rect)
-                chevrons.draw(in: NSRect(
-                    x: rect.midX - chevrons.size.width / 2,
-                    y: rect.midY - chevrons.size.height / 2,
-                    width: chevrons.size.width,
-                    height: chevrons.size.height
-                ))
-                return true
-            }
-            image.isTemplate = true
-            return image
-        }
         let locale: Locale? = switch self {
-        case .ocr: Locale(identifier: "zh-Hans")
         case .text: Locale(identifier: "en")
         default: nil
         }
@@ -169,19 +137,14 @@ extension ToolbarItemID {
         case .magnifier:     return L10n.tipMagnifier
         case .numbered:      return L10n.tipNumbered
         case .text:          return L10n.tipText
-        case .qrCode:        return L10n.tipQRCode
         case .emoji:         return L10n.tipEmoji
-        case .insertImage:   return L10n.tipInsertImage
-        case .colorPicker:   return L10n.tipColorPicker
+
         case .undo:          return L10n.tipUndo
         case .redo:          return L10n.tipRedo
         case .moveSelection: return L10n.tipMoveSelection
-        case .scrollCapture: return L10n.tipScrollCapture
         case .crop:          return L10n.tipCrop
         case .rotate:        return L10n.tipRotate
-        case .beautify:      return L10n.tipBeautify
-        case .ocr:           return L10n.tipOCR
-        case .screenshotTranslate: return L10n.tipScreenshotTranslate
+
         case .save:          return L10n.tipSave
         case .upload:        return L10n.tipUpload
         case .pin:           return L10n.tipPin
@@ -229,20 +192,10 @@ let toolbarDangerRed = NSColor(red: 1.0, green: 0.35, blue: 0.35, alpha: 1.0)
 
 /// User-customizable assignment of every toolbar item to the primary
 /// (horizontal) toolbar, the side (vertical) toolbar, or hidden.
-struct ToolbarLayout: Equatable {
+struct ToolbarLayout: Codable, Equatable {
     var primary: [ToolbarItemID]
     var side: [ToolbarItemID]
     var hidden: [ToolbarItemID]
-
-    /// Canonical left-to-right order. Used for the default layout and to
-    /// place any newly-introduced tool that an older persisted layout never
-    /// recorded.
-    static let canonicalOrder: [ToolbarItemID] = [
-        .rectangle, .ellipse, .line, .arrow, .pen, .marker, .spotlight, .mosaic, .eraser, .numbered, .text, .emoji, .insertImage,
-        .colorPicker, .magnifier, .undo, .redo, .moveSelection, .scrollCapture, .crop, .rotate, .beautify, .qrCode, .ocr,
-        .screenshotTranslate,
-        .save, .upload, .pin, .record, .close, .confirm,
-    ]
 
     /// Default layout: annotation tools + edit actions on the primary
     /// (horizontal) toolbar; capture/output actions on the side (vertical)
@@ -250,104 +203,28 @@ struct ToolbarLayout: Equatable {
     static var `default`: ToolbarLayout {
         ToolbarLayout(
             primary: [
-                .rectangle, .ellipse, .line, .arrow, .pen, .marker, .spotlight, .mosaic, .eraser, .numbered, .text, .emoji, .insertImage,
-                .colorPicker, .magnifier, .crop, .rotate, .beautify, .qrCode, .ocr, .screenshotTranslate, .undo, .redo, .moveSelection,
+                .rectangle, .ellipse, .line, .arrow, .pen, .marker, .spotlight, .mosaic, .eraser, .numbered, .text, .emoji,
+                .magnifier, .crop, .rotate, .undo, .redo, .moveSelection,
             ],
-            side: [.scrollCapture, .upload, .save, .pin, .record, .close, .confirm],
+            side: [.upload, .save, .pin, .record, .close, .confirm],
             hidden: []
         )
-    }
-
-    /// Drops duplicate / unknown ids and slots any tool missing from all
-    /// three buckets next to its canonical neighbour, so the result always
-    /// covers every `ToolbarItemID` exactly once regardless of app-version
-    /// drift. A newly-introduced tool lands beside its siblings (e.g. `line`
-    /// after `ellipse`) instead of being dumped at the end of the bar.
-    func normalized() -> ToolbarLayout {
-        var seen = Set<ToolbarItemID>()
-        func dedup(_ ids: [ToolbarItemID]) -> [ToolbarItemID] {
-            ids.filter { seen.insert($0).inserted }
-        }
-        var p = dedup(primary)
-        var s = dedup(side)
-        var h = dedup(hidden)
-
-        let missing = Self.canonicalOrder.filter { !seen.contains($0) }
-        for item in missing {
-            // 新图片操作跟随已有旋转/美化按钮，升级时保留用户的工具栏分组与隐藏设置
-            if item == .crop || item == .rotate {
-                let anchor: ToolbarItemID = item == .crop && seen.contains(.rotate) ? .rotate : .beautify
-                if let index = p.firstIndex(of: anchor) {
-                    p.insert(item, at: index)
-                } else if let index = s.firstIndex(of: anchor) {
-                    s.insert(item, at: index)
-                } else if let index = h.firstIndex(of: anchor) {
-                    h.insert(item, at: index)
-                } else {
-                    p.append(item)
-                }
-                seen.insert(item)
-                continue
-            }
-            guard let canonicalIdx = Self.canonicalOrder.firstIndex(of: item) else { continue }
-            // Walk back through the canonical order to the nearest sibling
-            // that's already placed, then drop the new tool right after it
-            // in whichever bucket that sibling lives in.
-            var placed = false
-            for prevIdx in stride(from: canonicalIdx - 1, through: 0, by: -1) {
-                let prev = Self.canonicalOrder[prevIdx]
-                if let i = p.firstIndex(of: prev) { p.insert(item, at: i + 1); placed = true; break }
-                if let i = s.firstIndex(of: prev) { s.insert(item, at: i + 1); placed = true; break }
-                if let i = h.firstIndex(of: prev) { h.insert(item, at: i + 1); placed = true; break }
-            }
-            if !placed { p.insert(item, at: 0) }
-            seen.insert(item)
-        }
-        return ToolbarLayout(primary: p, side: s, hidden: h)
-    }
-}
-
-extension ToolbarLayout {
-    /// Builds a layout from a persisted `[bucket: [rawValue]]` dictionary,
-    /// silently skipping any raw value no longer backed by a `ToolbarItemID`.
-    init(dictionary: [String: [String]]) {
-        func parse(_ key: String) -> [ToolbarItemID] {
-            (dictionary[key] ?? []).compactMap(ToolbarItemID.init(rawValue:))
-        }
-        self.init(
-            primary: parse("primary"),
-            side: parse("side"),
-            hidden: parse("hidden")
-        )
-    }
-
-    /// Plain `[String: [String]]` form suitable for `UserDefaults`.
-    var dictionary: [String: [String]] {
-        [
-            "primary": primary.map(\.rawValue),
-            "side": side.map(\.rawValue),
-            "hidden": hidden.map(\.rawValue),
-        ]
     }
 }
 
 extension Defaults {
-    /// Persisted editor toolbar layout. Always returned normalized, so
-    /// callers can rely on every tool being present exactly once.
+    private static let toolbarLayoutKey = "editor.toolbarLayout"
+
     static var toolbarLayout: ToolbarLayout {
         get {
-            guard let dict = UserDefaults.standard
-                .dictionary(forKey: "editor.toolbarLayout") as? [String: [String]]
-            else {
-                return .default
-            }
-            return ToolbarLayout(dictionary: dict).normalized()
+            guard let data = UserDefaults.standard.data(forKey: toolbarLayoutKey),
+                  let layout = try? JSONDecoder().decode(ToolbarLayout.self, from: data)
+            else { return .default }
+            return layout
         }
         set {
-            UserDefaults.standard.set(
-                newValue.normalized().dictionary,
-                forKey: "editor.toolbarLayout"
-            )
+            guard let data = try? JSONEncoder().encode(newValue) else { return }
+            UserDefaults.standard.set(data, forKey: toolbarLayoutKey)
         }
     }
 }

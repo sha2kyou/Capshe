@@ -3,7 +3,6 @@ import AppKit
 enum HistoryEntryKind {
     case image
     case video
-    case color(hex: String)
     case text(HistoryTextContent)
     case files(HistoryFileReferences)
 }
@@ -178,7 +177,7 @@ final class HistoryManager {
         )
 
         if !Defaults.historyCacheEnabled {
-            removeStoredHistoryEntries(withExtensions: ["png", "gif", "mp4", "color"])
+            removeStoredHistoryEntries(withExtensions: ["png", "gif", "mp4"])
         }
         if !Defaults.clipboardTextCacheEnabled {
             removeStoredHistoryEntries(withExtensions: ["txt", "fileref"])
@@ -226,7 +225,7 @@ final class HistoryManager {
         queue.async { [weak self] in
             guard let self else { return }
             if !Defaults.historyCacheEnabled {
-                self.removeStoredHistoryEntries(withExtensions: ["png", "gif", "mp4", "color"])
+                self.removeStoredHistoryEntries(withExtensions: ["png", "gif", "mp4"])
             }
             self.invalidateEntriesCache()
             DispatchQueue.main.async {
@@ -276,27 +275,6 @@ final class HistoryManager {
             }
             if let cloudURL = cloudURL {
                 Self.writeCloudURLXattr(cloudURL, on: url)
-            }
-            self.pruneMediaToLimit()
-            self.invalidateEntriesCache()
-            DispatchQueue.main.async {
-                NotificationCenter.default.post(name: .historyDidUpdate, object: nil)
-            }
-        }
-    }
-
-    func addColor(hex: String) {
-        guard Defaults.historyCacheEnabled else { return }
-        let normalized = hex.uppercased()
-        queue.async { [weak self] in
-            guard let self = self else { return }
-            guard Defaults.historyCacheEnabled else { return }
-            let name = Self.filenameFormatter.string(from: Date()) + ".color"
-            let url = self.directoryURL.appendingPathComponent(name)
-            do {
-                try normalized.write(to: url, atomically: true, encoding: .utf8)
-            } catch {
-                return
             }
             self.pruneMediaToLimit()
             self.invalidateEntriesCache()
@@ -490,14 +468,14 @@ final class HistoryManager {
     private func loadCachedEntries() -> [HistoryEntry] {
         var allowedExtensions = Set<String>()
         if Defaults.historyCacheEnabled {
-            allowedExtensions.formUnion(["png", "gif", "mp4", "color"])
+            allowedExtensions.formUnion(["png", "gif", "mp4"])
         }
         if Defaults.clipboardTextCacheEnabled {
             allowedExtensions.insert("txt")
             allowedExtensions.insert("fileref")
         }
         return entries(in: directoryURL, allowedExtensions: allowedExtensions,
-                       supportedExtensions: ["png", "gif", "mp4", "color", "txt", "fileref"])
+                       supportedExtensions: ["png", "gif", "mp4", "txt", "fileref"])
     }
 
     private func loadRecordingDirectoryEntries() -> [HistoryEntry] {
@@ -516,7 +494,7 @@ final class HistoryManager {
 
         var cachedExtensions = Set<String>()
         if Defaults.historyCacheEnabled {
-            cachedExtensions.formUnion(["png", "gif", "mp4", "color"])
+            cachedExtensions.formUnion(["png", "gif", "mp4"])
         }
         if Defaults.clipboardTextCacheEnabled {
             cachedExtensions.insert("txt")
@@ -533,7 +511,7 @@ final class HistoryManager {
                     options: [.skipsHiddenFiles]
                   ) else { continue }
             let supportedExtensions: Set<String> = directory == directoryURL
-                ? ["png", "gif", "mp4", "color", "txt", "fileref"] : ["gif", "mp4"]
+                ? ["png", "gif", "mp4", "txt", "fileref"] : ["gif", "mp4"]
             for url in urls where Self.shouldIncludeEntry(url,
                                                           allowedExtensions: allowedExtensions,
                                                           supportedExtensions: supportedExtensions) {
@@ -580,11 +558,6 @@ final class HistoryManager {
                 return HistoryEntry(fileURL: url, createdAt: date, kind: .image, cloudURL: cloudURL)
             case "mp4":
                 return HistoryEntry(fileURL: url, createdAt: date, kind: .video, cloudURL: nil)
-            case "color":
-                guard let hex = try? String(contentsOf: url, encoding: .utf8) else { return nil }
-                let trimmed = hex.trimmingCharacters(in: .whitespacesAndNewlines)
-                guard !trimmed.isEmpty else { return nil }
-                return HistoryEntry(fileURL: url, createdAt: date, kind: .color(hex: trimmed), cloudURL: nil)
             case "txt":
                 guard (values?.fileSize ?? 0) > 0 else { return nil }
                 return HistoryEntry(
@@ -884,7 +857,7 @@ final class HistoryManager {
         }
         return urls.filter { url in
             switch url.pathExtension.lowercased() {
-            case "png", "gif", "mp4", "color", "txt", "fileref":
+            case "png", "gif", "mp4", "txt", "fileref":
                 return true
             default:
                 return false

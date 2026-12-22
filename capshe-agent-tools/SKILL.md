@@ -1,6 +1,6 @@
 ---
 name: capshe-agent-tools
-description: Capture screens or exact macOS windows, inspect screenshots, annotate supplied images, and produce PNG evidence with Capshe's headless agent CLI. Use for arrows, boxes, labels, mosaic, magnifiers, spotlight regions, cropping and native beautification. Also documents stable accessibility identifiers for Capshe's editor.
+description: Capture screens or exact macOS windows, inspect screenshots, annotate supplied images, and produce PNG evidence with Capshe's headless agent CLI. Use for arrows, boxes, labels, mosaic, magnifiers, spotlight regions and cropping. Also documents stable accessibility identifiers for Capshe's editor.
 ---
 
 # Capshe Agent Tools
@@ -139,36 +139,30 @@ points are `[x,y]`; object forms are also accepted. Styles include explicit
 `standard` and `tapered` defaults. Color accepts #RGB, #RRGGBB and #RRGGBBAA;
 marker uses the editor's fixed translucent brush opacity.
 
-## Crop and beautify
+## Crop
 
-Optional document fields use the same native beautify renderer as the GUI:
+Specify the optional crop rectangle in original image pixels.
 
 ```json
 {
   "imageSize": [1200,800],
   "annotations": [],
-  "crop": [40,40,1120,720],
-  "beautify": {"preset":"blue-purple","padding":64,"shadow":true}
+  "crop": [40,40,1120,720]
 }
 ```
 
-Order is **annotate → crop → beautify**. Marks and crop always use original
-input pixels. Crop must fit inside the input; padding is an integer 0…512 pixels
-(default 64). `schema` lists preset IDs; wallpaper is intentionally unavailable
-in headless specs. `annotationImage` describes the original coordinate canvas;
-`image` describes the final PNG. `presentation.inputToOutputOffset` translates
-original points to output pixels; cropped-away content remains absent.
+Capshe applies annotations before cropping. The crop must fit inside the input.
+`annotationImage` describes the original coordinate canvas and `image` describes
+the final PNG. Use `presentation.inputToOutputOffset` to convert coordinates.
 
 ## GUI operation when needed
 
-The CLI produces flattened PNGs; it does not create editable GUI sessions, perform
-OCR/translation, upload files, stitch scrolling pages or record video. Use the
-actual interface for those workflows. `open -a /Applications/Capshe.app image.png`
+The CLI produces flattened PNGs. Use the app to upload files or record video. `open -a /Applications/Capshe.app image.png`
 opens an image for editing, with the existing marks flattened into that image.
 
 Lock Computer Use to `/Applications/Capshe.app`. Editor controls expose stable
 IDs such as `capshe.toolbar.arrow`, `.mosaic`, `.spotlight`, `.magnifier`,
-`.beautify`, `.ocr`, `.save`, and `.close`, plus localized labels and shortcuts.
+`.save`, and `.close`, plus localized labels and shortcuts.
 Reacquire the accessibility tree after every UI transition. Do not treat a drag
 as proof of ordinary hover behavior.
 

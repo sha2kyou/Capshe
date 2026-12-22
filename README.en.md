@@ -2,7 +2,7 @@
 
 <p align="center"><img src="Resources/Assets.xcassets/AppIcon.appiconset/icon_128.png" width="80" alt="" /></p>
 <h1 align="center">Capshe</h1>
-<p align="center">A macOS menu bar app for screenshots, annotations, scrolling captures, and screen recordings.</p>
+<p align="center">A macOS menu bar app for screenshots, annotations, and screen recordings.</p>
 
 <p align="center">
   <a href="README.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.en.md">English</a> ·
@@ -10,9 +10,18 @@
   <a href="README.ru.md">Русский</a> · <a href="README.vi.md">Tiếng Việt</a>
 </p>
 
+## Install with Homebrew
+
+Requires macOS 26 or later. Once the release is available in [sha2kyou/tap](https://github.com/sha2kyou/homebrew-tap), run these commands in Terminal.
+
+```bash
+brew tap sha2kyou/tap
+brew install --cask sha2kyou/tap/capshe
+```
+
 ## Build and run
 
-On a Mac running macOS 14 or later with Xcode installed, run these commands in Terminal.
+Install Xcode 26 or later, then run these commands in Terminal.
 
 ```bash
 git clone https://github.com/sha2kyou/Capshe.git
@@ -31,14 +40,14 @@ On first launch, grant Capshe **Screen Recording** to capture the screen and **A
 
 ## More ways to use Capshe
 
-- **Capture a long page or record a clip.** Select an area and start a scrolling capture to preview the stitched image as you scroll. You can also record the area as MP4 or GIF.
+- **Record the screen** — Select an area and click Record to save a video as MP4 or GIF.
 - **Edit an existing image.** Assign a separate shortcut to **Edit Selected Image** in Settings. Select one image in Finder and press that shortcut to open it in the editor.
 - **Keep a reference handy.** Pin a screenshot above other windows or search your history to copy it again.
 
-History stays on your Mac. Apple Vision recognizes text locally. When you use online OCR, online translation, or image hosting, Capshe sends the image or text to your chosen service.
+History is stored on your Mac. When you upload an image, Capshe sends it to the service you choose.
 
 ---
 
 [Report an issue](https://github.com/sha2kyou/Capshe/issues) · [Changelog](CHANGELOG.md) · [Agent Tools](capshe-agent-tools/README.md) · [Releases and signing](RELEASING.md)
 
-Third-party licenses · [PermissionFlow](ThirdParty/PermissionFlow/LICENSE) · [ScrollSnap](ThirdParty/ScrollSnap/LICENSE) ([Adaptation notes](ThirdParty/ScrollSnap/README.md))
+Third-party licenses · [PermissionFlow](ThirdParty/PermissionFlow/LICENSE)

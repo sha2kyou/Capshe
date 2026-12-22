@@ -62,12 +62,6 @@ final class FilenameRuleCard: NSView, NSTextFieldDelegate {
     init() {
         super.init(frame: .zero)
         translatesAutoresizingMaskIntoConstraints = false
-        wantsLayer = true
-        layer?.cornerRadius = 12
-        layer?.cornerCurve = .continuous
-        layer?.backgroundColor = NSColor.white.withAlphaComponent(0.04).cgColor
-        layer?.borderColor = NSColor.white.withAlphaComponent(0.06).cgColor
-        layer?.borderWidth = 1
 
         imageField.stringValue = Defaults.imageFilenameTemplate
         recordingField.stringValue = Defaults.recordingFilenameTemplate
@@ -92,7 +86,6 @@ final class FilenameRuleCard: NSView, NSTextFieldDelegate {
     func refreshLocalization() {
         titleLabel.stringValue = L10n.filenameRuleTitle
         subtitleLabel.stringValue = L10n.filenameRuleSubtitle
-        titleLabel.toolTip = L10n.filenameRuleSubtitle
         presetLabel.stringValue = L10n.filenameRulePresetLabel
         imageLabel.stringValue = L10n.filenameRuleImageLabel
         recordingLabel.stringValue = L10n.filenameRuleRecordingLabel
@@ -132,24 +125,22 @@ final class FilenameRuleCard: NSView, NSTextFieldDelegate {
         subtitleLabel.maximumNumberOfLines = 0
         subtitleLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
 
-        let header = NSStackView(views: [titleLabel])
+        let header = NSStackView(views: [titleLabel, subtitleLabel])
         header.orientation = .vertical
         header.alignment = .leading
         header.spacing = 3
         header.translatesAutoresizingMaskIntoConstraints = false
         inner.addArrangedSubview(header)
         header.widthAnchor.constraint(equalTo: inner.widthAnchor).isActive = true
+        subtitleLabel.widthAnchor.constraint(equalTo: header.widthAnchor).isActive = true
 
         let headerDivider = rowDivider()
         inner.addArrangedSubview(headerDivider)
         headerDivider.widthAnchor.constraint(equalTo: inner.widthAnchor).isActive = true
 
-        presetPopup.controlSize = .small
-        presetPopup.font = NSFont.systemFont(ofSize: 12)
         presetPopup.target = self
         presetPopup.action = #selector(presetChanged)
         presetPopup.translatesAutoresizingMaskIntoConstraints = false
-        presetPopup.widthAnchor.constraint(greaterThanOrEqualToConstant: 180).isActive = true
         let presetRow = makeSingleLineRow(label: presetLabel, control: presetPopup)
         inner.addArrangedSubview(presetRow)
         presetRow.widthAnchor.constraint(equalTo: inner.widthAnchor).isActive = true
@@ -169,6 +160,7 @@ final class FilenameRuleCard: NSView, NSTextFieldDelegate {
         let recordingSection = makeTemplateSection(label: recordingLabel, field: recordingField, preview: recordingPreviewLabel)
         inner.addArrangedSubview(recordingSection)
         recordingSection.widthAnchor.constraint(equalTo: inner.widthAnchor).isActive = true
+        imageField.leadingAnchor.constraint(equalTo: recordingField.leadingAnchor).isActive = true
 
         let variablesDivider = rowDivider()
         inner.addArrangedSubview(variablesDivider)
@@ -179,16 +171,16 @@ final class FilenameRuleCard: NSView, NSTextFieldDelegate {
         variablesSection.widthAnchor.constraint(equalTo: inner.widthAnchor).isActive = true
 
         NSLayoutConstraint.activate([
-            inner.topAnchor.constraint(equalTo: topAnchor, constant: 12),
-            inner.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 14),
-            inner.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -14),
-            inner.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -12),
+            inner.topAnchor.constraint(equalTo: topAnchor),
+            inner.leadingAnchor.constraint(equalTo: leadingAnchor),
+            inner.trailingAnchor.constraint(equalTo: trailingAnchor),
+            inner.bottomAnchor.constraint(equalTo: bottomAnchor),
         ])
     }
 
     private func configurePrimaryLabel(_ label: NSTextField) {
         label.font = NSFont.systemFont(ofSize: 13, weight: .semibold)
-        label.textColor = NSColor.white.withAlphaComponent(0.94)
+        label.textColor = NSColor.labelColor
         label.alignment = .left
     }
 
@@ -196,16 +188,13 @@ final class FilenameRuleCard: NSView, NSTextFieldDelegate {
         label.font = monospaced
             ? NSFont.monospacedSystemFont(ofSize: 11, weight: .regular)
             : NSFont.systemFont(ofSize: 11)
-        label.textColor = NSColor.white.withAlphaComponent(0.58)
+        label.textColor = NSColor.secondaryLabelColor
         label.alignment = .left
     }
 
     private func rowDivider() -> NSView {
-        let v = NSView()
-        v.wantsLayer = true
-        v.layer?.backgroundColor = NSColor.white.withAlphaComponent(0.06).cgColor
-        v.translatesAutoresizingMaskIntoConstraints = false
-        v.heightAnchor.constraint(equalToConstant: 1).isActive = true
+        let v = NSBox()
+        v.boxType = .separator
         return v
     }
 
@@ -261,7 +250,7 @@ final class FilenameRuleCard: NSView, NSTextFieldDelegate {
         row.addSubview(label)
         row.addSubview(valueStack)
 
-        label.setContentHuggingPriority(.required, for: .horizontal)
+        label.setContentHuggingPriority(.defaultHigh, for: .horizontal)
         label.setContentCompressionResistancePriority(.required, for: .horizontal)
         valueStack.setContentHuggingPriority(.defaultLow, for: .horizontal)
         valueStack.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
@@ -269,14 +258,14 @@ final class FilenameRuleCard: NSView, NSTextFieldDelegate {
         NSLayoutConstraint.activate([
             label.leadingAnchor.constraint(equalTo: row.leadingAnchor),
             label.firstBaselineAnchor.constraint(equalTo: field.firstBaselineAnchor),
-            label.trailingAnchor.constraint(lessThanOrEqualTo: valueStack.leadingAnchor, constant: -12),
+            label.trailingAnchor.constraint(equalTo: valueStack.leadingAnchor, constant: -12),
 
             valueStack.topAnchor.constraint(equalTo: row.topAnchor),
             valueStack.trailingAnchor.constraint(equalTo: row.trailingAnchor),
             valueStack.bottomAnchor.constraint(equalTo: row.bottomAnchor),
             field.widthAnchor.constraint(equalTo: valueStack.widthAnchor),
             preview.widthAnchor.constraint(equalTo: valueStack.widthAnchor),
-            valueStack.widthAnchor.constraint(greaterThanOrEqualToConstant: 360),
+            valueStack.widthAnchor.constraint(greaterThanOrEqualToConstant: 240),
         ])
 
         return row
@@ -297,7 +286,6 @@ final class FilenameRuleCard: NSView, NSTextFieldDelegate {
             let button = NSButton(title: "", target: self, action: #selector(insertVariable(_:)))
             button.bezelStyle = .rounded
             button.controlSize = .small
-            button.font = NSFont.systemFont(ofSize: 11)
             button.identifier = NSUserInterfaceItemIdentifier(token)
             button.refusesFirstResponder = true
             variableButtons.append((button, token))

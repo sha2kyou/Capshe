@@ -1,15 +1,17 @@
+> **原始專案** [realskyrin/capcap](https://github.com/realskyrin/capcap) · Copyright (c) 2026 realskyrin · [MIT 授權條款](LICENSE)
+
 <p align="center">
-  <img src="images/app-banner.png" alt="capcap 應用程式橫幅" width="760" />
+  <img src="Resources/Assets.xcassets/AppIcon.appiconset/icon_128.png" alt="Capshe" width="108" />
 </p>
 
-<h1 align="center">capcap</h1>
+<h1 align="center">Capshe</h1>
 
 <p align="center">
   macOS 上最順手的選單列截圖工具：雙擊 <code>⌘</code> 即刻截圖、標注、長截圖、美化、釘圖和上傳。
 </p>
 
 <p align="center">
-  <a href="https://github.com/realskyrin/capcap/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/realskyrin/capcap?style=flat-square"></a>
+  <a href="https://github.com/sha2kyou/Capshe/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/sha2kyou/Capshe?style=flat-square"></a>
   <img alt="macOS 14+" src="https://img.shields.io/badge/macOS-14%2B-black?style=flat-square&logo=apple">
   <img alt="Swift 5.9" src="https://img.shields.io/badge/Swift-5.9-orange?style=flat-square&logo=swift">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square"></a>
@@ -27,27 +29,27 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/realskyrin/capcap/releases/latest">下載</a> ·
+  <a href="https://github.com/sha2kyou/Capshe/releases">下載</a> ·
   <a href="#使用-homebrew-安裝">Homebrew</a> ·
   <a href="CHANGELOG.md">更新日誌</a> ·
-  <a href="https://github.com/realskyrin/capcap/issues">Issues</a>
+  <a href="https://github.com/sha2kyou/Capshe/issues">Issues</a>
 </p>
 
 **macOS 上最順手的截圖工具。** 雙擊 `⌘` 即開即用——視窗一點就貼邊、選取範圍像素級精準、長截圖邊捲邊拼，再用浮動編輯器一氣呵成完成標注與美化。常駐選單列，不佔 Dock，無遙測、無訂閱、零第三方依賴；想要一鍵拿到圖片雲端連結，自己接入圖床即可。
 
 <p align="center">
-  <img src="images/editor.png" alt="capcap 標注編輯器——箭頭、序號、馬賽克、螢光筆和文字層疊在截圖上，所有操作集中在一個浮動工具列中" width="760" />
+  <img src="images/editor.png" alt="Capshe 標注編輯器——箭頭、序號、馬賽克、螢光筆和文字層疊在截圖上，所有操作集中在一個浮動工具列中" width="760" />
 </p>
 
 <p align="center">
-  <a href="https://github.com/realskyrin/capcap/releases/latest"><b>下載最新版本</b></a> &nbsp;·&nbsp;
+  <a href="https://github.com/sha2kyou/Capshe/releases"><b>下載最新版本</b></a> &nbsp;·&nbsp;
   <a href="#使用-homebrew-安裝">使用 Homebrew 安裝</a> &nbsp;·&nbsp;
   macOS 14+ &nbsp;·&nbsp; Universal（Apple Silicon + Intel）
 </p>
 
-## 為什麼選 capcap
+## 為什麼選 Capshe
 
-- **一個快速鍵，零學習成本。** 在任意 App 中雙擊 `⌘` 即刻喚起 capcap；也可以在設定中錄製任何全域快速鍵。
+- **一個快速鍵，零學習成本。** 在任意 App 中雙擊 `⌘` 即刻喚起 Capshe；也可以在設定中錄製任何全域快速鍵。
 - **視窗一點即貼邊，選取範圍像素級精準。** 懸停視窗一點截取，或拖曳任意區域，多顯示器全量支援，按 Retina 原生解析度輸出。
 - **真正可二次編輯的標注。** 箭頭、序號、文字、馬賽克、螢光筆、畫筆——放下之後還能拖、能轉、能復原，所見即所改。
 - **長截圖邊捲邊拼。** 在選取範圍內捲動，即時預覽拼接結果，合併後繼續在同一個編輯器裡改。
@@ -64,7 +66,7 @@
 <tr>
   <td colspan="2" align="center">
     <img src="images/window-snap.png" alt="智慧視窗識別——綠色虛線自動貼合應用程式視窗邊緣" /><br/>
-    <sub><b>視窗一點即貼邊</b><br/>無需精確拖曳，capcap 自動識別視窗邊界。</sub>
+    <sub><b>視窗一點即貼邊</b><br/>無需精確拖曳，Capshe 自動識別視窗邊界。</sub>
   </td>
 </tr>
 <tr>
@@ -87,7 +89,7 @@
 
 ## 功能特性
 
-- **直接編輯已有圖片**：在 Finder（桌面或任意視窗）中選取一張圖片檔案，再觸發截圖快速鍵，capcap 會跳過截圖，直接把這張圖載入標注編輯器。原始檔案不會被修改，編輯後的結果像一般截圖一樣進入剪貼簿和歷程記錄。
+- **直接編輯已有圖片**：在 Finder（桌面或任意視窗）中選取一張圖片檔案，再觸發截圖快速鍵，Capshe 會跳過截圖，直接把這張圖載入標注編輯器。原始檔案不會被修改，編輯後的結果像一般截圖一樣進入剪貼簿和歷程記錄。
 - **快速區域/視窗截圖**：拖曳任意區域，或懸停識別視窗後點擊，自動貼合視窗邊界。
 - **多顯示器支援**：在所有已連接的螢幕上建立截圖遮罩，並按 Retina 真實像素解析度輸出。
 - **完整標注編輯器**：支援矩形、橢圓、箭頭、畫筆、螢光筆、馬賽克、序號標注和文字。
@@ -111,31 +113,29 @@
 - 螢幕錄製權限：用於 ScreenCaptureKit 和螢幕內容擷取
 - Finder 自動化權限：首次使用「編輯已選取的圖片」時彈出
 
-首次啟動時，capcap 會開啟設定視窗並顯示兩項權限狀態。權限都授予後即可啟動應用程式。
+Capshe 可與原版分別安裝，偏好設定與歷史記錄各自儲存。首次啟動時，Capshe 會開啟設定視窗並顯示兩項權限狀態。權限都授予後即可啟動應用程式。
 
 ## 使用 Homebrew 安裝
 
-Homebrew cask 現在位於統一的 `realskyrin/tap` Homebrew tap：
+在 [sha2kyou/tap](https://github.com/sha2kyou/homebrew-tap) 發布 `Casks/capshe.rb` 後，即可使用以下指令安裝。在此之前，請從原始碼建置，或查看 [Releases](https://github.com/sha2kyou/Capshe/releases) 是否提供 DMG 安裝檔。
 
 ```bash
-brew tap realskyrin/tap
-brew install --cask realskyrin/tap/capcap
+brew tap sha2kyou/tap
+brew install --cask sha2kyou/tap/capshe
 ```
-
-Tap 維護流程見 [homebrew-tap](https://github.com/realskyrin/homebrew-tap)。
 
 ## macOS 驗證攔截
 
-如果 macOS 彈出類似 `Apple 無法驗證「capcap」是否包含惡意軟體` 的提示，可以對你信任的應用程式套件移除 quarantine 標記後再重新開啟：
+如果 macOS 彈出類似 `Apple 無法驗證「Capshe」是否包含惡意軟體` 的提示，可以對你信任的應用程式套件移除 quarantine 標記後再重新開啟：
 
 ```bash
-xattr -dr com.apple.quarantine /Applications/capcap.app
+xattr -dr com.apple.quarantine /Applications/Capshe.app
 ```
 
 如果你執行的是本機建置版本，而不是 `/Applications` 裡的副本，把路徑替換成實際位置即可，例如：
 
 ```bash
-xattr -dr com.apple.quarantine ./build/capcap.app
+xattr -dr com.apple.quarantine ./build/Capshe.app
 ```
 
 只應對你信任的建置版本執行這個指令，例如本存放庫下載的版本或你本機自行建置的版本。
@@ -143,7 +143,7 @@ xattr -dr com.apple.quarantine ./build/capcap.app
 ## 從原始碼建置
 
 ```bash
-# 建置並打包為 build/capcap.app
+# 建置並打包為 build/Capshe.app
 ./scripts/bundle.sh
 ```
 
@@ -159,7 +159,7 @@ bash scripts/rebuild-and-open.sh
 scripts/package-dmg.sh
 ```
 
-應用程式套件會輸出到 `build/capcap.app`；DMG 會輸出到 `dist/`。
+應用程式套件會輸出到 `build/Capshe.app`；DMG 會輸出到 `dist/`。
 
 ## 使用方式
 
@@ -168,7 +168,7 @@ scripts/package-dmg.sh
 3. 使用浮動工具列進行標注、取色、長截圖、美化、儲存、釘圖、取消或確認。
 4. 點擊綠色勾號或按 `Enter` 複製最終圖片到剪貼簿；按 `Esc` 或點擊 `x` 取消。
 
-如果想編輯桌面上或 Finder 裡已經存在的圖片，先在 Finder 中點選一張圖片檔案讓它處於選取狀態，再觸發同一個快速鍵。capcap 會把檔案複製到暫存目錄後載入編輯器，工具列直接就緒。如果目前選取的不是恰好一張圖片（沒選取、選了多張、或選的不是圖），快速鍵會照常進入截圖流程。
+如果想編輯桌面上或 Finder 裡已經存在的圖片，先在 Finder 中點選一張圖片檔案讓它處於選取狀態，再觸發同一個快速鍵。Capshe 會把檔案複製到暫存目錄後載入編輯器，工具列直接就緒。如果目前選取的不是恰好一張圖片（沒選取、選了多張、或選的不是圖），快速鍵會照常進入截圖流程。
 
 ## 編輯器工具
 
@@ -191,7 +191,7 @@ scripts/package-dmg.sh
 | 上傳 | 將目前結果上傳至已設定的圖床，並把公開網路連結複製到剪貼簿 |
 | 確認 | 將最終結果複製到剪貼簿 |
 
-選取標注後，capcap 會顯示對應的調整控制項：形狀、線條和文字支援旋轉；箭頭和序號引線支援彎曲；箭頭端點可重新拖曳；文字可再次編輯；選取標注可刪除。
+選取標注後，Capshe 會顯示對應的調整控制項：形狀、線條和文字支援旋轉；箭頭和序號引線支援彎曲；箭頭端點可重新拖曳；文字可再次編輯；選取標注可刪除。
 
 ## 設定
 
@@ -207,18 +207,18 @@ scripts/package-dmg.sh
 
 ## 歷程記錄
 
-歷史面板會讀取儲存在 `~/Library/Application Support/capcap/History` 的最近截圖、錄影、取色和文字記錄。點擊項目可重新複製；將游標移到項目上可透過右下角星號收藏，有收藏項目時就會顯示星號分類，多選時點擊任一星號可批次收藏。收藏項目不會被自動清理或「刪除全部歷史記錄」移除。面板內還可分類篩選、搜尋、預覽、刪除選取項目，並在 Finder 中開啟快取目錄。
+歷史面板會讀取儲存在 `~/Library/Application Support/Capshe/History` 的最近截圖、錄影、取色和文字記錄。點擊項目可重新複製；將游標移到項目上可透過右下角星號收藏，有收藏項目時就會顯示星號分類，多選時點擊任一星號可批次收藏。收藏項目不會被自動清理或「刪除全部歷史記錄」移除。面板內還可分類篩選、搜尋、預覽、刪除選取項目，並在 Finder 中開啟快取目錄。
 
 ## 專案結構
 
-- `capcap/App/`：應用程式進入點、AppDelegate 和套件中繼資料
-- `capcap/Capture/`：截圖遮罩、選取範圍、視窗偵測、ScreenCaptureKit 擷取、長截圖拼接、剪貼簿和歷程記錄
-- `capcap/Editor/`：標注模型、編輯畫布、浮動工具列、美化渲染、馬賽克、長截圖預覽和釘圖視窗
-- `capcap/Trigger/`：雙擊 `⌘` 監聽和自訂 Carbon 全域快速鍵
-- `capcap/UI/`：選單列控制器、toast、滑鼠提示和工具提示
-- `capcap/Settings/`：首次啟動/設定視窗和偏好設定 UI
-- `capcap/Upload/`：圖床實作（騰訊雲 COS、七牛雲 Kodo、阿里雲 OSS）、HMAC 簽章、含進度的 HTTP 封裝，以及上傳過程的浮動進度提示
-- `capcap/Utilities/`：預設值、本地化和開機啟動支援
+- `Capshe/App/`：應用程式進入點、AppDelegate 和套件中繼資料
+- `Capshe/Capture/`：截圖遮罩、選取範圍、視窗偵測、ScreenCaptureKit 擷取、長截圖拼接、剪貼簿和歷程記錄
+- `Capshe/Editor/`：標注模型、編輯畫布、浮動工具列、美化渲染、馬賽克、長截圖預覽和釘圖視窗
+- `Capshe/Trigger/`：雙擊 `⌘` 監聽和自訂 Carbon 全域快速鍵
+- `Capshe/UI/`：選單列控制器、toast、滑鼠提示和工具提示
+- `Capshe/Settings/`：首次啟動/設定視窗和偏好設定 UI
+- `Capshe/Upload/`：圖床實作（騰訊雲 COS、七牛雲 Kodo、阿里雲 OSS）、HMAC 簽章、含進度的 HTTP 封裝，以及上傳過程的浮動進度提示
+- `Capshe/Utilities/`：預設值、本地化和開機啟動支援
 - `scripts/`：編譯檢查、打包、重啟執行、圖示和 DMG 輔助指令碼
 
 ## 開發

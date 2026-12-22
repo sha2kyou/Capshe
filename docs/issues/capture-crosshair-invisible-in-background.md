@@ -2,9 +2,9 @@
 
 ## Symptom
 
-When capcap enters capture mode (cmd+cmd) while another application is
+When Capshe enters capture mode (cmd+cmd) while another application is
 frontmost, the cursor does not change to the crosshair. It stays as the
-default arrow. The crosshair only appears when capcap itself was the
+default arrow. The crosshair only appears when Capshe itself was the
 most recently activated app.
 
 ## Root Cause
@@ -14,9 +14,9 @@ Every AppKit cursor API — `NSCursor.push()`, `NSCursor.set()`, and
 WindowServer ignores cursor changes from any application that is not
 frontmost.
 
-capcap is an `LSUIElement` menu-bar app. It uses non-activating overlay
+Capshe is an `LSUIElement` menu-bar app. It uses non-activating overlay
 panels (`NSPanel` with `.nonactivatingPanel` style mask) to avoid
-disturbing the source app's visual state during capture. Because capcap
+disturbing the source app's visual state during capture. Because Capshe
 never becomes frontmost during capture, none of its cursor API calls
 reach WindowServer, and the crosshair never appears.
 
@@ -30,7 +30,7 @@ reach WindowServer, and the crosshair never appears.
 
 ## Fix
 
-In `OverlayWindowController.presentOverlay()`, activate capcap when
+In `OverlayWindowController.presentOverlay()`, activate Capshe when
 entering regular capture mode (no preset image, no suspended draft):
 
 ```swift
@@ -70,12 +70,12 @@ if presetImage == nil, suspendedDraft == nil {
 
 ## Files Changed
 
-- `capcap/Capture/OverlayWindowController.swift` — added `NSApp.activate`
+- `Capshe/Capture/OverlayWindowController.swift` — added `NSApp.activate`
   in `presentOverlay()` capture branch.
-- `capcap/Capture/SelectionView.swift` — added `resetCursorRects`
+- `Capshe/Capture/SelectionView.swift` — added `resetCursorRects`
   override and `refreshCursorRects()` public method; changed
   `mouseDragged` to set `.crosshair` instead of `.arrow`.
-- `Tests/capcapTests/OverlayPresentationTests.swift` — restored
+- `Tests/CapsheTests/OverlayPresentationTests.swift` — restored
   crosshair assertions and `testCaptureReassertsCrosshair` test.
 
 ## Follow-Up: Crosshair Reverts to Arrow During Mouse Movement
@@ -91,7 +91,7 @@ reverts to the default arrow — without any click or keyboard event.
 
 macOS may return activation to the previously frontmost app over time
 (e.g. system-level focus reclamation, transient UI elements). When
-capcap loses frontmost status:
+Capshe loses frontmost status:
 
 - `NSCursor.crosshair.set()` called in `presentOverlay()` is no longer
   honored by WindowServer.

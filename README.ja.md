@@ -1,15 +1,17 @@
+> **元のプロジェクト** [realskyrin/capcap](https://github.com/realskyrin/capcap) · Copyright (c) 2026 realskyrin · [MIT ライセンス](LICENSE)
+
 <p align="center">
-  <img src="images/app-banner.png" alt="capcap app banner" width="760" />
+  <img src="Resources/Assets.xcassets/AppIcon.appiconset/icon_128.png" alt="Capshe" width="108" />
 </p>
 
-<h1 align="center">capcap</h1>
+<h1 align="center">Capshe</h1>
 
 <p align="center">
   macOS のメニューバースクリーンショットツール。<code>⌘</code> をダブルタップして、撮影、注釈、スクロール結合、美化、ピン留め、アップロードまで進められます。
 </p>
 
 <p align="center">
-  <a href="https://github.com/realskyrin/capcap/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/realskyrin/capcap?style=flat-square"></a>
+  <a href="https://github.com/sha2kyou/Capshe/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/sha2kyou/Capshe?style=flat-square"></a>
   <img alt="macOS 14+" src="https://img.shields.io/badge/macOS-14%2B-black?style=flat-square&logo=apple">
   <img alt="Swift 5.9" src="https://img.shields.io/badge/Swift-5.9-orange?style=flat-square&logo=swift">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square"></a>
@@ -27,19 +29,19 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/realskyrin/capcap/releases/latest">ダウンロード</a> ·
-  <a href="https://github.com/realskyrin/homebrew-tap">Homebrew</a> ·
+  <a href="https://github.com/sha2kyou/Capshe/releases">ダウンロード</a> ·
+  <a href="https://github.com/sha2kyou/homebrew-tap">Homebrew</a> ·
   <a href="CHANGELOG.md">変更履歴</a> ·
-  <a href="https://github.com/realskyrin/capcap/issues">Issues</a>
+  <a href="https://github.com/sha2kyou/Capshe/issues">Issues</a>
 </p>
 
 **macOS で素早くスクリーンショットを撮り、注釈を入れ、共有するためのツールです。** どこからでも `⌘` をダブルタップ。ウィンドウをクリックして撮影、範囲をドラッグ、長いページをスクロール結合し、そのまま浮動エディタで仕上げられます。Dock には表示せず、テレメトリもサブスクリプションもありません。画像ホスティングを設定すれば、ワンクリックで公開 URL をコピーできます。
 
 <p align="center">
-  <img src="images/editor.png" alt="capcap annotation editor" width="760" />
+  <img src="images/editor.png" alt="Capshe annotation editor" width="760" />
 </p>
 
-## capcap の特徴
+## Capshe の特徴
 
 - **ショートカットひとつで起動**：`⌘` のダブルタップ、または設定したグローバルショートカットで開始できます。
 - **ウィンドウ撮影と範囲撮影**：ウィンドウにホバーしてクリック、または任意の範囲を Retina 解像度で撮影できます。
@@ -56,7 +58,7 @@
 
 <table>
 <tr>
-  <td colspan="2" align="center"><img src="images/window-snap.png" alt="Smart window detection" /><br/><sub><b>ウィンドウをクリックして撮影</b><br/>capcap がウィンドウ境界を自動検出します。</sub></td>
+  <td colspan="2" align="center"><img src="images/window-snap.png" alt="Smart window detection" /><br/><sub><b>ウィンドウをクリックして撮影</b><br/>Capshe がウィンドウ境界を自動検出します。</sub></td>
 </tr>
 <tr>
   <td width="50%" align="center"><img src="images/scroll-stitch.png" alt="Scroll capture" /><br/><sub><b>長いページを結合</b><br/>スクロールしながらライブプレビューで結合します。</sub></td>
@@ -76,23 +78,25 @@
 
 ## Homebrew でインストール
 
+[sha2kyou/tap](https://github.com/sha2kyou/homebrew-tap) で `Casks/capshe.rb` が公開されたら、次のコマンドでインストールできます。
+
 ```bash
-brew tap realskyrin/tap
-brew install --cask realskyrin/tap/capcap
+brew tap sha2kyou/tap
+brew install --cask sha2kyou/tap/capshe
 ```
 
 ## macOS の検証警告
 
-macOS に `Appleは "capcap" にマルウェアが含まれていないことを検証できません` のような警告が表示される場合は、信頼できるアプリバンドルから quarantine フラグを削除してから、もう一度開いてください。
+macOS に `Appleは "Capshe" にマルウェアが含まれていないことを検証できません` のような警告が表示される場合は、信頼できるアプリバンドルから quarantine フラグを削除してから、もう一度開いてください。
 
 ```bash
-xattr -dr com.apple.quarantine /Applications/capcap.app
+xattr -dr com.apple.quarantine /Applications/Capshe.app
 ```
 
 `/Applications` 内のアプリではなくローカルでビルドしたコピーを実行している場合は、実際の場所にパスを置き換えてください。例：
 
 ```bash
-xattr -dr com.apple.quarantine ./build/capcap.app
+xattr -dr com.apple.quarantine ./build/Capshe.app
 ```
 
 このコマンドは、このリポジトリからダウンロードしたビルドや自分でビルドしたものなど、信頼できるビルドに対してのみ実行してください。

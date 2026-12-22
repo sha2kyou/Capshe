@@ -1,15 +1,17 @@
+> **원본 프로젝트** [realskyrin/capcap](https://github.com/realskyrin/capcap) · Copyright (c) 2026 realskyrin · [MIT 라이선스](LICENSE)
+
 <p align="center">
-  <img src="images/app-banner.png" alt="capcap app banner" width="760" />
+  <img src="Resources/Assets.xcassets/AppIcon.appiconset/icon_128.png" alt="Capshe" width="108" />
 </p>
 
-<h1 align="center">capcap</h1>
+<h1 align="center">Capshe</h1>
 
 <p align="center">
   macOS 메뉴 막대 스크린샷 도구입니다. <code>⌘</code>를 두 번 탭해 캡처, 주석, 긴 스크린샷 병합, 꾸미기, 고정, 업로드까지 이어갈 수 있습니다.
 </p>
 
 <p align="center">
-  <a href="https://github.com/realskyrin/capcap/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/realskyrin/capcap?style=flat-square"></a>
+  <a href="https://github.com/sha2kyou/Capshe/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/sha2kyou/Capshe?style=flat-square"></a>
   <img alt="macOS 14+" src="https://img.shields.io/badge/macOS-14%2B-black?style=flat-square&logo=apple">
   <img alt="Swift 5.9" src="https://img.shields.io/badge/Swift-5.9-orange?style=flat-square&logo=swift">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square"></a>
@@ -27,19 +29,19 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/realskyrin/capcap/releases/latest">다운로드</a> ·
-  <a href="https://github.com/realskyrin/homebrew-tap">Homebrew</a> ·
+  <a href="https://github.com/sha2kyou/Capshe/releases">다운로드</a> ·
+  <a href="https://github.com/sha2kyou/homebrew-tap">Homebrew</a> ·
   <a href="CHANGELOG.md">변경 내역</a> ·
-  <a href="https://github.com/realskyrin/capcap/issues">Issues</a>
+  <a href="https://github.com/sha2kyou/Capshe/issues">Issues</a>
 </p>
 
 **macOS에서 스크린샷을 빠르게 캡처하고, 표시하고, 공유하는 도구입니다.** 어디서든 `⌘`를 두 번 탭하면 창 캡처, 영역 캡처, 스크롤 병합, 주석 편집을 한 흐름으로 처리할 수 있습니다. 메뉴 막대에 상주하며 Dock 아이콘, 원격 측정, 구독, 외부 의존성이 없습니다. 직접 이미지 호스트를 연결하면 한 번의 클릭으로 공개 URL을 복사할 수 있습니다.
 
 <p align="center">
-  <img src="images/editor.png" alt="capcap annotation editor" width="760" />
+  <img src="images/editor.png" alt="Capshe annotation editor" width="760" />
 </p>
 
-## capcap을 쓰는 이유
+## Capshe를 쓰는 이유
 
 - **단축키 하나로 시작**: 기본 `⌘` 두 번 탭 또는 사용자가 지정한 전역 단축키로 실행합니다.
 - **창 또는 영역 캡처**: 창 위에 마우스를 올리고 클릭하거나 원하는 영역을 Retina 해상도로 캡처합니다.
@@ -56,7 +58,7 @@
 
 <table>
 <tr>
-  <td colspan="2" align="center"><img src="images/window-snap.png" alt="Smart window detection" /><br/><sub><b>창을 클릭해 캡처</b><br/>capcap이 창 경계를 자동으로 감지합니다.</sub></td>
+  <td colspan="2" align="center"><img src="images/window-snap.png" alt="Smart window detection" /><br/><sub><b>창을 클릭해 캡처</b><br/>Capshe가 창 경계를 자동으로 감지합니다.</sub></td>
 </tr>
 <tr>
   <td width="50%" align="center"><img src="images/scroll-stitch.png" alt="Scroll capture" /><br/><sub><b>긴 페이지 병합</b><br/>스크롤하며 결과를 실시간으로 확인합니다.</sub></td>
@@ -76,23 +78,25 @@
 
 ## Homebrew 설치
 
+[sha2kyou/tap](https://github.com/sha2kyou/homebrew-tap)에 `Casks/capshe.rb`가 게시되면 다음 명령으로 설치할 수 있습니다.
+
 ```bash
-brew tap realskyrin/tap
-brew install --cask realskyrin/tap/capcap
+brew tap sha2kyou/tap
+brew install --cask sha2kyou/tap/capshe
 ```
 
 ## macOS 확인 경고
 
-macOS에서 `Apple에서 "capcap"에 악성 소프트웨어가 있는지 확인할 수 없음` 같은 경고가 표시되면 신뢰하는 앱 번들에서 quarantine 플래그를 제거한 뒤 다시 여세요.
+macOS에서 `Apple에서 "Capshe"에 악성 소프트웨어가 있는지 확인할 수 없음` 같은 경고가 표시되면 신뢰하는 앱 번들에서 quarantine 플래그를 제거한 뒤 다시 여세요.
 
 ```bash
-xattr -dr com.apple.quarantine /Applications/capcap.app
+xattr -dr com.apple.quarantine /Applications/Capshe.app
 ```
 
 `/Applications`의 앱이 아니라 로컬에서 빌드한 사본을 실행 중이라면 실제 앱 위치로 경로를 바꾸세요. 예:
 
 ```bash
-xattr -dr com.apple.quarantine ./build/capcap.app
+xattr -dr com.apple.quarantine ./build/Capshe.app
 ```
 
 이 명령은 이 저장소에서 다운로드한 빌드나 직접 빌드한 사본처럼 신뢰할 수 있는 빌드에만 실행하세요.

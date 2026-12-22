@@ -1,7 +1,7 @@
-/* capcap — Русский */
+/* Capshe — Русский */
 
 /* Settings */
-"settingsTitle" = "Настройки capcap";
+"settingsTitle" = "Настройки Capshe";
 "showMenuBarIcon" = "Показывать значок в строке меню";
 "permissionsHeader" = "Необходимые разрешения";
 "accessibilityPermission" = "Универсальный доступ";
@@ -131,7 +131,7 @@
 "record" = "Запись";
 "colorPicker" = "Пипетка";
 "settings" = "Настройки";
-"quitApp" = "Завершить capcap";
+"quitApp" = "Завершить Capshe";
 "historyMenu" = "История";
 "historyClear" = "Очистить историю";
 "historyCleared" = "История очищена";
@@ -213,7 +213,7 @@
 /* Toast */
 "copiedToClipboard" = "Скопировано в буфер обмена";
 "mergedLongScreenshot" = "Длинный снимок объединён";
-"autoScrollPermissionNeeded" = "Для захвата с прокруткой нужен Универсальный доступ — разрешите capcap в Системных настройках → Конфиденциальность и безопасность → Универсальный доступ";
+"autoScrollPermissionNeeded" = "Для захвата с прокруткой нужен Универсальный доступ — разрешите Capshe в Системных настройках → Конфиденциальность и безопасность → Универсальный доступ";
 "cropLongScreenshotHint" = "Перетащите верхний/нижний край для обрезки — нажмите Enter или ✓";
 "scrollCaptureHint" = "Автопрокрутка · Пробел — вручную · Esc — отмена · Другая клавиша или Завершить — остановить";
 "scrollCaptureManualHint" = "Прокрутите вручную · Пробел — автоматически · Esc — отмена · Другая клавиша или Завершить — остановить";
@@ -400,7 +400,7 @@
 "aboutErrorLogReveal" = "Показать в Finder";
 "aboutErrorLogRefresh" = "Обновить журнал";
 "aboutErrorLogClear" = "Очистить журнал";
-"aboutErrorLogEmptyBody" = "capcap пока не зафиксировал журналов ошибок. Если приложение зависнет или завершится аварийно, вернитесь сюда, чтобы скопировать журнал для отчёта об ошибке";
+"aboutErrorLogEmptyBody" = "Capshe пока не зафиксировал журналов ошибок. Если приложение зависнет или завершится аварийно, вернитесь сюда, чтобы скопировать журнал для отчёта об ошибке";
 
 /* Updates — About pane */
 "checkForUpdates" = "Проверить обновления";
@@ -432,9 +432,9 @@
 
 /* Updates — manual check result alert */
 "updateAvailableTitle" = "Доступна версия Release v%@";
-"updateAvailableBody" = "capcap загрузит и установит последнюю версию, затем автоматически перезапустится";
+"updateAvailableBody" = "Capshe загрузит и установит последнюю версию, затем автоматически перезапустится";
 "updateUpToDateTitle" = "У вас последняя версия";
-"updateUpToDateBody" = "capcap v%@ — это последняя версия";
+"updateUpToDateBody" = "Capshe v%@ — это последняя версия";
 "updateFailedTitle" = "Не удалось проверить обновления";
 "updateFailedBody" = "Не удалось связаться с GitHub. Проверьте подключение и повторите попытку";
 "updateInstallFailedTitle" = "Не удалось обновить";
@@ -445,8 +445,8 @@
 "updateOKButton" = "ОК";
 
 /* Quit confirmation dialog */
-"quitConfirmTitle" = "Завершить capcap";
-"quitConfirmMessage" = "После выхода значок в строке меню исчезнет, а сочетание для снимка будет отключено до следующего запуска capcap";
+"quitConfirmTitle" = "Завершить Capshe";
+"quitConfirmMessage" = "После выхода значок в строке меню исчезнет, а сочетание для снимка будет отключено до следующего запуска Capshe";
 "quitConfirmAction" = "Завершить";
 "quitConfirmCancel" = "Отмена";
 
@@ -680,7 +680,7 @@
 "recordingMicrophoneLabel" = "Запись микрофона";
 "recordingMicrophoneHint" = "Захватывать ваш голос при записи видео. Применится при следующей записи";
 "recordingMicrophoneDeniedTitle" = "Доступ к микрофону отключён";
-"recordingMicrophoneDeniedMessage" = "capcap нужен доступ к микрофону для записи голоса. Включите его в Системных настройках";
+"recordingMicrophoneDeniedMessage" = "Capshe нужен доступ к микрофону для записи голоса. Включите его в Системных настройках";
 "recordingMicrophoneOpenSettings" = "Открыть Системные настройки";
 "recordingMicrophoneTooltipOn" = "Микрофон включён";
 "recordingMicrophoneTooltipOff" = "Микрофон выключен";

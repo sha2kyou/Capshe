@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Generate a self-signed code-signing certificate for capcap.
+# Generate a self-signed code-signing certificate for Capshe.
 #
 # Why this exists:
 #   macOS TCC (Screen Recording / Accessibility grants) keys permissions to an
@@ -21,18 +21,24 @@
 # Usage:
 #   scripts/generate-signing-cert.sh [output_dir]
 # Env:
-#   CERT_PASSWORD   password protecting the .p12 (default: capcap)
-#   CERT_NAME       certificate common name (default: capcap Self-Signed)
+#   CERT_PASSWORD   password protecting the .p12 (required)
+#   CERT_NAME       certificate common name (default: Capshe Self-Signed)
 #   CERT_DAYS       validity in days (default: 3650 — ~10 years)
 #
 set -euo pipefail
+umask 077
 
 OUT_DIR="${1:-$HOME/Desktop}"
-CERT_NAME="${CERT_NAME:-capcap Self-Signed}"
-CERT_PASSWORD="${CERT_PASSWORD:-capcap}"
+CERT_NAME="${CERT_NAME:-Capshe Self-Signed}"
+: "${CERT_PASSWORD:?Set a password for the exported certificate}"
+export CERT_PASSWORD
 CERT_DAYS="${CERT_DAYS:-3650}"
 
 mkdir -p "$OUT_DIR"
+if [[ -e "$OUT_DIR/capshe-signing.p12" || -e "$OUT_DIR/capshe-signing.p12.base64" ]]; then
+    echo "A Capshe certificate already exists in $OUT_DIR" >&2
+    exit 1
+fi
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 
@@ -58,15 +64,15 @@ openssl req -x509 -newkey rsa:2048 -sha256 \
     -keyout "$WORK/key.pem" -out "$WORK/cert.pem" \
     -days "$CERT_DAYS" -nodes -config "$WORK/cert.cnf" >/dev/null 2>&1
 
-P12="$OUT_DIR/capcap-signing.p12"
+P12="$OUT_DIR/capshe-signing.p12"
 echo "==> bundling into $P12"
 # -legacy: macOS `security import` chokes on OpenSSL 3's default PKCS#12 cipher.
 openssl pkcs12 -export -legacy \
     -inkey "$WORK/key.pem" -in "$WORK/cert.pem" \
     -name "$CERT_NAME" -out "$P12" \
-    -passout "pass:$CERT_PASSWORD"
+    -passout env:CERT_PASSWORD
 
-B64="$OUT_DIR/capcap-signing.p12.base64"
+B64="$OUT_DIR/capshe-signing.p12.base64"
 base64 -i "$P12" -o "$B64"
 
 echo ""
@@ -76,8 +82,7 @@ echo "   base64      : $B64"
 echo ""
 echo "Configure these GitHub repo secrets (Settings → Secrets → Actions):"
 echo "   MACOS_CERTIFICATE      = contents of $B64"
-echo "   MACOS_CERTIFICATE_PWD  = $CERT_PASSWORD"
+echo "   MACOS_CERTIFICATE_PWD  = the export password"
 echo "   MACOS_SIGNING_IDENTITY = $CERT_NAME"
-echo "   KEYCHAIN_PASSWORD      = (any throwaway string)"
 echo ""
 echo "Keep $P12 backed up — reuse it for every release forever."

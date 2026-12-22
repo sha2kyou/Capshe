@@ -1,11 +1,15 @@
 # Changelog
 
-All notable changes to **capcap** will be documented in this file.
+This changelog covers **Capshe**. Entries through 1.7.31 document the original capcap project.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+### Changed
+- Capshe installs alongside capcap with separate preferences, screenshot history and sharing controls.
+- Updates, downloads and feedback now use sha2kyou/Capshe.
 
 ## [1.7.31] - 2026-12-20
 

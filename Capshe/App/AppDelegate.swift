@@ -839,8 +839,11 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         hudPanel.onToggleSystemAudio = { [weak self] enabled in
             self?.handleSystemAudioToggle(enabled: enabled)
         }
-        hudPanel.onToggleMicrophone = { [weak self] enabled in
-            self?.handleMicrophoneToggle(enabled: enabled)
+        hudPanel.onToggleMicrophone = { [weak self, weak hudPanel] enabled in
+            Task { @MainActor in
+                guard let self, let hudPanel, self.recordingHUDPanel === hudPanel else { return }
+                self.handleMicrophoneToggle(enabled: enabled)
+            }
         }
         hudPanel.onSelectMicrophoneDevice = { [weak self] uid in
             Defaults.recordingMicrophoneDeviceUID = uid
@@ -906,6 +909,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     /// Toggling the mic from the HUD applies to the current recording live:
     /// the writer track always exists, so enabling starts capture immediately
     /// (once permission is granted) and disabling mutes the sample flow.
+    @MainActor
     private func handleMicrophoneToggle(enabled: Bool) {
         guard enabled else {
             Defaults.recordingMicrophoneEnabled = false
@@ -946,6 +950,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
+    @MainActor
     private func presentMicrophoneDeniedAlert() {
         let alert = NSAlert()
         alert.messageText = L10n.recordingMicrophoneDeniedTitle

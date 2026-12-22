@@ -10,9 +10,11 @@
   <a href="README.ru.md">Русский</a> · <a href="README.vi.md">Tiếng Việt</a>
 </p>
 
+Capshe chỉ hỗ trợ máy Mac dùng chip Apple chạy macOS 26 trở lên.
+
 ## Cài đặt bằng Homebrew
 
-Cần macOS 26 trở lên. Sau khi bản phát hành có trên [sha2kyou/tap](https://github.com/sha2kyou/homebrew-tap), hãy chạy các lệnh sau trong Terminal.
+Sau khi bản phát hành có trên [sha2kyou/tap](https://github.com/sha2kyou/homebrew-tap), hãy chạy các lệnh sau trong Terminal.
 
 ```bash
 brew tap sha2kyou/tap

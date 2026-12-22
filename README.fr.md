@@ -10,9 +10,11 @@
   <a href="README.ru.md">Русский</a> · <a href="README.vi.md">Tiếng Việt</a>
 </p>
 
+Capshe nécessite un Mac avec puce Apple sous macOS 26 ou une version ultérieure.
+
 ## Installer avec Homebrew
 
-Capshe nécessite macOS 26 ou une version ultérieure. Une fois la version publiée dans [sha2kyou/tap](https://github.com/sha2kyou/homebrew-tap), exécutez ces commandes dans Terminal.
+Une fois la version publiée dans [sha2kyou/tap](https://github.com/sha2kyou/homebrew-tap), exécutez ces commandes dans Terminal.
 
 ```bash
 brew tap sha2kyou/tap

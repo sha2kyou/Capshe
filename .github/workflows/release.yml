@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   build:
-    name: Build universal macOS app
+    name: Build macOS app for Apple Silicon
     runs-on: macos-26
     outputs:
       version: ${{ steps.metadata.outputs.version }}
@@ -93,7 +93,7 @@ jobs:
 
       - uses: actions/upload-artifact@v7
         with:
-          name: macos-universal
+          name: macos-arm64
           path: dist/*
           if-no-files-found: error
           retention-days: 14
@@ -114,7 +114,7 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@v8
         with:
-          name: macos-universal
+          name: macos-arm64
           path: dist
 
       - name: Publish ZIP, DMG and checksums
@@ -128,7 +128,7 @@ jobs:
             found { print }
           ' CHANGELOG.md > notes.md
           if ! grep -q '[^[:space:]]' notes.md; then
-            echo "$PRODUCT $VERSION for macOS 26+ (Apple Silicon and Intel)" > notes.md
+            echo "$PRODUCT $VERSION requires a Mac with Apple silicon running macOS 26 or later." > notes.md
           fi
           gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" \
             --verify-tag --title "$PRODUCT $VERSION" --notes-file notes.md

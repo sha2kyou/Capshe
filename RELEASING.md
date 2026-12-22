@@ -22,6 +22,6 @@ git tag v2026.12.22
 git push origin refs/tags/v2026.12.22
 ```
 
-工作流接受 `vX.Y.Z` 和 `release-vX.Y.Z`。同一个版本只推送一种标签。工作流用标签设置应用和扩展的版本号，运行测试，调用与本地相同的打包脚本，生成 Intel 和 Apple Silicon 通用安装包。
+工作流接受 `vX.Y.Z` 和 `release-vX.Y.Z`。同一个版本只推送一种标签。工作流根据标签设置版本号，并在搭载 Apple 芯片的 Mac 上运行测试。打包脚本会检查签名后的主程序和分享扩展，确认两者都只包含 `arm64` 架构后，再生成适用于 macOS 26 及以上版本的 DMG 和 ZIP。
 
 在 [Releases](https://github.com/sha2kyou/Capshe/releases) 中应能看到 `Capshe-X.Y.Z-macos.dmg`、`Capshe-X.Y.Z-macos.zip` 和两个对应的 `.sha256` 文件。应用内更新使用 ZIP 和同名校验文件，缺少文件会打开该版本的发布页。Homebrew 使用 DMG 和它的 SHA-256，首次同步成功后即可运行 `brew install --cask sha2kyou/tap/capshe`。

@@ -260,7 +260,7 @@ tmpdir="$(mktemp -d)"
 
 ## 运行所需条件
 
-- macOS 26 或更新版本
+- 搭载 Apple 芯片并运行 macOS 26 或更高版本的 Mac
 - 已安装支持 `capshe agent` 的 Capshe，或在开发仓库中成功构建 `.build/debug/Capshe`
 - 支持读取本目录 `SKILL.md` 的代理环境
 - 可访问的 shell 环境

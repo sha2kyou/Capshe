@@ -29,7 +29,7 @@ extension Notification.Name {
 /// Checks GitHub Releases for a newer Capshe version and, when asked, downloads
 /// and installs it in place.
 ///
-/// The release workflow produces one universal ZIP and its SHA-256 file.
+/// The release workflow produces an arm64 ZIP and its SHA-256 file.
 /// Only offer automatic installation when both belong to the same release.
 final class UpdateChecker {
     static let shared = UpdateChecker()

@@ -3,15 +3,13 @@ set -e
 
 # Build configuration
 # - CONFIG=debug|release  (default: debug)
-# - UNIVERSAL=1           build a fat arm64+x86_64 binary (default: host arch only)
 CONFIG="${CONFIG:-debug}"
-UNIVERSAL="${UNIVERSAL:-0}"
 
 for arg in "$@"; do
     case "$arg" in
-        --universal) UNIVERSAL=1 ;;
         --release)   CONFIG="release" ;;
         --debug)     CONFIG="debug" ;;
+        *) echo "Usage: $0 [--debug|--release]" >&2; exit 2 ;;
     esac
 done
 
@@ -52,13 +50,8 @@ EXTENSION_RESOURCES="$EXTENSION_CONTENTS/Resources"
 
 # Use identical options for the build and SwiftPM's output-path query so the app
 # and extension always come from the same build.
-SWIFT_BUILD_ARGS=(-c "$CONFIG" "${SWIFT_SDK_ARGS[@]}")
-if [ "$UNIVERSAL" = "1" ]; then
-    echo "Building Capshe ($CONFIG, universal: arm64 + x86_64)..."
-    SWIFT_BUILD_ARGS+=(--arch arm64 --arch x86_64)
-else
-    echo "Building Capshe ($CONFIG, host arch only)..."
-fi
+SWIFT_BUILD_ARGS=(-c "$CONFIG" --arch arm64 "${SWIFT_SDK_ARGS[@]}")
+echo "Building Capshe ($CONFIG, arm64)..."
 swift build "${SWIFT_BUILD_ARGS[@]}"
 BUILD_DIR="$(swift build "${SWIFT_BUILD_ARGS[@]}" --show-bin-path)"
 BUILD_BIN="$BUILD_DIR/Capshe"
@@ -73,16 +66,6 @@ fi
 if [ ! -f "$EXTENSION_BUILD_BIN" ]; then
     echo "error: share extension binary not found at $EXTENSION_BUILD_BIN" >&2
     exit 1
-fi
-
-if [ "$UNIVERSAL" = "1" ]; then
-    for binary in "$BUILD_BIN" "$EXTENSION_BUILD_BIN"; do
-        ARCHS="$(lipo -archs "$binary")"
-        if [[ " $ARCHS " != *" arm64 "* ]] || [[ " $ARCHS " != *" x86_64 "* ]]; then
-            echo "error: binary is not universal (archs: $ARCHS): $binary" >&2
-            exit 1
-        fi
-    done
 fi
 
 # Clean previous bundle
@@ -163,9 +146,17 @@ else
     sign_bundles -
 fi
 
+# Both the DMG and the updater ZIP ship this signed bundle.
+for binary in "$MACOS/Capshe" "$EXTENSION_MACOS/$EXTENSION_PRODUCT_NAME"; do
+    archs="$(lipo -archs "$binary")"
+    if [[ "$archs" != "arm64" ]]; then
+        echo "error: expected only arm64 in $binary, found $archs" >&2
+        exit 1
+    fi
+    echo "Verified $binary ($archs)"
+done
+
 echo "✅ Built and signed $APP_DIR"
-ARCHS=$(lipo -archs "$MACOS/Capshe" 2>/dev/null || echo "unknown")
-echo "   Architectures: $ARCHS"
 echo ""
 echo "To run:"
 echo "  open build/$APP_NAME"

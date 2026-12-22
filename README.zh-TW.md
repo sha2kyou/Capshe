@@ -10,9 +10,11 @@
   <a href="README.ru.md">Русский</a> · <a href="README.vi.md">Tiếng Việt</a>
 </p>
 
+僅支援配備 Apple 晶片且執行 macOS 26 或以上版本的 Mac。
+
 ## 使用 Homebrew 安裝
 
-需要 macOS 26 或以上版本。新版同步至 [sha2kyou/tap](https://github.com/sha2kyou/homebrew-tap) 後，即可在「終端機」執行以下指令。
+新版同步至 [sha2kyou/tap](https://github.com/sha2kyou/homebrew-tap) 後，即可在「終端機」執行以下指令。
 
 ```bash
 brew tap sha2kyou/tap

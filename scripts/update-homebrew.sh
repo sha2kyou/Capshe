@@ -21,6 +21,7 @@ cask "$cask" do
   homepage "https://github.com/$GITHUB_REPOSITORY"
 
   auto_updates true
+  depends_on arch: :arm64
   depends_on macos: ">= :tahoe"
 
   app "$product.app"

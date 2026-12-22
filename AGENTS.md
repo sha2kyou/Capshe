@@ -88,7 +88,7 @@ incomplete Computer Use observations as a limitation, not as proof that an
 
 - No SwiftUI — this project uses AppKit exclusively with programmatic UI.
 - No storyboards or XIBs.
-- Minimum deployment target: macOS 26.0.
+- Target macOS 26.0 or later on Apple silicon (`arm64`) only.
 - All newly added user-facing copy must not end with punctuation. Punctuation
   inside the sentence is fine, but the final character of every visible string,
   tooltip, alert, toast, menu item, placeholder, and localized value must not be
@@ -107,8 +107,8 @@ incomplete Computer Use observations as a limitation, not as proof that an
 - When the user explicitly requests packaging or release verification, check the
   final `.app` contents directly with
   `find build/Capshe.app/Contents/Resources -maxdepth 2 -name '*.bundle'` and,
-  for release builds, confirm the universal app still contains both `arm64` and
-  `x86_64` slices.
+  for release builds, confirm that `lipo -archs` reports only `arm64` for both
+  the app and its share extension.
 
 ## Hotspot Ownership
 

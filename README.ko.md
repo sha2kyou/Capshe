@@ -10,9 +10,11 @@
   <a href="README.ru.md">Русский</a> · <a href="README.vi.md">Tiếng Việt</a>
 </p>
 
+Apple Silicon이 탑재된 Mac에서 macOS 26 이상을 실행하는 경우에만 사용할 수 있습니다.
+
 ## Homebrew로 설치하기
 
-macOS 26 이상이 필요합니다. 새 버전이 [sha2kyou/tap](https://github.com/sha2kyou/homebrew-tap)에 등록되면 터미널에서 다음 명령을 실행하세요.
+새 버전이 [sha2kyou/tap](https://github.com/sha2kyou/homebrew-tap)에 등록되면 터미널에서 다음 명령을 실행하세요.
 
 ```bash
 brew tap sha2kyou/tap

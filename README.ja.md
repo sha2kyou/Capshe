@@ -10,9 +10,11 @@
   <a href="README.ru.md">Русский</a> · <a href="README.vi.md">Tiếng Việt</a>
 </p>
 
+Capshe は macOS 26 以降を実行する Apple シリコン搭載 Mac にのみ対応しています。
+
 ## Homebrew でインストールする
 
-macOS 26 以降が必要です。リリースが [sha2kyou/tap](https://github.com/sha2kyou/homebrew-tap) に反映されたら、ターミナルで次のコマンドを実行します。
+リリースが [sha2kyou/tap](https://github.com/sha2kyou/homebrew-tap) に反映されたら、ターミナルで次のコマンドを実行します。
 
 ```bash
 brew tap sha2kyou/tap

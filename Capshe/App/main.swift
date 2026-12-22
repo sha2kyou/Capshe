@@ -1,6 +1,10 @@
 import AppKit
 import Darwin
 
+#if !arch(arm64)
+#error("Capshe requires Apple silicon (arm64)")
+#endif
+
 // LSUIElement apps do not get the standard Edit menu automatically, but AppKit
 // text controls still rely on it for common key equivalents like Cmd+A/C/V/X.
 private func installMinimalEditMenu(on app: NSApplication) {

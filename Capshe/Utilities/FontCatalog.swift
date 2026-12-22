@@ -11,25 +11,17 @@ enum FontCatalog {
     /// Point size used to render the font-preview menu titles.
     private static let previewPointSize: CGFloat = 13
 
-    private static var cachedFamilies: [String]?
-    private static var cachedInstalled: Set<String>?
+    private static let installed = Set(families)
     private static var cachedTitles: [String: NSAttributedString] = [:]
 
     /// Installed font families, hidden (dot-prefixed) system faces removed and
     /// sorted by their localized display name.
-    static var families: [String] {
-        if let cachedFamilies { return cachedFamilies }
-        let list = NSFontManager.shared.availableFontFamilies
-            .filter { !$0.hasPrefix(".") }
-            .sorted { displayName(for: $0).localizedStandardCompare(displayName(for: $1)) == .orderedAscending }
-        cachedFamilies = list
-        cachedInstalled = Set(list)
-        return list
-    }
+    static let families = NSFontManager.shared.availableFontFamilies
+        .filter { !$0.hasPrefix(".") }
+        .sorted { displayName(for: $0).localizedStandardCompare(displayName(for: $1)) == .orderedAscending }
 
     static func isInstalled(_ family: String) -> Bool {
-        _ = families
-        return cachedInstalled?.contains(family) ?? false
+        installed.contains(family)
     }
 
     /// Localized family name, e.g. "PingFang SC" -> "苹方-简" in Chinese.
@@ -56,12 +48,5 @@ enum FontCatalog {
         )
         cachedTitles[family] = attributed
         return attributed
-    }
-
-    /// Drops the caches so a newly installed or removed family is picked up.
-    static func invalidate() {
-        cachedFamilies = nil
-        cachedInstalled = nil
-        cachedTitles.removeAll()
     }
 }

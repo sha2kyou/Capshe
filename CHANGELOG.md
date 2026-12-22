@@ -2,13 +2,24 @@
 
 This changelog covers **Capshe**. Entries through 1.7.31 document the original capcap project.
 
-Capshe uses calendar versions (year.month.day). The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+Capshe uses calendar versions (year.month.day) with an optional same-day patch number. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [2026.12.22.1] - 2026-12-22
+
 ### Changed
-- Settings and first-run permissions now use SwiftUI with native macOS navigation and grouped controls.
+- Capshe has a new blue app icon and a matching transparent menu bar icon.
+- Open Capshe.xcodeproj to build, run and archive the app and its share extension in Xcode.
+- Capshe starts immediately when opened. Missing permissions are shown in Settings, and closing Settings keeps Capshe running.
+- Settings now use SwiftUI with native macOS navigation and grouped controls.
 - Sparkle checks for signed updates from Capshe releases. Automatic downloads are opt-in in Settings → About.
+
+### Fixed
+- Screenshots and recordings stop if the selected display disconnects instead of switching to a different screen.
+- Recording settings reflect audio changes made in the recording controls.
+- Custom upload headers and form fields support multiple lines while hidden.
+- Scheduled updates show the available version in the menu bar and About settings.
 
 ## [2026.12.22] - 2026-12-22
 

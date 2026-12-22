@@ -69,7 +69,7 @@ enum PinLauncher {
     /// source-specific: it does not fall back to the clipboard.
     @discardableResult
     static func pinSelectedImagesIfAvailable() -> Bool {
-        let finderImages = FinderSelection.currentImageFileURLs().compactMap(loadImage)
+        let finderImages = FinderSelection.currentImageFileURLs().compactMap(NSImage.imagePreservingPixelDimensions(at:))
         guard !finderImages.isEmpty else {
             ToastWindow.show(message: L10n.selectedImagePinNoImage)
             return false
@@ -248,14 +248,6 @@ enum PinLauncher {
         return NSScreen.screens.first(where: { $0.frame.contains(cursor) })
             ?? NSScreen.main
             ?? NSScreen.screens[0]
-    }
-
-    private static func loadImage(from url: URL) -> NSImage? {
-        guard let data = try? Data(contentsOf: url),
-              let image = NSImage.imagePreservingPixelDimensions(from: data),
-              image.size.width > 0, image.size.height > 0
-        else { return nil }
-        return image
     }
 
     static func shouldUseSystemWindowShadow(for image: NSImage) -> Bool {

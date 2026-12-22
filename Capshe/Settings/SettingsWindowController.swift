@@ -16,8 +16,6 @@ private final class SettingsWindow: NSWindow {
 final class SettingsWindowController: NSWindowController, NSWindowDelegate {
     static let shared = SettingsWindowController()
 
-    var onMenuBarToggle: ((Bool) -> Void)?
-    var onLaunch: (() -> Void)?
     private var session: SettingsSession?
     private var lastTab: SettingsTab = .general
 
@@ -38,29 +36,15 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
 
     required init?(coder: NSCoder) { nil }
 
-    func showAsStartupDialog() {
-        present(startup: true, permissions: true)
-    }
-
-    func showAsSettings(focusingPermissions: Bool? = nil) {
-        present(startup: false, permissions: focusingPermissions ?? !AppPermission.allRequiredGranted)
-    }
-
-    private func present(startup: Bool, permissions: Bool) {
+    func showAsSettings(menuBarChanged: @escaping (Bool) -> Void) {
         guard let window else { return }
-        if let session, session.isStartup == startup {
-            if permissions { session.tab = .permissions }
+        let needsPermissions = !AppPermission.allRequiredGranted
+        if let session {
+            if needsPermissions { session.tab = .permissions }
         } else {
-            session?.recorder.cancel()
-            let state = SettingsSession(window: window, startup: startup, tab: permissions ? .permissions : lastTab)
+            let state = SettingsSession(window: window, tab: needsPermissions ? .permissions : lastTab)
             session = state
-            let settings = SettingsView(session: state, menuBarChanged: { [weak self] visible in
-                self?.onMenuBarToggle?(visible)
-            }, launch: { [weak self] in
-                guard let self, AppPermission.allRequiredGranted else { return }
-                self.dismissStartupDialogForExternalOpen()
-                self.onLaunch?()
-            })
+            let settings = SettingsView(session: state, menuBarChanged: menuBarChanged)
             let host = NSHostingController(rootView: settings)
             host.sizingOptions = []
             let frame = window.frame
@@ -69,14 +53,6 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
         }
         showWindow(nil)
         NSApp.activate()
-    }
-
-    func dismissStartupDialogForExternalOpen() {
-        guard let session, session.isStartup else { return }
-        lastTab = .general
-        session.recorder.cancel()
-        self.session = nil
-        window?.close()
     }
 
     func windowDidBecomeKey(_ notification: Notification) {
@@ -88,12 +64,10 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
     }
 
     func windowWillClose(_ notification: Notification) {
-        let shouldQuit = session?.isStartup == true
         if let session { lastTab = session.tab }
         session?.recorder.cancel()
         session = nil
         // Release the SwiftUI tree, including unsaved credentials and provider logs.
         window?.contentViewController = nil
-        if shouldQuit { NSApp.terminate(nil) }
     }
 }

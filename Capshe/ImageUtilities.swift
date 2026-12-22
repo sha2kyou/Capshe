@@ -2,7 +2,19 @@ import AppKit
 import ImageIO
 import UniformTypeIdentifiers
 
+extension URL {
+    var isImageFile: Bool {
+        let type = try? resourceValues(forKeys: [.contentTypeKey]).contentType
+        return type?.conforms(to: .image) == true
+    }
+}
+
 extension NSImage {
+    static func imagePreservingPixelDimensions(at url: URL) -> NSImage? {
+        guard let data = try? Data(contentsOf: url) else { return nil }
+        return imagePreservingPixelDimensions(from: data)
+    }
+
     static func imagePreservingPixelDimensions(from data: Data) -> NSImage? {
         if let rep = NSBitmapImageRep(data: data) {
             return imagePreservingPixelDimensions(from: rep)

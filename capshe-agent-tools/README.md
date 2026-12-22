@@ -72,8 +72,8 @@ CAPSHE="$(mdfind 'kMDItemCFBundleIdentifier == "io.github.sha2kyou.capshe"' | he
 在开发仓库里测试本地构建时，先编译再使用 debug binary
 
 ```bash
-bash scripts/compile-check.sh
-CAPSHE=".build/debug/Capshe"
+bash scripts/bundle.sh --debug
+CAPSHE="build/Capshe.app/Contents/MacOS/Capshe"
 ```
 
 不要默认假设 `capshe` 已经在 `PATH` 中。裸命令只有在用户自己创建了 alias、wrapper 或 symlink 后才可用
@@ -261,7 +261,7 @@ tmpdir="$(mktemp -d)"
 ## 运行所需条件
 
 - 搭载 Apple 芯片并运行 macOS 26 或更高版本的 Mac
-- 已安装支持 `capshe agent` 的 Capshe，或在开发仓库中成功构建 `.build/debug/Capshe`
+- 已安装支持 `capshe agent` 的 Capshe，或在开发仓库中成功构建 `build/Capshe.app`
 - 支持读取本目录 `SKILL.md` 的代理环境
 - 可访问的 shell 环境
 - 对输出目录有写入权限
@@ -270,9 +270,8 @@ tmpdir="$(mktemp -d)"
 
 开发仓库本地运行还需要
 
-- Xcode 或 Xcode Command Line Tools
-- Swift Package Manager
-- 可执行 `bash scripts/compile-check.sh`
+- Xcode 26 或更高版本
+- 可执行 `bash scripts/bundle.sh --debug`
 
 ## 常见问题
 

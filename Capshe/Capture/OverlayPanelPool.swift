@@ -23,7 +23,7 @@ final class OverlayPanelPool {
         reconcilePanels(with: screens)
 
         for screen in screens {
-            guard let displayID = Self.displayID(for: screen),
+            guard let displayID = screen.captureDisplayID,
                   leaseCountsByDisplayID[displayID, default: 0] == 0 else { continue }
             if let warmingPanel = warmingPanelsByDisplayID[displayID] {
                 guard !warmingPanel.isConfigured(for: screen),
@@ -58,7 +58,7 @@ final class OverlayPanelPool {
 
     func lease(for screen: NSScreen) -> OverlayPanel {
         assertMainThread()
-        let displayID = Self.displayID(for: screen)
+        let displayID = screen.captureDisplayID
         let panel = displayID.flatMap(takeWarmingPanel(displayID:))
             ?? displayID.flatMap { panelsByDisplayID.removeValue(forKey: $0) }
             ?? makePanel(for: screen)
@@ -103,7 +103,7 @@ final class OverlayPanelPool {
         resetForStorage(panel)
 
         guard let screen = NSScreen.screens.first(where: {
-            Self.displayID(for: $0) == displayID
+            $0.captureDisplayID == displayID
         }) else {
             dispose(panel)
             return
@@ -120,7 +120,7 @@ final class OverlayPanelPool {
     }
 
     private func reconcilePanels(with screens: [NSScreen]) {
-        let liveDisplayIDs = Set(screens.compactMap(Self.displayID(for:)))
+        let liveDisplayIDs = Set(screens.compactMap(\.captureDisplayID))
         let stalePooledIDs = panelsByDisplayID.keys.filter {
             !liveDisplayIDs.contains($0)
         }
@@ -262,12 +262,6 @@ final class OverlayPanelPool {
 
     private func assertMainThread() {
         precondition(Thread.isMainThread, "Overlay panel lifecycle must stay on the main thread")
-    }
-
-    private static func displayID(for screen: NSScreen) -> CGDirectDisplayID? {
-        screen.deviceDescription[
-            NSDeviceDescriptionKey("NSScreenNumber")
-        ] as? CGDirectDisplayID
     }
 }
 

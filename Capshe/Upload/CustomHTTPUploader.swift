@@ -8,8 +8,6 @@ import Foundation
 /// - formFields：每行一个 key=value，作为额外表单参数发送
 /// - responsePath：成功响应中的 URL 路径，如 data.links.url
 enum CustomHTTPUploader: UploaderProtocol {
-    static let kind: UploadProviderKind = .custom
-
     static func validate(_ config: ProviderConfig) -> String? {
         guard let preset = CustomUploadPreset.selected(in: config) else {
             return L10n.uploadCustomInvalidEndpoint

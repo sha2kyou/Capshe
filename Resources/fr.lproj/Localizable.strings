@@ -1,5 +1,3 @@
-/* Capshe — Français */
-
 /* Settings */
 "settingsTitle" = "Réglages Capshe";
 "showMenuBarIcon" = "Afficher l'icône dans la barre des menus";
@@ -9,7 +7,6 @@
 "screenRecordingDescription" = "Nécessaire pour les captures et les enregistrements d’écran. Rouvrez Capshe si macOS le demande";
 "microphonePermission" = "Microphone";
 "microphoneDescription" = "Facultatif. Ajoutez votre voix aux enregistrements d’écran";
-"launchApp" = "Lancer l'application";
 "launchAtLogin" = "Lancer à la connexion";
 "pinAcrossSpaces" = "Afficher les épingles sur tous les bureaux";
 "pinAcrossSpacesHint" = "Les nouvelles images épinglées apparaissent sur chaque bureau et espace plein écran";
@@ -25,7 +22,6 @@
 
 /* Screenshot shortcut */
 "shortcutHeader" = "Capture d'écran";
-"shortcutHint" = "Par défaut : double appui sur ⌘. Définir un raccourci personnalisé désactive le double appui";
 "shortcutDefaultDisplay" = "Double appui sur ⌘";
 "shortcutSet" = "Définir";
 "shortcutCancel" = "Annuler";
@@ -34,17 +30,10 @@
 "shortcutNeedsModifier" = "Combinez ⌘/⌥/⇧/⌃ et une autre touche (ex. ⌘⇧8), ou F1–F12 seule";
 "shortcutRestore" = "Réinitialiser";
 "quickPinShortcutHeader" = "Épinglage rapide";
-"quickPinShortcutDefaultDisplay" = "Non défini";
-"quickPinShortcutClear" = "Effacer le raccourci d'épinglage rapide";
+"shortcutNotSet" = "Non défini";
 "selectedImagePinShortcutHeader" = "Épingler l'image sélectionnée";
-"selectedImagePinShortcutDefaultDisplay" = "Non défini";
-"selectedImagePinShortcutClear" = "Effacer le raccourci d'épinglage de l'image sélectionnée";
 "clipboardImagePinShortcutHeader" = "Épingler l’image actuelle ou celle du presse-papiers";
-"clipboardImagePinShortcutDefaultDisplay" = "Non défini";
-"clipboardImagePinShortcutClear" = "Effacer le raccourci d’épinglage de l’image actuelle ou du presse-papiers";
 "clipboardTextPinShortcutHeader" = "Épingler le texte du presse-papiers";
-"clipboardTextPinShortcutDefaultDisplay" = "Non défini";
-"clipboardTextPinShortcutClear" = "Effacer le raccourci d'épinglage du texte du presse-papiers";
 "selectedImagePinNoImage" = "Aucune image Finder sélectionnée";
 "clipboardImagePinNoImage" = "Aucune image à épingler dans le presse-papiers";
 "clipboardTextPinNoText" = "Aucun texte dans le presse-papiers";
@@ -59,24 +48,15 @@
 
 /* Image-edit shortcuts */
 "selectedImageEditShortcutHeader" = "Modifier l'image sélectionnée";
-"selectedImageEditShortcutHint" = "Appuyez dessus pour modifier l'unique image sélectionnée dans le Finder. Non défini par défaut";
-"selectedImageEditShortcutDefaultDisplay" = "Non défini";
 "clipboardImageEditShortcutHeader" = "Modifier l'image du presse-papiers";
-"clipboardImageEditShortcutHint" = "Appuyez dessus pour modifier l'image actuellement dans le presse-papiers. Non défini par défaut";
-"clipboardImageEditShortcutDefaultDisplay" = "Non défini";
 "recordShortcutHeader" = "Enregistrer";
-"recordShortcutDefaultDisplay" = "Non défini";
 "fullScreenScreenshotShortcutHeader" = "Capture plein écran";
-"fullScreenScreenshotShortcutDefaultDisplay" = "Non défini";
 
 /* Copy-to-clipboard shortcut (editor confirm) */
 "clipboardShortcutHeader" = "Copier dans le presse-papiers";
-"clipboardShortcutHint" = "Appuyez dessus dans l'éditeur pour valider l'édition et copier la capture dans le presse-papiers. Double-appui sur ⌘ par défaut si non défini";
-"clipboardShortcutDefaultDisplay" = "Double-appui ⌘";
 
 /* Save-to-file shortcut (editor save) */
 "fileSaveShortcutHeader" = "Enregistrer dans un fichier";
-"fileSaveShortcutHint" = "Appuyez dessus dans l'éditeur pour enregistrer la capture en PNG dans le dossier de captures configuré. ⌘S par défaut";
 
 /* Shortcut conflict */
 "shortcutConflictTitle" = "Raccourci déjà utilisé";
@@ -125,7 +105,6 @@
 "recordingCancelled" = "Enregistrement annulé";
 "recordingExportingGIF" = "Création du GIF";
 "recordingFailed" = "Échec de l'enregistrement : %@";
-"saveRecording" = "Sauvegarder l'enregistrement";
 "saveRecordingPrompt" = "Sauvegarder";
 "recordingFormatLabel" = "Format";
 "recordingFormatManual" = "Choisir à chaque fois";
@@ -181,7 +160,6 @@
 "shapeFillNone" = "Contour";
 "shapeFillOpaque" = "Remplissage";
 "shapeFillTranslucent" = "Remplissage translucide";
-"shapeStyleStandard" = "Style par défaut";
 "shapeStyleRounded" = "Rectangle arrondi";
 "shapeStyleHandDrawn" = "Style dessiné à main levée";
 "arrowStyleTapered" = "Flèche effilée";
@@ -209,7 +187,6 @@
 "settingsProviders" = "Services d’hébergement";
 "settingsShowSecret" = "Afficher le secret";
 "settingsHideSecret" = "Masquer le secret";
-"settingsQuit" = "Quitter l'application";
 
 "toolbarSettingsPrimaryTitle" = "Barre principale";
 "toolbarSettingsPrimaryHint" = "Les outils apparaissent au-dessus ou en dessous de la sélection, faites glisser pour ajuster la position et cliquez pour définir un raccourci";
@@ -228,8 +205,6 @@
 "toolbarSettingsShortcutUnavailable" = "N/A";
 "toolbarSettingsAdditionalShortcuts" = "Actions d’édition supplémentaires";
 "toolbarSettingsReset" = "Réinitialiser";
-"toolbarSettingsCancel" = "Annuler";
-"toolbarSettingsApply" = "Appliquer";
 "editorShortcutSelect" = "Outil de sélection";
 "editorShortcutShapeFill" = "Changer le remplissage des formes";
 "editorShortcutConflict" = "Ce raccourci est déjà attribué à « %@ »";
@@ -239,32 +214,23 @@
 "aboutTagline" = "Outil de capture d'écran dans la barre des menus";
 "aboutLicense" = "Licence";
 "aboutSourceCode" = "Code source";
-"aboutStarOnGitHub" = "Mettre une étoile sur GitHub 🌟";
 "aboutFeatureRequest" = "Demander une fonctionnalité";
 "aboutBugReport" = "Signaler un bug";
 "aboutUpdateTitle" = "Mises à jour";
 "aboutErrorLog" = "Journal d'erreurs";
 "aboutErrorLogNoCrash" = "Aucun journal d'erreur";
-"aboutErrorLogLastCrash" = "Dernier journal · %@";
 "aboutErrorLogCopy" = "Copier le journal";
-"aboutErrorLogCopied" = "Copié";
 "aboutErrorLogReveal" = "Afficher dans le Finder";
 "aboutErrorLogRefresh" = "Actualiser le journal";
 "aboutErrorLogClear" = "Effacer le journal";
-"aboutErrorLogEmptyBody" = "Capshe n'a enregistré aucun journal d'erreur. Si l'app se fige ou plante, revenez ici pour copier le journal et le joindre à un rapport de bug";
 
 /* Sparkle */
 "releaseNotes" = "Notes de version";
 "checkForUpdates" = "Rechercher des mises à jour";
 "checkForUpdatesMenu" = "Rechercher des mises à jour";
+"updateAvailableMenu" = "Mettre à jour vers la version %@";
 "automaticUpdateChecks" = "Rechercher automatiquement les mises à jour";
 "automaticUpdateDownloads" = "Télécharger et installer automatiquement les mises à jour";
-
-/* Quit confirmation dialog */
-"quitConfirmTitle" = "Quitter Capshe";
-"quitConfirmMessage" = "Quitter supprime l'icône de la barre des menus et désactive le raccourci de capture jusqu'au prochain lancement de Capshe";
-"quitConfirmAction" = "Quitter";
-"quitConfirmCancel" = "Annuler";
 
 /* Upload — toolbar / toast / progress */
 "tipUpload" = "Envoyer vers l'hébergeur d'images";
@@ -276,12 +242,10 @@
 "uploadFailedPrefix" = "Échec de l'envoi";
 
 /* Upload — settings tab */
-"uploadDefaultProvider" = "Hébergeur par défaut";
 "uploadDefaultNone" = "Désactivé";
 "uploadSetDefaultButton" = "Définir par défaut";
 "uploadSaveButton" = "Enregistrer";
 "uploadClearButton" = "Effacer";
-"uploadSavedToast" = "Configuration enregistrée";
 "uploadCurrentDefault" = "Défaut actuel";
 "uploadMarkdownToggleTitle" = "Copier en lien Markdown";
 "uploadMarkdownToggleSubtitle" = "Si activé, copie une balise d'image Markdown (![](url)) après l'envoi ; sinon, copie une URL simple";
@@ -372,17 +336,14 @@
 
 /* Image Merge */
 "imageMergeShortcutHeader" = "Fusionner des images";
-"imageMergeShortcutDefaultDisplay" = "Non défini";
 "shortcutConflictImageMerge" = "Cette combinaison est déjà utilisée par le raccourci Fusionner des images. Choisissez-en une autre";
 "mergeImages" = "Fusionner des images";
 "mergeEditExitHint" = "Modification de l’image fusionnée. Appuyez sur X pour quitter";
-"imageMergeNeedTwoImages" = "Sélectionnez au moins deux images dans Finder à fusionner";
 "imageMergeSomeImagesSkipped" = "Certaines images n’ont pas pu être chargées";
 "imageMergeNoClipboardImage" = "Aucune image dans le presse-papiers";
 "imageMergeFailed" = "Échec de la fusion d’images";
 "imageMergeSaved" = "Image fusionnée enregistrée";
 "imageMergeWindowTitle" = "Fusionner des images";
-"imageMergeSources" = "Sources";
 "imageMergeAddFiles" = "Ajouter des fichiers";
 "imageMergeAddFromClipboard" = "Ajouter depuis le presse-papiers";
 "imageMergeImageList" = "Images";
@@ -398,7 +359,6 @@
 "imageMergeBackground" = "Arrière-plan";
 "imageMergeTransparent" = "Transparent";
 "imageMergeSolid" = "Uni";
-"imageMergeOutput" = "Sortie";
 "imageMergeCopy" = "Copier";
 "imageMergeSave" = "Enregistrer";
 "imageMergeContinueEditing" = "Modifier";
@@ -409,7 +369,6 @@
 
 /* Screenshot quality */
 "screenshotQualityTitle" = "Qualité des captures";
-"screenshotQualitySubtitle" = "Les captures sont traitées avant l'envoi, l'enregistrement ou la copie, original par défaut";
 "screenshotQualityUploadLabel" = "Envoi";
 "screenshotQualitySaveLabel" = "Enregistrer dans un fichier";
 "screenshotQualityClipboardLabel" = "Copier dans le presse-papiers";
@@ -425,7 +384,6 @@
 
 /* Save paths */
 "savePathTitle" = "Emplacements d'enregistrement";
-"savePathSubtitle" = "Emplacements par défaut des captures et enregistrements";
 "askSaveLocationLabel" = "Demander l'emplacement";
 "askSaveLocationHint" = "Afficher une boîte de dialogue pour les captures ; désactiver pour enregistrer directement";
 "autoRevealSavedFilesLabel" = "Afficher dans le Finder";
@@ -455,12 +413,10 @@
 
 /* Magnifier lens panel */
 "magnifierLensPanelCoordinatesLabel" = "Coordonnées";
-"magnifierLensPanelCoordinates" = "Coordonnées : %@, %@";
 "magnifierLensPanelAspectFree" = "Libre";
 "magnifierLensPanelAspectHint" = "Changer de ratio(R)";
 /* Téléversement de fichiers */
 "fileUploadShortcutHeader" = "Téléverser des fichiers";
-"finderUploadShortcutDefaultDisplay" = "Non défini";
 "shortcutConflictFileUpload" = "Cette combinaison est déjà utilisée par le raccourci de téléversement de fichiers. Choisissez-en une autre";
 "uploadFilesMenu" = "Téléverser des fichiers";
 "finderUploadDialogTitle" = "Téléverser vers l’hébergeur";
@@ -478,7 +434,6 @@
 "finderUploadCompleted" = "%d fichiers téléversés et liens copiés";
 
 /* General settings categories */
-"settingsGeneralBasic" = "Général";
 "settingsGeneralCapture" = "Capture et épingles";
 "settingsGeneralRecording" = "Enregistrement";
 "settingsGeneralFiles" = "Fichiers et sortie";

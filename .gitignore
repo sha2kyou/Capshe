@@ -3,7 +3,8 @@
 build/
 dist/
 DerivedData/
-*.xcodeproj/xcuserdata/
+xcuserdata/
+Config/Local.xcconfig
 
 # Swift Package Manager
 .swiftpm/

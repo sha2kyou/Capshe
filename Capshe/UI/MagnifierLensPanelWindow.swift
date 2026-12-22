@@ -83,8 +83,6 @@ final class MagnifierLensPanelWindow: NSPanel {
         }
     }
 
-    var currentPixelPoint: CGPoint { lensView.currentPixelPoint }
-
     // MARK: - Position tracking
 
     private func startTracking() {
@@ -105,8 +103,8 @@ final class MagnifierLensPanelWindow: NSPanel {
     private func updatePosition() {
         let loc = NSEvent.mouseLocation
         let panelSize = frame.size
-        let offsetX = CGFloat(Defaults.magnifierLensPanelOffsetX)
-        let offsetY = CGFloat(Defaults.magnifierLensPanelOffsetY)
+        let offsetX = Defaults.magnifierLensPanelOffsetX
+        let offsetY = Defaults.magnifierLensPanelOffsetY
         // Default: panel sits directly below the cursor. AppKit panel origin
         // is the bottom-left corner, so panel.top = origin.y + height →
         // origin.y = cursor.y - offsetY - height.
@@ -170,19 +168,19 @@ enum MagnifierLensPanelSampler {
 
     static func darkBackgroundColor() -> NSColor {
         NSColor(
-            srgbRed: CGFloat(Defaults.magnifierLensPanelDarkBackgroundRed),
-            green: CGFloat(Defaults.magnifierLensPanelDarkBackgroundGreen),
-            blue: CGFloat(Defaults.magnifierLensPanelDarkBackgroundBlue),
-            alpha: CGFloat(Defaults.magnifierLensPanelDarkBackgroundAlpha)
+            srgbRed: Defaults.lensBackgroundComponent("DarkBackgroundRed", default: 0),
+            green: Defaults.lensBackgroundComponent("DarkBackgroundGreen", default: 0),
+            blue: Defaults.lensBackgroundComponent("DarkBackgroundBlue", default: 0),
+            alpha: Defaults.lensBackgroundComponent("DarkBackgroundAlpha", default: 0.8)
         )
     }
 
     static func lightBackgroundColor() -> NSColor {
         NSColor(
-            srgbRed: CGFloat(Defaults.magnifierLensPanelLightBackgroundRed),
-            green: CGFloat(Defaults.magnifierLensPanelLightBackgroundGreen),
-            blue: CGFloat(Defaults.magnifierLensPanelLightBackgroundBlue),
-            alpha: CGFloat(Defaults.magnifierLensPanelLightBackgroundAlpha)
+            srgbRed: Defaults.lensBackgroundComponent("LightBackgroundRed", default: 1),
+            green: Defaults.lensBackgroundComponent("LightBackgroundGreen", default: 1),
+            blue: Defaults.lensBackgroundComponent("LightBackgroundBlue", default: 1),
+            alpha: Defaults.lensBackgroundComponent("LightBackgroundAlpha", default: 0.8)
         )
     }
 }
@@ -244,7 +242,7 @@ final class MagnifierLensPanelView: NSView {
         ))
     }
 
-    private(set) var currentPixelPoint: CGPoint = .zero
+    private var currentPixelPoint: CGPoint = .zero
     private var mouseLocation: NSPoint = .zero
     private var snapshot: CGImage?
     private var screenFrame: NSRect = .zero
@@ -313,7 +311,7 @@ final class MagnifierLensPanelView: NSView {
         guard let snapshot else { return }
 
         // Source region (in pixels) = display size / zoom factor.
-        let regionSize = max(2, rect.width / CGFloat(Defaults.magnifierLensPanelMagnification))
+        let regionSize = max(2, rect.width / Defaults.magnifierLensPanelMagnification)
         let sourceX = max(0, currentPixelPoint.x - regionSize / 2)
         let sourceY = max(0, currentPixelPoint.y - regionSize / 2)
         let clampedWidth = min(regionSize, CGFloat(snapshot.width) - sourceX)

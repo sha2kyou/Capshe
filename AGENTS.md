@@ -1,6 +1,7 @@
 # Capshe
 
-macOS menu bar screenshot tool. AppKit and SwiftUI, Swift Package Manager. Sparkle handles updates for the main app only.
+macOS menu bar screenshot tool. Open `Capshe.xcodeproj` and select the shared
+`Capshe` scheme. Swift Package Manager supplies Sparkle to the main app only.
 
 ## Product identity
 
@@ -22,7 +23,7 @@ confirms the process started. Run it once after the final edit in a related set
 of changes, and rerun it if code or resources change afterward. Documentation-only
 changes do not require an app restart.
 
-Do not run `scripts/compile-check.sh`, `swift test`, other test commands, or
+Do not run `scripts/compile-check.sh`, `xcodebuild test`, other test commands, or
 interactive UI checks unless the user explicitly requests testing or UI
 verification. Launching the app confirms startup only; do not claim that the
 changed behavior was tested. After the app starts, hand off the result.
@@ -75,18 +76,21 @@ incomplete Computer Use observations as a limitation, not as proof that an
 
 ## Project Structure
 
-- `Capshe/App/` — Entry point (`main.swift`, `AppDelegate.swift`, `Info.plist`)
+- `Capshe.xcodeproj/` — App and share extension targets
+- `Config/` — Shared build settings, version and target entitlements
+- `Capshe/App/` — Entry point (`CapsheApplication.swift`, `AppDelegate.swift`, `Info.plist`)
 - `Capshe/Capture/` — Screen capture logic (ScreenCaptureKit, selection overlay)
 - `Capshe/Editor/` — Post-capture annotation editor
 - `Capshe/Trigger/` — Double-tap ⌘ key detection
 - `Capshe/UI/` — Status bar, toast, cursor chip
-- `Capshe/Settings/` — Settings dialog (startup + preferences)
+- `Capshe/Settings/` — Preferences and permissions
 - `Capshe/Utilities/` — UserDefaults wrapper
-- `scripts/` — Build and bundle scripts
+- `CapsheShareExtension/` — Native Share extension
+- `scripts/` — Build, installation and distribution scripts
 
 ## Key Rules
 
-- Use SwiftUI for Settings, including the startup permission flow. Prefer
+- Use SwiftUI for Settings, including the permissions pane. Prefer
   NavigationSplitView and grouped Form sections with system controls. Use
   AppKit for window lifecycle, system panels and editor integration.
 - Keep capture, the annotation editor and other non-settings UI in AppKit.
@@ -99,11 +103,11 @@ incomplete Computer Use observations as a limitation, not as proof that an
 
 ## Packaging Lessons
 
-- SwiftPM target resources are not automatically present in the hand-assembled
-  `.app` bundle. When adding or changing resource declarations, resource bundles,
-  or packaging paths, check both `scripts/bundle.sh` and the release workflow.
-  Update missing copy logic so the generated `<package>_<target>.bundle` reaches
-  `Capshe.app/Contents/Resources/`.
+- Xcode assembles and signs the app and embeds the share extension. Declare
+  resources in the appropriate target. Check both `scripts/bundle.sh` and the
+  release workflow when changing resource declarations or packaging paths.
+- The app and share extension share `MARKETING_VERSION` in `Config/Capshe.xcconfig`.
+  Keep the Sparkle feed version aligned with the built `CFBundleVersion`.
 - Treat a missing SwiftPM resource bundle as a release-blocking error, not a
   runtime fallback. The failure may only surface when a UI path first touches
   `Bundle.module`.
@@ -128,7 +132,7 @@ Apply Build & Run above to changes in these files.
   type.
 - `Capshe/Settings/SettingsView.swift` owns the SwiftUI navigation and routes
   to preference panes. `SettingsWindowController` hosts the view and handles
-  startup and dismissal. Keep persisted defaults in `Defaults.swift` aligned
+  window presentation and dismissal. Keep persisted defaults in `Defaults.swift` aligned
   with visible controls and localized strings.
 - `Capshe/Capture/PinLauncher.swift` owns pinned-image window behavior,
   toolbar visibility, drag/resize behavior, and zoom interaction. Keep hover

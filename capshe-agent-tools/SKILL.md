@@ -19,10 +19,10 @@ or from a host that disclaims responsibility for its child processes, is refused
 with exit 77 and `error.code` `launch_refused`.
 `schema` is the installed version's machine-readable contract: supported types,
 fields, aliases, formats, style enums, presentation presets, and a working example.
-For a development checkout, run `bash scripts/compile-check.sh`, then
-`bash scripts/rebuild-and-open.sh` before testing the installed app.
-`.build/debug/Capshe` is useful for headless development tests, but its permission
-identity may differ from the installed app.
+For a development checkout, run `bash scripts/rebuild-and-open.sh` before
+testing the installed app. For a local build without installing, run
+`bash scripts/bundle.sh --debug` and use `build/Capshe.app/Contents/MacOS/Capshe`.
+Its permission identity may differ from the installed app.
 
 Commands return one JSON object on stdout. Errors return JSON on stderr with
 `ok:false`, `error.code`, `error.message`, and `exitCode`; exit 64 is invalid

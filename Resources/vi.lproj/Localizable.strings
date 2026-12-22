@@ -1,5 +1,3 @@
-/* Capshe — Vietnamese */
-
 /* Settings */
 "settingsTitle" = "Cài đặt Capshe";
 "showMenuBarIcon" = "Hiển thị biểu tượng trên thanh menu";
@@ -9,7 +7,6 @@
 "screenRecordingDescription" = "Cần thiết để chụp và quay màn hình. Mở lại Capshe nếu macOS yêu cầu";
 "microphonePermission" = "Mic";
 "microphoneDescription" = "Tùy chọn. Ghi thêm giọng nói khi quay màn hình";
-"launchApp" = "Mở ứng dụng";
 "launchAtLogin" = "Mở khi đăng nhập";
 "pinAcrossSpaces" = "Hiển thị ghim trên mọi màn hình nền";
 "pinAcrossSpacesHint" = "Ảnh ghim mới xuất hiện trên mọi màn hình nền và Space toàn màn hình";
@@ -25,7 +22,6 @@
 
 /* Screenshot shortcut */
 "shortcutHeader" = "Chụp màn hình";
-"shortcutHint" = "Mặc định: nhấn đúp ⌘. Đặt phím tắt tùy chỉnh sẽ tắt nhấn đúp";
 "shortcutDefaultDisplay" = "Nhấn đúp ⌘";
 "shortcutSet" = "Đặt";
 "shortcutCancel" = "Hủy";
@@ -34,17 +30,10 @@
 "shortcutNeedsModifier" = "Tổ hợp ⌘/⌥/⇧/⌃ + phím khác (vd: ⌘⇧8), hoặc riêng F1–F12";
 "shortcutRestore" = "Khôi phục mặc định";
 "quickPinShortcutHeader" = "Ghim nhanh";
-"quickPinShortcutDefaultDisplay" = "Chưa đặt";
-"quickPinShortcutClear" = "Xóa phím tắt ghim nhanh";
+"shortcutNotSet" = "Chưa đặt";
 "selectedImagePinShortcutHeader" = "Ghim ảnh đã chọn";
-"selectedImagePinShortcutDefaultDisplay" = "Chưa đặt";
-"selectedImagePinShortcutClear" = "Xóa phím tắt ghim ảnh đã chọn";
 "clipboardImagePinShortcutHeader" = "Ghim ảnh hiện tại hoặc ảnh từ clipboard";
-"clipboardImagePinShortcutDefaultDisplay" = "Chưa đặt";
-"clipboardImagePinShortcutClear" = "Xóa phím tắt ghim ảnh hiện tại hoặc ảnh từ clipboard";
 "clipboardTextPinShortcutHeader" = "Ghim văn bản từ clipboard";
-"clipboardTextPinShortcutDefaultDisplay" = "Chưa đặt";
-"clipboardTextPinShortcutClear" = "Xóa phím tắt ghim văn bản từ clipboard";
 "selectedImagePinNoImage" = "Chưa chọn ảnh trong Finder";
 "clipboardImagePinNoImage" = "Không có ảnh trong clipboard";
 "clipboardTextPinNoText" = "Clipboard không có văn bản";
@@ -59,24 +48,15 @@
 
 /* Image-edit shortcuts */
 "selectedImageEditShortcutHeader" = "Chỉnh sửa ảnh đã chọn";
-"selectedImageEditShortcutHint" = "Nhấn để chỉnh sửa một ảnh đang được chọn trong Finder. Mặc định chưa đặt";
-"selectedImageEditShortcutDefaultDisplay" = "Chưa đặt";
 "clipboardImageEditShortcutHeader" = "Chỉnh sửa ảnh từ clipboard";
-"clipboardImageEditShortcutHint" = "Nhấn để chỉnh sửa ảnh hiện có trong clipboard. Mặc định chưa đặt";
-"clipboardImageEditShortcutDefaultDisplay" = "Chưa đặt";
 "recordShortcutHeader" = "Ghi màn hình";
-"recordShortcutDefaultDisplay" = "Chưa đặt";
 "fullScreenScreenshotShortcutHeader" = "Chụp toàn màn hình";
-"fullScreenScreenshotShortcutDefaultDisplay" = "Chưa đặt";
 
 /* Copy-to-clipboard shortcut (editor confirm) */
 "clipboardShortcutHeader" = "Sao chép vào clipboard";
-"clipboardShortcutHint" = "Nhấn trong trình chỉnh sửa để xác nhận chỉnh sửa và sao chép ảnh chụp vào clipboard. Mặc định là nhấn đúp ⌘ khi chưa đặt";
-"clipboardShortcutDefaultDisplay" = "Nhấn đúp ⌘";
 
 /* Save-to-file shortcut (editor save) */
 "fileSaveShortcutHeader" = "Lưu vào tệp";
-"fileSaveShortcutHint" = "Nhấn trong trình chỉnh sửa để lưu ảnh chụp dạng PNG vào thư mục ảnh chụp đã đặt. Mặc định là ⌘S";
 
 /* Shortcut conflict */
 "shortcutConflictTitle" = "Phím tắt đã được dùng";
@@ -125,7 +105,6 @@
 "recordingCancelled" = "Đã hủy ghi";
 "recordingExportingGIF" = "Đang tạo GIF";
 "recordingFailed" = "Ghi thất bại: %@";
-"saveRecording" = "Lưu bản ghi";
 "saveRecordingPrompt" = "Lưu";
 "recordingFormatLabel" = "Định dạng";
 "recordingFormatManual" = "Chọn mỗi lần";
@@ -181,7 +160,6 @@
 "shapeFillNone" = "Viền";
 "shapeFillOpaque" = "Tô màu";
 "shapeFillTranslucent" = "Tô bán trong suốt";
-"shapeStyleStandard" = "Kiểu mặc định";
 "shapeStyleRounded" = "Kiểu chữ nhật bo góc";
 "shapeStyleHandDrawn" = "Kiểu vẽ tay";
 "arrowStyleTapered" = "Mũi tên thuôn nhọn";
@@ -209,7 +187,6 @@
 "settingsProviders" = "Dịch vụ tải lên";
 "settingsShowSecret" = "Hiện khóa bí mật";
 "settingsHideSecret" = "Ẩn khóa bí mật";
-"settingsQuit" = "Thoát ứng dụng";
 
 "toolbarSettingsPrimaryTitle" = "Thanh công cụ chính";
 "toolbarSettingsPrimaryHint" = "Công cụ xuất hiện phía trên hoặc dưới vùng chọn, kéo để điều chỉnh vị trí và nhấp để đặt phím tắt";
@@ -228,8 +205,6 @@
 "toolbarSettingsShortcutUnavailable" = "N/A";
 "toolbarSettingsAdditionalShortcuts" = "Thao tác chỉnh sửa bổ sung";
 "toolbarSettingsReset" = "Đặt lại mặc định";
-"toolbarSettingsCancel" = "Hủy";
-"toolbarSettingsApply" = "Áp dụng";
 "editorShortcutSelect" = "Công cụ chọn";
 "editorShortcutShapeFill" = "Bật tắt tô hình";
 "editorShortcutConflict" = "Phím tắt này đã được gán cho “%@”";
@@ -239,32 +214,23 @@
 "aboutTagline" = "Công cụ chụp màn hình trên thanh menu";
 "aboutLicense" = "Giấy phép";
 "aboutSourceCode" = "Mã nguồn";
-"aboutStarOnGitHub" = "Đánh dấu sao Capshe trên GitHub 🌟";
 "aboutFeatureRequest" = "Yêu cầu tính năng";
 "aboutBugReport" = "Báo lỗi";
 "aboutUpdateTitle" = "Cập nhật";
 "aboutErrorLog" = "Nhật ký lỗi";
 "aboutErrorLogNoCrash" = "Không có nhật ký lỗi";
-"aboutErrorLogLastCrash" = "Nhật ký mới nhất · %@";
 "aboutErrorLogCopy" = "Sao chép nhật ký";
-"aboutErrorLogCopied" = "Đã sao chép";
 "aboutErrorLogReveal" = "Hiển thị trong Finder";
 "aboutErrorLogRefresh" = "Làm mới nhật ký";
 "aboutErrorLogClear" = "Xóa nhật ký";
-"aboutErrorLogEmptyBody" = "Capshe chưa ghi nhận nhật ký lỗi nào. Nếu ứng dụng bị treo hoặc thoát bất ngờ, hãy quay lại đây để sao chép nhật ký cho báo cáo lỗi";
 
 /* Sparkle */
 "releaseNotes" = "Ghi chú phát hành";
 "checkForUpdates" = "Kiểm tra cập nhật";
 "checkForUpdatesMenu" = "Kiểm tra cập nhật";
+"updateAvailableMenu" = "Cập nhật lên v%@";
 "automaticUpdateChecks" = "Tự động kiểm tra bản cập nhật";
 "automaticUpdateDownloads" = "Tự động tải về và cài đặt bản cập nhật";
-
-/* Quit confirmation dialog */
-"quitConfirmTitle" = "Thoát Capshe";
-"quitConfirmMessage" = "Thoát sẽ gỡ biểu tượng khỏi thanh menu và tắt phím tắt chụp màn hình cho đến khi bạn mở lại Capshe";
-"quitConfirmAction" = "Thoát";
-"quitConfirmCancel" = "Hủy";
 
 /* Upload — toolbar / toast / progress */
 "tipUpload" = "Tải lên dịch vụ lưu trữ ảnh";
@@ -276,12 +242,10 @@
 "uploadFailedPrefix" = "Tải lên thất bại";
 
 /* Upload — settings tab */
-"uploadDefaultProvider" = "Dịch vụ tải lên mặc định";
 "uploadDefaultNone" = "Đã tắt";
 "uploadSetDefaultButton" = "Đặt mặc định";
 "uploadSaveButton" = "Lưu";
 "uploadClearButton" = "Xóa";
-"uploadSavedToast" = "Đã lưu cấu hình";
 "uploadCurrentDefault" = "Mặc định hiện tại";
 "uploadMarkdownToggleTitle" = "Sao chép dưới dạng liên kết Markdown";
 "uploadMarkdownToggleSubtitle" = "Khi bật, sau khi tải lên sẽ sao chép thẻ ảnh Markdown (![](url)); khi tắt, sao chép URL thuần";
@@ -372,17 +336,14 @@
 
 /* Image Merge */
 "imageMergeShortcutHeader" = "Ghép ảnh";
-"imageMergeShortcutDefaultDisplay" = "Chưa đặt";
 "shortcutConflictImageMerge" = "Tổ hợp phím này đang được dùng cho phím tắt Ghép ảnh. Hãy chọn tổ hợp khác";
 "mergeImages" = "Ghép ảnh";
 "mergeEditExitHint" = "Đang chỉnh sửa ảnh ghép. Nhấn X để thoát chỉnh sửa";
-"imageMergeNeedTwoImages" = "Chọn ít nhất hai ảnh trong Finder để ghép";
 "imageMergeSomeImagesSkipped" = "Không thể tải một số ảnh";
 "imageMergeNoClipboardImage" = "Không có ảnh trong clipboard";
 "imageMergeFailed" = "Ghép ảnh thất bại";
 "imageMergeSaved" = "Đã lưu ảnh ghép";
 "imageMergeWindowTitle" = "Ghép ảnh";
-"imageMergeSources" = "Nguồn ảnh";
 "imageMergeAddFiles" = "Thêm tệp";
 "imageMergeAddFromClipboard" = "Thêm từ clipboard";
 "imageMergeImageList" = "Ảnh";
@@ -398,7 +359,6 @@
 "imageMergeBackground" = "Nền";
 "imageMergeTransparent" = "Trong suốt";
 "imageMergeSolid" = "Màu đặc";
-"imageMergeOutput" = "Xuất";
 "imageMergeCopy" = "Sao chép";
 "imageMergeSave" = "Lưu";
 "imageMergeContinueEditing" = "Sửa";
@@ -409,7 +369,6 @@
 
 /* Screenshot quality */
 "screenshotQualityTitle" = "Chất lượng ảnh chụp";
-"screenshotQualitySubtitle" = "Ảnh chụp được xử lý trước khi tải lên, lưu hoặc sao chép, mặc định là bản gốc";
 "screenshotQualityUploadLabel" = "Tải lên";
 "screenshotQualitySaveLabel" = "Lưu vào tệp";
 "screenshotQualityClipboardLabel" = "Sao chép vào clipboard";
@@ -425,7 +384,6 @@
 
 /* Save paths */
 "savePathTitle" = "Đường dẫn lưu";
-"savePathSubtitle" = "Vị trí lưu mặc định cho ảnh chụp và bản ghi";
 "askSaveLocationLabel" = "Hỏi vị trí lưu";
 "askSaveLocationHint" = "Hiện hộp thoại khi lưu ảnh chụp; tắt để lưu thẳng vào đường dẫn ảnh chụp";
 "autoRevealSavedFilesLabel" = "Hiển thị trong Finder";
@@ -455,12 +413,10 @@
 
 /* Magnifier lens panel */
 "magnifierLensPanelCoordinatesLabel" = "Tọa độ";
-"magnifierLensPanelCoordinates" = "Tọa độ: %@, %@";
 "magnifierLensPanelAspectFree" = "Tự do";
 "magnifierLensPanelAspectHint" = "Đổi tỷ lệ(R)";
 /* Tải tệp lên */
 "fileUploadShortcutHeader" = "Tải tệp lên";
-"finderUploadShortcutDefaultDisplay" = "Chưa đặt";
 "shortcutConflictFileUpload" = "Tổ hợp phím này đã được dùng cho phím tắt tải tệp lên. Vui lòng chọn tổ hợp khác";
 "uploadFilesMenu" = "Tải tệp lên";
 "finderUploadDialogTitle" = "Tải lên dịch vụ lưu ảnh";
@@ -478,7 +434,6 @@
 "finderUploadCompleted" = "Đã tải %d tệp và sao chép liên kết";
 
 /* General settings categories */
-"settingsGeneralBasic" = "Cơ bản";
 "settingsGeneralCapture" = "Chụp và ghim";
 "settingsGeneralRecording" = "Ghi hình";
 "settingsGeneralFiles" = "Tệp và đầu ra";

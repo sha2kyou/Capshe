@@ -6,8 +6,6 @@ import Foundation
 /// `area` is the OSS endpoint without scheme (e.g. `oss-cn-hangzhou` or
 /// `oss-cn-hangzhou.aliyuncs.com`).
 enum AliyunOSSUploader: UploaderProtocol {
-    static let kind: UploadProviderKind = .aliyun
-
     static func validate(_ config: ProviderConfig) -> String? {
         for key in ["accessKeyId", "accessKeySecret", "bucket", "area"] {
             if config.nonEmpty(key) == nil {

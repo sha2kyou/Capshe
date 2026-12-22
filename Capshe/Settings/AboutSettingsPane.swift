@@ -1,8 +1,9 @@
 import AppKit
 import SwiftUI
 
-struct AppIdentity: View {
-    let showVersion: Bool
+private struct AppIdentity: View {
+    private static let icon: NSImage = Bundle.main.url(forResource: "AppIcon", withExtension: "icns")
+        .flatMap { NSImage(contentsOf: $0) } ?? NSApp.applicationIconImage
 
     private var version: String {
         Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "—"
@@ -10,19 +11,17 @@ struct AppIdentity: View {
 
     var body: some View {
         VStack(spacing: 4) {
-            Image(nsImage: NSApp.applicationIconImage)
+            Image(nsImage: Self.icon)
                 .resizable()
                 .scaledToFit()
                 .frame(width: 76, height: 76)
                 .accessibilityHidden(true)
             Text("Capshe").font(.title2.bold())
             Text(L10n.aboutTagline).foregroundStyle(.secondary)
-            if showVersion {
-                Text("v\(version)")
-                    .font(.subheadline.monospacedDigit())
-                    .foregroundStyle(.secondary)
-                    .textSelection(.enabled)
-            }
+            Text("v\(version)")
+                .font(.subheadline.monospacedDigit())
+                .foregroundStyle(.secondary)
+                .textSelection(.enabled)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 4)
@@ -36,7 +35,7 @@ struct AboutSettingsPane: View {
     @State private var report = ""
 
     var body: some View {
-        AppIdentity(showVersion: true)
+        AppIdentity()
 
         if let updater = AppUpdater.shared {
             SoftwareUpdateSettings(updater: updater)
@@ -123,7 +122,8 @@ private struct SoftwareUpdateSettings: View {
             HStack {
                 Link(L10n.releaseNotes, destination: ProjectLinks.releases)
                 Spacer()
-                Button(L10n.checkForUpdates, action: updater.check)
+                Button(updater.availableVersion.map(L10n.updateAvailableMenu) ?? L10n.checkForUpdates,
+                       action: updater.check)
                     .disabled(!updater.canCheck)
             }
         }

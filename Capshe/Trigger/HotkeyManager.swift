@@ -1,830 +1,132 @@
-import Cocoa
+import AppKit
 import Carbon
 
-final class HotkeyManager {
+enum HotkeySlot: String, CaseIterable {
+    case screenshot, fullScreenScreenshot, record
+    case quickPin, selectedImagePin, clipboardImagePin, clipboardTextPin
+    case selectedImageEdit, clipboardImageEdit, finderUpload, imageMerge
+    case clipboard, fileSave
 
+    var isGlobal: Bool { self != .clipboard && self != .fileSave }
+
+    var binding: ShortcutBinding? {
+        if let custom = Defaults.hotkey(for: self) { return custom }
+        if self == .fileSave { return ShortcutBinding(keyCode: UInt32(kVK_ANSI_S), modifiers: UInt32(cmdKey)) }
+        return nil
+    }
+
+    private var conflictMessage: String {
+        switch self {
+        case .screenshot: L10n.shortcutConflictScreenshot
+        case .fullScreenScreenshot: L10n.shortcutConflictFullScreenScreenshot
+        case .record: L10n.shortcutConflictRecord
+        case .quickPin: L10n.shortcutConflictQuickPin
+        case .selectedImagePin: L10n.shortcutConflictSelectedImagePin
+        case .clipboardImagePin: L10n.shortcutConflictClipboardImagePin
+        case .clipboardTextPin: L10n.shortcutConflictClipboardTextPin
+        case .selectedImageEdit: L10n.shortcutConflictSelectedImageEdit
+        case .clipboardImageEdit: L10n.shortcutConflictClipboardImageEdit
+        case .finderUpload: L10n.shortcutConflictFileUpload
+        case .imageMerge: L10n.shortcutConflictImageMerge
+        case .clipboard: L10n.shortcutConflictClipboard
+        case .fileSave: L10n.shortcutConflictFileSave
+        }
+    }
+
+    static func conflict(for candidate: ShortcutBinding, assigningTo slot: Self? = nil) -> String? {
+        if slot != .screenshot, candidate == screenshot.binding?.countdownVariant {
+            return L10n.shortcutConflictCountdown
+        }
+        let countdown = slot == .screenshot ? candidate.countdownVariant : nil
+        for other in allCases where other != slot {
+            guard let key = other.binding else { continue }
+            if key == candidate || key == countdown { return other.conflictMessage }
+        }
+        return nil
+    }
+}
+
+struct ShortcutBinding: Codable, Equatable {
+    let keyCode: UInt32
+    let modifiers: UInt32
+
+    init(keyCode: UInt32, modifiers: UInt32) {
+        self.keyCode = keyCode
+        self.modifiers = modifiers
+    }
+
+    init(event: NSEvent) {
+        self.init(keyCode: UInt32(event.keyCode), modifiers: HotkeyManager.carbonModifiers(from: event.modifierFlags))
+    }
+
+    var isValidGlobalHotkey: Bool { modifiers != 0 || HotkeyManager.isFunctionKey(keyCode) }
+
+    var countdownVariant: Self? {
+        guard modifiers & UInt32(optionKey) == 0 else { return nil }
+        return Self(keyCode: keyCode, modifiers: modifiers | UInt32(optionKey))
+    }
+
+    var displayString: String {
+        HotkeyManager.modifierString(modifiers) + HotkeyManager.keyString(keyCode)
+    }
+
+    func matches(_ event: NSEvent) -> Bool {
+        self == Self(event: event)
+    }
+}
+
+final class HotkeyManager {
     static let shared = HotkeyManager()
 
-    private(set) var isRecording: Bool = false
-
-    private var hotKeyRef: EventHotKeyRef?
-    private var countdownHotKeyRef: EventHotKeyRef?
-    private var quickPinHotKeyRef: EventHotKeyRef?
-    private var selectedImagePinHotKeyRef: EventHotKeyRef?
-    private var clipboardImagePinHotKeyRef: EventHotKeyRef?
-    private var clipboardTextPinHotKeyRef: EventHotKeyRef?
-    private var selectedImageEditHotKeyRef: EventHotKeyRef?
-    private var clipboardImageEditHotKeyRef: EventHotKeyRef?
-    private var recordHotKeyRef: EventHotKeyRef?
-    private var imageMergeHotKeyRef: EventHotKeyRef?
-    private var finderUploadHotKeyRef: EventHotKeyRef?
-    private var fullScreenScreenshotHotKeyRef: EventHotKeyRef?
-    private var callback: (() -> Void)?
-    private var countdownCallback: (() -> Void)?
-    private var quickPinCallback: (() -> Void)?
-    private var selectedImagePinCallback: (() -> Void)?
-    private var clipboardImagePinCallback: (() -> Void)?
-    private var clipboardTextPinCallback: (() -> Void)?
-    private var selectedImageEditCallback: (() -> Void)?
-    private var clipboardImageEditCallback: (() -> Void)?
-    private var recordCallback: (() -> Void)?
-    private var imageMergeCallback: (() -> Void)?
-    private var finderUploadCallback: (() -> Void)?
-    private var fullScreenScreenshotCallback: (() -> Void)?
+    private static let signature: OSType = 0x4341_5043 // CAPC
+    private var registrations: [UInt32: (ref: EventHotKeyRef, callback: () -> Void)] = [:]
+    private var nextID: UInt32 = 1
     private var eventHandlerRef: EventHandlerRef?
-
-    private static let regularHotKeySignature: OSType = OSType(0x4341_5043) // 'CAPC'
-    private static let regularHotKeyID: UInt32 = 1
-    private static let countdownHotKeyID: UInt32 = 2
-    private static let selectedImagePinHotKeyID: UInt32 = 3
-    private static let selectedImageEditHotKeyID: UInt32 = 4
-    private static let clipboardImageEditHotKeyID: UInt32 = 5
-    private static let clipboardImagePinHotKeyID: UInt32 = 6
-    private static let recordHotKeyID: UInt32 = 9
-    private static let imageMergeHotKeyID: UInt32 = 10
-    private static let fullScreenScreenshotHotKeyID: UInt32 = 11
-    private static let clipboardTextPinHotKeyID: UInt32 = 14
-    private static let finderUploadHotKeyID: UInt32 = 17
-    private static let quickPinHotKeyID: UInt32 = 18
+    private(set) var isRecording = false
 
     private init() {}
 
     deinit {
-        unregister()
-        unregisterCountdown()
-        unregisterQuickPin()
-        unregisterSelectedImagePin()
-        unregisterClipboardImagePin()
-        unregisterClipboardTextPin()
-        unregisterSelectedImageEdit()
-        unregisterClipboardImageEdit()
-        unregisterRecord()
-        unregisterImageMerge()
-        unregisterFinderUpload()
-        unregisterFullScreenScreenshot()
-        if let handler = eventHandlerRef {
-            RemoveEventHandler(handler)
-            eventHandlerRef = nil
-        }
+        unregisterAll()
+        if let eventHandlerRef { RemoveEventHandler(eventHandlerRef) }
     }
 
-    // MARK: - Registration
-
-    /// Register the saved screenshot hotkey, if any. Caller's `callback` is invoked when fired.
-    /// If no hotkey is saved (key code == 0 with no function-key fallback), this no-ops.
-    func register(callback: @escaping () -> Void) {
-        self.callback = callback
-        unregister()
-
-        guard let (keyCode, modifiers) = currentHotkey() else { return }
-
-        installEventHandlerIfNeeded()
-        var ref: EventHotKeyRef?
-        let id = EventHotKeyID(signature: Self.regularHotKeySignature, id: Self.regularHotKeyID)
-        let status = RegisterEventHotKey(
-            keyCode, modifiers, id,
-            GetApplicationEventTarget(), 0, &ref
-        )
-        if status == noErr, let ref = ref {
-            hotKeyRef = ref
-        }
+    func unregisterAll() {
+        for entry in registrations.values { UnregisterEventHotKey(entry.ref) }
+        registrations.removeAll(keepingCapacity: true)
     }
 
-    func unregister() {
-        if let ref = hotKeyRef {
-            UnregisterEventHotKey(ref)
-            hotKeyRef = nil
-        }
+    func register(_ slot: HotkeySlot, callback: @escaping () -> Void) {
+        guard slot.isGlobal, let binding = slot.binding else { return }
+        register(binding, callback: callback)
     }
 
-    /// Register the ⌥-augmented variant of the saved hotkey for countdown capture.
-    /// Skips when no custom hotkey is set or when the saved hotkey already
-    /// contains ⌥ (the +⌥ variant would collide with the regular hotkey).
     func registerCountdown(callback: @escaping () -> Void) {
-        self.countdownCallback = callback
-        unregisterCountdown()
-
-        guard let (keyCode, modifiers) = currentCountdownHotkey() else { return }
-
-        installEventHandlerIfNeeded()
-        var ref: EventHotKeyRef?
-        let id = EventHotKeyID(signature: Self.regularHotKeySignature, id: Self.countdownHotKeyID)
-        let status = RegisterEventHotKey(
-            keyCode, modifiers, id,
-            GetApplicationEventTarget(), 0, &ref
-        )
-        if status == noErr, let ref = ref {
-            countdownHotKeyRef = ref
-        }
+        guard let binding = HotkeySlot.screenshot.binding?.countdownVariant else { return }
+        register(binding, callback: callback)
     }
 
-    func unregisterCountdown() {
-        if let ref = countdownHotKeyRef {
-            UnregisterEventHotKey(ref)
-            countdownHotKeyRef = nil
-        }
-    }
-
-    /// Register the shortcut that selects a screen region and pins it directly.
-    func registerQuickPin(callback: @escaping () -> Void) {
-        quickPinCallback = callback
-        unregisterQuickPin()
-
-        guard let (keyCode, modifiers) = currentQuickPinHotkey() else { return }
-
+    private func register(_ binding: ShortcutBinding, callback: @escaping () -> Void) {
         installEventHandlerIfNeeded()
+        guard eventHandlerRef != nil else { return }
+        let id = EventHotKeyID(signature: Self.signature, id: nextID)
+        nextID &+= 1
         var ref: EventHotKeyRef?
-        let id = EventHotKeyID(signature: Self.regularHotKeySignature, id: Self.quickPinHotKeyID)
-        let status = RegisterEventHotKey(
-            keyCode, modifiers, id,
-            GetApplicationEventTarget(), 0, &ref
-        )
+        let status = RegisterEventHotKey(binding.keyCode, binding.modifiers, id, GetApplicationEventTarget(), 0, &ref)
         if status == noErr, let ref {
-            quickPinHotKeyRef = ref
+            registrations[id.id] = (ref, callback)
         }
     }
 
-    func unregisterQuickPin() {
-        if let ref = quickPinHotKeyRef {
-            UnregisterEventHotKey(ref)
-            quickPinHotKeyRef = nil
-        }
-    }
-
-    /// Register the saved selected-image pin hotkey, if any. Caller's
-    /// `callback` fires when it is pressed. No-ops when unset.
-    func registerSelectedImagePin(callback: @escaping () -> Void) {
-        self.selectedImagePinCallback = callback
-        unregisterSelectedImagePin()
-
-        guard let (keyCode, modifiers) = currentSelectedImagePinHotkey() else { return }
-
-        installEventHandlerIfNeeded()
-        var ref: EventHotKeyRef?
-        let id = EventHotKeyID(signature: Self.regularHotKeySignature, id: Self.selectedImagePinHotKeyID)
-        let status = RegisterEventHotKey(
-            keyCode, modifiers, id,
-            GetApplicationEventTarget(), 0, &ref
-        )
-        if status == noErr, let ref = ref {
-            selectedImagePinHotKeyRef = ref
-        }
-    }
-
-    func unregisterSelectedImagePin() {
-        if let ref = selectedImagePinHotKeyRef {
-            UnregisterEventHotKey(ref)
-            selectedImagePinHotKeyRef = nil
-        }
-    }
-
-    /// Register the saved clipboard-image pin hotkey, if any. Caller's
-    /// `callback` fires when it is pressed. No-ops when unset.
-    func registerClipboardImagePin(callback: @escaping () -> Void) {
-        self.clipboardImagePinCallback = callback
-        unregisterClipboardImagePin()
-
-        guard let (keyCode, modifiers) = currentClipboardImagePinHotkey() else { return }
-
-        installEventHandlerIfNeeded()
-        var ref: EventHotKeyRef?
-        let id = EventHotKeyID(signature: Self.regularHotKeySignature, id: Self.clipboardImagePinHotKeyID)
-        let status = RegisterEventHotKey(
-            keyCode, modifiers, id,
-            GetApplicationEventTarget(), 0, &ref
-        )
-        if status == noErr, let ref = ref {
-            clipboardImagePinHotKeyRef = ref
-        }
-    }
-
-    func unregisterClipboardImagePin() {
-        if let ref = clipboardImagePinHotKeyRef {
-            UnregisterEventHotKey(ref)
-            clipboardImagePinHotKeyRef = nil
-        }
-    }
-
-    /// Register the saved clipboard-text pin hotkey, if any. Caller's
-    /// `callback` fires when it is pressed. No-ops when unset.
-    func registerClipboardTextPin(callback: @escaping () -> Void) {
-        self.clipboardTextPinCallback = callback
-        unregisterClipboardTextPin()
-
-        guard let (keyCode, modifiers) = currentClipboardTextPinHotkey() else { return }
-
-        installEventHandlerIfNeeded()
-        var ref: EventHotKeyRef?
-        let id = EventHotKeyID(signature: Self.regularHotKeySignature, id: Self.clipboardTextPinHotKeyID)
-        let status = RegisterEventHotKey(
-            keyCode, modifiers, id,
-            GetApplicationEventTarget(), 0, &ref
-        )
-        if status == noErr, let ref = ref {
-            clipboardTextPinHotKeyRef = ref
-        }
-    }
-
-    func unregisterClipboardTextPin() {
-        if let ref = clipboardTextPinHotKeyRef {
-            UnregisterEventHotKey(ref)
-            clipboardTextPinHotKeyRef = nil
-        }
-    }
-
-    /// Register the saved selected-image edit hotkey, if any. No-ops when no
-    /// selected-image edit hotkey is saved.
-    func registerSelectedImageEdit(callback: @escaping () -> Void) {
-        self.selectedImageEditCallback = callback
-        unregisterSelectedImageEdit()
-
-        guard let (keyCode, modifiers) = currentSelectedImageEditHotkey() else { return }
-
-        installEventHandlerIfNeeded()
-        var ref: EventHotKeyRef?
-        let id = EventHotKeyID(signature: Self.regularHotKeySignature, id: Self.selectedImageEditHotKeyID)
-        let status = RegisterEventHotKey(
-            keyCode, modifiers, id,
-            GetApplicationEventTarget(), 0, &ref
-        )
-        if status == noErr, let ref = ref {
-            selectedImageEditHotKeyRef = ref
-        }
-    }
-
-    func unregisterSelectedImageEdit() {
-        if let ref = selectedImageEditHotKeyRef {
-            UnregisterEventHotKey(ref)
-            selectedImageEditHotKeyRef = nil
-        }
-    }
-
-    /// Register the saved clipboard-image edit hotkey, if any. No-ops when no
-    /// clipboard-image edit hotkey is saved.
-    func registerClipboardImageEdit(callback: @escaping () -> Void) {
-        self.clipboardImageEditCallback = callback
-        unregisterClipboardImageEdit()
-
-        guard let (keyCode, modifiers) = currentClipboardImageEditHotkey() else { return }
-
-        installEventHandlerIfNeeded()
-        var ref: EventHotKeyRef?
-        let id = EventHotKeyID(signature: Self.regularHotKeySignature, id: Self.clipboardImageEditHotKeyID)
-        let status = RegisterEventHotKey(
-            keyCode, modifiers, id,
-            GetApplicationEventTarget(), 0, &ref
-        )
-        if status == noErr, let ref = ref {
-            clipboardImageEditHotKeyRef = ref
-        }
-    }
-
-    func unregisterClipboardImageEdit() {
-        if let ref = clipboardImageEditHotKeyRef {
-            UnregisterEventHotKey(ref)
-            clipboardImageEditHotKeyRef = nil
-        }
-    }
-
-    /// Register the saved recording hotkey, if any.
-    func registerRecord(callback: @escaping () -> Void) {
-        self.recordCallback = callback
-        unregisterRecord()
-
-        guard let (keyCode, modifiers) = currentRecordHotkey() else { return }
-
-        installEventHandlerIfNeeded()
-        var ref: EventHotKeyRef?
-        let id = EventHotKeyID(signature: Self.regularHotKeySignature, id: Self.recordHotKeyID)
-        let status = RegisterEventHotKey(
-            keyCode, modifiers, id,
-            GetApplicationEventTarget(), 0, &ref
-        )
-        if status == noErr, let ref = ref {
-            recordHotKeyRef = ref
-        }
-    }
-
-    func unregisterRecord() {
-        if let ref = recordHotKeyRef {
-            UnregisterEventHotKey(ref)
-            recordHotKeyRef = nil
-        }
-    }
-
-    /// Register the saved image-merge hotkey, if any.
-    func registerImageMerge(callback: @escaping () -> Void) {
-        self.imageMergeCallback = callback
-        unregisterImageMerge()
-
-        guard let (keyCode, modifiers) = currentImageMergeHotkey() else { return }
-
-        installEventHandlerIfNeeded()
-        var ref: EventHotKeyRef?
-        let id = EventHotKeyID(signature: Self.regularHotKeySignature, id: Self.imageMergeHotKeyID)
-        let status = RegisterEventHotKey(
-            keyCode, modifiers, id,
-            GetApplicationEventTarget(), 0, &ref
-        )
-        if status == noErr, let ref = ref {
-            imageMergeHotKeyRef = ref
-        }
-    }
-
-    func unregisterImageMerge() {
-        if let ref = imageMergeHotKeyRef {
-            UnregisterEventHotKey(ref)
-            imageMergeHotKeyRef = nil
-        }
-    }
-
-    /// Register the saved file upload hotkey, if any.
-    func registerFinderUpload(callback: @escaping () -> Void) {
-        self.finderUploadCallback = callback
-        unregisterFinderUpload()
-
-        guard let (keyCode, modifiers) = currentFinderUploadHotkey() else { return }
-
-        installEventHandlerIfNeeded()
-        var ref: EventHotKeyRef?
-        let id = EventHotKeyID(signature: Self.regularHotKeySignature, id: Self.finderUploadHotKeyID)
-        let status = RegisterEventHotKey(
-            keyCode, modifiers, id,
-            GetApplicationEventTarget(), 0, &ref
-        )
-        if status == noErr, let ref {
-            finderUploadHotKeyRef = ref
-        }
-    }
-
-    func unregisterFinderUpload() {
-        if let ref = finderUploadHotKeyRef {
-            UnregisterEventHotKey(ref)
-            finderUploadHotKeyRef = nil
-        }
-    }
-
-    /// Register the saved full-screen screenshot hotkey, if any.
-    func registerFullScreenScreenshot(callback: @escaping () -> Void) {
-        self.fullScreenScreenshotCallback = callback
-        unregisterFullScreenScreenshot()
-
-        guard let (keyCode, modifiers) = currentFullScreenScreenshotHotkey() else { return }
-
-        installEventHandlerIfNeeded()
-        var ref: EventHotKeyRef?
-        let id = EventHotKeyID(signature: Self.regularHotKeySignature, id: Self.fullScreenScreenshotHotKeyID)
-        let status = RegisterEventHotKey(
-            keyCode, modifiers, id,
-            GetApplicationEventTarget(), 0, &ref
-        )
-        if status == noErr, let ref = ref {
-            fullScreenScreenshotHotKeyRef = ref
-        }
-    }
-
-    func unregisterFullScreenScreenshot() {
-        if let ref = fullScreenScreenshotHotKeyRef {
-            UnregisterEventHotKey(ref)
-            fullScreenScreenshotHotKeyRef = nil
-        }
-    }
-
-    /// Returns the (keyCode, modifiers) for the countdown variant — user hotkey + ⌥.
-    /// Returns nil if no custom hotkey is set or the saved hotkey already contains ⌥.
-    func currentCountdownHotkey() -> (keyCode: UInt32, modifiers: UInt32)? {
-        guard let (kc, mods) = currentHotkey() else { return nil }
-        if mods & UInt32(optionKey) != 0 { return nil }
-        return (kc, mods | UInt32(optionKey))
-    }
-
-    // MARK: - Recording lifecycle
-
-    /// Called by Settings UI when the user starts capturing a new key combo.
-    /// Suspends the active hotkey so the user's recorded keypress is not swallowed.
     func beginRecording() {
         isRecording = true
-        unregister()
-        unregisterCountdown()
-        unregisterQuickPin()
-        unregisterSelectedImagePin()
-        unregisterClipboardImagePin()
-        unregisterClipboardTextPin()
-        unregisterSelectedImageEdit()
-        unregisterClipboardImageEdit()
-        unregisterRecord()
-        unregisterImageMerge()
-        unregisterFinderUpload()
-        unregisterFullScreenScreenshot()
         NotificationCenter.default.post(name: .hotkeyDidChange, object: nil)
     }
 
-    /// Called when recording finishes (saved or cancelled).
     func endRecording() {
         isRecording = false
         NotificationCenter.default.post(name: .hotkeyDidChange, object: nil)
     }
-
-    // MARK: - Stored hotkey accessors
-
-    /// Returns (keyCode, carbonModifiers) for the saved hotkey, or nil if none/invalid.
-    func currentHotkey() -> (keyCode: UInt32, modifiers: UInt32)? {
-        guard Defaults.hasCustomScreenshotHotkey else { return nil }
-        let kc = UInt32(Defaults.screenshotHotkeyKeyCode)
-        let mods = UInt32(Defaults.screenshotHotkeyModifiers)
-        // Require at least one modifier unless it is a standalone function key.
-        guard mods != 0 || Self.isFunctionKey(kc) else { return nil }
-        return (kc, mods)
-    }
-
-    /// Display string like "⌘⇧X" for the saved hotkey, or nil if not set.
-    static func currentDisplayString() -> String? {
-        guard let (kc, mods) = HotkeyManager.shared.currentHotkey() else { return nil }
-        return modifierString(mods) + keyString(kc)
-    }
-
-    func currentQuickPinHotkey() -> (keyCode: UInt32, modifiers: UInt32)? {
-        guard Defaults.hasCustomQuickPinHotkey else { return nil }
-        let kc = UInt32(Defaults.quickPinHotkeyKeyCode)
-        let mods = UInt32(Defaults.quickPinHotkeyModifiers)
-        guard mods != 0 || Self.isFunctionKey(kc) else { return nil }
-        return (kc, mods)
-    }
-
-    static func currentQuickPinDisplayString() -> String? {
-        guard let (kc, mods) = HotkeyManager.shared.currentQuickPinHotkey() else { return nil }
-        return modifierString(mods) + keyString(kc)
-    }
-
-    /// Returns (keyCode, carbonModifiers) for the saved selected-image pin
-    /// hotkey, or nil.
-    func currentSelectedImagePinHotkey() -> (keyCode: UInt32, modifiers: UInt32)? {
-        guard Defaults.hasCustomSelectedImagePinHotkey else { return nil }
-        let kc = UInt32(Defaults.selectedImagePinHotkeyKeyCode)
-        let mods = UInt32(Defaults.selectedImagePinHotkeyModifiers)
-        // Require at least one modifier unless it is a standalone function key.
-        guard mods != 0 || Self.isFunctionKey(kc) else { return nil }
-        return (kc, mods)
-    }
-
-    /// Display string like "⌘⇧P" for the saved selected-image pin hotkey, or
-    /// nil if not set.
-    static func currentSelectedImagePinDisplayString() -> String? {
-        guard let (kc, mods) = HotkeyManager.shared.currentSelectedImagePinHotkey() else { return nil }
-        return modifierString(mods) + keyString(kc)
-    }
-
-    /// Returns (keyCode, carbonModifiers) for the saved clipboard-image pin
-    /// hotkey, or nil.
-    func currentClipboardImagePinHotkey() -> (keyCode: UInt32, modifiers: UInt32)? {
-        guard Defaults.hasCustomClipboardImagePinHotkey else { return nil }
-        let kc = UInt32(Defaults.clipboardImagePinHotkeyKeyCode)
-        let mods = UInt32(Defaults.clipboardImagePinHotkeyModifiers)
-        // Require at least one modifier unless it is a standalone function key.
-        guard mods != 0 || Self.isFunctionKey(kc) else { return nil }
-        return (kc, mods)
-    }
-
-    /// Display string like "⌘⇧P" for the saved clipboard-image pin hotkey, or
-    /// nil if not set.
-    static func currentClipboardImagePinDisplayString() -> String? {
-        guard let (kc, mods) = HotkeyManager.shared.currentClipboardImagePinHotkey() else { return nil }
-        return modifierString(mods) + keyString(kc)
-    }
-
-    /// Returns (keyCode, carbonModifiers) for the saved clipboard-text pin
-    /// hotkey, or nil.
-    func currentClipboardTextPinHotkey() -> (keyCode: UInt32, modifiers: UInt32)? {
-        guard Defaults.hasCustomClipboardTextPinHotkey else { return nil }
-        let kc = UInt32(Defaults.clipboardTextPinHotkeyKeyCode)
-        let mods = UInt32(Defaults.clipboardTextPinHotkeyModifiers)
-        // Require at least one modifier unless it is a standalone function key.
-        guard mods != 0 || Self.isFunctionKey(kc) else { return nil }
-        return (kc, mods)
-    }
-
-    /// Display string like "⌘⇧T" for the saved clipboard-text pin hotkey, or
-    /// nil if not set.
-    static func currentClipboardTextPinDisplayString() -> String? {
-        guard let (kc, mods) = HotkeyManager.shared.currentClipboardTextPinHotkey() else { return nil }
-        return modifierString(mods) + keyString(kc)
-    }
-
-    /// Returns (keyCode, carbonModifiers) for the saved selected-image edit
-    /// hotkey, or nil when the user hasn't bound one.
-    func currentSelectedImageEditHotkey() -> (keyCode: UInt32, modifiers: UInt32)? {
-        guard Defaults.hasCustomSelectedImageEditHotkey else { return nil }
-        let kc = UInt32(Defaults.selectedImageEditHotkeyKeyCode)
-        let mods = UInt32(Defaults.selectedImageEditHotkeyModifiers)
-        guard mods != 0 || Self.isFunctionKey(kc) else { return nil }
-        return (kc, mods)
-    }
-
-    /// Display string for the selected-image edit hotkey, or nil if not set.
-    static func currentSelectedImageEditDisplayString() -> String? {
-        guard let (kc, mods) = HotkeyManager.shared.currentSelectedImageEditHotkey() else { return nil }
-        return modifierString(mods) + keyString(kc)
-    }
-
-    /// Returns (keyCode, carbonModifiers) for the saved clipboard-image edit
-    /// hotkey, or nil when the user hasn't bound one.
-    func currentClipboardImageEditHotkey() -> (keyCode: UInt32, modifiers: UInt32)? {
-        guard Defaults.hasCustomClipboardImageEditHotkey else { return nil }
-        let kc = UInt32(Defaults.clipboardImageEditHotkeyKeyCode)
-        let mods = UInt32(Defaults.clipboardImageEditHotkeyModifiers)
-        guard mods != 0 || Self.isFunctionKey(kc) else { return nil }
-        return (kc, mods)
-    }
-
-    /// Display string for the clipboard-image edit hotkey, or nil if not set.
-    static func currentClipboardImageEditDisplayString() -> String? {
-        guard let (kc, mods) = HotkeyManager.shared.currentClipboardImageEditHotkey() else { return nil }
-        return modifierString(mods) + keyString(kc)
-    }
-
-    /// Returns (keyCode, carbonModifiers) for the saved recording hotkey.
-    func currentRecordHotkey() -> (keyCode: UInt32, modifiers: UInt32)? {
-        guard Defaults.hasCustomRecordHotkey else { return nil }
-        let kc = UInt32(Defaults.recordHotkeyKeyCode)
-        let mods = UInt32(Defaults.recordHotkeyModifiers)
-        guard mods != 0 || Self.isFunctionKey(kc) else { return nil }
-        return (kc, mods)
-    }
-
-    /// Display string for the recording hotkey, or nil if not set.
-    static func currentRecordDisplayString() -> String? {
-        guard let (kc, mods) = HotkeyManager.shared.currentRecordHotkey() else { return nil }
-        return modifierString(mods) + keyString(kc)
-    }
-
-    /// Returns (keyCode, carbonModifiers) for the saved image-merge hotkey.
-    func currentImageMergeHotkey() -> (keyCode: UInt32, modifiers: UInt32)? {
-        guard Defaults.hasCustomImageMergeHotkey else { return nil }
-        let kc = UInt32(Defaults.imageMergeHotkeyKeyCode)
-        let mods = UInt32(Defaults.imageMergeHotkeyModifiers)
-        guard mods != 0 || Self.isFunctionKey(kc) else { return nil }
-        return (kc, mods)
-    }
-
-    /// Display string for the image-merge hotkey, or nil if not set.
-    static func currentImageMergeDisplayString() -> String? {
-        guard let (kc, mods) = HotkeyManager.shared.currentImageMergeHotkey() else { return nil }
-        return modifierString(mods) + keyString(kc)
-    }
-
-    /// Returns (keyCode, carbonModifiers) for the file upload hotkey.
-    func currentFinderUploadHotkey() -> (keyCode: UInt32, modifiers: UInt32)? {
-        guard Defaults.hasCustomFinderUploadHotkey else { return nil }
-        let kc = UInt32(Defaults.finderUploadHotkeyKeyCode)
-        let mods = UInt32(Defaults.finderUploadHotkeyModifiers)
-        guard mods != 0 || Self.isFunctionKey(kc) else { return nil }
-        return (kc, mods)
-    }
-
-    static func currentFinderUploadDisplayString() -> String? {
-        guard let (kc, mods) = HotkeyManager.shared.currentFinderUploadHotkey() else { return nil }
-        return modifierString(mods) + keyString(kc)
-    }
-
-    /// Returns (keyCode, carbonModifiers) for the saved full-screen screenshot
-    /// hotkey.
-    func currentFullScreenScreenshotHotkey() -> (keyCode: UInt32, modifiers: UInt32)? {
-        guard Defaults.hasCustomFullScreenScreenshotHotkey else { return nil }
-        let kc = UInt32(Defaults.fullScreenScreenshotHotkeyKeyCode)
-        let mods = UInt32(Defaults.fullScreenScreenshotHotkeyModifiers)
-        guard mods != 0 || Self.isFunctionKey(kc) else { return nil }
-        return (kc, mods)
-    }
-
-    /// Display string for the full-screen screenshot hotkey, or nil if not set.
-    static func currentFullScreenScreenshotDisplayString() -> String? {
-        guard let (kc, mods) = HotkeyManager.shared.currentFullScreenScreenshotHotkey() else { return nil }
-        return modifierString(mods) + keyString(kc)
-    }
-
-    /// Returns (keyCode, carbonModifiers) for the saved copy-to-clipboard
-    /// hotkey, or nil when the user hasn't bound one (the default is
-    /// "double-tap ⌘", handled separately by `KeyMonitor`).
-    /// Bare (no-modifier) values are allowed here — the clipboard hotkey is
-    /// matched locally against keyDown events inside the editor, not registered
-    /// as a global Carbon hotkey, so it won't intercept ordinary typing.
-    func currentClipboardHotkey() -> (keyCode: UInt32, modifiers: UInt32)? {
-        guard Defaults.hasCustomClipboardHotkey else { return nil }
-        let kc = UInt32(Defaults.clipboardHotkeyKeyCode)
-        let mods = UInt32(Defaults.clipboardHotkeyModifiers)
-        return (kc, mods)
-    }
-
-    /// Display string for the saved clipboard hotkey, or nil if not set.
-    static func currentClipboardDisplayString() -> String? {
-        guard let (kc, mods) = HotkeyManager.shared.currentClipboardHotkey() else { return nil }
-        return modifierString(mods) + keyString(kc)
-    }
-
-    /// Returns true when the given keyDown event matches the user's
-    /// copy-to-clipboard hotkey. Returns false when no custom hotkey is set —
-    /// the default (double-tap ⌘) is detected via `KeyMonitor`, not keyDown.
-    static func eventMatchesClipboardHotkey(_ event: NSEvent) -> Bool {
-        guard let (kc, m) = HotkeyManager.shared.currentClipboardHotkey() else { return false }
-        return matches(event: event, keyCode: kc, modifiers: m)
-    }
-
-    /// Returns (keyCode, carbonModifiers) for the save-to-file hotkey. Falls
-    /// back to ⌘S when the user hasn't bound a custom one.
-    func currentFileSaveHotkey() -> (keyCode: UInt32, modifiers: UInt32) {
-        if Defaults.hasCustomFileSaveHotkey {
-            return (UInt32(Defaults.fileSaveHotkeyKeyCode),
-                    UInt32(Defaults.fileSaveHotkeyModifiers))
-        }
-        return (UInt32(kVK_ANSI_S), UInt32(cmdKey))
-    }
-
-    /// Display string for the save-to-file hotkey (default or custom).
-    static func currentFileSaveDisplayString() -> String {
-        let (kc, mods) = HotkeyManager.shared.currentFileSaveHotkey()
-        return modifierString(mods) + keyString(kc)
-    }
-
-    /// Returns true when the given keyDown event matches the save-to-file
-    /// hotkey (custom or the ⌘S default).
-    static func eventMatchesFileSaveHotkey(_ event: NSEvent) -> Bool {
-        let (kc, m) = HotkeyManager.shared.currentFileSaveHotkey()
-        return matches(event: event, keyCode: kc, modifiers: m)
-    }
-
-    static func carbonModifiers(from flags: NSEvent.ModifierFlags) -> UInt32 {
-        let activeMask: NSEvent.ModifierFlags = [.command, .shift, .option, .control]
-        let mods = flags.intersection(activeMask)
-        var carbonMods: UInt32 = 0
-        if mods.contains(.command) { carbonMods |= UInt32(cmdKey) }
-        if mods.contains(.shift)   { carbonMods |= UInt32(shiftKey) }
-        if mods.contains(.option)  { carbonMods |= UInt32(optionKey) }
-        if mods.contains(.control) { carbonMods |= UInt32(controlKey) }
-        return carbonMods
-    }
-
-    private static func matches(event: NSEvent, keyCode: UInt32, modifiers: UInt32) -> Bool {
-        UInt32(event.keyCode) == keyCode
-            && carbonModifiers(from: event.modifierFlags) == modifiers
-    }
-
-    // MARK: - Conflict detection
-
-    /// A user-configurable hotkey slot in Settings.
-    enum HotkeySlot {
-        case screenshot
-        case quickPin
-        case selectedImagePin
-        case clipboardImagePin
-        case clipboardTextPin
-        case selectedImageEdit
-        case clipboardImageEdit
-        case record
-        case imageMerge
-        case finderUpload
-        case fullScreenScreenshot
-        case clipboard
-        case fileSave
-    }
-
-    /// Returns a localized message describing the existing binding a candidate
-    /// `(keyCode, modifiers)` would collide with, or nil when it is free to
-    /// assign. `slot` is the function being edited and is excluded from the
-    /// check, so re-recording its own combo is not flagged as a self-conflict.
-    ///
-    /// Assigning the screenshot hotkey also redefines the derived countdown
-    /// hotkey (screenshot + ⌥), so for that slot the ⌥ variant is checked
-    /// against other global hotkeys as well.
-    func hotkeyConflictMessage(forKeyCode keyCode: UInt32,
-                               modifiers: UInt32,
-                               assigningTo slot: HotkeySlot? = nil) -> String? {
-        if slot != .screenshot {
-            if let (kc, m) = currentHotkey(), kc == keyCode, m == modifiers {
-                return L10n.shortcutConflictScreenshot
-            }
-            if let (kc, m) = currentCountdownHotkey(), kc == keyCode, m == modifiers {
-                return L10n.shortcutConflictCountdown
-            }
-        }
-        if slot != .quickPin, let (kc, m) = currentQuickPinHotkey(), kc == keyCode {
-            if m == modifiers {
-                return L10n.shortcutConflictQuickPin
-            }
-            if slot == .screenshot, modifiers & UInt32(optionKey) == 0,
-               m == modifiers | UInt32(optionKey) {
-                return L10n.shortcutConflictQuickPin
-            }
-        }
-        if slot != .selectedImagePin, let (kc, m) = currentSelectedImagePinHotkey() {
-            if kc == keyCode, m == modifiers {
-                return L10n.shortcutConflictSelectedImagePin
-            }
-            // The screenshot hotkey's ⌥ variant becomes the countdown hotkey;
-            // it must not land on the selected-image pin hotkey either.
-            if slot == .screenshot, modifiers & UInt32(optionKey) == 0,
-               kc == keyCode, m == modifiers | UInt32(optionKey) {
-                return L10n.shortcutConflictSelectedImagePin
-            }
-        }
-        if slot != .clipboardImagePin, let (kc, m) = currentClipboardImagePinHotkey() {
-            if kc == keyCode, m == modifiers {
-                return L10n.shortcutConflictClipboardImagePin
-            }
-            // The screenshot hotkey's ⌥ variant becomes the countdown hotkey;
-            // it must not land on the clipboard-image pin hotkey either.
-            if slot == .screenshot, modifiers & UInt32(optionKey) == 0,
-               kc == keyCode, m == modifiers | UInt32(optionKey) {
-                return L10n.shortcutConflictClipboardImagePin
-            }
-        }
-        if slot != .clipboardTextPin, let (kc, m) = currentClipboardTextPinHotkey() {
-            if kc == keyCode, m == modifiers {
-                return L10n.shortcutConflictClipboardTextPin
-            }
-            if slot == .screenshot, modifiers & UInt32(optionKey) == 0,
-               kc == keyCode, m == modifiers | UInt32(optionKey) {
-                return L10n.shortcutConflictClipboardTextPin
-            }
-        }
-        if slot != .selectedImageEdit,
-           let (kc, m) = currentSelectedImageEditHotkey(),
-           kc == keyCode {
-            if m == modifiers {
-                return L10n.shortcutConflictSelectedImageEdit
-            }
-            if slot == .screenshot, modifiers & UInt32(optionKey) == 0,
-               m == modifiers | UInt32(optionKey) {
-                return L10n.shortcutConflictSelectedImageEdit
-            }
-        }
-        if slot != .clipboardImageEdit,
-           let (kc, m) = currentClipboardImageEditHotkey(),
-           kc == keyCode {
-            if m == modifiers {
-                return L10n.shortcutConflictClipboardImageEdit
-            }
-            if slot == .screenshot, modifiers & UInt32(optionKey) == 0,
-               m == modifiers | UInt32(optionKey) {
-                return L10n.shortcutConflictClipboardImageEdit
-            }
-        }
-        if slot != .record,
-           let (kc, m) = currentRecordHotkey(),
-           kc == keyCode {
-            if m == modifiers {
-                return L10n.shortcutConflictRecord
-            }
-            if slot == .screenshot, modifiers & UInt32(optionKey) == 0,
-               m == modifiers | UInt32(optionKey) {
-                return L10n.shortcutConflictRecord
-            }
-        }
-        if slot != .imageMerge,
-           let (kc, m) = currentImageMergeHotkey(),
-           kc == keyCode {
-            if m == modifiers {
-                return L10n.shortcutConflictImageMerge
-            }
-            if slot == .screenshot, modifiers & UInt32(optionKey) == 0,
-               m == modifiers | UInt32(optionKey) {
-                return L10n.shortcutConflictImageMerge
-            }
-        }
-        if slot != .finderUpload,
-           let (kc, m) = currentFinderUploadHotkey(),
-           kc == keyCode {
-            if m == modifiers {
-                return L10n.shortcutConflictFileUpload
-            }
-            if slot == .screenshot, modifiers & UInt32(optionKey) == 0,
-               m == modifiers | UInt32(optionKey) {
-                return L10n.shortcutConflictFileUpload
-            }
-        }
-        if slot != .fullScreenScreenshot,
-           let (kc, m) = currentFullScreenScreenshotHotkey(),
-           kc == keyCode {
-            if m == modifiers {
-                return L10n.shortcutConflictFullScreenScreenshot
-            }
-            if slot == .screenshot, modifiers & UInt32(optionKey) == 0,
-               m == modifiers | UInt32(optionKey) {
-                return L10n.shortcutConflictFullScreenScreenshot
-            }
-        }
-        if slot != .clipboard, let (kc, m) = currentClipboardHotkey(), kc == keyCode, m == modifiers {
-            return L10n.shortcutConflictClipboard
-        }
-        if slot != .fileSave {
-            let (kc, m) = currentFileSaveHotkey()
-            if kc == keyCode, m == modifiers {
-                return L10n.shortcutConflictFileSave
-            }
-        }
-        return nil
-    }
-
-    // MARK: - Event handler
 
     private func installEventHandlerIfNeeded() {
         guard eventHandlerRef == nil else { return }
@@ -850,40 +152,10 @@ final class HotkeyManager {
                     nil,
                     &hkID
                 )
-                guard status == noErr else { return OSStatus(eventNotHandledErr) }
 
-                let callback: (() -> Void)?
-                switch hkID.id {
-                case HotkeyManager.regularHotKeyID:
-                    callback = mgr.callback
-                case HotkeyManager.countdownHotKeyID:
-                    callback = mgr.countdownCallback
-                case HotkeyManager.quickPinHotKeyID:
-                    callback = mgr.quickPinCallback
-                case HotkeyManager.selectedImagePinHotKeyID:
-                    callback = mgr.selectedImagePinCallback
-                case HotkeyManager.clipboardImagePinHotKeyID:
-                    callback = mgr.clipboardImagePinCallback
-                case HotkeyManager.clipboardTextPinHotKeyID:
-                    callback = mgr.clipboardTextPinCallback
-                case HotkeyManager.selectedImageEditHotKeyID:
-                    callback = mgr.selectedImageEditCallback
-                case HotkeyManager.clipboardImageEditHotKeyID:
-                    callback = mgr.clipboardImageEditCallback
-                case HotkeyManager.recordHotKeyID:
-                    callback = mgr.recordCallback
-                case HotkeyManager.imageMergeHotKeyID:
-                    callback = mgr.imageMergeCallback
-                case HotkeyManager.finderUploadHotKeyID:
-                    callback = mgr.finderUploadCallback
-                case HotkeyManager.fullScreenScreenshotHotKeyID:
-                    callback = mgr.fullScreenScreenshotCallback
-                default:
-                    callback = nil
-                }
-                if let callback {
-                    MainRunLoopScheduler.perform(callback)
-                }
+                guard status == noErr, hkID.signature == HotkeyManager.signature,
+                      let entry = mgr.registrations[hkID.id] else { return OSStatus(eventNotHandledErr) }
+                MainRunLoopScheduler.perform(entry.callback)
                 return noErr
             },
             1, &spec, selfPtr, &eventHandlerRef
@@ -891,6 +163,17 @@ final class HotkeyManager {
     }
 
     // MARK: - Keycode helpers
+
+    static func carbonModifiers(from flags: NSEvent.ModifierFlags) -> UInt32 {
+        let activeMask: NSEvent.ModifierFlags = [.command, .shift, .option, .control]
+        let mods = flags.intersection(activeMask)
+        var carbonMods: UInt32 = 0
+        if mods.contains(.command) { carbonMods |= UInt32(cmdKey) }
+        if mods.contains(.shift)   { carbonMods |= UInt32(shiftKey) }
+        if mods.contains(.option)  { carbonMods |= UInt32(optionKey) }
+        if mods.contains(.control) { carbonMods |= UInt32(controlKey) }
+        return carbonMods
+    }
 
     static func isFunctionKey(_ keyCode: UInt32) -> Bool {
         let codes: Set<UInt32> = [
@@ -919,65 +202,15 @@ final class HotkeyManager {
 
     // MARK: - NSMenuItem integration
 
-    /// Apply the saved hotkey to a menu item via the native keyEquivalent system.
-    /// When no custom hotkey is set, renders "⌘⌘" (double-tap ⌘) by using ⌘
-    /// as both the modifier mask and the key character — AppKit displays them
-    /// as two glyphs side-by-side in the shortcut column. The binding can't
-    /// fire from a real keystroke since ⌘ can't be pressed as a key while held
-    /// as a modifier, so it functions purely as a visual hint.
-    static func applyToMenuItem(_ item: NSMenuItem) {
-        item.attributedTitle = nil
-
-        guard let (kc, mods) = HotkeyManager.shared.currentHotkey() else {
-            item.keyEquivalent = "\u{2318}"
-            item.keyEquivalentModifierMask = .command
+    static func apply(_ slot: HotkeySlot, to item: NSMenuItem) {
+        guard let binding = slot.binding else {
+            // Show ⌘⌘ in the menu for the default double tap.
+            item.keyEquivalent = slot == .screenshot ? "⌘" : ""
+            item.keyEquivalentModifierMask = slot == .screenshot ? .command : []
             return
         }
-
-        apply(keyCode: kc, modifiers: mods, to: item)
-    }
-
-    static func applyImageMergeToMenuItem(_ item: NSMenuItem) {
-        item.attributedTitle = nil
-        guard let (kc, mods) = HotkeyManager.shared.currentImageMergeHotkey() else {
-            item.keyEquivalent = ""
-            item.keyEquivalentModifierMask = []
-            return
-        }
-        apply(keyCode: kc, modifiers: mods, to: item)
-    }
-
-    static func applyFinderUploadToMenuItem(_ item: NSMenuItem) {
-        item.attributedTitle = nil
-        guard let (kc, mods) = HotkeyManager.shared.currentFinderUploadHotkey() else {
-            item.keyEquivalent = ""
-            item.keyEquivalentModifierMask = []
-            return
-        }
-        apply(keyCode: kc, modifiers: mods, to: item)
-    }
-
-    static func applyFullScreenScreenshotToMenuItem(_ item: NSMenuItem) {
-        item.attributedTitle = nil
-        guard let (kc, mods) = HotkeyManager.shared.currentFullScreenScreenshotHotkey() else {
-            item.keyEquivalent = ""
-            item.keyEquivalentModifierMask = []
-            return
-        }
-        apply(keyCode: kc, modifiers: mods, to: item)
-    }
-
-    static func applyRecordToMenuItem(_ item: NSMenuItem) {
-        item.attributedTitle = nil
-        guard let (kc, mods) = HotkeyManager.shared.currentRecordHotkey() else {
-            item.keyEquivalent = ""
-            item.keyEquivalentModifierMask = []
-            return
-        }
-        apply(keyCode: kc, modifiers: mods, to: item)
-    }
-
-    private static func apply(keyCode kc: UInt32, modifiers mods: UInt32, to item: NSMenuItem) {
+        let kc = binding.keyCode
+        let mods = binding.modifiers
         var flags: NSEvent.ModifierFlags = []
         if mods & UInt32(cmdKey) != 0     { flags.insert(.command) }
         if mods & UInt32(shiftKey) != 0   { flags.insert(.shift) }

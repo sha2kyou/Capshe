@@ -120,7 +120,10 @@ private struct ProviderInput: View {
         LabeledContent(field.label) {
             HStack {
                 Group {
-                    if field.secure && !revealed {
+                    if field.secure && multiline && !revealed {
+                        SecureMultilineField(value: $value, label: field.label, placeholder: field.placeholder)
+                            .frame(height: 64)
+                    } else if field.secure && !revealed {
                         SecureField(field.label, text: $value, prompt: Text(field.placeholder))
                     } else if multiline {
                         TextEditor(text: $value)
@@ -149,6 +152,51 @@ private struct ProviderInput: View {
             .frame(maxWidth: 340)
         }
         .onDisappear { revealed = false }
+    }
+}
+
+/// SwiftUI's SecureField submits on Return. Custom HTTP parameters use one line per entry.
+private struct SecureMultilineField: NSViewRepresentable {
+    @Binding var value: String
+    let label: String
+    let placeholder: String
+
+    func makeCoordinator() -> Coordinator { Coordinator(value: $value) }
+
+    func makeNSView(context: Context) -> NSSecureTextField {
+        let field = NSSecureTextField()
+        field.usesSingleLineMode = false
+        field.cell?.isScrollable = false
+        field.cell?.wraps = true
+        field.lineBreakMode = .byWordWrapping
+        field.maximumNumberOfLines = 0
+        field.bezelStyle = .roundedBezel
+        field.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        field.delegate = context.coordinator
+        return field
+    }
+
+    func updateNSView(_ field: NSSecureTextField, context: Context) {
+        context.coordinator.value = $value
+        field.setAccessibilityLabel(label)
+        field.placeholderString = placeholder
+        if field.stringValue != value { field.stringValue = value }
+    }
+
+    final class Coordinator: NSObject, NSTextFieldDelegate {
+        var value: Binding<String>
+        init(value: Binding<String>) { self.value = value }
+
+        func controlTextDidChange(_ notification: Notification) {
+            guard let field = notification.object as? NSSecureTextField else { return }
+            value.wrappedValue = field.stringValue
+        }
+
+        func control(_ control: NSControl, textView: NSTextView, doCommandBy command: Selector) -> Bool {
+            guard command == #selector(NSResponder.insertNewline(_:)) else { return false }
+            textView.insertNewlineIgnoringFieldEditor(nil)
+            return true
+        }
     }
 }
 

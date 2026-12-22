@@ -1,16 +1,7 @@
 import AppKit
 import QuartzCore
 
-typealias WindowSnapshotLoader = @Sendable (CGFloat) -> Result<[DetectedWindow], WindowDetectionError>
-typealias WindowImageLoader = @Sendable (CGWindowID, NSSize) async throws -> NSImage?
-
-struct CaptureResult {
-    let rect: CGRect       // In CG coordinates (top-left origin) for capture
-    let screen: NSScreen   // The screen where selection was made
-    let screenRect: NSRect // In AppKit coordinates for editor positioning
-}
-
-class OverlayWindowController {
+final class OverlayWindowController {
     /// Where a preset image came from — drives the source-specific edit hint.
     enum PresetSource {
         case finder
@@ -61,7 +52,6 @@ class OverlayWindowController {
     private var magnifierLensPanel: MagnifierLensPanelWindow?
     private var mouseMovedLocalMonitor: Any?
     private var mouseMovedGlobalMonitor: Any?
-    private var magnifierLensPanelActive: Bool { magnifierLensPanel != nil }
     private var screenFramesByDisplayID: [CGDirectDisplayID: NSRect] = [:]
     private var escLocalMonitor: Any?
     private var escGlobalMonitor: Any?
@@ -69,27 +59,18 @@ class OverlayWindowController {
     private var rightMouseLocalMonitor: Any?
     private var rightMouseGlobalMonitor: Any?
     private var editController: EditWindowController?
-    private var outputHandler: EditorOutput.Handler = EditorOutput.perform
     private var activeSelectionView: SelectionView?
     private var activeScreen: NSScreen?
     private var activeEditorContext: ActiveEditorContext?
     private let windowDetector = WindowDetector()
-    private let windowSnapshotLoader: WindowSnapshotLoader
     private let windowImageLoader: WindowImageLoader
-    private let snapshotProvider: ScreenSnapshotProviding
-    private let focusSensitiveDisplaysProvider: ([ScreenSnapshotTarget]) -> Set<CGDirectDisplayID>
-    private let eventTrackingStateProvider: () -> Bool
-    private let eventTrackingDismissal: () -> Void
-    private let modalWindowProvider: () -> NSWindow?
-    private let modalWindowDismissal: (NSWindow) -> Void
     private var screenSnapshots: [CGDirectDisplayID: CGImage] = [:]
     private var selectionViewsByDisplayID: [CGDirectDisplayID: SelectionView] = [:]
     private var expectedSnapshotDisplayIDs = Set<CGDirectDisplayID>()
     private var failedSnapshotDisplayIDs = Set<CGDirectDisplayID>()
     private var snapshotCancellation: ScreenSnapshotCancellation?
     private var snapshotDeadline: DispatchWorkItem?
-    private var snapshotTimeout: TimeInterval = 8
-    private var windowCaptureTimeout: TimeInterval = 2
+    private let snapshotTimeout: TimeInterval = 8
     private var windowCaptureTask: Task<Void, Never>?
     private var pendingWindowCapture: PendingWindowCapture?
     private var prefetchedWindow: DetectedWindow?
@@ -207,28 +188,6 @@ class OverlayWindowController {
 
     init(
         postCaptureAction: PostCaptureAction = .edit,
-        snapshotProvider: ScreenSnapshotProviding = ScreenSnapshotProvider.shared,
-        windowSnapshotLoader: @escaping WindowSnapshotLoader = {
-            WindowDetector.snapshot(primaryScreenArea: $0)
-        },
-        windowImageLoader: WindowImageLoader? = nil,
-        snapshotTimeout: TimeInterval = 8,
-        windowCaptureTimeout: TimeInterval = 2,
-        focusSensitiveDisplaysProvider: @escaping ([ScreenSnapshotTarget]) -> Set<CGDirectDisplayID> = {
-            WindowDetector.displaysWithFocusSensitiveWindows(in: $0)
-        },
-        eventTrackingStateProvider: @escaping () -> Bool = {
-            OverlayWindowController.isRunningEventTrackingMode
-        },
-        eventTrackingDismissal: @escaping () -> Void = {
-            OverlayWindowController.dismissActiveEventTrackingSurface()
-        },
-        modalWindowProvider: @escaping () -> NSWindow? = {
-            OverlayWindowController.currentApplicationModalWindow()
-        },
-        modalWindowDismissal: @escaping (NSWindow) -> Void = { window in
-            OverlayWindowController.abortApplicationModalSession(for: window)
-        },
         onRecordingSelection: ((NSRect, NSScreen) -> Void)? = nil,
         onRequestFocusReturn: (() -> Void)? = nil,
         onSuspend: ((SuspendedEditDraft) -> Void)? = nil,
@@ -239,16 +198,7 @@ class OverlayWindowController {
         self.suspendedDraft = nil
         self.keepsEditorAcrossSpaces = false
         self.postCaptureAction = postCaptureAction
-        self.snapshotProvider = snapshotProvider
-        self.windowSnapshotLoader = windowSnapshotLoader
-        self.windowImageLoader = windowImageLoader ?? WindowCaptureSource.makeLoader()
-        self.snapshotTimeout = snapshotTimeout
-        self.windowCaptureTimeout = windowCaptureTimeout
-        self.focusSensitiveDisplaysProvider = focusSensitiveDisplaysProvider
-        self.eventTrackingStateProvider = eventTrackingStateProvider
-        self.eventTrackingDismissal = eventTrackingDismissal
-        self.modalWindowProvider = modalWindowProvider
-        self.modalWindowDismissal = modalWindowDismissal
+        self.windowImageLoader = WindowCaptureSource.makeLoader()
         self.onRecordingSelection = onRecordingSelection
         self.onRequestFocusReturn = onRequestFocusReturn
         self.onSuspend = onSuspend
@@ -261,7 +211,6 @@ class OverlayWindowController {
         keepsEditorAcrossSpaces: Bool = false,
         onRequestFocusReturn: (() -> Void)? = nil,
         onSuspend: ((SuspendedEditDraft) -> Void)? = nil,
-        outputHandler: @escaping EditorOutput.Handler = EditorOutput.perform,
         onComplete: @escaping (NSImage?) -> Void
     ) {
         self.presetImage = presetImage
@@ -269,31 +218,10 @@ class OverlayWindowController {
         self.suspendedDraft = nil
         self.keepsEditorAcrossSpaces = keepsEditorAcrossSpaces
         self.postCaptureAction = .edit
-        self.snapshotProvider = ScreenSnapshotProvider.shared
-        self.focusSensitiveDisplaysProvider = { WindowDetector.displaysWithFocusSensitiveWindows(in: $0) }
-        self.windowSnapshotLoader = { WindowDetector.snapshot(primaryScreenArea: $0) }
-        self.windowImageLoader = { windowID, pointSize in
-            try await ScreenCapturer.captureWindowAsync(
-                windowID: windowID,
-                pointSize: pointSize
-            )
-        }
-        self.eventTrackingStateProvider = {
-            OverlayWindowController.isRunningEventTrackingMode
-        }
-        self.eventTrackingDismissal = {
-            OverlayWindowController.dismissActiveEventTrackingSurface()
-        }
-        self.modalWindowProvider = {
-            OverlayWindowController.currentApplicationModalWindow()
-        }
-        self.modalWindowDismissal = { window in
-            OverlayWindowController.abortApplicationModalSession(for: window)
-        }
+        self.windowImageLoader = WindowCaptureSource.captureDirectly
         self.onRecordingSelection = nil
         self.onRequestFocusReturn = onRequestFocusReturn
         self.onSuspend = onSuspend
-        self.outputHandler = outputHandler
         self.onComplete = onComplete
     }
 
@@ -309,27 +237,7 @@ class OverlayWindowController {
         self.suspendedDraft = suspendedDraft
         self.keepsEditorAcrossSpaces = suspendedDraft.keepsEditorAcrossSpaces
         self.postCaptureAction = .edit
-        self.snapshotProvider = ScreenSnapshotProvider.shared
-        self.focusSensitiveDisplaysProvider = { WindowDetector.displaysWithFocusSensitiveWindows(in: $0) }
-        self.windowSnapshotLoader = { WindowDetector.snapshot(primaryScreenArea: $0) }
-        self.windowImageLoader = { windowID, pointSize in
-            try await ScreenCapturer.captureWindowAsync(
-                windowID: windowID,
-                pointSize: pointSize
-            )
-        }
-        self.eventTrackingStateProvider = {
-            OverlayWindowController.isRunningEventTrackingMode
-        }
-        self.eventTrackingDismissal = {
-            OverlayWindowController.dismissActiveEventTrackingSurface()
-        }
-        self.modalWindowProvider = {
-            OverlayWindowController.currentApplicationModalWindow()
-        }
-        self.modalWindowDismissal = { window in
-            OverlayWindowController.abortApplicationModalSession(for: window)
-        }
+        self.windowImageLoader = WindowCaptureSource.captureDirectly
         self.onRecordingSelection = onRecordingSelection
         self.onRequestFocusReturn = onRequestFocusReturn
         self.onSuspend = onSuspend
@@ -343,28 +251,9 @@ class OverlayWindowController {
         beginOverlaySession()
     }
 
-    var isOverlayPresented: Bool {
-        !windows.isEmpty && windows.allSatisfy(\.isVisible)
-    }
-
-    var isMagnifierLensPanelPresented: Bool {
-        magnifierLensPanelActive
-    }
-
-    var isSelectionInteractive: Bool {
-        windows.compactMap { $0.contentView as? SelectionView }
-            .contains(where: \.selectionInteractionEnabled)
-    }
-
-    var activeSelectionViews: [SelectionView] {
+    private     var activeSelectionViews: [SelectionView] {
         windows.compactMap { $0.contentView as? SelectionView }
     }
-
-    var isWaitingForSnapshot: Bool { pendingSelection != nil }
-    var isWaitingForWindowCapture: Bool { pendingWindowCapture != nil }
-    var appliedSnapshotCount: Int { screenSnapshots.count }
-    var hasActiveEditor: Bool { editController != nil }
-    var isCaptureSessionEnded: Bool { sessionEnded }
 
     private func beginOverlaySession() {
         presentationGeneration += 1
@@ -381,7 +270,7 @@ class OverlayWindowController {
 
         let targets = Self.snapshotTargets()
         pendingFocusSensitiveSnapshotDisplayIDs = shouldCaptureSnapshots
-            ? focusSensitiveDisplaysProvider(targets)
+            ? WindowDetector.displaysWithFocusSensitiveWindows(in: targets)
             : []
         pendingFocusSensitiveForegroundClaim = !pendingFocusSensitiveSnapshotDisplayIDs.isEmpty
         expectedSnapshotDisplayIDs = Set(targets.map(\.displayID))
@@ -394,9 +283,7 @@ class OverlayWindowController {
 
         if shouldCaptureSnapshots {
             for screen in NSScreen.screens {
-                guard let displayID = screen.deviceDescription[
-                    NSDeviceDescriptionKey("NSScreenNumber")
-                ] as? CGDirectDisplayID else { continue }
+                guard let displayID = screen.captureDisplayID else { continue }
                 preparedOverlayPanels[displayID] = OverlayPanelPool.shared.lease(for: screen)
             }
         }
@@ -431,7 +318,7 @@ class OverlayWindowController {
         let excludedWindowIDs = Set((windows + Array(preparedOverlayPanels.values)).compactMap { window in
             window.windowNumber > 0 ? CGWindowID(window.windowNumber) : nil
         })
-        snapshotCancellation = snapshotProvider.capture(targets: targets, excludingWindowIDs: excludedWindowIDs) { [weak self] event in
+        snapshotCancellation = ScreenSnapshotProvider.shared.capture(targets: targets, excludingWindowIDs: excludedWindowIDs) { [weak self] event in
             MainRunLoopScheduler.perform {
                 self?.handleSnapshotEvent(event, generation: generation)
             }
@@ -440,9 +327,7 @@ class OverlayWindowController {
 
     private static func snapshotTargets() -> [ScreenSnapshotTarget] {
         NSScreen.screens.compactMap { screen in
-            guard let displayID = screen.deviceDescription[
-                NSDeviceDescriptionKey("NSScreenNumber")
-            ] as? CGDirectDisplayID else { return nil }
+            guard let displayID = screen.captureDisplayID else { return nil }
             return ScreenSnapshotTarget(
                 displayID: displayID,
                 bounds: CGDisplayBounds(displayID),
@@ -463,7 +348,6 @@ class OverlayWindowController {
               let primaryFrame = NSScreen.screens.first?.frame else { return }
         let primaryScreenArea = primaryFrame.width * primaryFrame.height
 
-        let snapshotLoader = windowSnapshotLoader
         if pendingFocusSensitiveForegroundClaim {
             // 瞬态面板可能在激活后消失，冻结像素和枚举窗口都完成后才能取焦点
             pendingFocusSensitiveWindowEnumeration = true
@@ -479,7 +363,7 @@ class OverlayWindowController {
             DispatchQueue.main.asyncAfter(deadline: .now() + snapshotTimeout, execute: deadline)
         }
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-            let result = snapshotLoader(primaryScreenArea)
+            let result = WindowDetector.snapshot(primaryScreenArea: primaryScreenArea)
             MainRunLoopScheduler.perform {
                 guard let self,
                       generation == self.presentationGeneration,
@@ -573,10 +457,10 @@ class OverlayWindowController {
     }
 
     private func activePresentationBlocker() -> PresentationBlocker? {
-        if let modalWindow = modalWindowProvider() {
+        if let modalWindow = NSApp.modalWindow {
             return .applicationModal(modalWindow)
         }
-        if eventTrackingStateProvider() {
+        if Self.isRunningEventTrackingMode {
             return .eventTracking
         }
         return nil
@@ -585,12 +469,12 @@ class OverlayWindowController {
     private func dismissPresentationBlockerIfActive(_ blocker: PresentationBlocker) {
         switch blocker {
         case .eventTracking:
-            if eventTrackingStateProvider() {
-                eventTrackingDismissal()
+            if Self.isRunningEventTrackingMode {
+                Self.dismissActiveEventTrackingSurface()
             }
         case .applicationModal(let modalWindow):
-            if modalWindowProvider() === modalWindow {
-                modalWindowDismissal(modalWindow)
+            if NSApp.modalWindow === modalWindow {
+                NSApp.abortModal()
             }
         }
     }
@@ -602,15 +486,6 @@ class OverlayWindowController {
                   !self.sessionEnded else { return }
             self.presentOverlay(generation: generation)
         }
-    }
-
-    private static func currentApplicationModalWindow() -> NSWindow? {
-        NSApp.modalWindow
-    }
-
-    private static func abortApplicationModalSession(for window: NSWindow) {
-        guard NSApp.modalWindow === window else { return }
-        NSApp.abortModal()
     }
 
     private func presentOverlay(generation: Int) {
@@ -625,7 +500,7 @@ class OverlayWindowController {
         // global mouse location onto the matching snapshot's pixel coords.
         screenFramesByDisplayID.removeAll(keepingCapacity: true)
         for screen in NSScreen.screens {
-            if let displayID = screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? CGDirectDisplayID {
+            if let displayID = screen.captureDisplayID {
                 screenFramesByDisplayID[displayID] = screen.frame
             }
         }
@@ -634,9 +509,7 @@ class OverlayWindowController {
         // waiting for frozen pixels. Until a snapshot arrives, AppKit simply
         // reveals the live desktop through the clear panel.
         for screen in NSScreen.screens {
-            let displayID = screen.deviceDescription[
-                NSDeviceDescriptionKey("NSScreenNumber")
-            ] as? CGDirectDisplayID
+            let displayID = screen.captureDisplayID
             let window = displayID.flatMap { preparedOverlayPanels.removeValue(forKey: $0) }
                 ?? OverlayPanelPool.shared.lease(for: screen)
             let surfacePresentationToken = window.surfacePresentationToken
@@ -668,16 +541,14 @@ class OverlayWindowController {
                 // editor exports from this same snapshot, not the live windows
                 // that may have moved or scrolled while the draft was suspended.
                 selectionView.setBackgroundSnapshot(cgImage: snapshot, pointSize: screen.frame.size)
-            } else if let displayID = screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? CGDirectDisplayID,
+            } else if let displayID = screen.captureDisplayID,
                let snapshot = screenSnapshots[displayID] {
                 selectionView.setBackgroundSnapshot(cgImage: snapshot, pointSize: screen.frame.size)
             }
             window.contentView = selectionView
             window.initialFirstResponder = selectionView
 
-            if let displayID = screen.deviceDescription[
-                NSDeviceDescriptionKey("NSScreenNumber")
-            ] as? CGDirectDisplayID {
+            if let displayID = screen.captureDisplayID {
                 selectionViewsByDisplayID[displayID] = selectionView
             }
 
@@ -739,11 +610,11 @@ class OverlayWindowController {
             if self?.cycleSelectionAspectRatioFromKeyboard(for: event) == true {
                 return nil
             }
-            if HotkeyManager.eventMatchesClipboardHotkey(event) {
+            if HotkeySlot.clipboard.binding?.matches(event) == true {
                 self?.editController?.confirmFromKeyboard()
                 return nil
             }
-            if HotkeyManager.eventMatchesFileSaveHotkey(event) {
+            if HotkeySlot.fileSave.binding?.matches(event) == true {
                 self?.editController?.saveFromKeyboard()
                 return nil
             }
@@ -879,9 +750,7 @@ class OverlayWindowController {
         let screen = NSScreen.screens.first { $0.frame.contains(pointer) }
             ?? NSScreen.main
             ?? NSScreen.screens.first
-        return screen?.deviceDescription[
-            NSDeviceDescriptionKey("NSScreenNumber")
-        ] as? CGDirectDisplayID
+        return screen?.captureDisplayID
     }
 
     private static var isRunningEventTrackingMode: Bool {
@@ -1105,7 +974,7 @@ class OverlayWindowController {
     private func screenForSuspendedDraft(_ draft: SuspendedEditDraft) -> NSScreen {
         if let displayID = draft.screenDisplayID,
            let screen = NSScreen.screens.first(where: {
-               ($0.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? CGDirectDisplayID) == displayID
+               $0.captureDisplayID == displayID
            }) {
             return screen
         }
@@ -1202,7 +1071,7 @@ class OverlayWindowController {
 
         let selectionViewState = context.hostSelectionView.map { SelectionViewState(selectionView: $0) }
             ?? context.selectionViewState
-        let displayID = context.screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? CGDirectDisplayID
+        let displayID = context.screen.captureDisplayID
         return SuspendedEditDraft(
             captureRect: editorState.captureRect,
             screenDisplayID: displayID,
@@ -1333,7 +1202,7 @@ class OverlayWindowController {
             return mouseLocation.x >= f.minX && mouseLocation.x <= f.maxX
                 && mouseLocation.y >= f.minY && mouseLocation.y <= f.maxY
         }),
-              let displayID = screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? CGDirectDisplayID,
+              let displayID = screen.captureDisplayID,
               let snapshot = screenSnapshots[displayID],
               let screenFrame = screenFramesByDisplayID[displayID] else {
             lens.update(snapshot: nil, screenFrame: .zero, mouseLocation: mouseLocation)
@@ -1361,7 +1230,7 @@ extension OverlayWindowController: SelectionViewDelegate {
         guard let window, !window.usesCompositedScreenBackdrop else { return }
         // The common display-filling case never uses independent alpha.
         if NSScreen.screens.contains(where: { screen in
-            guard let displayID = screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? CGDirectDisplayID else { return false }
+            guard let displayID = screen.captureDisplayID else { return false }
             let bounds = CGDisplayBounds(displayID)
             return bounds.contains(window.frame)
                 && !WindowEffects.shouldBorrowDirectWindowAlpha(captureRect: window.frame, displayBounds: bounds)
@@ -1370,7 +1239,6 @@ extension OverlayWindowController: SelectionViewDelegate {
         windowPrefetchTask = WindowCapturePreparation.capture(
             windowID: window.windowID,
             pointSize: window.frame.size,
-            timeout: windowCaptureTimeout,
             loader: windowImageLoader,
             debounce: true
         )
@@ -1390,7 +1258,6 @@ extension OverlayWindowController: SelectionViewDelegate {
         return WindowCapturePreparation.capture(
             windowID: windowID,
             pointSize: request.rect.size,
-            timeout: windowCaptureTimeout,
             loader: windowImageLoader
         )
     }
@@ -1451,9 +1318,7 @@ extension OverlayWindowController: SelectionViewDelegate {
         guard !sessionEnded else { return }
         lockSelectionForCompletion(activeWindow: window)
 
-        guard let displayID = screen.deviceDescription[
-            NSDeviceDescriptionKey("NSScreenNumber")
-        ] as? CGDirectDisplayID else {
+        guard let displayID = screen.captureDisplayID else {
             finishSelectionCaptureFailure()
             return
         }
@@ -1745,8 +1610,7 @@ extension OverlayWindowController: SelectionViewDelegate {
             isWindowCapture: isWindowCapture,
             onRecordingSelection: onRecordingSelection,
             onRequestFocusReturn: onRequestFocusReturn,
-            keepsHostWindowAcrossSpaces: keepsEditorAcrossSpaces,
-            outputHandler: outputHandler
+            keepsHostWindowAcrossSpaces: keepsEditorAcrossSpaces
         ) { [weak self] finalImage in
             self?.tearDown()
             self?.onComplete(finalImage)
@@ -1813,9 +1677,7 @@ extension OverlayWindowController: SelectionViewDelegate {
             screen: screen,
             preSnapshot: preSnapshot
         ) {
-            guard let displayID = screen.deviceDescription[
-                NSDeviceDescriptionKey("NSScreenNumber")
-            ] as? CGDirectDisplayID else {
+            guard let displayID = screen.captureDisplayID else {
                 return WindowEffects.roundedCorners(snapshotWindowImage)
             }
             return WindowEffects.compositedWindowImage(
@@ -1835,7 +1697,7 @@ extension OverlayWindowController: SelectionViewDelegate {
         preSnapshot: CGImage?
     ) -> NSImage? {
         guard let preSnapshot,
-              let displayID = screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? CGDirectDisplayID
+              let displayID = screen.captureDisplayID
         else {
             return nil
         }

@@ -1,5 +1,4 @@
 import AppKit
-import UniformTypeIdentifiers
 
 enum FinderSelection {
     /// Returns the URL when Finder has exactly one image file selected,
@@ -8,14 +7,14 @@ enum FinderSelection {
     static func currentImageFileURL() -> URL? {
         let urls = currentSelectionURLs()
         guard urls.count == 1, let url = urls.first else { return nil }
-        guard isImage(url) else { return nil }
+        guard url.isImageFile else { return nil }
         return url
     }
 
     /// Returns every image file currently selected in Finder, preserving
     /// Finder's selection order and ignoring non-image files.
     static func currentImageFileURLs() -> [URL] {
-        currentSelectionURLs().filter(isImage)
+        currentSelectionURLs().filter(\.isImageFile)
     }
 
     /// Returns every regular file currently selected in Finder, preserving
@@ -69,11 +68,5 @@ enum FinderSelection {
             }
         }
         return urls
-    }
-
-    private static func isImage(_ url: URL) -> Bool {
-        let values = try? url.resourceValues(forKeys: [.contentTypeKey])
-        guard let type = values?.contentType else { return false }
-        return type.conforms(to: .image)
     }
 }

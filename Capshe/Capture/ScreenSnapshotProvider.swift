@@ -16,34 +16,7 @@ enum ScreenSnapshotEvent: @unchecked Sendable {
 
 typealias ScreenSnapshotCancellation = () -> Void
 
-protocol ScreenSnapshotProviding {
-    func prewarm()
-
-    @discardableResult
-    func capture(
-        targets: [ScreenSnapshotTarget],
-        eventHandler: @escaping (ScreenSnapshotEvent) -> Void
-    ) -> ScreenSnapshotCancellation
-
-    @discardableResult
-    func capture(
-        targets: [ScreenSnapshotTarget],
-        excludingWindowIDs: Set<CGWindowID>,
-        eventHandler: @escaping (ScreenSnapshotEvent) -> Void
-    ) -> ScreenSnapshotCancellation
-}
-
-extension ScreenSnapshotProviding {
-    func capture(
-        targets: [ScreenSnapshotTarget],
-        excludingWindowIDs: Set<CGWindowID>,
-        eventHandler: @escaping (ScreenSnapshotEvent) -> Void
-    ) -> ScreenSnapshotCancellation {
-        capture(targets: targets, eventHandler: eventHandler)
-    }
-}
-
-final class ScreenSnapshotProvider: ScreenSnapshotProviding {
+final class ScreenSnapshotProvider {
     static let shared = ScreenSnapshotProvider()
 
     private let contentCache = ScreenSnapshotContentCache()
@@ -52,42 +25,19 @@ final class ScreenSnapshotProvider: ScreenSnapshotProviding {
     private init() {}
 
     func prewarm() {
-        let contentCache = contentCache
-        let cacheEpoch = cacheEpoch.current
-        Task.detached(priority: .utility) {
-            do {
-                _ = try await contentCache.captureContent(
-                    requiredDisplayIDs: [],
-                    cacheEpoch: cacheEpoch
-                )
-            } catch {}
-        }
+        prewarm(displayIDs: [], epoch: cacheEpoch.current)
     }
 
     func invalidateAndPrewarm(displayIDs: Set<CGDirectDisplayID>) {
-        let contentCache = contentCache
-        let cacheEpoch = cacheEpoch.advance()
-        Task.detached(priority: .utility) {
-            do {
-                _ = try await contentCache.captureContent(
-                    requiredDisplayIDs: displayIDs,
-                    cacheEpoch: cacheEpoch
-                )
-            } catch is CancellationError {
-                return
-            } catch {}
+        prewarm(displayIDs: displayIDs, epoch: cacheEpoch.advance())
+    }
+
+    private func prewarm(displayIDs: Set<CGDirectDisplayID>, epoch: Int) {
+        Task.detached(priority: .utility) { [contentCache] in
+            _ = try? await contentCache.captureContent(requiredDisplayIDs: displayIDs, cacheEpoch: epoch)
         }
     }
 
-    @discardableResult
-    func capture(
-        targets: [ScreenSnapshotTarget],
-        eventHandler: @escaping (ScreenSnapshotEvent) -> Void
-    ) -> ScreenSnapshotCancellation {
-        capture(targets: targets, excludingWindowIDs: [], eventHandler: eventHandler)
-    }
-
-    @discardableResult
     func capture(
         targets: [ScreenSnapshotTarget],
         excludingWindowIDs: Set<CGWindowID>,

@@ -39,7 +39,7 @@ open /Applications/Capshe.app
 
 ## Build and run
 
-Install Xcode 26 or later, then run these commands in Terminal.
+Open `Capshe.xcodeproj` in Xcode 26 or later, choose the `Capshe` scheme and My Mac, then press `⌘R`. To build and open the Release version in Terminal, run the following commands.
 
 ```bash
 git clone https://github.com/sha2kyou/Capshe.git
@@ -50,7 +50,7 @@ open build/Capshe.app
 
 ## First launch and permissions
 
-In Capshe’s **Permissions** pane, allow **Screen Recording** for screenshots and **Accessibility** to detect a double tap of `⌘`. Reopen Capshe if prompted. Once both permissions are granted, click **Launch App**.
+Capshe starts when you open it and keeps running when you close Settings. In **Permissions**, allow **Screen Recording** for screenshots and **Accessibility** to detect a double tap of `⌘`. Reopen Capshe if macOS prompts you to do so.
 
 Microphone access is only needed to record microphone audio. The first time you use a shortcut on selected files in Finder, macOS may ask for Automation access.
 

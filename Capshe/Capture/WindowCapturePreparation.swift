@@ -66,7 +66,6 @@ final class WindowCapturePreparation {
     static func capture(
         windowID: CGWindowID,
         pointSize: NSSize,
-        timeout: TimeInterval,
         loader: @escaping WindowImageLoader,
         debounce: Bool = false
     ) -> Task<NSImage?, Never> {
@@ -74,7 +73,7 @@ final class WindowCapturePreparation {
             do {
                 if debounce { try await Task.sleep(nanoseconds: 80_000_000) }
                 try Task.checkCancellation()
-                return try await AsyncDeadline.run(seconds: timeout) {
+                return try await AsyncDeadline.run(seconds: 2) {
                     try await loader(windowID, pointSize)
                 }
             } catch { return nil }

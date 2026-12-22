@@ -1,5 +1,3 @@
-/* Capshe — Русский */
-
 /* Settings */
 "settingsTitle" = "Настройки Capshe";
 "showMenuBarIcon" = "Показывать значок в строке меню";
@@ -9,7 +7,6 @@
 "screenRecordingDescription" = "Требуется для снимков и записи экрана. Если macOS попросит, откройте Capshe заново";
 "microphonePermission" = "Микрофон";
 "microphoneDescription" = "По желанию можно записывать голос во время записи экрана";
-"launchApp" = "Запустить приложение";
 "launchAtLogin" = "Запускать при входе";
 "pinAcrossSpaces" = "Показывать закрепления на всех рабочих столах";
 "pinAcrossSpacesHint" = "Новые закрепленные изображения появляются на каждом рабочем столе и полноэкранном Space";
@@ -25,7 +22,6 @@
 
 /* Screenshot shortcut */
 "shortcutHeader" = "Снимок экрана";
-"shortcutHint" = "По умолчанию: двойное нажатие ⌘. Назначение своего сочетания отключает двойное нажатие";
 "shortcutDefaultDisplay" = "Двойное нажатие ⌘";
 "shortcutSet" = "Задать";
 "shortcutCancel" = "Отмена";
@@ -34,17 +30,10 @@
 "shortcutNeedsModifier" = "Сочетание ⌘/⌥/⇧/⌃ + другая клавиша (например ⌘⇧8) или F1–F12";
 "shortcutRestore" = "Сбросить";
 "quickPinShortcutHeader" = "Быстрое закрепление";
-"quickPinShortcutDefaultDisplay" = "Не задано";
-"quickPinShortcutClear" = "Очистить сочетание быстрого закрепления";
+"shortcutNotSet" = "Не задано";
 "selectedImagePinShortcutHeader" = "Закрепить выбранное изображение";
-"selectedImagePinShortcutDefaultDisplay" = "Не задано";
-"selectedImagePinShortcutClear" = "Очистить сочетание закрепления выбранного изображения";
 "clipboardImagePinShortcutHeader" = "Закрепить текущее изображение или изображение из буфера";
-"clipboardImagePinShortcutDefaultDisplay" = "Не задано";
-"clipboardImagePinShortcutClear" = "Очистить сочетание закрепления текущего изображения или изображения из буфера";
 "clipboardTextPinShortcutHeader" = "Закрепить текст из буфера";
-"clipboardTextPinShortcutDefaultDisplay" = "Не задано";
-"clipboardTextPinShortcutClear" = "Очистить сочетание закрепления текста из буфера";
 "selectedImagePinNoImage" = "В Finder не выбрано изображение";
 "clipboardImagePinNoImage" = "В буфере нет изображения для закрепления";
 "clipboardTextPinNoText" = "В буфере нет текста";
@@ -59,24 +48,15 @@
 
 /* Image-edit shortcuts */
 "selectedImageEditShortcutHeader" = "Редактировать выбранное изображение";
-"selectedImageEditShortcutHint" = "Нажмите, чтобы сразу редактировать одно изображение, выбранное в Finder. По умолчанию не задано";
-"selectedImageEditShortcutDefaultDisplay" = "Не задано";
 "clipboardImageEditShortcutHeader" = "Редактировать изображение из буфера";
-"clipboardImageEditShortcutHint" = "Нажмите, чтобы сразу редактировать текущее изображение в буфере обмена. По умолчанию не задано";
-"clipboardImageEditShortcutDefaultDisplay" = "Не задано";
 "recordShortcutHeader" = "Запись";
-"recordShortcutDefaultDisplay" = "Не задано";
 "fullScreenScreenshotShortcutHeader" = "Снимок всего экрана";
-"fullScreenScreenshotShortcutDefaultDisplay" = "Не задано";
 
 /* Copy-to-clipboard shortcut (editor confirm) */
 "clipboardShortcutHeader" = "Копировать в буфер обмена";
-"clipboardShortcutHint" = "Нажмите в редакторе, чтобы подтвердить правку и скопировать снимок в буфер обмена. По умолчанию — двойное нажатие ⌘";
-"clipboardShortcutDefaultDisplay" = "Двойное нажатие ⌘";
 
 /* Save-to-file shortcut (editor save) */
 "fileSaveShortcutHeader" = "Сохранить в файл";
-"fileSaveShortcutHint" = "Нажмите в редакторе, чтобы сохранить снимок PNG в заданную папку снимков. По умолчанию — ⌘S";
 
 /* Shortcut conflict */
 "shortcutConflictTitle" = "Сочетание уже используется";
@@ -125,7 +105,6 @@
 "recordingCancelled" = "Запись отменена";
 "recordingExportingGIF" = "Создание GIF";
 "recordingFailed" = "Не удалось записать: %@";
-"saveRecording" = "Сохранить запись";
 "saveRecordingPrompt" = "Сохранить";
 "recordingFormatLabel" = "Формат";
 "recordingFormatManual" = "Выбирать каждый раз";
@@ -181,7 +160,6 @@
 "shapeFillNone" = "Контур";
 "shapeFillOpaque" = "Заливка";
 "shapeFillTranslucent" = "Полупрозрачная заливка";
-"shapeStyleStandard" = "Обычный стиль";
 "shapeStyleRounded" = "Скруглённый прямоугольник";
 "shapeStyleHandDrawn" = "Рисованный стиль";
 "arrowStyleTapered" = "Сужающаяся стрелка";
@@ -209,7 +187,6 @@
 "settingsProviders" = "Сервисы загрузки";
 "settingsShowSecret" = "Показать секрет";
 "settingsHideSecret" = "Скрыть секрет";
-"settingsQuit" = "Завершить приложение";
 
 "toolbarSettingsPrimaryTitle" = "Основная панель";
 "toolbarSettingsPrimaryHint" = "Инструменты появляются над или под выделением, перетащите для изменения положения и нажмите для настройки сочетания клавиш";
@@ -228,8 +205,6 @@
 "toolbarSettingsShortcutUnavailable" = "N/A";
 "toolbarSettingsAdditionalShortcuts" = "Дополнительные действия редактора";
 "toolbarSettingsReset" = "Сбросить";
-"toolbarSettingsCancel" = "Отмена";
-"toolbarSettingsApply" = "Применить";
 "editorShortcutSelect" = "Инструмент выделения";
 "editorShortcutShapeFill" = "Переключить заливку фигуры";
 "editorShortcutConflict" = "Это сочетание уже назначено действию «%@»";
@@ -239,32 +214,23 @@
 "aboutTagline" = "Инструмент для снимков экрана в строке меню";
 "aboutLicense" = "Лицензия";
 "aboutSourceCode" = "Исходный код";
-"aboutStarOnGitHub" = "Поставить звезду на GitHub 🌟";
 "aboutFeatureRequest" = "Запросить функцию";
 "aboutBugReport" = "Сообщить об ошибке";
 "aboutUpdateTitle" = "Обновления";
 "aboutErrorLog" = "Журнал ошибок";
 "aboutErrorLogNoCrash" = "Журналов ошибок нет";
-"aboutErrorLogLastCrash" = "Последний журнал · %@";
 "aboutErrorLogCopy" = "Скопировать журнал";
-"aboutErrorLogCopied" = "Скопировано";
 "aboutErrorLogReveal" = "Показать в Finder";
 "aboutErrorLogRefresh" = "Обновить журнал";
 "aboutErrorLogClear" = "Очистить журнал";
-"aboutErrorLogEmptyBody" = "Capshe пока не зафиксировал журналов ошибок. Если приложение зависнет или завершится аварийно, вернитесь сюда, чтобы скопировать журнал для отчёта об ошибке";
 
 /* Sparkle */
 "releaseNotes" = "Что нового";
 "checkForUpdates" = "Проверить обновления";
 "checkForUpdatesMenu" = "Проверить обновления";
+"updateAvailableMenu" = "Обновить до версии %@";
 "automaticUpdateChecks" = "Автоматически проверять обновления";
 "automaticUpdateDownloads" = "Автоматически загружать и устанавливать обновления";
-
-/* Quit confirmation dialog */
-"quitConfirmTitle" = "Завершить Capshe";
-"quitConfirmMessage" = "После выхода значок в строке меню исчезнет, а сочетание для снимка будет отключено до следующего запуска Capshe";
-"quitConfirmAction" = "Завершить";
-"quitConfirmCancel" = "Отмена";
 
 /* Upload — toolbar / toast / progress */
 "tipUpload" = "Загрузить на хостинг изображений";
@@ -276,12 +242,10 @@
 "uploadFailedPrefix" = "Не удалось загрузить";
 
 /* Upload — settings tab */
-"uploadDefaultProvider" = "Хостинг по умолчанию";
 "uploadDefaultNone" = "Отключено";
 "uploadSetDefaultButton" = "Сделать основным";
 "uploadSaveButton" = "Сохранить";
 "uploadClearButton" = "Очистить";
-"uploadSavedToast" = "Конфигурация сохранена";
 "uploadCurrentDefault" = "Текущий по умолчанию";
 "uploadMarkdownToggleTitle" = "Копировать как ссылку Markdown";
 "uploadMarkdownToggleSubtitle" = "Если включено, после загрузки копируется тег изображения Markdown (![](url)); если выключено — обычный URL";
@@ -372,17 +336,14 @@
 
 /* Image Merge */
 "imageMergeShortcutHeader" = "Объединить изображения";
-"imageMergeShortcutDefaultDisplay" = "Не задано";
 "shortcutConflictImageMerge" = "Это сочетание уже используется для объединения изображений. Выберите другое";
 "mergeImages" = "Объединить изображения";
 "mergeEditExitHint" = "Редактируется объединенное изображение. Нажмите X, чтобы выйти";
-"imageMergeNeedTwoImages" = "Выберите в Finder не менее двух изображений для объединения";
 "imageMergeSomeImagesSkipped" = "Некоторые изображения не удалось загрузить";
 "imageMergeNoClipboardImage" = "В буфере обмена нет изображения";
 "imageMergeFailed" = "Не удалось объединить изображения";
 "imageMergeSaved" = "Объединенное изображение сохранено";
 "imageMergeWindowTitle" = "Объединить изображения";
-"imageMergeSources" = "Источники";
 "imageMergeAddFiles" = "Добавить файлы";
 "imageMergeAddFromClipboard" = "Добавить из буфера";
 "imageMergeImageList" = "Изображения";
@@ -398,7 +359,6 @@
 "imageMergeBackground" = "Фон";
 "imageMergeTransparent" = "Прозрачный";
 "imageMergeSolid" = "Сплошной";
-"imageMergeOutput" = "Вывод";
 "imageMergeCopy" = "Копировать";
 "imageMergeSave" = "Сохранить";
 "imageMergeContinueEditing" = "Редактировать";
@@ -409,7 +369,6 @@
 
 /* Screenshot quality */
 "screenshotQualityTitle" = "Качество снимков";
-"screenshotQualitySubtitle" = "Снимки обрабатываются перед загрузкой, сохранением или копированием, по умолчанию оригинал";
 "screenshotQualityUploadLabel" = "Загрузка";
 "screenshotQualitySaveLabel" = "Сохранить в файл";
 "screenshotQualityClipboardLabel" = "Копировать в буфер";
@@ -425,7 +384,6 @@
 
 /* Save paths */
 "savePathTitle" = "Пути сохранения";
-"savePathSubtitle" = "Пути по умолчанию для снимков и записей";
 "askSaveLocationLabel" = "Спрашивать путь сохранения";
 "askSaveLocationHint" = "Показывать диалог при сохранении снимка; выключите, чтобы сохранять сразу в путь снимков";
 "autoRevealSavedFilesLabel" = "Показать в Finder";
@@ -455,12 +413,10 @@
 
 /* Magnifier lens panel */
 "magnifierLensPanelCoordinatesLabel" = "Координаты";
-"magnifierLensPanelCoordinates" = "Координаты: %@, %@";
 "magnifierLensPanelAspectFree" = "Свободно";
 "magnifierLensPanelAspectHint" = "Сменить пропорции(R)";
 /* Загрузка файлов */
 "fileUploadShortcutHeader" = "Загрузить файлы";
-"finderUploadShortcutDefaultDisplay" = "Не задано";
 "shortcutConflictFileUpload" = "Это сочетание уже используется для загрузки файлов. Выберите другое";
 "uploadFilesMenu" = "Загрузить файлы";
 "finderUploadDialogTitle" = "Загрузка на фотохостинг";
@@ -478,7 +434,6 @@
 "finderUploadCompleted" = "Загружено файлов: %d, ссылки скопированы";
 
 /* General settings categories */
-"settingsGeneralBasic" = "Основные";
 "settingsGeneralCapture" = "Снимки и закрепление";
 "settingsGeneralRecording" = "Запись";
 "settingsGeneralFiles" = "Файлы и вывод";

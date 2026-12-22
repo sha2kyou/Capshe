@@ -7,11 +7,11 @@
 	<key>CFBundleDisplayName</key>
 	<string>Capshe</string>
 	<key>CFBundleExecutable</key>
-	<string>Capshe</string>
+	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIconFile</key>
 	<string>AppIcon</string>
 	<key>CFBundleIdentifier</key>
-	<string>io.github.sha2kyou.capshe</string>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleDocumentTypes</key>
@@ -63,11 +63,11 @@
 		<string>vi</string>
 	</array>
 	<key>CFBundleName</key>
-	<string>Capshe</string>
+	<string>$(PRODUCT_NAME)</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>2026.12.22</string>
+	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
@@ -80,13 +80,19 @@
 		</dict>
 	</array>
 	<key>CFBundleVersion</key>
-	<string>799</string>
+	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>CapsheGitCommit</key>
+	<string>$(CAPSHE_BUILD_COMMIT)</string>
+	<key>LSApplicationCategoryType</key>
+	<string>public.app-category.utilities</string>
 	<key>LSMinimumSystemVersion</key>
-	<string>26.0</string>
+	<string>$(MACOSX_DEPLOYMENT_TARGET)</string>
 	<key>LSUIElement</key>
 	<true/>
 	<key>SUFeedURL</key>
 	<string>https://github.com/sha2kyou/Capshe/releases/latest/download/appcast.xml</string>
+	<key>SUPublicEDKey</key>
+	<string>$(SPARKLE_PUBLIC_ED_KEY)</string>
 	<key>SUEnableAutomaticChecks</key>
 	<true/>
 	<key>SUAutomaticallyUpdate</key>
@@ -99,8 +105,6 @@
 	<true/>
 	<key>NSAppleEventsUsageDescription</key>
 	<string>Capshe reads the current Finder selection when you use edit, pin, or upload shortcuts</string>
-	<key>NSMainNibFile</key>
-	<string></string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
 	<key>NSMicrophoneUsageDescription</key>

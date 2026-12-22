@@ -11,8 +11,6 @@ import Foundation
 ///   - `path`      — key prefix, e.g. `screenshots`.
 ///   - `customUrl` — custom CDN domain for the returned link.
 enum S3Uploader: UploaderProtocol {
-    static let kind: UploadProviderKind = .s3
-
     static func validate(_ config: ProviderConfig) -> String? {
         for key in ["accessKeyId", "secretAccessKey", "bucket", "region"] {
             if config.nonEmpty(key) == nil {

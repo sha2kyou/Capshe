@@ -1,36 +1,6 @@
 import AppKit
 import Carbon
 
-struct EditorShortcutBinding: Codable, Equatable {
-    let keyCode: UInt32
-    let modifiers: UInt32
-
-    init(keyCode: UInt32, modifiers: UInt32) {
-        self.keyCode = keyCode
-        self.modifiers = modifiers
-    }
-
-    init(event: NSEvent) {
-        self.init(
-            keyCode: UInt32(event.keyCode),
-            modifiers: HotkeyManager.carbonModifiers(from: event.modifierFlags)
-        )
-    }
-
-    var displayString: String {
-        HotkeyManager.modifierString(modifiers) + HotkeyManager.keyString(keyCode)
-    }
-
-    func matches(_ event: NSEvent) -> Bool {
-        guard UInt32(event.keyCode) == keyCode else { return false }
-        return HotkeyManager.carbonModifiers(from: event.modifierFlags) == modifiers
-    }
-
-    func conflicts(with other: EditorShortcutBinding) -> Bool {
-        self == other
-    }
-}
-
 enum EditorShortcutAction: Hashable {
     case select
     case shapeFill
@@ -59,7 +29,7 @@ enum EditorShortcutAction: Hashable {
         }
     }
 
-    var defaultBinding: EditorShortcutBinding? {
+    var defaultBinding: ShortcutBinding? {
         let keyCode: Int?
         let modifiers: UInt32
         switch self {
@@ -116,19 +86,19 @@ enum EditorShortcutAction: Hashable {
         case .toolbar:
             return nil
         }
-        return keyCode.map { EditorShortcutBinding(keyCode: UInt32($0), modifiers: modifiers) }
+        return keyCode.map { ShortcutBinding(keyCode: UInt32($0), modifiers: modifiers) }
     }
 }
 
 private struct EditorShortcutOverride: Codable, Equatable {
     /// `nil` means the user explicitly disabled the default binding.
-    let binding: EditorShortcutBinding?
+    let binding: ShortcutBinding?
 }
 
 struct EditorShortcutConfiguration: Codable, Equatable {
     fileprivate var overrides: [String: EditorShortcutOverride] = [:]
 
-    func binding(for action: EditorShortcutAction) -> EditorShortcutBinding? {
+    func binding(for action: EditorShortcutAction) -> ShortcutBinding? {
         if let override = overrides[action.persistenceKey] {
             return override.binding
         }
@@ -139,7 +109,7 @@ struct EditorShortcutConfiguration: Codable, Equatable {
         overrides[action.persistenceKey] != nil
     }
 
-    mutating func setBinding(_ binding: EditorShortcutBinding, for action: EditorShortcutAction) {
+    mutating func setBinding(_ binding: ShortcutBinding, for action: EditorShortcutAction) {
         overrides[action.persistenceKey] = EditorShortcutOverride(binding: binding)
     }
 
@@ -157,14 +127,12 @@ enum EditorShortcutRegistry {
         .undo, .redo, .save, .confirm,
     ]
 
-    static func binding(for action: EditorShortcutAction) -> EditorShortcutBinding? {
+    static func binding(for action: EditorShortcutAction) -> ShortcutBinding? {
         switch action {
         case .toolbar(.save):
-            let hotkey = HotkeyManager.shared.currentFileSaveHotkey()
-            return EditorShortcutBinding(keyCode: hotkey.keyCode, modifiers: hotkey.modifiers)
+            return HotkeySlot.fileSave.binding
         case .toolbar(.confirm):
-            guard let hotkey = HotkeyManager.shared.currentClipboardHotkey() else { return nil }
-            return EditorShortcutBinding(keyCode: hotkey.keyCode, modifiers: hotkey.modifiers)
+            return HotkeySlot.clipboard.binding
         default:
             return Defaults.editorShortcutConfiguration.binding(for: action)
         }
@@ -172,7 +140,7 @@ enum EditorShortcutRegistry {
 
     static func displayString(for action: EditorShortcutAction) -> String? {
         if action == .toolbar(.confirm), binding(for: action) == nil {
-            return L10n.clipboardShortcutDefaultDisplay
+            return L10n.shortcutDefaultDisplay
         }
         return binding(for: action)?.displayString
     }
@@ -194,9 +162,9 @@ enum EditorShortcutRegistry {
     static func hasOverride(for action: EditorShortcutAction) -> Bool {
         switch action {
         case .toolbar(.save):
-            return Defaults.hasCustomFileSaveHotkey
+            return Defaults.hotkey(for: .fileSave) != nil
         case .toolbar(.confirm):
-            return Defaults.hasCustomClipboardHotkey
+            return Defaults.hotkey(for: .clipboard) != nil
         default:
             return Defaults.editorShortcutConfiguration.hasOverride(for: action)
         }
@@ -209,15 +177,13 @@ enum EditorShortcutRegistry {
         }
     }
 
-    static func setBinding(_ binding: EditorShortcutBinding, for action: EditorShortcutAction) {
+    static func setBinding(_ binding: ShortcutBinding, for action: EditorShortcutAction) {
         switch action {
         case .toolbar(.save):
-            Defaults.fileSaveHotkeyKeyCode = Int(binding.keyCode)
-            Defaults.fileSaveHotkeyModifiers = Int(binding.modifiers)
+            Defaults.setHotkey(binding, for: .fileSave)
             NotificationCenter.default.post(name: .hotkeyDidChange, object: nil)
         case .toolbar(.confirm):
-            Defaults.clipboardHotkeyKeyCode = Int(binding.keyCode)
-            Defaults.clipboardHotkeyModifiers = Int(binding.modifiers)
+            Defaults.setHotkey(binding, for: .clipboard)
             NotificationCenter.default.post(name: .hotkeyDidChange, object: nil)
         default:
             var configuration = Defaults.editorShortcutConfiguration
@@ -238,10 +204,10 @@ enum EditorShortcutRegistry {
     static func restoreDefault(for action: EditorShortcutAction) {
         switch action {
         case .toolbar(.save):
-            Defaults.clearFileSaveHotkey()
+            Defaults.setHotkey(nil, for: .fileSave)
             NotificationCenter.default.post(name: .hotkeyDidChange, object: nil)
         case .toolbar(.confirm):
-            Defaults.clearClipboardHotkey()
+            Defaults.setHotkey(nil, for: .clipboard)
             NotificationCenter.default.post(name: .hotkeyDidChange, object: nil)
         default:
             var configuration = Defaults.editorShortcutConfiguration
@@ -253,14 +219,14 @@ enum EditorShortcutRegistry {
 
     static func restoreAllDefaults() {
         Defaults.editorShortcutConfiguration = EditorShortcutConfiguration()
-        Defaults.clearFileSaveHotkey()
-        Defaults.clearClipboardHotkey()
+        Defaults.setHotkey(nil, for: .fileSave)
+        Defaults.setHotkey(nil, for: .clipboard)
         NotificationCenter.default.post(name: .hotkeyDidChange, object: nil)
         NotificationCenter.default.post(name: .editorShortcutsDidChange, object: nil)
     }
 
     static func validationMessage(
-        for binding: EditorShortcutBinding,
+        for binding: ShortcutBinding,
         assigningTo action: EditorShortcutAction
     ) -> String? {
         if isReserved(binding) {
@@ -268,25 +234,21 @@ enum EditorShortcutRegistry {
         }
 
         if let conflict = EditorShortcutAction.allCases.first(where: { candidate in
-            candidate != action && Self.binding(for: candidate)?.conflicts(with: binding) == true
+            candidate != action && Self.binding(for: candidate) == binding
         }) {
             return L10n.editorShortcutConflict(conflict.localizedTitle)
         }
 
-        let slot: HotkeyManager.HotkeySlot?
+        let slot: HotkeySlot?
         switch action {
         case .toolbar(.save): slot = .fileSave
         case .toolbar(.confirm): slot = .clipboard
         default: slot = nil
         }
-        return HotkeyManager.shared.hotkeyConflictMessage(
-            forKeyCode: binding.keyCode,
-            modifiers: binding.modifiers,
-            assigningTo: slot
-        )
+        return HotkeySlot.conflict(for: binding, assigningTo: slot)
     }
 
-    private static func isReserved(_ binding: EditorShortcutBinding) -> Bool {
+    private static func isReserved(_ binding: ShortcutBinding) -> Bool {
         if binding.keyCode == UInt32(kVK_Escape) { return true }
         let navigationKeys: Set<UInt32> = [
             UInt32(kVK_LeftArrow), UInt32(kVK_RightArrow),

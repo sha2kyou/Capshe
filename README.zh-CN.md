@@ -39,7 +39,7 @@ open /Applications/Capshe.app
 
 ## 从源码运行
 
-安装 Xcode 26 或更高版本后，在终端运行以下命令。
+用 Xcode 26 或更高版本打开 `Capshe.xcodeproj`，选择 `Capshe` 方案和「我的 Mac」，按 `⌘R` 运行。也可以在终端构建并打开 Release 版本。
 
 ```bash
 git clone https://github.com/sha2kyou/Capshe.git
@@ -50,7 +50,7 @@ open build/Capshe.app
 
 ## 首次启动与权限
 
-在 Capshe 的「权限」页开启「屏幕录制」和「辅助功能」，分别用于截图和检测双击 `⌘`。按系统提示重新打开 Capshe，确认两项均已授权后点「启动应用」。
+打开 Capshe 即可运行，关闭设置窗口后仍会在后台运行。在「权限」页开启「屏幕录制」和「辅助功能」，分别用于截图和检测双击 `⌘`。如果 macOS 提示重新打开 Capshe，请按提示操作。
 
 仅在录制麦克风声音时需要麦克风权限。首次用快捷键处理访达中选中的文件时，系统可能会请求「自动化」权限。
 

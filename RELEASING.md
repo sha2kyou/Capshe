@@ -15,37 +15,42 @@ gh repo edit sha2kyou/Capshe --enable-issues --homepage https://github.com/sha2k
 
 ## 配置 Sparkle 更新签名
 
-在有 Xcode 26 和已登录 GitHub CLI 的 Mac 上，从仓库根目录运行一次以下脚本。GitHub 账号需要能管理 `sha2kyou/Capshe` 的 Actions Secrets。
+仓库使用 Actions secret `SPARKLE_PRIVATE_KEY` 为更新清单和 ZIP 签名。已有密钥的项目无需重复初始化。请保管好登录钥匙串里账号为 `io.github.sha2kyou.capshe` 的原始密钥并安全备份。换机时恢复原密钥，直接替换密钥会导致已安装的客户端拒绝更新。不要把私钥写进源码、本地构建配置或日志。
+
+推送标签后，工作流先在 Linux 上检查密钥格式和版本顺序，再在 macOS 上推导公钥，交给 Xcode 写入主应用的 `SUPublicEDKey`。应用默认自动检查更新，自动下载和安装默认关闭，可在「设置 → 关于」修改。Apple Developer ID 签名和公证需单独配置。
+
+本地构建和手动运行的 Release 工作流在缺少公钥时关闭更新。维护者可以用 Xcode 26 或更高版本构建一次，随后用 Sparkle 自带工具从已有钥匙串读取公钥。
 
 ```bash
-bash scripts/setup-sparkle.sh
+bash scripts/bundle.sh --debug
+build/DerivedData/SourcePackages/artifacts/sparkle/Sparkle/bin/generate_keys --account io.github.sha2kyou.capshe -p
 ```
 
-脚本通过 SwiftPM 取得锁定版本的 Sparkle，使用官方 `generate_keys` 在登录钥匙串中为 `io.github.sha2kyou.capshe` 创建或复用密钥，并将私钥写入本仓库的 `SPARKLE_PRIVATE_KEY`。已经配置时会跳过。请保管好钥匙串中的密钥并安全备份，不要在聊天、构建日志或仓库中粘贴私钥。换机时请恢复原密钥，随意更换会导致已安装的客户端拒绝更新。
+将公钥写入 Git 忽略的 `Config/Local.xcconfig`，格式为 `SPARKLE_PUBLIC_ED_KEY = 公钥`。Xcode 和脚本都会读取此文件。也可仅在运行脚本时传入同名环境变量。
 
-推送标签后，工作流先在 Linux 上检查更新签名配置，再申请 macOS 构建机。正式包会在代码签名前写入对应的 `SUPublicEDKey`。应用的自动检查默认开启，自动下载和安装默认关闭。用户可以在「设置 → 关于」修改。Sparkle 签名用于验证更新来源，Apple Developer ID 签名和公证仍需单独配置。
+## 本地构建
 
-本地构建和手动试跑默认不启用更新。需要在本机使用已配置的公钥时，可在运行构建脚本前设置环境变量。
+用 Xcode 打开 `Capshe.xcodeproj`，选择共享的 `Capshe` 方案和「我的 Mac」。运行用 Debug，归档用 Release。主应用负责嵌入分享扩展和 Sparkle，扩展无需链接 Sparkle。
 
-```bash
-export SPARKLE_PUBLIC_ED_KEY="$(.build/artifacts/sparkle/Sparkle/bin/generate_keys --account io.github.sha2kyou.capshe -p)"
-```
+- `bash scripts/rebuild-and-open.sh` 构建 Debug，替换并启动 `/Applications/Capshe.app`。
+- `bash scripts/bundle.sh --release` 导出 `build/Capshe.app`，检查架构、签名和资源。
+- `OPEN_DMG_ON_SUCCESS=0 bash scripts/package-dmg.sh` 在 `dist/` 下生成 DMG 及其 SHA-256 文件。
 
 ## 发布稳定版
 
-Capshe 使用年.月.日格式的日期版本号。先在 `CHANGELOG.md` 中写入对应条目，例如 `## [2026.12.22] - 2026-12-22`，并同步更新 `Capshe/App/Info.plist` 和 `CapsheShareExtension/Info.plist` 中的 `CFBundleShortVersionString`。将改动合入本仓库后，给要发布的提交打标签。以下命令会正式发布，请替换示例版本号。
+Capshe 使用年.月.日格式的日期版本号。同一天的补丁版依次追加 .1、.2 等正整数序号。在 `CHANGELOG.md` 中写入对应条目，并更新 `Config/Capshe.xcconfig` 的 `MARKETING_VERSION`。主应用和分享扩展共用该版本号和构建号。将改动合入本仓库后，给要发布的提交打标签。以下命令会正式发布，请替换示例版本号。
 
 ```bash
-git tag v2026.12.22
-git push origin refs/tags/v2026.12.22
+git tag v2026.12.23
+git push origin refs/tags/v2026.12.23
 ```
 
-工作流接受 `vX.Y.Z` 和 `release-vX.Y.Z`。同一个版本只推送一种标签。工作流根据标签设置版本号，并在搭载 Apple 芯片的 Mac 上运行测试。打包脚本会检查签名后的主程序和分享扩展，确认两者都只包含 `arm64` 架构后，再生成适用于 macOS 26 及以上版本的 DMG 和 ZIP。
+工作流接受 `vYYYY.M.D` 和 `vYYYY.M.D.N`，版本号必须高于最新公开版本。工作流在搭载 Apple 芯片的 Mac 上用 Xcode 按标签构建。打包脚本检查主程序、分享扩展、Sparkle 和辅助程序的签名及 `arm64` 架构，再生成适用于 macOS 26 及以上版本的 DMG 和 ZIP。
 
 正式发布会将安装文件和更新清单一起上传至 [Capshe Releases](https://github.com/sha2kyou/Capshe/releases)。
 
 - `Capshe-X.Y.Z-macos.dmg` 与 `.dmg.sha256` 用于手动安装和 Homebrew。
-- `Capshe-X.Y.Z-macos.zip` 与 `.zip.sha256` 保持原文件名，供已安装的 v2026.12.22 发现并升级到首个 Sparkle 版本。
+- `Capshe-X.Y.Z-macos.zip` 与 `.zip.sha256` 用于 Sparkle 下载更新及手动校验。
 - [appcast.xml](https://github.com/sha2kyou/Capshe/releases/latest/download/appcast.xml) 由 Sparkle 官方工具为本次 ZIP 生成。发布前验证清单和 ZIP 签名、应用标识、版本号、文件大小与下载地址。更新清单随 Release 托管，无需单独维护发布仓库或 GitHub Pages。
 
-Sparkle 用工作流的运行编号作为构建号。首次迁移请使用比已发布版本更高的日期标签。后续发版要保持构建号递增，工作流会校验上一份在线清单的签名和构建号。
+Sparkle 按 `CFBundleVersion` 比较版本，本地和发布构建都使用日期版本号。仅在历史正式版均无更新清单时初始化 Sparkle。已有清单时必须验证上一份清单的签名，且构建号要与最新公开标签一致。

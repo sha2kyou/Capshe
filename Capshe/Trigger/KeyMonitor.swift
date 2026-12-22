@@ -1,23 +1,19 @@
 import AppKit
 
-/// Double-tap ⌘ state machine. Kept free of event plumbing so the interruption
-/// rules can be exercised without an event tap.
-struct DoubleTapCommandSequence {
-    enum Outcome: Equatable {
+private struct DoubleTapCommandSequence {
+    enum Outcome {
         /// Nothing to act on.
         case idle
-        /// First ⌘ press recorded, waiting for a second one.
-        case armed
         /// Second ⌘ press inside the window: regular screenshot.
         case doubleTap
         /// Second ⌥⌘ press inside the window: countdown screenshot.
         case countdown
     }
 
-    private(set) var lastPressTime: TimeInterval = 0
-    private(set) var lastPressOption = false
-    private(set) var commandIsDown = false
-    private(set) var otherKeyPressed = false
+    private var lastPressTime: TimeInterval = 0
+    private var lastPressOption = false
+    private var commandIsDown = false
+    private var otherKeyPressed = false
 
     mutating func reset() {
         lastPressTime = 0
@@ -58,7 +54,6 @@ struct DoubleTapCommandSequence {
             } else {
                 lastPressTime = time
                 lastPressOption = optionIsDown
-                outcome = .armed
             }
             otherKeyPressed = false
         }
@@ -68,35 +63,28 @@ struct DoubleTapCommandSequence {
     }
 }
 
-class KeyMonitor {
+final class KeyMonitor {
+    static let accessibilityDidChange = Notification.Name("capshe.accessibilityDidChange")
+
     /// Master switch. When false, neither trigger fires (used during shortcut recording).
     var isEnabled: Bool = true {
         didSet {
-            if !isEnabled { resetSequence() }
+            if !isEnabled { sequence.reset() }
         }
     }
 
     /// Plain double-tap ⌘ → regular screenshot. Disabled when a custom hotkey is registered.
     var isRegularDoubleTapEnabled: Bool = true {
-        didSet { if !isRegularDoubleTapEnabled { resetSequence() } }
+        didSet { if !isRegularDoubleTapEnabled { sequence.reset() } }
     }
 
-    private var globalMonitor: Any?
-    private var localMonitor: Any?
-    private var keyDownMonitor: Any?
+    private var permissionObserver: NSObjectProtocol?
     private var appActivationObserver: NSObjectProtocol?
     private var eventTap: CFMachPort?
     private var eventTapSource: CFRunLoopSource?
     private var sequence = DoubleTapCommandSequence()
     private let onTrigger: () -> Void
     private let onCountdownTrigger: () -> Void
-
-    private struct ModifierSample {
-        let commandIsDown: Bool
-        let optionIsDown: Bool
-        let hasDisruptiveModifiers: Bool
-        let eventUptime: TimeInterval
-    }
 
     init(onTrigger: @escaping () -> Void,
          onCountdownTrigger: @escaping () -> Void) {
@@ -119,24 +107,26 @@ class KeyMonitor {
             object: nil,
             queue: .main
         ) { [weak self] _ in
-            self?.resetSequence()
+            self?.sequence.reset()
+            self?.startKeyEventsIfPermitted()
         }
 
-        guard !startEventTapMonitoring() else { return }
-
-        globalMonitor = NSEvent.addGlobalMonitorForEvents(matching: .flagsChanged) { [weak self] event in
-            self?.handleFlagsChanged(event)
+        permissionObserver = NotificationCenter.default.addObserver(
+            forName: Self.accessibilityDidChange, object: nil, queue: .main
+        ) { [weak self] _ in
+            self?.startKeyEventsIfPermitted()
         }
-        localMonitor = NSEvent.addLocalMonitorForEvents(matching: .flagsChanged) { [weak self] event in
-            self?.handleFlagsChanged(event)
-            return event
-        }
-        keyDownMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.keyDown]) { [weak self] _ in
-            self?.sequence.registerInterruption()
-        }
+        startKeyEventsIfPermitted()
     }
 
     private func stopMonitoring() {
+        if let permissionObserver { NotificationCenter.default.removeObserver(permissionObserver) }
+        if let appActivationObserver { NSWorkspace.shared.notificationCenter.removeObserver(appActivationObserver) }
+        stopEventTap()
+    }
+
+    private func stopEventTap() {
+        sequence.reset()
         if let source = eventTapSource {
             CFRunLoopRemoveSource(CFRunLoopGetMain(), source, .commonModes)
             eventTapSource = nil
@@ -145,40 +135,14 @@ class KeyMonitor {
             CFMachPortInvalidate(tap)
             eventTap = nil
         }
-        if let m = globalMonitor {
-            NSEvent.removeMonitor(m)
-            globalMonitor = nil
-        }
-        if let m = localMonitor {
-            NSEvent.removeMonitor(m)
-            localMonitor = nil
-        }
-        if let m = keyDownMonitor {
-            NSEvent.removeMonitor(m)
-            keyDownMonitor = nil
-        }
-        if let observer = appActivationObserver {
-            NSWorkspace.shared.notificationCenter.removeObserver(observer)
-            appActivationObserver = nil
-        }
     }
 
-    private func resetSequence() {
-        sequence.reset()
-    }
-
-    private func handleFlagsChanged(_ event: NSEvent) {
-        handleModifierSample(ModifierSample(
-            commandIsDown: event.modifierFlags.contains(.command),
-            optionIsDown: event.modifierFlags.contains(.option),
-            hasDisruptiveModifiers: event.modifierFlags.contains(.shift)
-                || event.modifierFlags.contains(.control),
-            eventUptime: event.timestamp
-        ))
-    }
-
-    @discardableResult
-    private func startEventTapMonitoring() -> Bool {
+    private func startKeyEventsIfPermitted() {
+        guard AppPermission.accessibility.isGranted else {
+            stopEventTap()
+            return
+        }
+        guard eventTap == nil else { return }
         let types: [CGEventType] = [.flagsChanged, .keyDown]
         let mask = types.reduce(CGEventMask(0)) { $0 | (CGEventMask(1) << $1.rawValue) }
 
@@ -194,16 +158,13 @@ class KeyMonitor {
                 return Unmanaged.passUnretained(event)
             },
             userInfo: Unmanaged.passUnretained(self).toOpaque()
-        ) else {
-            return false
-        }
+        ) else { return }
 
         let source = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, tap, 0)
         CFRunLoopAddSource(CFRunLoopGetMain(), source, .commonModes)
         CGEvent.tapEnable(tap: tap, enable: true)
         eventTap = tap
         eventTapSource = source
-        return true
     }
 
     private func handleTappedEvent(type: CGEventType, event: CGEvent) {
@@ -215,37 +176,28 @@ class KeyMonitor {
         case .keyDown:
             sequence.registerInterruption()
         case .flagsChanged:
+            guard isEnabled else { return }
             let flags = event.flags
-            handleModifierSample(ModifierSample(
+            handle(sequence.handle(
                 commandIsDown: flags.contains(.maskCommand),
                 optionIsDown: flags.contains(.maskAlternate),
-                hasDisruptiveModifiers: flags.contains(.maskShift)
-                    || flags.contains(.maskControl),
-                eventUptime: Double(event.timestamp) / 1_000_000_000
+                hasDisruptiveModifiers: flags.contains(.maskShift) || flags.contains(.maskControl),
+                at: Double(event.timestamp) / 1_000_000_000,
+                interval: Defaults.doubleTapInterval
             ))
         default:
             break
         }
     }
 
-    private func handleModifierSample(_ sample: ModifierSample) {
-        guard isEnabled else { return }
-
-        let outcome = sequence.handle(
-            commandIsDown: sample.commandIsDown,
-            optionIsDown: sample.optionIsDown,
-            hasDisruptiveModifiers: sample.hasDisruptiveModifiers,
-            at: sample.eventUptime,
-            interval: Defaults.doubleTapInterval
-        )
-
+    private func handle(_ outcome: DoubleTapCommandSequence.Outcome) {
         switch outcome {
         case .doubleTap:
             guard isRegularDoubleTapEnabled else { return }
             MainRunLoopScheduler.perform { [weak self] in self?.onTrigger() }
         case .countdown:
             MainRunLoopScheduler.perform { [weak self] in self?.onCountdownTrigger() }
-        case .armed, .idle:
+        case .idle:
             break
         }
     }

@@ -30,16 +30,8 @@ enum ProviderConfigStore {
         NotificationCenter.default.post(name: .uploadProvidersDidChange, object: nil)
     }
 
-    /// User toggle controlling whether the provider participates in the upload pipeline.
-    /// Defaults to true when a valid config already exists (preserves prior behavior),
-    /// otherwise false.
     static func isEnabled(kind: UploadProviderKind) -> Bool {
-        let key = enabledKey(for: kind)
-        if UserDefaults.standard.object(forKey: key) == nil {
-            guard let cfg = load(kind: kind) else { return false }
-            return Uploaders.provider(for: kind).validate(cfg) == nil
-        }
-        return UserDefaults.standard.bool(forKey: key)
+        UserDefaults.standard.bool(forKey: enabledKey(for: kind))
     }
 
     static func setEnabled(_ enabled: Bool, kind: UploadProviderKind) {

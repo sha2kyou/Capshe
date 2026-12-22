@@ -1,11 +1,12 @@
 import AppKit
 import UniformTypeIdentifiers
 
-class AppDelegate: NSObject, NSApplicationDelegate {
+@MainActor
+final class AppDelegate: NSObject, NSApplicationDelegate {
     private static let shareHandoffNotificationName = Notification.Name("io.github.sha2kyou.capshe.share-handoff")
 
-    private var statusBarController: StatusBarController!
-    private var keyMonitor: KeyMonitor!
+    private var statusBarController: StatusBarController?
+    private var keyMonitor: KeyMonitor?
     private var overlayController: OverlayWindowController?
     private var recordingEngine: RecordingEngine?
     private var recordingHUDPanel: RecordingHUDPanel?
@@ -18,11 +19,9 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     private var fileUploadWindowController: FinderUploadWindowController?
     private var fileUploadOpenPanel: NSOpenPanel?
     private var countdownActive = false
-    private var appInitialized = false
     private var suspendedEditDraft: OverlayWindowController.SuspendedEditDraft?
     private var pendingReopenSettingsWorkItem: DispatchWorkItem?
-    private var pendingOpenImageURLs: [URL] = []
-    private var startupDialogShown = false
+    private var pendingOpenImageURL: URL?
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
         return false
@@ -31,38 +30,27 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         AppUpdater.shared?.start()
         registerShareHandoffObserver()
+        initializeApp()
 
-        if appInitialized {
-            flushPendingOpenImageURLs()
-        } else if LaunchAtLogin.isEnabled && AppPermission.allRequiredGranted {
-            initializeApp()
-            flushPendingOpenImageURLs()
-        } else if !pendingOpenImageURLs.isEmpty {
-            initializeApp()
-            flushPendingOpenImageURLs()
-        } else {
-            showStartupDialog()
+        if let url = pendingOpenImageURL {
+            pendingOpenImageURL = nil
+            openImageFile(url)
+        } else if !AppPermission.allRequiredGranted {
+            openSettings()
         }
     }
 
     func applicationDidChangeScreenParameters(_ notification: Notification) {
-        guard appInitialized else { return }
+        guard statusBarController != nil else { return }
         overlayController?.screenParametersDidChange()
-        let displayIDs = Set(NSScreen.screens.compactMap { screen in
-            screen.deviceDescription[
-                NSDeviceDescriptionKey("NSScreenNumber")
-            ] as? CGDirectDisplayID
-        })
-        ScreenSnapshotProvider.shared.invalidateAndPrewarm(displayIDs: displayIDs)
         OverlayWindowController.invalidateAndPrewarmPresentationSurfaces()
+        guard AppPermission.screenRecording.isGranted else { return }
+        let displayIDs = Set(NSScreen.screens.compactMap(\.captureDisplayID))
+        ScreenSnapshotProvider.shared.invalidateAndPrewarm(displayIDs: displayIDs)
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
-        if appInitialized {
-            scheduleSettingsOpenFromReopen()
-        } else {
-            showStartupDialog()
-        }
+        scheduleSettingsOpenFromReopen()
         return false
     }
 
@@ -79,24 +67,6 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         sender.reply(toOpenOrPrint: handled ? .success : .failure)
     }
 
-    private func showStartupDialog() {
-        startupDialogShown = true
-        let settingsController = configuredSettingsController()
-        settingsController.showAsStartupDialog()
-    }
-
-    private func configuredSettingsController() -> SettingsWindowController {
-        let settingsController = SettingsWindowController.shared
-        settingsController.onMenuBarToggle = { [weak self] visible in
-            self?.statusBarController?.setMenuBarVisible(visible)
-        }
-        settingsController.onLaunch = { [weak self] in
-            self?.startupDialogShown = false
-            self?.initializeApp()
-        }
-        return settingsController
-    }
-
     private func registerShareHandoffObserver() {
         DistributedNotificationCenter.default().addObserver(
             self,
@@ -108,10 +78,6 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func initializeApp() {
-        guard !appInitialized else { return }
-        appInitialized = true
-
-        ImageEditLauncher.clearTempDir()
         OverlayWindowController.prewarmPresentationSurfaces()
         if AppPermission.screenRecording.isGranted {
             ScreenSnapshotProvider.shared.prewarm()
@@ -128,7 +94,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             onUploadFiles: { [weak self] in self?.handleFileUploadTrigger() },
             onOpenSettings: { [weak self] in self?.openSettings() }
         )
-        statusBarController.setMenuBarVisible(Defaults.showMenuBar)
+        statusBarController?.setMenuBarVisible(Defaults.showMenuBar)
 
         keyMonitor = KeyMonitor(
             onTrigger: { [weak self] in self?.handleDoubleTapCommand() },
@@ -140,215 +106,80 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             object: nil,
             queue: .main
         ) { [weak self] _ in
-            self?.applyHotkeyState()
+            MainActor.assumeIsolated { self?.applyHotkeyState() }
         }
         applyHotkeyState()
     }
 
     private func applyHotkeyState() {
-        if HotkeyManager.shared.isRecording {
-            HotkeyManager.shared.unregister()
-            HotkeyManager.shared.unregisterCountdown()
-            unregisterNonScreenshotHotkeys()
-            keyMonitor?.isEnabled = false
-            return
-        }
+        let hotkeys = HotkeyManager.shared
+        hotkeys.unregisterAll()
+        keyMonitor?.isEnabled = !hotkeys.isRecording
+        guard !hotkeys.isRecording else { return }
 
+        let doubleTapCopy = recordingEngine == nil && overlayController != nil && HotkeySlot.clipboard.binding == nil
+        keyMonitor?.isRegularDoubleTapEnabled = HotkeySlot.screenshot.binding == nil || doubleTapCopy
         if recordingEngine != nil {
-            unregisterNonScreenshotHotkeys()
-            keyMonitor?.isEnabled = true
-            keyMonitor?.isRegularDoubleTapEnabled = !Defaults.hasCustomScreenshotHotkey
-            if Defaults.hasCustomScreenshotHotkey {
-                HotkeyManager.shared.register { [weak self] in self?.stopRecordingAndSave() }
-            } else {
-                HotkeyManager.shared.unregister()
-            }
-            HotkeyManager.shared.unregisterCountdown()
+            hotkeys.register(.screenshot) { [weak self] in self?.stopRecordingAndSave() }
             return
         }
 
-        keyMonitor?.isEnabled = true
-        if Defaults.hasCustomScreenshotHotkey {
-            HotkeyManager.shared.register { [weak self] in self?.handleTrigger() }
-            HotkeyManager.shared.registerCountdown { [weak self] in
-                self?.handleCountdownTrigger()
-            }
-        } else {
-            HotkeyManager.shared.unregister()
-            HotkeyManager.shared.unregisterCountdown()
-        }
-
-        // Double-tap ⌘ does two jobs: it's the default screenshot trigger
-        // when no custom screenshot hotkey is set, and the default
-        // copy-to-clipboard trigger while an overlay is up (when no custom
-        // clipboard hotkey is set). Keep it live whenever either path needs it.
-        let needsDoubleTap = !Defaults.hasCustomScreenshotHotkey
-            || (overlayController != nil && !Defaults.hasCustomClipboardHotkey)
-        keyMonitor?.isRegularDoubleTapEnabled = needsDoubleTap
-
-        // The pin hotkeys are independent of the screenshot hotkey.
-        if Defaults.hasCustomQuickPinHotkey {
-            HotkeyManager.shared.registerQuickPin { [weak self] in
-                self?.handleQuickPinTrigger()
-            }
-        } else {
-            HotkeyManager.shared.unregisterQuickPin()
-        }
-
-        if Defaults.hasCustomSelectedImagePinHotkey {
-            HotkeyManager.shared.registerSelectedImagePin { [weak self] in
-                self?.handleSelectedImagePinTrigger()
-            }
-        } else {
-            HotkeyManager.shared.unregisterSelectedImagePin()
-        }
-
-        if Defaults.hasCustomClipboardImagePinHotkey {
-            HotkeyManager.shared.registerClipboardImagePin { [weak self] in
-                self?.handleClipboardImagePinTrigger()
-            }
-        } else {
-            HotkeyManager.shared.unregisterClipboardImagePin()
-        }
-
-        if Defaults.hasCustomClipboardTextPinHotkey {
-            HotkeyManager.shared.registerClipboardTextPin { [weak self] in
-                self?.handleClipboardTextPinTrigger()
-            }
-        } else {
-            HotkeyManager.shared.unregisterClipboardTextPin()
-        }
-
-        if Defaults.hasCustomSelectedImageEditHotkey {
-            HotkeyManager.shared.registerSelectedImageEdit { [weak self] in
-                self?.handleSelectedImageEditTrigger()
-            }
-        } else {
-            HotkeyManager.shared.unregisterSelectedImageEdit()
-        }
-
-        if Defaults.hasCustomClipboardImageEditHotkey {
-            HotkeyManager.shared.registerClipboardImageEdit { [weak self] in
-                self?.handleClipboardImageEditTrigger()
-            }
-        } else {
-            HotkeyManager.shared.unregisterClipboardImageEdit()
-        }
-
-        if Defaults.hasCustomRecordHotkey {
-            HotkeyManager.shared.registerRecord { [weak self] in
-                self?.handleRecordingTrigger()
-            }
-        } else {
-            HotkeyManager.shared.unregisterRecord()
-        }
-
-        if Defaults.hasCustomImageMergeHotkey {
-            HotkeyManager.shared.registerImageMerge { [weak self] in
-                self?.handleImageMergeShortcutTrigger()
-            }
-        } else {
-            HotkeyManager.shared.unregisterImageMerge()
-        }
-
-        if Defaults.hasCustomFinderUploadHotkey {
-            HotkeyManager.shared.registerFinderUpload { [weak self] in
-                self?.handleFileUploadTrigger()
-            }
-        } else {
-            HotkeyManager.shared.unregisterFinderUpload()
-        }
-
-        if Defaults.hasCustomFullScreenScreenshotHotkey {
-            HotkeyManager.shared.registerFullScreenScreenshot { [weak self] in
-                self?.handleFullScreenScreenshotTrigger()
-            }
-        } else {
-            HotkeyManager.shared.unregisterFullScreenScreenshot()
-        }
-    }
-
-    private func unregisterNonScreenshotHotkeys() {
-        HotkeyManager.shared.unregisterQuickPin()
-        HotkeyManager.shared.unregisterSelectedImagePin()
-        HotkeyManager.shared.unregisterClipboardImagePin()
-        HotkeyManager.shared.unregisterClipboardTextPin()
-        HotkeyManager.shared.unregisterSelectedImageEdit()
-        HotkeyManager.shared.unregisterClipboardImageEdit()
-        HotkeyManager.shared.unregisterRecord()
-        HotkeyManager.shared.unregisterImageMerge()
-        HotkeyManager.shared.unregisterFinderUpload()
-        HotkeyManager.shared.unregisterFullScreenScreenshot()
+        hotkeys.register(.screenshot) { [weak self] in self?.handleTrigger() }
+        hotkeys.registerCountdown { [weak self] in self?.handleCountdownTrigger() }
+        hotkeys.register(.quickPin) { [weak self] in self?.handleQuickPinTrigger() }
+        hotkeys.register(.selectedImagePin) { [weak self] in self?.handleSelectedImagePinTrigger() }
+        hotkeys.register(.clipboardImagePin) { [weak self] in self?.handleClipboardImagePinTrigger() }
+        hotkeys.register(.clipboardTextPin) { [weak self] in self?.handleClipboardTextPinTrigger() }
+        hotkeys.register(.selectedImageEdit) { [weak self] in self?.handleSelectedImageEditTrigger() }
+        hotkeys.register(.clipboardImageEdit) { [weak self] in self?.handleClipboardImageEditTrigger() }
+        hotkeys.register(.record) { [weak self] in self?.handleRecordingTrigger() }
+        hotkeys.register(.imageMerge) { [weak self] in self?.handleImageMergeShortcutTrigger() }
+        hotkeys.register(.finderUpload) { [weak self] in self?.handleFileUploadTrigger() }
+        hotkeys.register(.fullScreenScreenshot) { [weak self] in self?.handleFullScreenScreenshotTrigger() }
     }
 
     @discardableResult
     private func requestOpenImageURLs(_ urls: [URL]) -> Bool {
-        guard Self.containsImageFile(in: urls) else {
-            if appInitialized {
-                ToastWindow.show(message: L10n.openImageNoImage)
-            }
+        guard let url = urls.lazy.compactMap(Self.resolvedImageFileURL).first(where: Self.isImageFile) else {
+            if statusBarController != nil { ToastWindow.show(message: L10n.openImageNoImage) }
             return false
         }
 
-        pendingOpenImageURLs.append(contentsOf: urls)
         cancelPendingReopenSettings()
-
-        if appInitialized {
-            flushPendingOpenImageURLs()
-        } else {
-            initializeApp()
-            if startupDialogShown {
-                SettingsWindowController.shared.dismissStartupDialogForExternalOpen()
-                startupDialogShown = false
-            }
-            flushPendingOpenImageURLs()
+        // Finder can deliver documents before applicationDidFinishLaunching.
+        if statusBarController == nil {
+            if pendingOpenImageURL == nil { pendingOpenImageURL = url }
+            return true
         }
+        return openImageFile(url)
+    }
 
+    @discardableResult
+    private func openImageFile(_ url: URL) -> Bool {
+        guard overlayController == nil, recordingEngine == nil, !countdownActive else { return true }
+        guard let image = NSImage.imagePreservingPixelDimensions(at: url),
+              presentEditor(image, source: .finder) else {
+            ToastWindow.show(message: L10n.openImageNoImage)
+            return false
+        }
         return true
     }
 
-    private func flushPendingOpenImageURLs() {
-        guard appInitialized, !pendingOpenImageURLs.isEmpty else { return }
-        let urls = pendingOpenImageURLs
-        pendingOpenImageURLs.removeAll()
-        _ = openImageURLs(urls)
-    }
-
-    @discardableResult
-    private func openImageURLs(_ urls: [URL]) -> Bool {
-        guard overlayController == nil, recordingEngine == nil, !countdownActive else { return true }
-        guard let url = urls.lazy.compactMap(Self.resolvedImageFileURL).first(where: Self.isImageFile) else {
-            ToastWindow.show(message: L10n.openImageNoImage)
-            return false
-        }
-
-        let didLaunch = launchImageFile(url)
-        if didLaunch {
-            cancelPendingReopenSettings()
-        }
-        return didLaunch
-    }
-
-    @discardableResult
-    private func launchImageFile(_ url: URL) -> Bool {
-        let focusRestorer = SourceAppFocusRestorer.captureFrontmostApplication()
-        guard let controller = ImageEditLauncher.launch(
-            sourceURL: url,
-            onRequestFocusReturn: {
-                focusRestorer.restore()
-            },
-            onSuspend: { [weak self] draft in
-                self?.handleEditSuspension(draft)
-            },
-            onComplete: { [weak self] finalImage in
-                self?.handleEditCompletion(finalImage)
-            }
-        ) else {
-            ToastWindow.show(message: L10n.openImageNoImage)
-            return false
-        }
-
-        overlayController = controller
+    private func presentEditor(
+        _ image: NSImage,
+        source: OverlayWindowController.PresetSource,
+        focus: SourceAppFocusRestorer? = .captureFrontmostApplication()
+    ) -> Bool {
+        guard image.size.width > 0, image.size.height > 0 else { return false }
+        overlayController = OverlayWindowController(
+            presetImage: image,
+            presetSource: source,
+            keepsEditorAcrossSpaces: source == .pin && Defaults.pinAcrossSpaces,
+            onRequestFocusReturn: focus?.restore,
+            onSuspend: { [weak self] in self?.handleEditSuspension($0) },
+            onComplete: { [weak self] in self?.handleEditCompletion($0) }
+        )
+        overlayController?.activate()
         applyHotkeyState()
         return true
     }
@@ -362,7 +193,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             return
         }
         if let overlay = overlayController {
-            if !Defaults.hasCustomClipboardHotkey {
+            if HotkeySlot.clipboard.binding == nil {
                 overlay.confirmFromKeyboard()
             }
             return
@@ -385,78 +216,15 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func handleRecordingTrigger() {
-        guard overlayController == nil, recordingEngine == nil, !countdownActive else { return }
-        let focusRestorer = SourceAppFocusRestorer.captureFrontmostApplication()
-        overlayController = OverlayWindowController(
-            postCaptureAction: .record,
-            onRecordingSelection: { [weak self] rect, screen in
-                self?.beginRecording(rect: rect, screen: screen)
-            },
-            onRequestFocusReturn: {
-                focusRestorer.restore()
-            },
-            onComplete: { [weak self] finalImage in
-                self?.handleEditCompletion(finalImage)
-            }
-        )
-        overlayController?.activate()
-        applyHotkeyState()
-    }
-
-    /// Opens the single image currently selected in Finder directly in the
-    /// editor. Returns nil when Finder has no exactly-one editable image.
-    private func launchSelectedImageEdit() -> OverlayWindowController? {
-        let focusRestorer = SourceAppFocusRestorer.captureFrontmostApplication()
-        let onComplete: (NSImage?) -> Void = { [weak self] finalImage in
-            self?.handleEditCompletion(finalImage)
-        }
-
-        if let url = FinderSelection.currentImageFileURL(),
-           let controller = ImageEditLauncher.launch(
-               sourceURL: url,
-               onRequestFocusReturn: {
-                   focusRestorer.restore()
-               },
-               onSuspend: { [weak self] draft in
-                   self?.handleEditSuspension(draft)
-               },
-               onComplete: onComplete
-           ) {
-            return controller
-        }
-
-        return nil
-    }
-
-    /// Opens the current clipboard image directly in the editor. Returns nil
-    /// when the clipboard has no editable image.
-    private func launchClipboardImageEdit() -> OverlayWindowController? {
-        let focusRestorer = SourceAppFocusRestorer.captureFrontmostApplication()
-        let onComplete: (NSImage?) -> Void = { [weak self] finalImage in
-            self?.handleEditCompletion(finalImage)
-        }
-
-        if let image = ClipboardImageSource.currentImage(),
-           let controller = ImageEditLauncher.launch(
-               clipboardImage: image,
-               onRequestFocusReturn: {
-                   focusRestorer.restore()
-               },
-               onSuspend: { [weak self] draft in
-                   self?.handleEditSuspension(draft)
-               },
-               onComplete: onComplete
-           ) {
-            return controller
-        }
-
-        return nil
+        guard !countdownActive else { return }
+        startCapture(postCaptureAction: .record)
     }
 
     /// Countdown-triggered capture. It never checks image-edit sources; the
     /// user explicitly asked for a delayed screen capture.
     func handleCountdownTrigger() {
         guard overlayController == nil, recordingEngine == nil, !countdownActive else { return }
+        guard hasScreenCaptureAccess() else { return }
         countdownActive = true
         CountdownWindow.start(
             seconds: Defaults.countdownSeconds,
@@ -503,46 +271,29 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     func handleSelectedImageEditTrigger() {
         guard overlayController == nil, recordingEngine == nil, !countdownActive else { return }
-        guard let controller = launchSelectedImageEdit() else {
+        let focus = SourceAppFocusRestorer.captureFrontmostApplication()
+        guard let url = FinderSelection.currentImageFileURL(),
+              let image = NSImage.imagePreservingPixelDimensions(at: url),
+              presentEditor(image, source: .finder, focus: focus) else {
             ToastWindow.show(message: L10n.selectedImageEditNoImage)
             return
         }
-        overlayController = controller
-        applyHotkeyState()
     }
 
     func handleClipboardImageEditTrigger() {
         guard overlayController == nil, recordingEngine == nil, !countdownActive else { return }
-        guard let controller = launchClipboardImageEdit() else {
+        guard let image = ClipboardImageSource.currentImage(),
+              presentEditor(image, source: .clipboard) else {
             ToastWindow.show(message: L10n.clipboardImageEditNoImage)
             return
         }
-        overlayController = controller
-        applyHotkeyState()
     }
 
     @discardableResult
     func handlePinnedImageEditRequest(_ image: NSImage, beforePresent: () -> Void) -> Bool {
         guard overlayController == nil, recordingEngine == nil, !countdownActive else { return false }
         beforePresent()
-
-        guard let controller = ImageEditLauncher.launch(
-            generatedImage: image,
-            source: .pin,
-            keepsEditorAcrossSpaces: Defaults.pinAcrossSpaces,
-            onSuspend: { [weak self] draft in
-                self?.handleEditSuspension(draft)
-            },
-            onComplete: { [weak self] finalImage in
-                self?.handleEditCompletion(finalImage)
-            }
-        ) else {
-            return false
-        }
-
-        overlayController = controller
-        applyHotkeyState()
-        return true
+        return presentEditor(image, source: .pin, focus: nil)
     }
 
     func handleImageMergeMenuTrigger() {
@@ -622,6 +373,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     func handleFullScreenScreenshotTrigger() {
         guard overlayController == nil, recordingEngine == nil, !countdownActive else { return }
+        guard hasScreenCaptureAccess() else { return }
 
         let focusRestorer = SourceAppFocusRestorer.captureFrontmostApplication()
         let cursorPoint = NSEvent.mouseLocation
@@ -629,43 +381,23 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             ?? NSScreen.main
             ?? NSScreen.screens.first
         guard let screen,
-              let displayID = screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? CGDirectDisplayID,
+              let displayID = screen.captureDisplayID,
               let image = ScreenCapturer.capture(rect: CGDisplayBounds(displayID), screen: screen),
-              let controller = ImageEditLauncher.launch(
-                generatedImage: image,
-                source: .fullScreen,
-                onRequestFocusReturn: {
-                    focusRestorer.restore()
-                },
-                onSuspend: { [weak self] draft in
-                    self?.handleEditSuspension(draft)
-                },
-                onComplete: { [weak self] finalImage in
-                    self?.handleEditCompletion(finalImage)
-                }
-              )
-        else {
+              presentEditor(image, source: .fullScreen, focus: focusRestorer) else {
             ToastWindow.show(message: L10n.fullScreenScreenshotFailed)
             return
         }
-
-        overlayController = controller
-        applyHotkeyState()
     }
 
     func startCapture(postCaptureAction: OverlayWindowController.PostCaptureAction = .edit) {
-        guard overlayController == nil, recordingEngine == nil else {
-            return
-        }
+        guard overlayController == nil, recordingEngine == nil, hasScreenCaptureAccess() else { return }
         let focusRestorer = SourceAppFocusRestorer.captureFrontmostApplication()
         overlayController = OverlayWindowController(
             postCaptureAction: postCaptureAction,
             onRecordingSelection: { [weak self] rect, screen in
                 self?.beginRecording(rect: rect, screen: screen)
             },
-            onRequestFocusReturn: {
-                focusRestorer.restore()
-            },
+            onRequestFocusReturn: focusRestorer.restore,
             onSuspend: { [weak self] draft in
                 self?.handleEditSuspension(draft)
             },
@@ -704,9 +436,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             onRecordingSelection: { [weak self] rect, screen in
                 self?.beginRecording(rect: rect, screen: screen)
             },
-            onRequestFocusReturn: {
-                focusRestorer.restore()
-            },
+            onRequestFocusReturn: focusRestorer.restore,
             onSuspend: { [weak self] draft in
                 self?.handleEditSuspension(draft)
             },
@@ -724,7 +454,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     private func screen(for draft: OverlayWindowController.SuspendedEditDraft) -> NSScreen? {
         if let displayID = draft.screenDisplayID,
            let screen = NSScreen.screens.first(where: {
-               ($0.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? CGDirectDisplayID) == displayID
+               $0.captureDisplayID == displayID
            }) {
             return screen
         }
@@ -733,25 +463,9 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func continueEditingMergedImage(_ image: NSImage) {
         guard overlayController == nil, recordingEngine == nil, !countdownActive else { return }
-        let focusRestorer = SourceAppFocusRestorer.captureFrontmostApplication()
-        guard let controller = ImageEditLauncher.launch(
-            generatedImage: image,
-            source: .merge,
-            onRequestFocusReturn: {
-                focusRestorer.restore()
-            },
-            onSuspend: { [weak self] draft in
-                self?.handleEditSuspension(draft)
-            },
-            onComplete: { [weak self] finalImage in
-                self?.handleEditCompletion(finalImage)
-            }
-        ) else {
+        if !presentEditor(image, source: .merge) {
             ToastWindow.show(message: L10n.imageMergeFailed)
-            return
         }
-        overlayController = controller
-        applyHotkeyState()
     }
 
     private func beginRecording(rect: NSRect, screen: NSScreen) {
@@ -855,7 +569,6 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     /// Toggling the mic from the HUD applies to the current recording live:
     /// the writer track always exists, so enabling starts capture immediately
     /// (once permission is granted) and disabling mutes the sample flow.
-    @MainActor
     private func handleMicrophoneToggle(enabled: Bool) {
         guard enabled else {
             Defaults.recordingMicrophoneEnabled = false
@@ -896,7 +609,6 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    @MainActor
     private func presentMicrophoneDeniedAlert() {
         let alert = NSAlert()
         alert.messageText = L10n.recordingMicrophoneDeniedTitle
@@ -1088,8 +800,18 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
+    private func hasScreenCaptureAccess() -> Bool {
+        guard AppPermission.screenRecording.isGranted else {
+            openSettings()
+            return false
+        }
+        return true
+    }
+
     private func openSettings() {
-        configuredSettingsController().showAsSettings()
+        SettingsWindowController.shared.showAsSettings { [weak self] visible in
+            self?.statusBarController?.setMenuBarVisible(visible)
+        }
     }
 
     private func scheduleSettingsOpenFromReopen() {
@@ -1119,20 +841,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         requestOpenImageURLs([URL(fileURLWithPath: filePath)])
     }
 
-    private static func containsImageFile(in urls: [URL]) -> Bool {
-        urls.lazy.compactMap(resolvedImageFileURL).contains(where: isImageFile)
-    }
-
     private static func isImageFile(_ url: URL) -> Bool {
-        let values = try? url.resourceValues(forKeys: [.contentTypeKey])
-        if values?.contentType?.conforms(to: .image) == true {
-            return true
-        }
-
-        guard let type = UTType(filenameExtension: url.pathExtension) else {
-            return false
-        }
-        return type.conforms(to: .image)
+        url.isImageFile || UTType(filenameExtension: url.pathExtension)?.conforms(to: .image) == true
     }
 
     private static func resolvedImageFileURL(from url: URL) -> URL? {

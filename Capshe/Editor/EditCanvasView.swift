@@ -820,18 +820,6 @@ class EditCanvasView: NSView {
     }
 
     @discardableResult
-    func insertEmoji(_ emoji: String) -> Bool {
-        activeTextField?.commit()
-        let rect = emojiRect(centeredAt: insertionCenter())
-        recordUndo()
-        annotations.append(EmojiAnnotation(emoji: emoji, rect: rect))
-        selectedIndex = annotations.indices.last
-        needsDisplay = true
-        refreshCursorAtCurrentLocation()
-        return true
-    }
-
-    @discardableResult
     private func stampCurrentEmoji(at point: NSPoint) -> Bool {
         guard let currentEmoji else { return false }
         activeTextField?.commit()
@@ -855,13 +843,6 @@ class EditCanvasView: NSView {
             width: size.width,
             height: size.height
         ))
-    }
-
-    private func insertionCenter() -> NSPoint {
-        if let cursorPoint = currentMousePointInCanvas(), bounds.contains(cursorPoint) {
-            return cursorPoint
-        }
-        return NSPoint(x: bounds.midX, y: bounds.midY)
     }
 
     private func clampedInsertionRect(_ rect: NSRect) -> NSRect {

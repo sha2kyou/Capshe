@@ -20,13 +20,6 @@ protocol SelectionViewDelegate: AnyObject {
     func selectionDidDoubleClickInsideSelection(inView view: NSView)
 }
 
-extension SelectionViewDelegate {
-    func selectionDidHoverWindow(_ window: DetectedWindow?) {}
-    func selectionDidChange(rect: NSRect, inView view: NSView) {}
-    func selectionMaskDidDoubleClick(inView view: NSView) {}
-    func selectionDidDoubleClickInsideSelection(inView view: NSView) {}
-}
-
 class SelectionView: NSView {
     weak var delegate: SelectionViewDelegate?
     var onFirstFramePresented: (() -> Void)?

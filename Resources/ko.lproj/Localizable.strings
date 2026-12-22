@@ -1,5 +1,3 @@
-/* Capshe — 한국어 */
-
 /* Settings */
 "settingsTitle" = "Capshe 설정";
 "showMenuBarIcon" = "메뉴 막대 아이콘 표시";
@@ -9,7 +7,6 @@
 "screenRecordingDescription" = "스크린샷과 화면 녹화에 필요합니다. macOS에서 요청하면 Capshe를 다시 여세요";
 "microphonePermission" = "마이크";
 "microphoneDescription" = "선택 사항입니다. 화면 녹화에 목소리를 포함할 수 있습니다";
-"launchApp" = "앱 실행";
 "launchAtLogin" = "로그인 시 실행";
 "pinAcrossSpaces" = "고정 이미지를 모든 데스크톱에 표시";
 "pinAcrossSpacesHint" = "켜면 새 고정 이미지가 모든 데스크톱과 전체 화면 Space에 표시됩니다";
@@ -25,7 +22,6 @@
 
 /* Screenshot shortcut */
 "shortcutHeader" = "스크린샷";
-"shortcutHint" = "기본값은 ⌘ 두 번 누르기입니다. 사용자 단축키를 설정하면 두 번 누르기는 비활성화됩니다";
 "shortcutDefaultDisplay" = "⌘ 두 번 누르기";
 "shortcutSet" = "기록";
 "shortcutCancel" = "취소";
@@ -34,17 +30,10 @@
 "shortcutNeedsModifier" = "⌘/⌥/⇧/⌃ + 다른 키 조합(예: ⌘⇧8) 또는 F1–F12 단독";
 "shortcutRestore" = "기본값 복원";
 "quickPinShortcutHeader" = "빠른 고정";
-"quickPinShortcutDefaultDisplay" = "설정 안 됨";
-"quickPinShortcutClear" = "빠른 고정 단축키 지우기";
+"shortcutNotSet" = "설정 안 됨";
 "selectedImagePinShortcutHeader" = "선택 이미지 고정";
-"selectedImagePinShortcutDefaultDisplay" = "설정 안 됨";
-"selectedImagePinShortcutClear" = "선택 이미지 고정 단축키 지우기";
 "clipboardImagePinShortcutHeader" = "현재 또는 클립보드 이미지 고정";
-"clipboardImagePinShortcutDefaultDisplay" = "설정 안 됨";
-"clipboardImagePinShortcutClear" = "현재 또는 클립보드 이미지 고정 단축키 지우기";
 "clipboardTextPinShortcutHeader" = "클립보드 텍스트 고정";
-"clipboardTextPinShortcutDefaultDisplay" = "설정 안 됨";
-"clipboardTextPinShortcutClear" = "클립보드 텍스트 고정 단축키 지우기";
 "selectedImagePinNoImage" = "Finder에서 선택한 이미지가 없습니다";
 "clipboardImagePinNoImage" = "클립보드에 고정할 이미지가 없습니다";
 "clipboardTextPinNoText" = "클립보드에 텍스트가 없습니다";
@@ -59,24 +48,15 @@
 
 /* Image-edit shortcuts */
 "selectedImageEditShortcutHeader" = "선택 이미지 편집";
-"selectedImageEditShortcutHint" = "Finder에서 선택한 단일 이미지를 바로 편집합니다. 기본값은 설정되어 있지 않습니다";
-"selectedImageEditShortcutDefaultDisplay" = "설정 안 됨";
 "clipboardImageEditShortcutHeader" = "클립보드 이미지 편집";
-"clipboardImageEditShortcutHint" = "현재 클립보드에 있는 이미지를 바로 편집합니다. 기본값은 설정되어 있지 않습니다";
-"clipboardImageEditShortcutDefaultDisplay" = "설정 안 됨";
 "recordShortcutHeader" = "녹화";
-"recordShortcutDefaultDisplay" = "설정 안 됨";
 "fullScreenScreenshotShortcutHeader" = "전체 화면 스크린샷";
-"fullScreenScreenshotShortcutDefaultDisplay" = "설정 안 됨";
 
 /* Copy-to-clipboard shortcut (editor confirm) */
 "clipboardShortcutHeader" = "클립보드에 복사";
-"clipboardShortcutHint" = "편집기에서 누르면 편집을 확정하고 스크린샷을 클립보드에 복사합니다. 설정하지 않으면 ⌘ 더블탭이 기본값입니다";
-"clipboardShortcutDefaultDisplay" = "⌘ 더블탭";
 
 /* Save-to-file shortcut (editor save) */
 "fileSaveShortcutHeader" = "파일로 저장";
-"fileSaveShortcutHint" = "편집기에서 누르면 설정된 스크린샷 폴더에 PNG로 저장합니다. 기본값은 ⌘S입니다";
 
 /* Shortcut conflict */
 "shortcutConflictTitle" = "단축키가 이미 사용 중입니다";
@@ -125,7 +105,6 @@
 "recordingCancelled" = "녹화가 취소되었습니다";
 "recordingExportingGIF" = "GIF 생성 중";
 "recordingFailed" = "녹화 실패: %@";
-"saveRecording" = "녹화 저장";
 "saveRecordingPrompt" = "저장";
 "recordingFormatLabel" = "형식";
 "recordingFormatManual" = "매번 선택";
@@ -181,7 +160,6 @@
 "shapeFillNone" = "윤곽선";
 "shapeFillOpaque" = "채우기";
 "shapeFillTranslucent" = "반투명 채우기";
-"shapeStyleStandard" = "기본 스타일";
 "shapeStyleRounded" = "둥근 사각형 스타일";
 "shapeStyleHandDrawn" = "손그림 스타일";
 "arrowStyleTapered" = "테이퍼 화살표";
@@ -209,7 +187,6 @@
 "settingsProviders" = "업로드 서비스";
 "settingsShowSecret" = "비밀 키 보기";
 "settingsHideSecret" = "비밀 키 가리기";
-"settingsQuit" = "앱 종료";
 
 "toolbarSettingsPrimaryTitle" = "기본 도구 모음";
 "toolbarSettingsPrimaryHint" = "도구가 선택 영역 위 또는 아래에 표시됩니다. 드래그하여 위치를 조정하고 클릭하여 단축키를 설정합니다";
@@ -228,8 +205,6 @@
 "toolbarSettingsShortcutUnavailable" = "N/A";
 "toolbarSettingsAdditionalShortcuts" = "추가 편집 작업";
 "toolbarSettingsReset" = "기본값으로 재설정";
-"toolbarSettingsCancel" = "취소";
-"toolbarSettingsApply" = "적용";
 "editorShortcutSelect" = "선택 도구";
 "editorShortcutShapeFill" = "도형 채우기 전환";
 "editorShortcutConflict" = "이 단축키는 이미 ‘%@’에 할당되어 있습니다";
@@ -239,32 +214,23 @@
 "aboutTagline" = "메뉴 막대 스크린샷 도구";
 "aboutLicense" = "라이선스";
 "aboutSourceCode" = "소스 코드";
-"aboutStarOnGitHub" = "GitHub에서 별 누르기 🌟";
 "aboutFeatureRequest" = "기능 요청";
 "aboutBugReport" = "버그 신고";
 "aboutUpdateTitle" = "업데이트";
 "aboutErrorLog" = "오류 로그";
 "aboutErrorLogNoCrash" = "오류 로그 없음";
-"aboutErrorLogLastCrash" = "최근 로그 · %@";
 "aboutErrorLogCopy" = "로그 복사";
-"aboutErrorLogCopied" = "복사됨";
 "aboutErrorLogReveal" = "Finder에 표시";
 "aboutErrorLogRefresh" = "로그 새로고침";
 "aboutErrorLogClear" = "로그 지우기";
-"aboutErrorLogEmptyBody" = "Capshe에 기록된 오류 로그가 아직 없습니다. 앱이 멈추거나 충돌하면 여기로 돌아와 로그를 복사해 버그 신고에 사용하세요";
 
 /* Sparkle */
 "releaseNotes" = "릴리스 노트";
 "checkForUpdates" = "업데이트 확인";
 "checkForUpdatesMenu" = "업데이트 확인";
+"updateAvailableMenu" = "v%@ 버전으로 업데이트";
 "automaticUpdateChecks" = "자동으로 업데이트 확인";
 "automaticUpdateDownloads" = "업데이트 자동 다운로드 및 설치";
-
-/* Quit confirmation dialog */
-"quitConfirmTitle" = "Capshe를 종료할까요";
-"quitConfirmMessage" = "종료하면 메뉴 막대 아이콘이 사라지고 Capshe를 다시 실행할 때까지 스크린샷 단축키가 비활성화됩니다";
-"quitConfirmAction" = "종료";
-"quitConfirmCancel" = "취소";
 
 /* Upload — toolbar / toast / progress */
 "tipUpload" = "이미지 호스트에 업로드";
@@ -276,12 +242,10 @@
 "uploadFailedPrefix" = "업로드 실패";
 
 /* Upload — settings tab */
-"uploadDefaultProvider" = "기본 이미지 호스트";
 "uploadDefaultNone" = "비활성화됨";
 "uploadSetDefaultButton" = "기본값으로 설정";
 "uploadSaveButton" = "저장";
 "uploadClearButton" = "지우기";
-"uploadSavedToast" = "설정이 저장됨";
 "uploadCurrentDefault" = "현재 기본값";
 "uploadMarkdownToggleTitle" = "Markdown 링크로 복사";
 "uploadMarkdownToggleSubtitle" = "켜면 업로드 후 Markdown 이미지 태그(![](url))를 복사하고, 끄면 일반 URL을 복사합니다";
@@ -372,17 +336,14 @@
 
 /* Image Merge */
 "imageMergeShortcutHeader" = "이미지 병합";
-"imageMergeShortcutDefaultDisplay" = "설정 안 됨";
 "shortcutConflictImageMerge" = "이 키 조합은 이미지 병합 단축키에서 이미 사용 중입니다. 다른 조합을 선택하세요";
 "mergeImages" = "이미지 병합";
 "mergeEditExitHint" = "병합된 이미지를 편집 중입니다. X를 눌러 편집을 종료";
-"imageMergeNeedTwoImages" = "병합하려면 Finder 이미지 두 개 이상을 선택하세요";
 "imageMergeSomeImagesSkipped" = "일부 이미지를 불러오지 못해 건너뜀";
 "imageMergeNoClipboardImage" = "클립보드에 이미지가 없습니다";
 "imageMergeFailed" = "이미지 병합 실패";
 "imageMergeSaved" = "병합된 이미지 저장됨";
 "imageMergeWindowTitle" = "이미지 병합";
-"imageMergeSources" = "소스";
 "imageMergeAddFiles" = "파일 추가";
 "imageMergeAddFromClipboard" = "클립보드에서 추가";
 "imageMergeImageList" = "이미지";
@@ -398,7 +359,6 @@
 "imageMergeBackground" = "배경";
 "imageMergeTransparent" = "투명";
 "imageMergeSolid" = "단색";
-"imageMergeOutput" = "출력";
 "imageMergeCopy" = "복사";
 "imageMergeSave" = "저장";
 "imageMergeContinueEditing" = "편집";
@@ -409,7 +369,6 @@
 
 /* Screenshot quality */
 "screenshotQualityTitle" = "스크린샷 품질";
-"screenshotQualitySubtitle" = "업로드, 저장, 복사 전에 선택한 품질로 처리하며 기본값은 원본";
 "screenshotQualityUploadLabel" = "업로드";
 "screenshotQualitySaveLabel" = "파일로 저장";
 "screenshotQualityClipboardLabel" = "클립보드에 복사";
@@ -425,7 +384,6 @@
 
 /* Save paths */
 "savePathTitle" = "저장 경로";
-"savePathSubtitle" = "스크린샷과 녹화의 기본 저장 위치";
 "askSaveLocationLabel" = "저장 위치 묻기";
 "askSaveLocationHint" = "스크린샷 저장 시 대화상자로 위치를 선택합니다. 끄면 스크린샷 경로에 바로 저장";
 "autoRevealSavedFilesLabel" = "Finder에 표시";
@@ -455,12 +413,10 @@
 
 /* Magnifier lens panel */
 "magnifierLensPanelCoordinatesLabel" = "좌표";
-"magnifierLensPanelCoordinates" = "좌표: %@, %@";
 "magnifierLensPanelAspectFree" = "자유";
 "magnifierLensPanelAspectHint" = "비율 전환(R)";
 /* 파일 업로드 */
 "fileUploadShortcutHeader" = "파일 업로드";
-"finderUploadShortcutDefaultDisplay" = "설정 안 함";
 "shortcutConflictFileUpload" = "이 키 조합은 파일 업로드 단축키에서 이미 사용 중입니다. 다른 조합을 선택하세요";
 "uploadFilesMenu" = "파일 업로드";
 "finderUploadDialogTitle" = "이미지 호스트에 업로드";
@@ -478,7 +434,6 @@
 "finderUploadCompleted" = "%d개 파일을 업로드하고 링크를 복사함";
 
 /* General settings categories */
-"settingsGeneralBasic" = "기본";
 "settingsGeneralCapture" = "캡처 및 고정";
 "settingsGeneralRecording" = "녹화";
 "settingsGeneralFiles" = "파일 및 출력";

@@ -1,58 +1,54 @@
-#!/bin/bash
-set -e
-
+#!/usr/bin/env bash
+set -euo pipefail
 cd "$(dirname "$0")/.."
-PROJECT_ROOT="$(pwd)"
 
-APP_NAME="Capshe"
-APP_BUNDLE="build/$APP_NAME.app"
+echo "==> Building Capshe"
+bash "scripts/bundle.sh"
 
-echo "==> [1/4] Building $APP_NAME..."
-bash scripts/bundle.sh
-echo "==> Build succeeded."
+installed="/Applications/Capshe.app"
+# Match only the installed GUI, leaving Xcode sessions and CLI invocations alone.
+installed_pid() {
+    pgrep -f '^/Applications/Capshe[.]app/Contents/MacOS/Capshe( -|$)'
+}
 
-echo "==> [2/4] Killing running $APP_NAME..."
-if pgrep -x "$APP_NAME" > /dev/null 2>&1; then
-    pkill -x "$APP_NAME"
-    # Wait for process to exit (up to 5 seconds)
-    for i in $(seq 1 50); do
-        if ! pgrep -x "$APP_NAME" > /dev/null 2>&1; then
-            echo "==> $APP_NAME terminated."
-            break
-        fi
+echo "==> Staging $installed"
+stage="$(mktemp -d "/Applications/.Capshe-install.XXXXXX")"
+cleanup() {
+    if [[ -d "$stage/previous.app" && ! -e "$installed" ]]; then
+        mv "$stage/previous.app" "$installed" || return 1
+    fi
+    rm -rf "$stage"
+}
+trap cleanup EXIT
+ditto "build/Capshe.app" "$stage/Capshe.app"
+codesign --verify --deep --strict "$stage/Capshe.app"
+
+if pids="$(installed_pid)"; then
+    echo "==> Closing the installed copy"
+    while read -r pid; do kill "$pid"; done <<< "$pids"
+    for ((i=0; i<50; i++)); do
+        installed_pid >/dev/null || break
         sleep 0.1
     done
-    # Force kill if still running
-    if pgrep -x "$APP_NAME" > /dev/null 2>&1; then
-        echo "==> Force killing $APP_NAME..."
-        pkill -9 -x "$APP_NAME"
-        sleep 0.5
+    if installed_pid >/dev/null; then
+        echo "The installed Capshe is still running, keeping the current installation" >&2
+        exit 1
     fi
-else
-    echo "==> $APP_NAME is not running, skipping kill."
 fi
 
-# Install into /Applications and launch from there, so local testing exercises
-# the exact same install location (and code-signing identity) a real user gets.
-INSTALLED_APP="/Applications/$APP_NAME.app"
-echo "==> [3/4] Installing to $INSTALLED_APP..."
-rm -rf "$INSTALLED_APP"
-cp -R "$APP_BUNDLE" "$INSTALLED_APP"
-LSREGISTER="/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister"
-if [ -x "$LSREGISTER" ]; then
-    "$LSREGISTER" -f "$INSTALLED_APP" || true
-fi
-echo "==> Installed. Launching $INSTALLED_APP..."
-open "$INSTALLED_APP"
+echo "==> Installing $installed"
+if [[ -e "$installed" ]]; then mv "$installed" "$stage/previous.app"; fi
+mv "$stage/Capshe.app" "$installed"
+lsregister="/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister"
+if [[ -x "$lsregister" ]]; then "$lsregister" -f "$installed" || true; fi
+open -n "$installed"
 
-echo "==> [4/4] Waiting for $APP_NAME to start..."
-for i in $(seq 1 50); do
-    if pgrep -x "$APP_NAME" > /dev/null 2>&1; then
-        echo "==> ✅ $APP_NAME is running (PID: $(pgrep -x "$APP_NAME"))."
+for ((i=0; i<50; i++)); do
+    if pid="$(installed_pid)"; then
+        echo "==> $installed started (PID $pid)"
         exit 0
     fi
     sleep 0.1
 done
-
-echo "==> ⚠️ $APP_NAME did not start within 5 seconds."
+echo "$installed did not start within 5 seconds" >&2
 exit 1

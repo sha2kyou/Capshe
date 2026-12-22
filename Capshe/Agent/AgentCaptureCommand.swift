@@ -296,7 +296,7 @@ enum AgentCapturer {
     }
 
     private static func captureScreen(_ screen: NSScreen, targetType: String) throws -> AgentCapturePayload {
-        guard let displayID = AgentScreenCatalog.displayID(for: screen) else {
+        guard let displayID = screen.captureDisplayID else {
             throw AgentCLIError.failure("Could not resolve display id")
         }
         let rect = CGDisplayBounds(displayID)
@@ -324,7 +324,7 @@ enum AgentCapturer {
 
     private static func captureRect(_ rect: CGRect) throws -> AgentCapturePayload {
         guard let screen = AgentScreenCatalog.screen(containingCGRect: rect),
-              let displayID = AgentScreenCatalog.displayID(for: screen)
+              let displayID = screen.captureDisplayID
         else {
             throw AgentCLIError.failure("Rect must fit inside one display")
         }
@@ -506,7 +506,7 @@ enum AgentScreenCatalog {
         ["ok": true, "command": "agent displays", "coordinateSpace": "global-cg", "unit": "points", "origin": "top-left",
          "screenRecordingPermission": AppPermission.screenRecording.isGranted,
          "displays": NSScreen.screens.enumerated().compactMap { index, screen -> [String: Any]? in
-             guard let id = displayID(for: screen) else { return nil }
+             guard let id = screen.captureDisplayID else { return nil }
              let rect = CGDisplayBounds(id)
              return ["screenIndex": index, "displayID": Int(id), "name": screen.localizedName,
                      "scale": Double(screen.backingScaleFactor), "rect": [rect.minX, rect.minY, rect.width, rect.height]]
@@ -515,7 +515,7 @@ enum AgentScreenCatalog {
 
     static func screen(index: Int?, displayID: CGDirectDisplayID?) throws -> NSScreen {
         if let displayID {
-            guard let screen = NSScreen.screens.first(where: { self.displayID(for: $0) == displayID }) else {
+            guard let screen = NSScreen.screens.first(where: { $0.captureDisplayID == displayID }) else {
                 throw AgentCLIError.failure("No screen found for display id \(displayID)")
             }
             return screen
@@ -540,14 +540,11 @@ enum AgentScreenCatalog {
 
     static func screen(containingCGRect rect: CGRect) -> NSScreen? {
         NSScreen.screens.first { screen in
-            guard let displayID = displayID(for: screen) else { return false }
+            guard let displayID = screen.captureDisplayID else { return false }
             return CGDisplayBounds(displayID).contains(rect)
         }
     }
 
-    static func displayID(for screen: NSScreen) -> CGDirectDisplayID? {
-        screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? CGDirectDisplayID
-    }
 
     static func index(of screen: NSScreen) -> Int? {
         NSScreen.screens.firstIndex { $0 === screen }

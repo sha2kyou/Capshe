@@ -23,21 +23,22 @@ if [[ "$APP_BUNDLE" != *.app ]]; then
 fi
 
 OUTPUT_DIR="$(dirname "$OUTPUT_DMG")"
-STAGE="$(mktemp -d "${TMPDIR:-/tmp}/capshe-dmg.XXXXXX")"
+mkdir -p "$OUTPUT_DIR"
+STAGE="$(mktemp -d "$OUTPUT_DIR/.capshe-dmg.XXXXXX")"
 cleanup() {
     rm -rf "$STAGE"
 }
 trap cleanup EXIT
 
-mkdir -p "$OUTPUT_DIR"
-cp -R "$APP_PATH" "$STAGE/$APP_BUNDLE"
-ln -s /Applications "$STAGE/Applications"
+mkdir "$STAGE/root"
+ditto "$APP_PATH" "$STAGE/root/$APP_BUNDLE"
+ln -s /Applications "$STAGE/root/Applications"
 
-rm -f "$OUTPUT_DMG"
-hdiutil create \
-    -volname "$VOLNAME" \
-    -srcfolder "$STAGE" \
-    -ov \
-    -format UDZO \
-    -fs HFS+ \
-    "$OUTPUT_DMG" >/dev/null
+if diskutil image create from --help >/dev/null 2>&1; then
+    diskutil image create from --volumeName "$VOLNAME" --format UDZO \
+        "$STAGE/root" "$STAGE/image.dmg" >/dev/null
+else
+    hdiutil create -volname "$VOLNAME" -srcfolder "$STAGE/root" \
+        -format UDZO -fs HFS+ "$STAGE/image.dmg" >/dev/null
+fi
+mv -f "$STAGE/image.dmg" "$OUTPUT_DMG"

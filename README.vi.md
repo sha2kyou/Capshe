@@ -39,7 +39,7 @@ open /Applications/Capshe.app
 
 ## Biên dịch và chạy từ mã nguồn
 
-Cài đặt Xcode 26 trở lên rồi chạy các lệnh sau trong Terminal.
+Mở `Capshe.xcodeproj` trong Xcode 26 trở lên, chọn scheme `Capshe` và My Mac, rồi nhấn `⌘R`. Bạn cũng có thể biên dịch và mở bản Release bằng các lệnh sau trong Terminal.
 
 ```bash
 git clone https://github.com/sha2kyou/Capshe.git
@@ -50,7 +50,7 @@ open build/Capshe.app
 
 ## Lần đầu mở ứng dụng và cấp quyền
 
-Trong mục **Quyền** của Capshe, bật **Ghi màn hình** để chụp màn hình và **Trợ năng** để nhận biết khi bạn nhấn `⌘` hai lần. Mở lại Capshe nếu được yêu cầu. Khi đã cấp cả hai quyền, bấm **Mở ứng dụng**.
+Capshe chạy ngay khi bạn mở ứng dụng và vẫn chạy khi bạn đóng cửa sổ cài đặt. Trong mục **Quyền**, bật **Ghi màn hình** để chụp màn hình và **Trợ năng** để nhận biết khi bạn nhấn `⌘` hai lần. Mở lại Capshe nếu macOS yêu cầu.
 
 Chỉ cần quyền truy cập mic khi ghi âm từ mic. macOS có thể yêu cầu quyền Tự động hóa khi bạn dùng phím tắt lần đầu với các tệp đã chọn trong Finder.
 

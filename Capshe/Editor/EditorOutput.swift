@@ -11,7 +11,6 @@ enum EditorOutput {
     }
 
     typealias Completion = (Outcome) -> Void
-    typealias Handler = (EditorOutput, NSImage, NSScreen, @escaping Completion) -> Void
 
     static func perform(
         _ destination: EditorOutput,

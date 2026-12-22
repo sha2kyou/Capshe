@@ -6,8 +6,6 @@ import Foundation
 /// `domain` is the public download host (e.g. `cdn.example.com`, no scheme).
 /// `region` is one of z0/z1/z2/na0/as0/cn-east-2 (defaults to z0).
 enum QiniuUploader: UploaderProtocol {
-    static let kind: UploadProviderKind = .qiniu
-
     static func validate(_ config: ProviderConfig) -> String? {
         for key in ["accessKey", "secretKey", "bucket", "domain"] {
             if config.nonEmpty(key) == nil {

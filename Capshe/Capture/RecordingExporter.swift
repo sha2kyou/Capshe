@@ -32,7 +32,7 @@ enum RecordingExporter {
             try? FileManager.default.removeItem(at: destinationURL)
 
             let asset = AVURLAsset(url: videoURL)
-            guard let videoTrack = try await VideoAssetMetadata.loadFirstVideoTrack(in: asset) else {
+            guard let videoTrack = try await asset.loadTracks(withMediaType: .video).first else {
                 throw ExportError.missingVideoTrack
             }
             let nominalFrameRate = try await videoTrack.load(.nominalFrameRate)

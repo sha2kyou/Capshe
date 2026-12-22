@@ -8,7 +8,6 @@ final class SettingsSession {
     @ObservationIgnored weak var window: NSWindow?
     @ObservationIgnored lazy var uploads = UploadSettingsModel()
     let recorder = SettingsShortcutRecorder()
-    let isStartup: Bool
     var tab: SettingsTab {
         didSet {
             guard tab != oldValue else { return }
@@ -25,33 +24,32 @@ final class SettingsSession {
     }
     private(set) var permissions: [AppPermission: AppPermission.Action] = [:]
 
-    init(window: NSWindow, startup: Bool, tab: SettingsTab) {
+    init(window: NSWindow, tab: SettingsTab) {
         self.window = window
-        self.isStartup = startup
         self.tab = tab
         window.title = tab.title
         refreshPermissions()
     }
 
-    var canLaunch: Bool {
-        permissions[.accessibility] == .granted && permissions[.screenRecording] == .granted
-    }
-
     func refreshPermissions() {
-        guard isStartup || tab == .permissions else { return }
+        guard tab == .permissions else { return }
         let current: [AppPermission: AppPermission.Action] = [
             .accessibility: AppPermission.accessibility.action,
             .screenRecording: AppPermission.screenRecording.action,
             .microphone: AppPermission.microphone.action
         ]
-        if permissions != current { permissions = current }
+        guard permissions != current else { return }
+        let accessChanged = permissions[.accessibility] != current[.accessibility]
+        permissions = current
+        if accessChanged {
+            NotificationCenter.default.post(name: KeyMonitor.accessibilityDidChange, object: nil)
+        }
     }
 }
 
 struct SettingsView: View {
     @Bindable var session: SettingsSession
     let menuBarChanged: (Bool) -> Void
-    let launch: () -> Void
 
     var body: some View {
         NavigationSplitView {
@@ -64,25 +62,11 @@ struct SettingsView: View {
             .toggleStyle(.switch)
             .id(session.tab)
             .navigationTitle(session.tab.title)
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                if session.isStartup {
-                    HStack {
-                        Spacer()
-                        Button(L10n.launchApp, action: launch)
-                            .keyboardShortcut(.defaultAction)
-                            .buttonStyle(.glassProminent)
-                            .controlSize(.large)
-                            .disabled(!session.canLaunch)
-                    }
-                    .padding(.horizontal, 20)
-                    .padding(.vertical, 14)
-                }
-            }
         }
         .id(session.language)
         .environment(\.locale, Locale(identifier: session.language.lprojName))
-        .task(id: session.isStartup || session.tab == .permissions) {
-            guard session.isStartup || session.tab == .permissions else { return }
+        .task(id: session.tab == .permissions) {
+            guard session.tab == .permissions else { return }
             while !Task.isCancelled {
                 session.refreshPermissions()
                 do { try await Task.sleep(for: .milliseconds(1500)) }
@@ -93,8 +77,7 @@ struct SettingsView: View {
 
     @ViewBuilder private var pane: some View {
         switch session.tab {
-        case .general: GeneralSettingsPane(language: $session.language, isStartup: session.isStartup,
-                                           menuBarChanged: menuBarChanged)
+        case .general: GeneralSettingsPane(language: $session.language, menuBarChanged: menuBarChanged)
         case .shortcuts: ShortcutSettingsPane(recorder: session.recorder)
         case .permissions: PermissionSettingsPane(session: session)
         case .capture: CaptureSettingsPane()
@@ -139,13 +122,11 @@ struct SettingLabel: View {
 
 private struct GeneralSettingsPane: View {
     @Binding var language: AppLanguage
-    let isStartup: Bool
     let menuBarChanged: (Bool) -> Void
 
     @State private var launchAtLogin = LaunchAtLogin.isEnabled
     @State private var showMenuBar = Defaults.showMenuBar
     @State private var showCopyToast = Defaults.showCopyToast
-    @State private var confirmingQuit = false
 
     var body: some View {
         Section {
@@ -164,18 +145,6 @@ private struct GeneralSettingsPane: View {
             }
             Toggle(isOn: $showCopyToast.saving { Defaults.showCopyToast = $0 }) {
                 SettingLabel(L10n.showCopyToast, L10n.showCopyToastHint)
-            }
-        }
-
-        if !isStartup {
-            Section {
-                Button(L10n.settingsQuit, role: .destructive) { confirmingQuit = true }
-                    .alert(L10n.quitConfirmTitle, isPresented: $confirmingQuit) {
-                        Button(L10n.quitConfirmAction, role: .destructive) { NSApp.terminate(nil) }
-                        Button(L10n.quitConfirmCancel, role: .cancel) {}
-                    } message: {
-                        Text(L10n.quitConfirmMessage)
-                    }
             }
         }
     }
@@ -224,10 +193,10 @@ private struct CaptureSettingsPane: View {
 
 private struct RecordingSettingsPane: View {
     @State private var format = Defaults.recordingSavePreference
-    @State private var audio = Defaults.recordingSystemAudioEnabled
-    @State private var microphone = Defaults.recordingMicrophoneEnabled
+    @AppStorage(Defaults.systemAudioKey) private var audio = false
+    @AppStorage(Defaults.microphoneKey) private var microphone = false
     @State private var devices = AudioInputDevices.available()
-    @State private var deviceID = Defaults.recordingMicrophoneDeviceUID ?? ""
+    @AppStorage(Defaults.microphoneDeviceKey) private var deviceID: String?
     @State private var showDenied = false
 
     var body: some View {
@@ -241,7 +210,7 @@ private struct RecordingSettingsPane: View {
         }
 
         Section(L10n.settingsAudio) {
-            Toggle(isOn: $audio.saving { Defaults.recordingSystemAudioEnabled = $0 }) {
+            Toggle(isOn: $audio) {
                 SettingLabel(L10n.recordingSystemAudioLabel, L10n.recordingSystemAudioHint)
             }
             Toggle(isOn: Binding(get: { microphone }, set: setMicrophone)) {
@@ -255,10 +224,9 @@ private struct RecordingSettingsPane: View {
             }
 
             Picker(L10n.recordingMicrophoneDeviceLabel, selection: Binding(get: {
-                devices.contains(where: { $0.uid == deviceID }) ? deviceID : ""
+                devices.first(where: { $0.uid == deviceID })?.uid ?? ""
             }, set: { uid in
-                deviceID = uid
-                Defaults.recordingMicrophoneDeviceUID = uid.isEmpty ? nil : uid
+                deviceID = uid.isEmpty ? nil : uid
             })) {
                 Text(L10n.recordingMicrophoneDeviceDefault).tag("")
                 ForEach(devices, id: \.uid) { Text($0.name).tag($0.uid) }
@@ -266,27 +234,22 @@ private struct RecordingSettingsPane: View {
             .disabled(!microphone)
             .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
                 devices = AudioInputDevices.available()
-                microphone = Defaults.recordingMicrophoneEnabled
-                deviceID = Defaults.recordingMicrophoneDeviceUID ?? ""
             }
         }
     }
 
     private func setMicrophone(_ enabled: Bool) {
         microphone = enabled
-        Defaults.recordingMicrophoneEnabled = enabled
         guard enabled else { return }
         switch AppPermission.microphone.action {
         case .granted: break
         case .openSettings:
             microphone = false
-            Defaults.recordingMicrophoneEnabled = false
             showDenied = true
         case .request:
             AppPermission.requestMicrophonePermission { granted in
                 if !granted {
                     microphone = false
-                    Defaults.recordingMicrophoneEnabled = false
                 }
             }
         }
@@ -297,9 +260,6 @@ private struct PermissionSettingsPane: View {
     let session: SettingsSession
 
     var body: some View {
-        if session.isStartup {
-            AppIdentity(showVersion: false)
-        }
         Section(L10n.settingsRequired) {
             permission(.accessibility, "accessibility", L10n.accessibilityPermission, L10n.accessibilityDescription)
             permission(.screenRecording, "rectangle.on.rectangle", L10n.screenRecordingPermission,
@@ -318,7 +278,7 @@ private struct PermissionSettingsPane: View {
                     .foregroundStyle(.green)
                     .fixedSize()
             } else {
-                Button {
+                Button { [session] in
                     permission.authorize { [weak session] in session?.refreshPermissions() }
                 } label: {
                     if action == .openSettings {

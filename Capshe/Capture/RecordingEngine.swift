@@ -449,8 +449,8 @@ final class RecordingEngine: NSObject {
             let content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: true)
             guard captureActive.get() else { return }
 
-            let screenID = screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? CGDirectDisplayID
-            guard let display = content.displays.first(where: { $0.displayID == screenID }) ?? content.displays.first else {
+            guard let screenID = screen.captureDisplayID,
+                  let display = content.displays.first(where: { $0.displayID == screenID }) else {
                 fail(RecordingError.noDisplay)
                 return
             }

@@ -39,7 +39,7 @@ open /Applications/Capshe.app
 
 ## Compiler et lancer Capshe
 
-Installez Xcode 26 ou une version ultérieure, puis exécutez ces commandes dans Terminal.
+Ouvrez `Capshe.xcodeproj` dans Xcode 26 ou une version ultérieure, sélectionnez le schéma `Capshe` et « Mon Mac », puis appuyez sur `⌘R`. Vous pouvez aussi compiler et lancer la version Release dans Terminal.
 
 ```bash
 git clone https://github.com/sha2kyou/Capshe.git
@@ -50,7 +50,7 @@ open build/Capshe.app
 
 ## Premier lancement et autorisations
 
-Dans **Autorisations**, activez **Enregistrement de l’écran** pour les captures et **Accessibilité** pour détecter le double appui sur `⌘`. Rouvrez Capshe si macOS le demande. Une fois les deux autorisations accordées, cliquez sur **Lancer l’application**.
+Capshe démarre dès son ouverture et reste actif quand vous fermez les réglages. Dans **Autorisations**, activez **Enregistrement de l’écran** pour les captures et **Accessibilité** pour détecter le double appui sur `⌘`. Rouvrez Capshe si macOS le demande.
 
 Le microphone est facultatif et sert à enregistrer votre voix. Au premier usage d’un raccourci sur des fichiers sélectionnés dans le Finder, macOS peut demander une autorisation d’automatisation.
 

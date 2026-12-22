@@ -19,7 +19,9 @@ security import scripts/signing/capshe-signing.p12 \
   -k ~/Library/Keychains/login.keychain-db -T /usr/bin/codesign
 ```
 
-The default name is `Capshe Self-Signed`. Set `SIGN_IDENTITY` when running
+The build script selects `Capshe Self-Signed` when available. For the same
+identity in Xcode, set `CODE_SIGN_IDENTITY = Capshe Self-Signed` in the
+git-ignored `Config/Local.xcconfig`. Set `SIGN_IDENTITY` when running
 `scripts/bundle.sh` to select a different identity explicitly.
 
 ## GitHub Actions

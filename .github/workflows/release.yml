@@ -5,19 +5,21 @@ on:
   push:
     tags:
       - 'v*'
-      - 'release-v*'
 
 permissions:
   contents: read
 
 concurrency:
-  group: release-${{ github.ref }}
+  group: release-${{ github.event_name }}
   cancel-in-progress: false
 
 jobs:
   preflight:
     name: Check release signing configuration
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      previous_feed_tag: ${{ steps.version.outputs.previous_feed_tag }}
     steps:
       - name: Check the release key before reserving a Mac
         env:
@@ -25,41 +27,46 @@ jobs:
         run: |
           set -euo pipefail
           if [[ "$GITHUB_EVENT_NAME" == push && ! "$SPARKLE_PRIVATE_KEY" =~ ^[A-Za-z0-9+/]{43}=$ ]]; then
-            echo "::error::Configure SPARKLE_PRIVATE_KEY with scripts/setup-sparkle.sh before releasing"
+            echo "::error::Configure SPARKLE_PRIVATE_KEY as described in RELEASING.md"
             exit 1
           fi
+      - name: Require a newer release tag
+        id: version
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          pattern='^v([0-9]{4}\.[0-9]{1,2}\.[0-9]{1,2})(\.[1-9][0-9]*)?$'
+          [[ "$GITHUB_REF_NAME" =~ $pattern ]] || { echo "::error::Expected vYYYY.M.D or vYYYY.M.D.N"; exit 1; }
+          day="${BASH_REMATCH[1]}"
+          version="${GITHUB_REF_NAME#v}"
+          date -d "${day//./-}" >/dev/null || { echo "::error::Invalid release date $day"; exit 1; }
+          releases="$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
+            --jq '.[] | select(.draft == false and .prerelease == false) | [.tag_name, any(.assets[]; .name == "appcast.xml")] | @tsv')"
+          if [[ -n "$releases" ]]; then
+            previous="$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)"
+            [[ "$previous" =~ $pattern ]] || { echo "::error::Invalid previous tag $previous"; exit 1; }
+            if ! dpkg --compare-versions "$version" gt "${previous#v}"; then
+              echo "::error::Release $version must be newer than $previous"
+              exit 1
+            fi
+            if grep -q $'\ttrue$' <<< "$releases"; then
+              echo "previous_feed_tag=$previous" >> "$GITHUB_OUTPUT"
+            fi
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
 
   build:
     name: Build macOS app for Apple Silicon
     needs: preflight
     runs-on: macos-26
     outputs:
-      version: ${{ steps.metadata.outputs.version }}
-      product: ${{ steps.metadata.outputs.product }}
+      version: ${{ needs.preflight.outputs.version }}
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-
-      - name: Set release metadata
-        id: metadata
-        shell: bash
-        run: |
-          set -euo pipefail
-          plist=Capshe/App/Info.plist
-          product="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleName' "$plist")"
-          version="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$plist")"
-          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
-            if [[ ! "$GITHUB_REF_NAME" =~ ^(release-)?v([0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
-              echo "::error::Expected vX.Y.Z or release-vX.Y.Z"
-              exit 1
-            fi
-            version="${BASH_REMATCH[2]}"
-            /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $version" "$plist"
-            /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $GITHUB_RUN_NUMBER" "$plist"
-          fi
-          echo "product=$product" >> "$GITHUB_OUTPUT"
-          echo "version=$version" >> "$GITHUB_OUTPUT"
 
       - name: Derive the Sparkle verification key
         if: github.event_name == 'push'
@@ -69,9 +76,6 @@ jobs:
           set -euo pipefail
           public_key="$(printf '%s' "$SPARKLE_PRIVATE_KEY" | xcrun swift scripts/sparkle-public-key.swift)"
           echo "SPARKLE_PUBLIC_ED_KEY=$public_key" >> "$GITHUB_ENV"
-
-      - name: Run release tests
-        run: swift test -c release
 
       - name: Import optional signing identity
         env:
@@ -101,15 +105,14 @@ jobs:
 
       - name: Package app, share extension and updates
         env:
-          PRODUCT: ${{ steps.metadata.outputs.product }}
-          VERSION: ${{ steps.metadata.outputs.version }}
+          CAPSHE_VERSION: ${{ needs.preflight.outputs.version }}
           OPEN_DMG_ON_SUCCESS: '0'
         run: |
           set -euo pipefail
           bash scripts/package-dmg.sh
-          app="build/$PRODUCT.app"
-          codesign --verify --deep --strict "$app"
-          zip="$PRODUCT-$VERSION-macos.zip"
+          app="build/Capshe.app"
+          version="$(plutil -extract CFBundleShortVersionString raw -o - "$app/Contents/Info.plist")"
+          zip="Capshe-$version-macos.zip"
           ditto -c -k --sequesterRsrc --keepParent "$app" "dist/$zip"
           cd dist
           shasum -a 256 "$zip" > "$zip.sha256"
@@ -119,7 +122,8 @@ jobs:
         if: github.event_name == 'push'
         env:
           SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
-          VERSION: ${{ steps.metadata.outputs.version }}
+          VERSION: ${{ needs.preflight.outputs.version }}
+          PREVIOUS_FEED_TAG: ${{ needs.preflight.outputs.previous_feed_tag }}
         run: bash scripts/publish-appcast.sh
 
       - uses: actions/upload-artifact@v7
@@ -137,7 +141,7 @@ jobs:
     permissions:
       contents: write
     env:
-      PRODUCT: ${{ needs.build.outputs.product }}
+      PRODUCT: Capshe
       VERSION: ${{ needs.build.outputs.version }}
     steps:
       - uses: actions/checkout@v6

@@ -6,7 +6,7 @@ import SwiftUI
 @MainActor @Observable
 final class SettingsShortcutRecorder {
     enum Target: Equatable {
-        case hotkey(HotkeyManager.HotkeySlot)
+        case hotkey(HotkeySlot)
         case editor(EditorShortcutAction)
     }
 
@@ -25,7 +25,7 @@ final class SettingsShortcutRecorder {
         begin(.editor(action)) { EditorShortcutRegistry.setBinding($0, for: action) }
     }
 
-    func begin(_ next: Target, assign: @escaping (EditorShortcutBinding) -> Void) {
+    func begin(_ next: Target, assign: @escaping (ShortcutBinding) -> Void) {
         let stopping = target == next
         cancel()
         guard !stopping, let window = NSApp.keyWindow else { return }
@@ -33,7 +33,7 @@ final class SettingsShortcutRecorder {
         HotkeyManager.shared.beginRecording()
         monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self, weak window] event in
             guard let self, let window, window.isKeyWindow else { return event }
-            let key = EditorShortcutBinding(event: event)
+            let key = ShortcutBinding(event: event)
             if key.keyCode == UInt32(kVK_Escape), key.modifiers == 0 {
                 self.cancel()
                 return nil
@@ -53,7 +53,7 @@ final class SettingsShortcutRecorder {
         if monitor == nil { cancel() }
     }
 
-    private func issue(for key: EditorShortcutBinding, target: Target) -> (title: String, message: String)? {
+    private func issue(for key: ShortcutBinding, target: Target) -> (title: String, message: String)? {
         let conflict: String?
         switch target {
         case .editor(let action):
@@ -63,7 +63,7 @@ final class SettingsShortcutRecorder {
         case .hotkey(.fileSave):
             conflict = EditorShortcutRegistry.validationMessage(for: key, assigningTo: .toolbar(.save))
         case .hotkey(let slot):
-            guard key.modifiers != 0 || HotkeyManager.isFunctionKey(key.keyCode) else {
+            guard key.isValidGlobalHotkey else {
                 return (L10n.shortcutNeedsModifierTitle, L10n.shortcutNeedsModifier)
             }
             if let action = EditorShortcutAction.allCases.first(where: {
@@ -71,9 +71,7 @@ final class SettingsShortcutRecorder {
             }) {
                 conflict = L10n.editorShortcutConflict(action.localizedTitle)
             } else {
-                conflict = HotkeyManager.shared.hotkeyConflictMessage(
-                    forKeyCode: key.keyCode, modifiers: key.modifiers, assigningTo: slot
-                )
+                conflict = HotkeySlot.conflict(for: key, assigningTo: slot)
             }
         }
         return conflict.map { (L10n.shortcutConflictTitle, $0) }
@@ -111,7 +109,7 @@ struct ShortcutSettingsPane: View {
         Section {
             Button(L10n.toolbarSettingsReset) {
                 recorder.cancel()
-                Defaults.resetShortcutHotkeysToDefaults()
+                for slot in HotkeySlot.allCases { Defaults.setHotkey(nil, for: slot) }
                 NotificationCenter.default.post(name: .hotkeyDidChange, object: nil)
             }
         }
@@ -123,7 +121,7 @@ struct ShortcutSettingsPane: View {
             HStack(spacing: 10) {
                 Button {
                     recorder.begin(.hotkey(entry.slot)) { key in
-                        entry.assign(Int(key.keyCode), Int(key.modifiers))
+                        Defaults.setHotkey(key, for: entry.slot)
                     }
                 } label: {
                     Text(active ? L10n.shortcutWaiting : entry.value)
@@ -135,7 +133,7 @@ struct ShortcutSettingsPane: View {
                 .accessibilityValue(active ? L10n.shortcutWaiting : entry.value)
                 Button {
                     recorder.cancel()
-                    entry.clear()
+                    Defaults.setHotkey(nil, for: entry.slot)
                     NotificationCenter.default.post(name: .hotkeyDidChange, object: nil)
                 } label: {
                     Image(systemName: "arrow.counterclockwise")
@@ -149,12 +147,18 @@ struct ShortcutSettingsPane: View {
     }
 
     private struct Entry {
-        let slot: HotkeyManager.HotkeySlot
+        let slot: HotkeySlot
         let title: String
         let value: String
         let customized: Bool
-        let clear: () -> Void
-        let assign: (Int, Int) -> Void
+
+        init(_ slot: HotkeySlot, _ title: String) {
+            self.slot = slot
+            self.title = title
+            customized = Defaults.hotkey(for: slot) != nil
+            value = slot.binding?.displayString
+                ?? (slot == .screenshot || slot == .clipboard ? L10n.shortcutDefaultDisplay : L10n.shortcutNotSet)
+        }
 
         var group: Group {
             switch slot {
@@ -168,84 +172,19 @@ struct ShortcutSettingsPane: View {
 
     private static var bindings: [Entry] {
         [
-            Entry(slot: .screenshot, title: L10n.shortcutHeader,
-                    value: HotkeyManager.currentDisplayString() ?? L10n.shortcutDefaultDisplay,
-                    customized: Defaults.hasCustomScreenshotHotkey, clear: Defaults.clearScreenshotHotkey) {
-                Defaults.screenshotHotkeyKeyCode = $0
-                Defaults.screenshotHotkeyModifiers = $1
-            },
-            Entry(slot: .fullScreenScreenshot, title: L10n.fullScreenScreenshotShortcutHeader,
-                    value: HotkeyManager.currentFullScreenScreenshotDisplayString() ?? L10n.fullScreenScreenshotShortcutDefaultDisplay,
-                    customized: Defaults.hasCustomFullScreenScreenshotHotkey, clear: Defaults.clearFullScreenScreenshotHotkey) {
-                Defaults.fullScreenScreenshotHotkeyKeyCode = $0
-                Defaults.fullScreenScreenshotHotkeyModifiers = $1
-            },
-            Entry(slot: .record, title: L10n.recordShortcutHeader,
-                    value: HotkeyManager.currentRecordDisplayString() ?? L10n.recordShortcutDefaultDisplay,
-                    customized: Defaults.hasCustomRecordHotkey, clear: Defaults.clearRecordHotkey) {
-                Defaults.recordHotkeyKeyCode = $0
-                Defaults.recordHotkeyModifiers = $1
-            },
-            Entry(slot: .quickPin, title: L10n.quickPinShortcutHeader,
-                    value: HotkeyManager.currentQuickPinDisplayString() ?? L10n.quickPinShortcutDefaultDisplay,
-                    customized: Defaults.hasCustomQuickPinHotkey, clear: Defaults.clearQuickPinHotkey) {
-                Defaults.quickPinHotkeyKeyCode = $0
-                Defaults.quickPinHotkeyModifiers = $1
-            },
-            Entry(slot: .selectedImagePin, title: L10n.selectedImagePinShortcutHeader,
-                    value: HotkeyManager.currentSelectedImagePinDisplayString() ?? L10n.selectedImagePinShortcutDefaultDisplay,
-                    customized: Defaults.hasCustomSelectedImagePinHotkey, clear: Defaults.clearSelectedImagePinHotkey) {
-                Defaults.selectedImagePinHotkeyKeyCode = $0
-                Defaults.selectedImagePinHotkeyModifiers = $1
-            },
-            Entry(slot: .clipboardImagePin, title: L10n.clipboardImagePinShortcutHeader,
-                    value: HotkeyManager.currentClipboardImagePinDisplayString() ?? L10n.clipboardImagePinShortcutDefaultDisplay,
-                    customized: Defaults.hasCustomClipboardImagePinHotkey, clear: Defaults.clearClipboardImagePinHotkey) {
-                Defaults.clipboardImagePinHotkeyKeyCode = $0
-                Defaults.clipboardImagePinHotkeyModifiers = $1
-            },
-            Entry(slot: .clipboardTextPin, title: L10n.clipboardTextPinShortcutHeader,
-                    value: HotkeyManager.currentClipboardTextPinDisplayString() ?? L10n.clipboardTextPinShortcutDefaultDisplay,
-                    customized: Defaults.hasCustomClipboardTextPinHotkey, clear: Defaults.clearClipboardTextPinHotkey) {
-                Defaults.clipboardTextPinHotkeyKeyCode = $0
-                Defaults.clipboardTextPinHotkeyModifiers = $1
-            },
-            Entry(slot: .selectedImageEdit, title: L10n.selectedImageEditShortcutHeader,
-                    value: HotkeyManager.currentSelectedImageEditDisplayString() ?? L10n.selectedImageEditShortcutDefaultDisplay,
-                    customized: Defaults.hasCustomSelectedImageEditHotkey, clear: Defaults.clearSelectedImageEditHotkey) {
-                Defaults.selectedImageEditHotkeyKeyCode = $0
-                Defaults.selectedImageEditHotkeyModifiers = $1
-            },
-            Entry(slot: .clipboardImageEdit, title: L10n.clipboardImageEditShortcutHeader,
-                    value: HotkeyManager.currentClipboardImageEditDisplayString() ?? L10n.clipboardImageEditShortcutDefaultDisplay,
-                    customized: Defaults.hasCustomClipboardImageEditHotkey, clear: Defaults.clearClipboardImageEditHotkey) {
-                Defaults.clipboardImageEditHotkeyKeyCode = $0
-                Defaults.clipboardImageEditHotkeyModifiers = $1
-            },
-            Entry(slot: .finderUpload, title: L10n.fileUploadShortcutHeader,
-                    value: HotkeyManager.currentFinderUploadDisplayString() ?? L10n.finderUploadShortcutDefaultDisplay,
-                    customized: Defaults.hasCustomFinderUploadHotkey, clear: Defaults.clearFinderUploadHotkey) {
-                Defaults.finderUploadHotkeyKeyCode = $0
-                Defaults.finderUploadHotkeyModifiers = $1
-            },
-            Entry(slot: .imageMerge, title: L10n.imageMergeShortcutHeader,
-                    value: HotkeyManager.currentImageMergeDisplayString() ?? L10n.imageMergeShortcutDefaultDisplay,
-                    customized: Defaults.hasCustomImageMergeHotkey, clear: Defaults.clearImageMergeHotkey) {
-                Defaults.imageMergeHotkeyKeyCode = $0
-                Defaults.imageMergeHotkeyModifiers = $1
-            },
-            Entry(slot: .clipboard, title: L10n.clipboardShortcutHeader,
-                    value: HotkeyManager.currentClipboardDisplayString() ?? L10n.clipboardShortcutDefaultDisplay,
-                    customized: Defaults.hasCustomClipboardHotkey, clear: Defaults.clearClipboardHotkey) {
-                Defaults.clipboardHotkeyKeyCode = $0
-                Defaults.clipboardHotkeyModifiers = $1
-            },
-            Entry(slot: .fileSave, title: L10n.fileSaveShortcutHeader,
-                    value: HotkeyManager.currentFileSaveDisplayString(),
-                    customized: Defaults.hasCustomFileSaveHotkey, clear: Defaults.clearFileSaveHotkey) {
-                Defaults.fileSaveHotkeyKeyCode = $0
-                Defaults.fileSaveHotkeyModifiers = $1
-            }
+            Entry(.screenshot, L10n.shortcutHeader),
+            Entry(.fullScreenScreenshot, L10n.fullScreenScreenshotShortcutHeader),
+            Entry(.record, L10n.recordShortcutHeader),
+            Entry(.quickPin, L10n.quickPinShortcutHeader),
+            Entry(.selectedImagePin, L10n.selectedImagePinShortcutHeader),
+            Entry(.clipboardImagePin, L10n.clipboardImagePinShortcutHeader),
+            Entry(.clipboardTextPin, L10n.clipboardTextPinShortcutHeader),
+            Entry(.selectedImageEdit, L10n.selectedImageEditShortcutHeader),
+            Entry(.clipboardImageEdit, L10n.clipboardImageEditShortcutHeader),
+            Entry(.finderUpload, L10n.fileUploadShortcutHeader),
+            Entry(.imageMerge, L10n.imageMergeShortcutHeader),
+            Entry(.clipboard, L10n.clipboardShortcutHeader),
+            Entry(.fileSave, L10n.fileSaveShortcutHeader),
         ]
     }
 }

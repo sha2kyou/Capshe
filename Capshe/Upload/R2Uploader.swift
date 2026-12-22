@@ -12,8 +12,6 @@ import Foundation
 ///                   returned link is the signing endpoint and won't open in a
 ///                   browser, so configuring a custom domain is recommended.
 enum R2Uploader: UploaderProtocol {
-    static let kind: UploadProviderKind = .r2
-
     static func validate(_ config: ProviderConfig) -> String? {
         for key in ["accessKeyId", "secretAccessKey", "accountId", "bucket"] {
             if config.nonEmpty(key) == nil {

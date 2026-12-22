@@ -59,7 +59,6 @@ enum UploadError: LocalizedError {
 
 /// 实现分布在各 provider uploader 中，custom 负责通用 HTTP multipart 接口。
 protocol UploaderProtocol: Sendable {
-    static var kind: UploadProviderKind { get }
     /// Returns nil when the config is usable, otherwise a localized error message.
     static func validate(_ config: ProviderConfig) -> String?
     /// Kicks off an upload. Progress and completion fire on the main queue.

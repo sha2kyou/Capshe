@@ -7,7 +7,7 @@ import Darwin
 
 // LSUIElement apps do not get the standard Edit menu automatically, but AppKit
 // text controls still rely on it for common key equivalents like Cmd+A/C/V/X.
-private func installMinimalEditMenu(on app: NSApplication) {
+@MainActor private func installMinimalEditMenu(on app: NSApplication) {
     let mainMenu = NSMenu()
 
     let editMenuItem = NSMenuItem(title: "Edit", action: nil, keyEquivalent: "")
@@ -31,12 +31,18 @@ private func installMinimalEditMenu(on app: NSApplication) {
     app.mainMenu = mainMenu
 }
 
-if let exitCode = AgentCommand.runIfRequested(arguments: Array(CommandLine.arguments.dropFirst())) {
-    exit(exitCode)
-}
+@main
+@MainActor
+enum CapsheApplication {
+    static func main() {
+        if let exitCode = AgentCommand.runIfRequested(arguments: Array(CommandLine.arguments.dropFirst())) {
+            exit(exitCode)
+        }
 
-let app = NSApplication.shared
-installMinimalEditMenu(on: app)
-let delegate = AppDelegate()
-app.delegate = delegate
-app.run()
+        let app = NSApplication.shared
+        installMinimalEditMenu(on: app)
+        let delegate = AppDelegate()
+        app.delegate = delegate
+        withExtendedLifetime(delegate) { app.run() }
+    }
+}

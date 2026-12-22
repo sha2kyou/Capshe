@@ -1,11 +1,17 @@
 import AppKit
 import ScreenCaptureKit
 
+typealias WindowImageLoader = @Sendable (CGWindowID, NSSize) async throws -> NSImage?
+
 /// Fresh enumeration for one frozen capture session, shared by hover requests.
 /// Unlike the display cache, this never reuses windows from an earlier session.
 final class WindowCaptureSource: @unchecked Sendable {
     private let contentTask = Task.detached(priority: .userInitiated) {
         try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: true)
+    }
+
+    static let captureDirectly: WindowImageLoader = { windowID, pointSize in
+        try await ScreenCapturer.captureWindowAsync(windowID: windowID, pointSize: pointSize)
     }
 
     static func makeLoader() -> WindowImageLoader {

@@ -1,5 +1,3 @@
-/* Capshe — English (base language) */
-
 /* Settings */
 "settingsTitle" = "Capshe Settings";
 "showMenuBarIcon" = "Show Menu Bar Icon";
@@ -9,7 +7,6 @@
 "screenRecordingDescription" = "Required for screenshots and screen recordings. Reopen Capshe if macOS asks you to";
 "microphonePermission" = "Microphone";
 "microphoneDescription" = "Optional. Include your voice in screen recordings";
-"launchApp" = "Launch App";
 "launchAtLogin" = "Launch at Login";
 "pinAcrossSpaces" = "Show Pins Across Desktops";
 "pinAcrossSpacesHint" = "New pinned images appear on every desktop and full-screen Space";
@@ -25,7 +22,6 @@
 
 /* Screenshot shortcut */
 "shortcutHeader" = "Screenshot";
-"shortcutHint" = "Default: double-tap ⌘. Setting a custom shortcut disables double-tap";
 "shortcutDefaultDisplay" = "Double-tap ⌘";
 "shortcutSet" = "Set";
 "shortcutCancel" = "Cancel";
@@ -34,17 +30,10 @@
 "shortcutNeedsModifier" = "Use ⌘/⌥/⇧/⌃ plus another key (e.g. ⌘⇧8), or F1–F12 alone";
 "shortcutRestore" = "Restore Default";
 "quickPinShortcutHeader" = "Quick Pin";
-"quickPinShortcutDefaultDisplay" = "Not set";
-"quickPinShortcutClear" = "Clear Quick Pin Shortcut";
+"shortcutNotSet" = "Not set";
 "selectedImagePinShortcutHeader" = "Pin Selected Image";
-"selectedImagePinShortcutDefaultDisplay" = "Not set";
-"selectedImagePinShortcutClear" = "Clear Pin Selected Image Shortcut";
 "clipboardImagePinShortcutHeader" = "Pin Current or Clipboard Image";
-"clipboardImagePinShortcutDefaultDisplay" = "Not set";
-"clipboardImagePinShortcutClear" = "Clear Pin Current or Clipboard Image Shortcut";
 "clipboardTextPinShortcutHeader" = "Pin Clipboard Text";
-"clipboardTextPinShortcutDefaultDisplay" = "Not set";
-"clipboardTextPinShortcutClear" = "Clear Pin Clipboard Text Shortcut";
 "selectedImagePinNoImage" = "No Finder image selected";
 "clipboardImagePinNoImage" = "No image on the clipboard";
 "clipboardTextPinNoText" = "No text on the clipboard";
@@ -59,24 +48,15 @@
 
 /* Image-edit shortcuts */
 "selectedImageEditShortcutHeader" = "Edit Selected Image";
-"selectedImageEditShortcutHint" = "Press it to edit the single image selected in Finder. Not set by default";
-"selectedImageEditShortcutDefaultDisplay" = "Not set";
 "clipboardImageEditShortcutHeader" = "Edit Clipboard Image";
-"clipboardImageEditShortcutHint" = "Press it to edit the current image on the clipboard. Not set by default";
-"clipboardImageEditShortcutDefaultDisplay" = "Not set";
 "recordShortcutHeader" = "Record";
-"recordShortcutDefaultDisplay" = "Not set";
 "fullScreenScreenshotShortcutHeader" = "Full Screen Screenshot";
-"fullScreenScreenshotShortcutDefaultDisplay" = "Not set";
 
 /* Copy-to-clipboard shortcut (editor confirm) */
 "clipboardShortcutHeader" = "Copy to Clipboard";
-"clipboardShortcutHint" = "Pressed inside the editor to commit the edit and copy the screenshot to the clipboard. Defaults to double-tap ⌘ when not set";
-"clipboardShortcutDefaultDisplay" = "Double-tap ⌘";
 
 /* Save-to-file shortcut (editor save) */
 "fileSaveShortcutHeader" = "Save to File";
-"fileSaveShortcutHint" = "Pressed inside the editor to save the screenshot as a PNG in the configured screenshot folder. Defaults to ⌘S";
 
 /* Shortcut conflict */
 "shortcutConflictTitle" = "Shortcut Already in Use";
@@ -125,7 +105,6 @@
 "recordingCancelled" = "Recording cancelled";
 "recordingExportingGIF" = "Creating GIF";
 "recordingFailed" = "Recording failed: %@";
-"saveRecording" = "Save Recording";
 "saveRecordingPrompt" = "Save";
 "recordingFormatLabel" = "Format";
 "recordingFormatManual" = "Choose each time";
@@ -181,7 +160,6 @@
 "shapeFillNone" = "Outline";
 "shapeFillOpaque" = "Fill";
 "shapeFillTranslucent" = "Translucent fill";
-"shapeStyleStandard" = "Default style";
 "shapeStyleRounded" = "Rounded rectangle style";
 "shapeStyleHandDrawn" = "Hand-drawn style";
 "arrowStyleTapered" = "Tapered arrow";
@@ -209,7 +187,6 @@
 "settingsProviders" = "Upload services";
 "settingsShowSecret" = "Show secret";
 "settingsHideSecret" = "Hide secret";
-"settingsQuit" = "Quit App";
 
 "toolbarSettingsPrimaryTitle" = "Main toolbar";
 "toolbarSettingsPrimaryHint" = "Tools appear above or below the selection, drag to reposition, click to set a shortcut";
@@ -228,8 +205,6 @@
 "toolbarSettingsShortcutUnavailable" = "N/A";
 "toolbarSettingsAdditionalShortcuts" = "Additional editor actions";
 "toolbarSettingsReset" = "Reset to Default";
-"toolbarSettingsCancel" = "Cancel";
-"toolbarSettingsApply" = "Apply";
 "editorShortcutSelect" = "Selection tool";
 "editorShortcutShapeFill" = "Toggle shape fill";
 "editorShortcutConflict" = "This shortcut is already assigned to “%@”";
@@ -239,32 +214,23 @@
 "aboutTagline" = "Menu bar screenshot tool";
 "aboutLicense" = "License";
 "aboutSourceCode" = "Source code";
-"aboutStarOnGitHub" = "Star Capshe on GitHub 🌟";
 "aboutFeatureRequest" = "Request a feature";
 "aboutBugReport" = "Report a bug";
 "aboutUpdateTitle" = "Updates";
 "aboutErrorLog" = "Error Log";
 "aboutErrorLogNoCrash" = "No error logs";
-"aboutErrorLogLastCrash" = "Latest log · %@";
 "aboutErrorLogCopy" = "Copy Log";
-"aboutErrorLogCopied" = "Copied";
 "aboutErrorLogReveal" = "Show in Finder";
 "aboutErrorLogRefresh" = "Refresh Log";
 "aboutErrorLogClear" = "Clear Log";
-"aboutErrorLogEmptyBody" = "Capshe hasn't recorded any error logs yet. If the app freezes or crashes, come back here to copy the log for a bug report";
 
 /* Sparkle */
 "releaseNotes" = "Release notes";
 "checkForUpdates" = "Check for Updates";
 "checkForUpdatesMenu" = "Check for Updates";
+"updateAvailableMenu" = "Update to v%@";
 "automaticUpdateChecks" = "Automatically check for updates";
 "automaticUpdateDownloads" = "Automatically download and install updates";
-
-/* Quit confirmation dialog */
-"quitConfirmTitle" = "Quit Capshe";
-"quitConfirmMessage" = "Quitting removes the menu bar icon and disables the screenshot shortcut until you launch Capshe again";
-"quitConfirmAction" = "Quit";
-"quitConfirmCancel" = "Cancel";
 
 /* Upload — toolbar / toast / progress */
 "tipUpload" = "Upload to image host";
@@ -276,12 +242,10 @@
 "uploadFailedPrefix" = "Upload failed";
 
 /* Upload — settings tab */
-"uploadDefaultProvider" = "Default Uploader";
 "uploadDefaultNone" = "Disabled";
 "uploadSetDefaultButton" = "Set Default";
 "uploadSaveButton" = "Save";
 "uploadClearButton" = "Clear";
-"uploadSavedToast" = "Config saved";
 "uploadCurrentDefault" = "Current default";
 "uploadMarkdownToggleTitle" = "Copy as Markdown link";
 "uploadMarkdownToggleSubtitle" = "When on, copies a Markdown image tag (![](url)) after upload; when off, copies a plain URL";
@@ -372,17 +336,14 @@
 
 /* Image Merge */
 "imageMergeShortcutHeader" = "Merge Images";
-"imageMergeShortcutDefaultDisplay" = "Not set";
 "shortcutConflictImageMerge" = "This key combination is already used by the Merge Images shortcut. Please choose a different one";
 "mergeImages" = "Merge Images";
 "mergeEditExitHint" = "Editing merged image. Press X to exit editing";
-"imageMergeNeedTwoImages" = "Select at least two Finder images to merge";
 "imageMergeSomeImagesSkipped" = "Some images could not be loaded";
 "imageMergeNoClipboardImage" = "No image on the clipboard";
 "imageMergeFailed" = "Image merge failed";
 "imageMergeSaved" = "Merged image saved";
 "imageMergeWindowTitle" = "Merge Images";
-"imageMergeSources" = "Sources";
 "imageMergeAddFiles" = "Add Files";
 "imageMergeAddFromClipboard" = "Add from Clipboard";
 "imageMergeImageList" = "Images";
@@ -398,7 +359,6 @@
 "imageMergeBackground" = "Background";
 "imageMergeTransparent" = "Transparent";
 "imageMergeSolid" = "Solid";
-"imageMergeOutput" = "Output";
 "imageMergeCopy" = "Copy";
 "imageMergeSave" = "Save";
 "imageMergeContinueEditing" = "Edit";
@@ -409,7 +369,6 @@
 
 /* Screenshot quality */
 "screenshotQualityTitle" = "Screenshot quality";
-"screenshotQualitySubtitle" = "Screenshots are processed before upload, save, or copy, original is the default";
 "screenshotQualityUploadLabel" = "Upload";
 "screenshotQualitySaveLabel" = "Save to file";
 "screenshotQualityClipboardLabel" = "Copy to clipboard";
@@ -425,7 +384,6 @@
 
 /* Save paths */
 "savePathTitle" = "Save paths";
-"savePathSubtitle" = "Default locations for screenshots and recordings";
 "askSaveLocationLabel" = "Ask for save location";
 "askSaveLocationHint" = "Show a save dialog when saving screenshots; turn off to save directly to the screenshot path";
 "autoRevealSavedFilesLabel" = "Show in Finder";
@@ -455,12 +413,10 @@
 
 /* Magnifier lens panel */
 "magnifierLensPanelCoordinatesLabel" = "Coordinates";
-"magnifierLensPanelCoordinates" = "Coordinates: %@, %@";
 "magnifierLensPanelAspectFree" = "Free";
 "magnifierLensPanelAspectHint" = "Switch ratio(R)";
 /* File upload */
 "fileUploadShortcutHeader" = "Upload Files";
-"finderUploadShortcutDefaultDisplay" = "Not set";
 "shortcutConflictFileUpload" = "This key combination is already used by the Upload Files shortcut. Please choose a different one";
 "uploadFilesMenu" = "Upload Files";
 "finderUploadDialogTitle" = "Upload to Image Host";
@@ -478,7 +434,6 @@
 "finderUploadCompleted" = "Uploaded %d files and copied links";
 
 /* General settings categories */
-"settingsGeneralBasic" = "Basics";
 "settingsGeneralCapture" = "Capture & Pin";
 "settingsGeneralRecording" = "Recording";
 "settingsGeneralFiles" = "Files & Output";

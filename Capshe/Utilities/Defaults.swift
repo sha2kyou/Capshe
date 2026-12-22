@@ -11,15 +11,7 @@ enum AppLanguage: String, CaseIterable {
     case ru
     case vi
 
-    /// Folder name (without extension) of the matching `.lproj` bundle inside
-    /// `Capshe.app/Contents/Resources/`.
-    var lprojName: String {
-        switch self {
-        case .zh: return "zh-Hans"
-        case .zhTW: return "zh-Hant"
-        default:  return rawValue
-        }
-    }
+    var lprojName: String { self == .zh ? "zh-Hans" : rawValue }
 
     /// Native language name shown in the in-app language picker.
     var displayName: String {
@@ -66,9 +58,10 @@ extension Notification.Name {
 
 /// Resolve user-facing strings from the selected language’s Localizable.strings.
 enum L10n {
-    static var lang: AppLanguage { Defaults.language }
-
-    private static func s(_ key: String) -> String { Localizer.string(key) }
+    private static func s(_ key: String) -> String {
+        let language = Locale.Language(identifier: Defaults.language.lprojName)
+        return Bundle.main.localizedString(forKey: key, value: nil, table: nil, localizations: [language])
+    }
 
     // Settings
     static var settingsTitle: String { s("settingsTitle") }
@@ -77,7 +70,6 @@ enum L10n {
     static var accessibilityDescription: String { s("accessibilityDescription") }
     static var screenRecordingPermission: String { s("screenRecordingPermission") }
     static var screenRecordingDescription: String { s("screenRecordingDescription") }
-    static var launchApp: String { s("launchApp") }
     static var launchAtLogin: String { s("launchAtLogin") }
     static var pinAcrossSpaces: String { s("pinAcrossSpaces") }
     static var pinAcrossSpacesHint: String { s("pinAcrossSpacesHint") }
@@ -91,7 +83,6 @@ enum L10n {
     static var shadowSizeLabel: String { s("shadowSizeLabel") }
     static var windowShadowSizeHint: String { s("windowShadowSizeHint") }
     static var savePathTitle: String { s("savePathTitle") }
-    static var savePathSubtitle: String { s("savePathSubtitle") }
     static var askSaveLocationLabel: String { s("askSaveLocationLabel") }
     static var askSaveLocationHint: String { s("askSaveLocationHint") }
     static var autoRevealSavedFilesLabel: String { s("autoRevealSavedFilesLabel") }
@@ -104,7 +95,6 @@ enum L10n {
     static var chooseRecordingSavePathTitle: String { s("chooseRecordingSavePathTitle") }
     static var chooseScreenshotSavePathTitle: String { s("chooseScreenshotSavePathTitle") }
     static var screenshotQualityTitle: String { s("screenshotQualityTitle") }
-    static var screenshotQualitySubtitle: String { s("screenshotQualitySubtitle") }
     static var screenshotQualityUploadLabel: String { s("screenshotQualityUploadLabel") }
     static var screenshotQualitySaveLabel: String { s("screenshotQualitySaveLabel") }
     static var screenshotQualityClipboardLabel: String { s("screenshotQualityClipboardLabel") }
@@ -120,7 +110,6 @@ enum L10n {
 
     // Screenshot shortcut
     static var shortcutHeader: String { s("shortcutHeader") }
-    static var shortcutHint: String { s("shortcutHint") }
     static var shortcutDefaultDisplay: String { s("shortcutDefaultDisplay") }
     static var shortcutSet: String { s("shortcutSet") }
     static var shortcutCancel: String { s("shortcutCancel") }
@@ -131,17 +120,10 @@ enum L10n {
 
     // Pin-image shortcut
     static var quickPinShortcutHeader: String { s("quickPinShortcutHeader") }
-    static var quickPinShortcutDefaultDisplay: String { s("quickPinShortcutDefaultDisplay") }
-    static var quickPinShortcutClear: String { s("quickPinShortcutClear") }
+    static var shortcutNotSet: String { s("shortcutNotSet") }
     static var selectedImagePinShortcutHeader: String { s("selectedImagePinShortcutHeader") }
-    static var selectedImagePinShortcutDefaultDisplay: String { s("selectedImagePinShortcutDefaultDisplay") }
-    static var selectedImagePinShortcutClear: String { s("selectedImagePinShortcutClear") }
     static var clipboardImagePinShortcutHeader: String { s("clipboardImagePinShortcutHeader") }
-    static var clipboardImagePinShortcutDefaultDisplay: String { s("clipboardImagePinShortcutDefaultDisplay") }
-    static var clipboardImagePinShortcutClear: String { s("clipboardImagePinShortcutClear") }
     static var clipboardTextPinShortcutHeader: String { s("clipboardTextPinShortcutHeader") }
-    static var clipboardTextPinShortcutDefaultDisplay: String { s("clipboardTextPinShortcutDefaultDisplay") }
-    static var clipboardTextPinShortcutClear: String { s("clipboardTextPinShortcutClear") }
     static var selectedImagePinNoImage: String { s("selectedImagePinNoImage") }
     static var clipboardImagePinNoImage: String { s("clipboardImagePinNoImage") }
     static var clipboardTextPinNoText: String { s("clipboardTextPinNoText") }
@@ -156,34 +138,22 @@ enum L10n {
 
     // Image-edit shortcuts
     static var selectedImageEditShortcutHeader: String { s("selectedImageEditShortcutHeader") }
-    static var selectedImageEditShortcutHint: String { s("selectedImageEditShortcutHint") }
-    static var selectedImageEditShortcutDefaultDisplay: String { s("selectedImageEditShortcutDefaultDisplay") }
     static var clipboardImageEditShortcutHeader: String { s("clipboardImageEditShortcutHeader") }
-    static var clipboardImageEditShortcutHint: String { s("clipboardImageEditShortcutHint") }
-    static var clipboardImageEditShortcutDefaultDisplay: String { s("clipboardImageEditShortcutDefaultDisplay") }
     static var recordShortcutHeader: String { s("recordShortcutHeader") }
-    static var recordShortcutDefaultDisplay: String { s("recordShortcutDefaultDisplay") }
     static var imageMergeShortcutHeader: String { s("imageMergeShortcutHeader") }
-    static var imageMergeShortcutDefaultDisplay: String { s("imageMergeShortcutDefaultDisplay") }
     static var fileUploadShortcutHeader: String { s("fileUploadShortcutHeader") }
-    static var finderUploadShortcutDefaultDisplay: String { s("finderUploadShortcutDefaultDisplay") }
     static var fullScreenScreenshotShortcutHeader: String { s("fullScreenScreenshotShortcutHeader") }
-    static var fullScreenScreenshotShortcutDefaultDisplay: String { s("fullScreenScreenshotShortcutDefaultDisplay") }
 
     // Magnifier lens panel (overlay magnifier lens panel)
     static var magnifierLensPanelCoordinatesLabel: String { s("magnifierLensPanelCoordinatesLabel") }
-    static var magnifierLensPanelCoordinates: String { s("magnifierLensPanelCoordinates") }
     static var magnifierLensPanelAspectFree: String { s("magnifierLensPanelAspectFree") }
     static var magnifierLensPanelAspectHint: String { s("magnifierLensPanelAspectHint") }
 
     // Copy-to-clipboard shortcut (editor confirm)
     static var clipboardShortcutHeader: String { s("clipboardShortcutHeader") }
-    static var clipboardShortcutHint: String { s("clipboardShortcutHint") }
-    static var clipboardShortcutDefaultDisplay: String { s("clipboardShortcutDefaultDisplay") }
 
     // Save-to-file shortcut (editor save)
     static var fileSaveShortcutHeader: String { s("fileSaveShortcutHeader") }
-    static var fileSaveShortcutHint: String { s("fileSaveShortcutHint") }
 
     // Shortcut conflict
     static var shortcutConflictTitle: String { s("shortcutConflictTitle") }
@@ -237,7 +207,6 @@ enum L10n {
     static var selectedImageEditNoImage: String { s("selectedImageEditNoImage") }
     static var clipboardImageEditNoImage: String { s("clipboardImageEditNoImage") }
     static var mergeEditExitHint: String { s("mergeEditExitHint") }
-    static var imageMergeNeedTwoImages: String { s("imageMergeNeedTwoImages") }
     static var imageMergeSomeImagesSkipped: String { s("imageMergeSomeImagesSkipped") }
     static var imageMergeNoClipboardImage: String { s("imageMergeNoClipboardImage") }
     static var imageMergeFailed: String { s("imageMergeFailed") }
@@ -247,7 +216,6 @@ enum L10n {
     }
     static var recordingCancelled: String { s("recordingCancelled") }
     static var recordingExportingGIF: String { s("recordingExportingGIF") }
-    static var saveRecording: String { s("saveRecording") }
     static var saveRecordingPrompt: String { s("saveRecordingPrompt") }
     static var recordingFormatLabel: String { s("recordingFormatLabel") }
     static var recordingFormatManual: String { s("recordingFormatManual") }
@@ -334,7 +302,6 @@ enum L10n {
     static var shapeFillNone: String { s("shapeFillNone") }
     static var shapeFillOpaque: String { s("shapeFillOpaque") }
     static var shapeFillTranslucent: String { s("shapeFillTranslucent") }
-    static var shapeStyleStandard: String { s("shapeStyleStandard") }
     static var shapeStyleRounded: String { s("shapeStyleRounded") }
     static var shapeStyleHandDrawn: String { s("shapeStyleHandDrawn") }
     static var arrowStyleTapered: String { s("arrowStyleTapered") }
@@ -347,7 +314,6 @@ enum L10n {
 
     // Settings sidebar tabs
     static var settingsTabGeneral: String { s("settingsTabGeneral") }
-    static var settingsGeneralBasic: String { s("settingsGeneralBasic") }
     static var settingsGeneralCapture: String { s("settingsGeneralCapture") }
     static var settingsGeneralRecording: String { s("settingsGeneralRecording") }
     static var settingsGeneralFiles: String { s("settingsGeneralFiles") }
@@ -366,7 +332,6 @@ enum L10n {
     static var settingsProviders: String { s("settingsProviders") }
     static var settingsShowSecret: String { s("settingsShowSecret") }
     static var settingsHideSecret: String { s("settingsHideSecret") }
-    static var settingsQuit: String { s("settingsQuit") }
 
     // Toolbar settings
     static var toolbarSettingsPrimaryTitle: String { s("toolbarSettingsPrimaryTitle") }
@@ -388,8 +353,6 @@ enum L10n {
     static var toolbarSettingsShortcutUnavailable: String { s("toolbarSettingsShortcutUnavailable") }
     static var toolbarSettingsAdditionalShortcuts: String { s("toolbarSettingsAdditionalShortcuts") }
     static var toolbarSettingsReset: String { s("toolbarSettingsReset") }
-    static var toolbarSettingsCancel: String { s("toolbarSettingsCancel") }
-    static var toolbarSettingsApply: String { s("toolbarSettingsApply") }
     static var editorShortcutSelect: String { s("editorShortcutSelect") }
     static var editorShortcutShapeFill: String { s("editorShortcutShapeFill") }
     static func editorShortcutConflict(_ action: String) -> String {
@@ -401,7 +364,6 @@ enum L10n {
     static var aboutTagline: String { s("aboutTagline") }
     static var aboutLicense: String { s("aboutLicense") }
     static var aboutSourceCode: String { s("aboutSourceCode") }
-    static var aboutStarOnGitHub: String { s("aboutStarOnGitHub") }
     static var aboutFeatureRequest: String { s("aboutFeatureRequest") }
     static var aboutBugReport: String { s("aboutBugReport") }
     static var aboutUpdateTitle: String { s("aboutUpdateTitle") }
@@ -409,28 +371,20 @@ enum L10n {
     // Error log — About pane
     static var aboutErrorLog: String { s("aboutErrorLog") }
     static var aboutErrorLogNoCrash: String { s("aboutErrorLogNoCrash") }
-    static func aboutErrorLogLastCrash(_ date: String) -> String {
-        String(format: s("aboutErrorLogLastCrash"), date)
-    }
     static var aboutErrorLogCopy: String { s("aboutErrorLogCopy") }
-    static var aboutErrorLogCopied: String { s("aboutErrorLogCopied") }
     static var aboutErrorLogReveal: String { s("aboutErrorLogReveal") }
     static var aboutErrorLogRefresh: String { s("aboutErrorLogRefresh") }
     static var aboutErrorLogClear: String { s("aboutErrorLogClear") }
-    static var aboutErrorLogEmptyBody: String { s("aboutErrorLogEmptyBody") }
 
     // Sparkle
     static var releaseNotes: String { s("releaseNotes") }
     static var checkForUpdates: String { s("checkForUpdates") }
     static var checkForUpdatesMenu: String { s("checkForUpdatesMenu") }
+    static func updateAvailableMenu(_ version: String) -> String {
+        String(format: s("updateAvailableMenu"), version)
+    }
     static var automaticUpdateChecks: String { s("automaticUpdateChecks") }
     static var automaticUpdateDownloads: String { s("automaticUpdateDownloads") }
-
-    // Quit confirmation dialog
-    static var quitConfirmTitle: String { s("quitConfirmTitle") }
-    static var quitConfirmMessage: String { s("quitConfirmMessage") }
-    static var quitConfirmAction: String { s("quitConfirmAction") }
-    static var quitConfirmCancel: String { s("quitConfirmCancel") }
 
     // Upload — toolbar / toast / progress
     static var tipUpload: String { s("tipUpload") }
@@ -442,12 +396,10 @@ enum L10n {
     static var uploadFailedPrefix: String { s("uploadFailedPrefix") }
 
     // Upload — settings tab
-    static var uploadDefaultProvider: String { s("uploadDefaultProvider") }
     static var uploadDefaultNone: String { s("uploadDefaultNone") }
     static var uploadSetDefaultButton: String { s("uploadSetDefaultButton") }
     static var uploadSaveButton: String { s("uploadSaveButton") }
     static var uploadClearButton: String { s("uploadClearButton") }
-    static var uploadSavedToast: String { s("uploadSavedToast") }
     static var uploadCurrentDefault: String { s("uploadCurrentDefault") }
     static var uploadMarkdownToggleTitle: String { s("uploadMarkdownToggleTitle") }
     static var uploadMarkdownToggleSubtitle: String { s("uploadMarkdownToggleSubtitle") }
@@ -576,7 +528,6 @@ enum L10n {
 
     // Image Merge workbench
     static var imageMergeWindowTitle: String { s("imageMergeWindowTitle") }
-    static var imageMergeSources: String { s("imageMergeSources") }
     static var imageMergeAddFiles: String { s("imageMergeAddFiles") }
     static var imageMergeAddFromClipboard: String { s("imageMergeAddFromClipboard") }
     static var imageMergeImageList: String { s("imageMergeImageList") }
@@ -592,7 +543,6 @@ enum L10n {
     static var imageMergeBackground: String { s("imageMergeBackground") }
     static var imageMergeTransparent: String { s("imageMergeTransparent") }
     static var imageMergeSolid: String { s("imageMergeSolid") }
-    static var imageMergeOutput: String { s("imageMergeOutput") }
     static var imageMergeCopy: String { s("imageMergeCopy") }
     static var imageMergeSave: String { s("imageMergeSave") }
     static var imageMergeContinueEditing: String { s("imageMergeContinueEditing") }
@@ -608,38 +558,24 @@ struct Defaults {
     }
 
     static var doubleTapInterval: TimeInterval {
-        get {
-            let val = defaults.double(forKey: "doubleTapInterval")
-            return val > 0 ? val : 0.3
-        }
-        set {
-            defaults.set(newValue, forKey: "doubleTapInterval")
-        }
+        let interval = defaults.double(forKey: "doubleTapInterval")
+        return interval > 0 ? interval : 0.3
     }
 
-    // Custom screenshot hotkey. When the key is absent, no custom hotkey is set
-    // (fall back to double-tap ⌘). keyCode 0 is a valid value — it is the `A` key
-    // (kVK_ANSI_A) — so presence must be checked via `hasCustomScreenshotHotkey`,
-    // never by comparing the key code to 0.
-    // Modifiers are stored using Carbon flags (cmdKey | shiftKey | optionKey | controlKey).
-
-    static var screenshotHotkeyKeyCode: Int {
-        get { defaults.integer(forKey: "screenshotHotkeyKeyCode") }
-        set { defaults.set(newValue, forKey: "screenshotHotkeyKeyCode") }
+    static func hotkey(for slot: HotkeySlot) -> ShortcutBinding? {
+        let prefix = slot.rawValue + "Hotkey"
+        // Key code zero is the A key.
+        guard let code = defaults.object(forKey: prefix + "KeyCode") as? Int,
+              let keyCode = UInt32(exactly: code),
+              let modifiers = UInt32(exactly: defaults.integer(forKey: prefix + "Modifiers")) else { return nil }
+        let binding = ShortcutBinding(keyCode: keyCode, modifiers: modifiers)
+        return !slot.isGlobal || binding.isValidGlobalHotkey ? binding : nil
     }
 
-    static var screenshotHotkeyModifiers: Int {
-        get { defaults.integer(forKey: "screenshotHotkeyModifiers") }
-        set { defaults.set(newValue, forKey: "screenshotHotkeyModifiers") }
-    }
-
-    static var hasCustomScreenshotHotkey: Bool {
-        defaults.object(forKey: "screenshotHotkeyKeyCode") != nil
-    }
-
-    static func clearScreenshotHotkey() {
-        defaults.removeObject(forKey: "screenshotHotkeyKeyCode")
-        defaults.removeObject(forKey: "screenshotHotkeyModifiers")
+    static func setHotkey(_ binding: ShortcutBinding?, for slot: HotkeySlot) {
+        let prefix = slot.rawValue + "Hotkey"
+        defaults.set(binding.map { Int($0.keyCode) }, forKey: prefix + "KeyCode")
+        defaults.set(binding.map { Int($0.modifiers) }, forKey: prefix + "Modifiers")
     }
 
     static let selectionAspectRatioPresets: [CGFloat] = [
@@ -668,228 +604,11 @@ struct Defaults {
     }
 
     static var hasSelectionAspectRatio: Bool {
-        defaults.object(forKey: "selectionAspectRatio") != nil && selectionAspectRatio > 0
+        selectionAspectRatio > 0
     }
 
     static func clearSelectionAspectRatio() {
         defaults.removeObject(forKey: "selectionAspectRatio")
-    }
-
-    // Custom pin-image hotkeys. They are global Carbon hotkeys with no
-    // defaults: users opt in from Settings. Quick Pin captures a screen
-    // selection; the other shortcuts read Finder or clipboard content.
-
-    static var quickPinHotkeyKeyCode: Int {
-        get { defaults.integer(forKey: "quickPinHotkeyKeyCode") }
-        set { defaults.set(newValue, forKey: "quickPinHotkeyKeyCode") }
-    }
-
-    static var quickPinHotkeyModifiers: Int {
-        get { defaults.integer(forKey: "quickPinHotkeyModifiers") }
-        set { defaults.set(newValue, forKey: "quickPinHotkeyModifiers") }
-    }
-
-    static var hasCustomQuickPinHotkey: Bool {
-        defaults.object(forKey: "quickPinHotkeyKeyCode") != nil
-    }
-
-    static func clearQuickPinHotkey() {
-        defaults.removeObject(forKey: "quickPinHotkeyKeyCode")
-        defaults.removeObject(forKey: "quickPinHotkeyModifiers")
-    }
-
-    static var selectedImagePinHotkeyKeyCode: Int {
-        get { defaults.integer(forKey: "selectedImagePinHotkeyKeyCode") }
-        set { defaults.set(newValue, forKey: "selectedImagePinHotkeyKeyCode") }
-    }
-
-    static var selectedImagePinHotkeyModifiers: Int {
-        get { defaults.integer(forKey: "selectedImagePinHotkeyModifiers") }
-        set { defaults.set(newValue, forKey: "selectedImagePinHotkeyModifiers") }
-    }
-
-    static var hasCustomSelectedImagePinHotkey: Bool {
-        defaults.object(forKey: "selectedImagePinHotkeyKeyCode") != nil
-    }
-
-    static func clearSelectedImagePinHotkey() {
-        defaults.removeObject(forKey: "selectedImagePinHotkeyKeyCode")
-        defaults.removeObject(forKey: "selectedImagePinHotkeyModifiers")
-    }
-
-    static var clipboardImagePinHotkeyKeyCode: Int {
-        get { defaults.integer(forKey: "clipboardImagePinHotkeyKeyCode") }
-        set { defaults.set(newValue, forKey: "clipboardImagePinHotkeyKeyCode") }
-    }
-
-    static var clipboardImagePinHotkeyModifiers: Int {
-        get { defaults.integer(forKey: "clipboardImagePinHotkeyModifiers") }
-        set { defaults.set(newValue, forKey: "clipboardImagePinHotkeyModifiers") }
-    }
-
-    static var hasCustomClipboardImagePinHotkey: Bool {
-        defaults.object(forKey: "clipboardImagePinHotkeyKeyCode") != nil
-    }
-
-    static func clearClipboardImagePinHotkey() {
-        defaults.removeObject(forKey: "clipboardImagePinHotkeyKeyCode")
-        defaults.removeObject(forKey: "clipboardImagePinHotkeyModifiers")
-    }
-
-    static var clipboardTextPinHotkeyKeyCode: Int {
-        get { defaults.integer(forKey: "clipboardTextPinHotkeyKeyCode") }
-        set { defaults.set(newValue, forKey: "clipboardTextPinHotkeyKeyCode") }
-    }
-
-    static var clipboardTextPinHotkeyModifiers: Int {
-        get { defaults.integer(forKey: "clipboardTextPinHotkeyModifiers") }
-        set { defaults.set(newValue, forKey: "clipboardTextPinHotkeyModifiers") }
-    }
-
-    static var hasCustomClipboardTextPinHotkey: Bool {
-        defaults.object(forKey: "clipboardTextPinHotkeyKeyCode") != nil
-    }
-
-    static func clearClipboardTextPinHotkey() {
-        defaults.removeObject(forKey: "clipboardTextPinHotkeyKeyCode")
-        defaults.removeObject(forKey: "clipboardTextPinHotkeyModifiers")
-    }
-
-    static func resetShortcutHotkeysToDefaults() {
-        clearScreenshotHotkey()
-        clearQuickPinHotkey()
-        clearSelectedImagePinHotkey()
-        clearClipboardImagePinHotkey()
-        clearClipboardTextPinHotkey()
-        clearSelectedImageEditHotkey()
-        clearClipboardImageEditHotkey()
-        clearRecordHotkey()
-        clearImageMergeHotkey()
-        clearFinderUploadHotkey()
-        clearFullScreenScreenshotHotkey()
-        clearClipboardHotkey()
-        clearFileSaveHotkey()
-    }
-
-    // Custom image-edit hotkeys. They are global Carbon hotkeys with no
-    // defaults: users opt in from Settings. The selected-image shortcut reads
-    // one image selected in Finder; the clipboard-image shortcut reads only
-    // the clipboard image.
-
-    static var selectedImageEditHotkeyKeyCode: Int {
-        get { defaults.integer(forKey: "selectedImageEditHotkeyKeyCode") }
-        set { defaults.set(newValue, forKey: "selectedImageEditHotkeyKeyCode") }
-    }
-
-    static var selectedImageEditHotkeyModifiers: Int {
-        get { defaults.integer(forKey: "selectedImageEditHotkeyModifiers") }
-        set { defaults.set(newValue, forKey: "selectedImageEditHotkeyModifiers") }
-    }
-
-    static var hasCustomSelectedImageEditHotkey: Bool {
-        defaults.object(forKey: "selectedImageEditHotkeyKeyCode") != nil
-    }
-
-    static func clearSelectedImageEditHotkey() {
-        defaults.removeObject(forKey: "selectedImageEditHotkeyKeyCode")
-        defaults.removeObject(forKey: "selectedImageEditHotkeyModifiers")
-    }
-
-    static var clipboardImageEditHotkeyKeyCode: Int {
-        get { defaults.integer(forKey: "clipboardImageEditHotkeyKeyCode") }
-        set { defaults.set(newValue, forKey: "clipboardImageEditHotkeyKeyCode") }
-    }
-
-    static var clipboardImageEditHotkeyModifiers: Int {
-        get { defaults.integer(forKey: "clipboardImageEditHotkeyModifiers") }
-        set { defaults.set(newValue, forKey: "clipboardImageEditHotkeyModifiers") }
-    }
-
-    static var hasCustomClipboardImageEditHotkey: Bool {
-        defaults.object(forKey: "clipboardImageEditHotkeyKeyCode") != nil
-    }
-
-    static func clearClipboardImageEditHotkey() {
-        defaults.removeObject(forKey: "clipboardImageEditHotkeyKeyCode")
-        defaults.removeObject(forKey: "clipboardImageEditHotkeyModifiers")
-    }
-
-    static var recordHotkeyKeyCode: Int {
-        get { defaults.integer(forKey: "recordHotkeyKeyCode") }
-        set { defaults.set(newValue, forKey: "recordHotkeyKeyCode") }
-    }
-
-    static var recordHotkeyModifiers: Int {
-        get { defaults.integer(forKey: "recordHotkeyModifiers") }
-        set { defaults.set(newValue, forKey: "recordHotkeyModifiers") }
-    }
-
-    static var hasCustomRecordHotkey: Bool {
-        defaults.object(forKey: "recordHotkeyKeyCode") != nil
-    }
-
-    static func clearRecordHotkey() {
-        defaults.removeObject(forKey: "recordHotkeyKeyCode")
-        defaults.removeObject(forKey: "recordHotkeyModifiers")
-    }
-
-    static var imageMergeHotkeyKeyCode: Int {
-        get { defaults.integer(forKey: "imageMergeHotkeyKeyCode") }
-        set { defaults.set(newValue, forKey: "imageMergeHotkeyKeyCode") }
-    }
-
-    static var imageMergeHotkeyModifiers: Int {
-        get { defaults.integer(forKey: "imageMergeHotkeyModifiers") }
-        set { defaults.set(newValue, forKey: "imageMergeHotkeyModifiers") }
-    }
-
-    static var hasCustomImageMergeHotkey: Bool {
-        defaults.object(forKey: "imageMergeHotkeyKeyCode") != nil
-    }
-
-    static func clearImageMergeHotkey() {
-        defaults.removeObject(forKey: "imageMergeHotkeyKeyCode")
-        defaults.removeObject(forKey: "imageMergeHotkeyModifiers")
-    }
-
-    // Custom file upload shortcut. This is a global Carbon hotkey with
-    // no default so users can choose a combination that fits their workflow.
-    static var finderUploadHotkeyKeyCode: Int {
-        get { defaults.integer(forKey: "finderUploadHotkeyKeyCode") }
-        set { defaults.set(newValue, forKey: "finderUploadHotkeyKeyCode") }
-    }
-
-    static var finderUploadHotkeyModifiers: Int {
-        get { defaults.integer(forKey: "finderUploadHotkeyModifiers") }
-        set { defaults.set(newValue, forKey: "finderUploadHotkeyModifiers") }
-    }
-
-    static var hasCustomFinderUploadHotkey: Bool {
-        defaults.object(forKey: "finderUploadHotkeyKeyCode") != nil
-    }
-
-    static func clearFinderUploadHotkey() {
-        defaults.removeObject(forKey: "finderUploadHotkeyKeyCode")
-        defaults.removeObject(forKey: "finderUploadHotkeyModifiers")
-    }
-
-    static var fullScreenScreenshotHotkeyKeyCode: Int {
-        get { defaults.integer(forKey: "fullScreenScreenshotHotkeyKeyCode") }
-        set { defaults.set(newValue, forKey: "fullScreenScreenshotHotkeyKeyCode") }
-    }
-
-    static var fullScreenScreenshotHotkeyModifiers: Int {
-        get { defaults.integer(forKey: "fullScreenScreenshotHotkeyModifiers") }
-        set { defaults.set(newValue, forKey: "fullScreenScreenshotHotkeyModifiers") }
-    }
-
-    static var hasCustomFullScreenScreenshotHotkey: Bool {
-        defaults.object(forKey: "fullScreenScreenshotHotkeyKeyCode") != nil
-    }
-
-    static func clearFullScreenScreenshotHotkey() {
-        defaults.removeObject(forKey: "fullScreenScreenshotHotkeyKeyCode")
-        defaults.removeObject(forKey: "fullScreenScreenshotHotkeyModifiers")
     }
 
     static var imageMergeTemplate: ImageMergeTemplate {
@@ -980,46 +699,29 @@ struct Defaults {
         }
     }
 
-    /// Whether the next recording should capture system audio (what the Mac is
-    /// playing). Requires screen-recording permission (already needed for video)
-    /// — no separate permission prompt for the user.
+    static let systemAudioKey = "recordingSystemAudioEnabled"
+    static let microphoneKey = "recordingMicrophoneEnabled"
+    static let microphoneDeviceKey = "recordingMicrophoneDeviceUID"
+
     static var recordingSystemAudioEnabled: Bool {
-        get {
-            if defaults.object(forKey: "recordingSystemAudioEnabled") == nil {
-                return false
-            }
-            return defaults.bool(forKey: "recordingSystemAudioEnabled")
-        }
-        set {
-            defaults.set(newValue, forKey: "recordingSystemAudioEnabled")
-        }
+        get { defaults.bool(forKey: systemAudioKey) }
+        set { defaults.set(newValue, forKey: systemAudioKey) }
     }
 
     /// Whether the next recording should capture microphone audio. Requires
     /// microphone permission; permission is requested lazily when the user
     /// first enables this toggle.
     static var recordingMicrophoneEnabled: Bool {
-        get {
-            if defaults.object(forKey: "recordingMicrophoneEnabled") == nil {
-                return false
-            }
-            return defaults.bool(forKey: "recordingMicrophoneEnabled")
-        }
-        set {
-            defaults.set(newValue, forKey: "recordingMicrophoneEnabled")
-        }
+        get { defaults.bool(forKey: microphoneKey) }
+        set { defaults.set(newValue, forKey: microphoneKey) }
     }
 
     /// UID of the CoreAudio input device used for microphone recording.
     /// nil means the system default input device. If the persisted device is
     /// unplugged at recording time, the system default is used instead.
     static var recordingMicrophoneDeviceUID: String? {
-        get {
-            defaults.string(forKey: "recordingMicrophoneDeviceUID")
-        }
-        set {
-            defaults.set(newValue, forKey: "recordingMicrophoneDeviceUID")
-        }
+        get { defaults.string(forKey: microphoneDeviceKey) }
+        set { defaults.set(newValue, forKey: microphoneDeviceKey) }
     }
 
     /// When true (default), screenshot "Save to file" shows a save panel.
@@ -1175,76 +877,6 @@ struct Defaults {
             defaults.set(nextValue, forKey: key)
         }
         return nextValue
-    }
-
-    // Custom copy-to-clipboard hotkey used inside the editor overlay to
-    // confirm the screenshot. When absent, the default is "double-tap ⌘",
-    // detected via the global flag monitor (KeyMonitor) — see AppDelegate.
-    // Unlike the screenshot and pin hotkeys this is matched locally against
-    // keyDown events instead of registered as a Carbon global hotkey, so it
-    // may be bare (no modifiers). Presence must be checked via
-    // `hasCustomClipboardHotkey` since key code 0 (`A`) is a valid value.
-
-    static var clipboardHotkeyKeyCode: Int {
-        get { defaults.integer(forKey: "clipboardHotkeyKeyCode") }
-        set { defaults.set(newValue, forKey: "clipboardHotkeyKeyCode") }
-    }
-
-    static var clipboardHotkeyModifiers: Int {
-        get { defaults.integer(forKey: "clipboardHotkeyModifiers") }
-        set { defaults.set(newValue, forKey: "clipboardHotkeyModifiers") }
-    }
-
-    static var hasCustomClipboardHotkey: Bool {
-        defaults.object(forKey: "clipboardHotkeyKeyCode") != nil
-    }
-
-    static func clearClipboardHotkey() {
-        defaults.removeObject(forKey: "clipboardHotkeyKeyCode")
-        defaults.removeObject(forKey: "clipboardHotkeyModifiers")
-    }
-
-    // Custom save-to-file hotkey used inside the editor overlay to invoke
-    // the configured-directory file save. When absent, defaults to ⌘S.
-    // Matched locally against keyDown events, same as the clipboard hotkey.
-
-    static var fileSaveHotkeyKeyCode: Int {
-        get { defaults.integer(forKey: "fileSaveHotkeyKeyCode") }
-        set { defaults.set(newValue, forKey: "fileSaveHotkeyKeyCode") }
-    }
-
-    static var fileSaveHotkeyModifiers: Int {
-        get { defaults.integer(forKey: "fileSaveHotkeyModifiers") }
-        set { defaults.set(newValue, forKey: "fileSaveHotkeyModifiers") }
-    }
-
-    static var hasCustomFileSaveHotkey: Bool {
-        defaults.object(forKey: "fileSaveHotkeyKeyCode") != nil
-    }
-
-    static func clearFileSaveHotkey() {
-        defaults.removeObject(forKey: "fileSaveHotkeyKeyCode")
-        defaults.removeObject(forKey: "fileSaveHotkeyModifiers")
-    }
-
-    static var penColor: Int {
-        get {
-            let val = defaults.integer(forKey: "penColor")
-            return val == 0 ? 0xFF0000 : val
-        }
-        set {
-            defaults.set(newValue, forKey: "penColor")
-        }
-    }
-
-    static var penWidth: Double {
-        get {
-            let val = defaults.double(forKey: "penWidth")
-            return val > 0 ? val : 3.0
-        }
-        set {
-            defaults.set(newValue, forKey: "penWidth")
-        }
     }
 
     static let editorLineWidthMin: Double = 1
@@ -1482,183 +1114,34 @@ struct Defaults {
         min(max(width, editorLineWidthMin), markerLineWidthMax)
     }
 
-    private static func clampedUnitInterval(_ value: Double) -> Double {
-        min(1, max(0, value))
+    private static func lensValue(_ key: String, default value: Double) -> Double {
+        guard let number = defaults.object(forKey: "magnifierLensPanel" + key) as? Double,
+              number.isFinite else { return value }
+        return number
     }
 
-    private static func normalizedMagnifierLensPanelMagnifiedSize(_ value: Int) -> Int {
-        switch value {
-        case 96, 144, 192:
-            return value
-        default:
-            return 144
-        }
+    static func lensBackgroundComponent(_ key: String, default value: Double) -> CGFloat {
+        min(1, max(0, lensValue(key, default: value)))
     }
 
-    private static func normalizedMagnifierLensPanelMagnification(_ value: Double) -> Double {
-        guard value.isFinite else { return 4.0 }
-        return min(16.0, max(1.0, value))
-    }
-
-    /// Background color used in dark mode (when `magnifierLensPanelFollowSystemAppearance` is on).
-    /// Stored as 0–1 RGBA components. Default: black with 80% alpha.
-    static var magnifierLensPanelDarkBackgroundRed: Double {
-        get { defaults.object(forKey: "magnifierLensPanelDarkBackgroundRed") == nil ? 0 : defaults.double(forKey: "magnifierLensPanelDarkBackgroundRed") }
-        set { defaults.set(clampedUnitInterval(newValue), forKey: "magnifierLensPanelDarkBackgroundRed") }
-    }
-    static var magnifierLensPanelDarkBackgroundGreen: Double {
-        get { defaults.object(forKey: "magnifierLensPanelDarkBackgroundGreen") == nil ? 0 : defaults.double(forKey: "magnifierLensPanelDarkBackgroundGreen") }
-        set { defaults.set(clampedUnitInterval(newValue), forKey: "magnifierLensPanelDarkBackgroundGreen") }
-    }
-    static var magnifierLensPanelDarkBackgroundBlue: Double {
-        get { defaults.object(forKey: "magnifierLensPanelDarkBackgroundBlue") == nil ? 0 : defaults.double(forKey: "magnifierLensPanelDarkBackgroundBlue") }
-        set { defaults.set(clampedUnitInterval(newValue), forKey: "magnifierLensPanelDarkBackgroundBlue") }
-    }
-    static var magnifierLensPanelDarkBackgroundAlpha: Double {
-        get { defaults.object(forKey: "magnifierLensPanelDarkBackgroundAlpha") == nil ? 0.80 : defaults.double(forKey: "magnifierLensPanelDarkBackgroundAlpha") }
-        set { defaults.set(clampedUnitInterval(newValue), forKey: "magnifierLensPanelDarkBackgroundAlpha") }
-    }
-
-    /// Background color used in light mode (when `magnifierLensPanelFollowSystemAppearance` is on).
-    /// Stored as 0–1 RGBA components. Default: white with 80% alpha.
-    static var magnifierLensPanelLightBackgroundRed: Double {
-        get { defaults.object(forKey: "magnifierLensPanelLightBackgroundRed") == nil ? 1 : defaults.double(forKey: "magnifierLensPanelLightBackgroundRed") }
-        set { defaults.set(clampedUnitInterval(newValue), forKey: "magnifierLensPanelLightBackgroundRed") }
-    }
-    static var magnifierLensPanelLightBackgroundGreen: Double {
-        get { defaults.object(forKey: "magnifierLensPanelLightBackgroundGreen") == nil ? 1 : defaults.double(forKey: "magnifierLensPanelLightBackgroundGreen") }
-        set { defaults.set(clampedUnitInterval(newValue), forKey: "magnifierLensPanelLightBackgroundGreen") }
-    }
-    static var magnifierLensPanelLightBackgroundBlue: Double {
-        get { defaults.object(forKey: "magnifierLensPanelLightBackgroundBlue") == nil ? 1 : defaults.double(forKey: "magnifierLensPanelLightBackgroundBlue") }
-        set { defaults.set(clampedUnitInterval(newValue), forKey: "magnifierLensPanelLightBackgroundBlue") }
-    }
-    static var magnifierLensPanelLightBackgroundAlpha: Double {
-        get { defaults.object(forKey: "magnifierLensPanelLightBackgroundAlpha") == nil ? 0.80 : defaults.double(forKey: "magnifierLensPanelLightBackgroundAlpha") }
-        set { defaults.set(clampedUnitInterval(newValue), forKey: "magnifierLensPanelLightBackgroundAlpha") }
-    }
-
-    /// When `true`, the lens picks the dark/light background color based on the
-    /// current macOS appearance. When `false`, the dark color is always used.
     static var magnifierLensPanelFollowSystemAppearance: Bool {
-        get {
-            if defaults.object(forKey: "magnifierLensPanelFollowSystemAppearance") == nil {
-                return true
-            }
-            return defaults.bool(forKey: "magnifierLensPanelFollowSystemAppearance")
-        }
-        set {
-            defaults.set(newValue, forKey: "magnifierLensPanelFollowSystemAppearance")
-        }
+        defaults.object(forKey: "magnifierLensPanelFollowSystemAppearance") as? Bool ?? true
     }
 
-    /// Side length (in points) of the magnified area. One of 96, 144, 192.
-    static var magnifierLensPanelMagnifiedSize: Int {
-        get {
-            if defaults.object(forKey: "magnifierLensPanelMagnifiedSize") == nil {
-                return 144
-            }
-            return normalizedMagnifierLensPanelMagnifiedSize(defaults.integer(forKey: "magnifierLensPanelMagnifiedSize"))
-        }
-        set {
-            defaults.set(normalizedMagnifierLensPanelMagnifiedSize(newValue), forKey: "magnifierLensPanelMagnifiedSize")
-        }
+    static var magnifierLensPanelMagnification: CGFloat {
+        min(16, max(1, lensValue("Magnification", default: 4)))
     }
 
-    /// Magnification factor for the lens. Controls how many source pixels are
-    /// sampled: source region = magnified display size / magnification.
-    /// Higher values = tighter zoom (smaller source region). Default 4×,
-    /// clamped to 1×...16× for hidden UserDefaults overrides.
-    static var magnifierLensPanelMagnification: Double {
-        get {
-            if defaults.object(forKey: "magnifierLensPanelMagnification") == nil {
-                return 4.0
-            }
-            return normalizedMagnifierLensPanelMagnification(
-                defaults.double(forKey: "magnifierLensPanelMagnification")
-            )
-        }
-        set {
-            defaults.set(
-                normalizedMagnifierLensPanelMagnification(newValue),
-                forKey: "magnifierLensPanelMagnification"
-            )
-        }
-    }
+    static var magnifierLensPanelOffsetX: CGFloat { lensValue("OffsetX", default: 15) }
+    static var magnifierLensPanelOffsetY: CGFloat { lensValue("OffsetY", default: 15) }
 
-    /// Horizontal offset (in points) between the cursor and the panel's left edge.
-    static var magnifierLensPanelOffsetX: Double {
-        get {
-            if defaults.object(forKey: "magnifierLensPanelOffsetX") == nil {
-                return 15
-            }
-            return defaults.double(forKey: "magnifierLensPanelOffsetX")
-        }
-        set {
-            defaults.set(newValue, forKey: "magnifierLensPanelOffsetX")
-        }
-    }
-
-    /// Vertical offset (in points) between the cursor and the panel's top edge
-    /// when the panel sits below the cursor.
-    static var magnifierLensPanelOffsetY: Double {
-        get {
-            if defaults.object(forKey: "magnifierLensPanelOffsetY") == nil {
-                return 15
-            }
-            return defaults.double(forKey: "magnifierLensPanelOffsetY")
-        }
-        set {
-            defaults.set(newValue, forKey: "magnifierLensPanelOffsetY")
-        }
-    }
-
-    /// Coordinate mode for the lens display: `.points` shows AppKit
-    /// screen-point coordinates (default); `.pixels` shows physical
-    /// CGImage pixel coordinates matching the snapshot resolution.
     enum MagnifierLensPanelCoordinateMode: String {
-        case points
-        case pixels
+        case points, pixels
     }
+
     static var magnifierLensPanelCoordinateMode: MagnifierLensPanelCoordinateMode {
-        get {
-            guard let raw = defaults.string(forKey: "magnifierLensPanelCoordinateMode"),
-                  let mode = MagnifierLensPanelCoordinateMode(rawValue: raw) else {
-                return .pixels
-            }
-            return mode
-        }
-        set {
-            defaults.set(newValue.rawValue, forKey: "magnifierLensPanelCoordinateMode")
-        }
-    }
-
-    /// Crosshair colour — RGBA components stored as 0–1 doubles.
-    /// Default: #A8BDFC at 65% alpha.
-    static var magnifierLensPanelCrosshairRed: Double {
-        get { defaults.object(forKey: "magnifierLensPanelCrosshairRed") == nil ? 0xA8 / 255.0 : defaults.double(forKey: "magnifierLensPanelCrosshairRed") }
-        set { defaults.set(clampedUnitInterval(newValue), forKey: "magnifierLensPanelCrosshairRed") }
-    }
-    static var magnifierLensPanelCrosshairGreen: Double {
-        get { defaults.object(forKey: "magnifierLensPanelCrosshairGreen") == nil ? 0xBD / 255.0 : defaults.double(forKey: "magnifierLensPanelCrosshairGreen") }
-        set { defaults.set(clampedUnitInterval(newValue), forKey: "magnifierLensPanelCrosshairGreen") }
-    }
-    static var magnifierLensPanelCrosshairBlue: Double {
-        get { defaults.object(forKey: "magnifierLensPanelCrosshairBlue") == nil ? 0xFC / 255.0 : defaults.double(forKey: "magnifierLensPanelCrosshairBlue") }
-        set { defaults.set(clampedUnitInterval(newValue), forKey: "magnifierLensPanelCrosshairBlue") }
-    }
-    static var magnifierLensPanelCrosshairAlpha: Double {
-        get { defaults.object(forKey: "magnifierLensPanelCrosshairAlpha") == nil ? 0.65 : defaults.double(forKey: "magnifierLensPanelCrosshairAlpha") }
-        set { defaults.set(clampedUnitInterval(newValue), forKey: "magnifierLensPanelCrosshairAlpha") }
-    }
-
-    /// Crosshair line width in points. Default 6, clamped to 1–30.
-    static var magnifierLensPanelCrosshairWidth: Double {
-        get {
-            if defaults.object(forKey: "magnifierLensPanelCrosshairWidth") == nil { return 6 }
-            return defaults.double(forKey: "magnifierLensPanelCrosshairWidth")
-        }
-        set { defaults.set(min(30, max(1, newValue)), forKey: "magnifierLensPanelCrosshairWidth") }
+        defaults.string(forKey: "magnifierLensPanelCoordinateMode")
+            .flatMap(MagnifierLensPanelCoordinateMode.init(rawValue:)) ?? .pixels
     }
 
     static let countdownSecondsMin: Int = 3

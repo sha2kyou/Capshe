@@ -1,76 +1,58 @@
 import AppKit
 import ScreenCaptureKit
 
-struct ScreenCapturer {
+extension NSScreen {
+    var captureDisplayID: CGDirectDisplayID? {
+        deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? CGDirectDisplayID
+    }
+}
+
+enum ScreenCapturer {
     static func capture(
         rect: CGRect,
         screen: NSScreen,
         timeout: TimeInterval? = nil
     ) -> NSImage? {
-        guard rect.width > 0, rect.height > 0 else { return nil }
+        guard rect.width > 0, rect.height > 0, let displayID = screen.captureDisplayID else { return nil }
         let excludedWindowNumbers = ToastWindow.captureExcludedWindowNumbers
-        let requestedDisplayID = screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? CGDirectDisplayID
         let screenScale = screen.backingScaleFactor
-
-        let resultBox = CaptureResultBox()
-        let semaphore = DispatchSemaphore(value: 0)
-
-        // The headless agent entrypoint calls this bridge on the process main
-        // thread. A regular Task inherits that executor and cannot start while
-        // the main thread is blocked by the semaphore below.
-        let task = Task.detached {
-            do {
-                let image = try await captureAsync(
-                    rect: rect,
-                    requestedDisplayID: requestedDisplayID,
-                    screenScale: screenScale,
-                    excludingWindowNumbers: excludedWindowNumbers
-                )
-                resultBox.set(image)
-            } catch {}
-            semaphore.signal()
+        return captureSynchronously(timeout: timeout) {
+            try await captureAsync(
+                rect: rect,
+                requestedDisplayID: displayID,
+                screenScale: screenScale,
+                excludingWindowNumbers: excludedWindowNumbers
+            )
         }
-
-        if let timeout {
-            let waitResult = semaphore.wait(timeout: .now() + .milliseconds(max(1, Int(timeout * 1000))))
-            if waitResult == .timedOut {
-                task.cancel()
-                return nil
-            }
-        } else {
-            semaphore.wait()
-        }
-        return resultBox.get()
     }
 
-    /// Synchronous bridge retained for the headless agent command, which runs
-    /// capture work outside the interactive overlay path.
     static func capture(
         windowID: CGWindowID,
         pointSize: NSSize? = nil,
         timeout: TimeInterval? = nil
     ) -> NSImage? {
-        let resultBox = CaptureResultBox()
+        captureSynchronously(timeout: timeout) {
+            try await captureWindowAsync(windowID: windowID, pointSize: pointSize)
+        }
+    }
+
+    private static func captureSynchronously(
+        timeout: TimeInterval?,
+        operation: @escaping @Sendable () async throws -> NSImage?
+    ) -> NSImage? {
+        let result = CaptureResultBox()
         let semaphore = DispatchSemaphore(value: 0)
-
+        // The CLI can block the main thread while waiting for the capture.
         let task = Task.detached {
-            do {
-                let image = try await captureWindowAsync(windowID: windowID, pointSize: pointSize)
-                resultBox.set(image)
-            } catch {}
-            semaphore.signal()
+            defer { semaphore.signal() }
+            if let image = try? await operation() { result.set(image) }
         }
-
-        if let timeout {
-            let waitResult = semaphore.wait(timeout: .now() + .milliseconds(max(1, Int(timeout * 1000))))
-            if waitResult == .timedOut {
-                task.cancel()
-                return nil
-            }
-        } else {
-            semaphore.wait()
+        let deadline = timeout.map { DispatchTime.now() + .milliseconds(max(1, Int($0 * 1000))) } ?? .distantFuture
+        guard semaphore.wait(timeout: deadline) == .success else {
+            task.cancel()
+            return nil
         }
-        return resultBox.get()
+        return result.get()
     }
 
     static func isEffectivelyTransparent(_ image: NSImage, alphaThreshold: UInt8 = 3) -> Bool {
@@ -128,7 +110,7 @@ struct ScreenCapturer {
 
     private static func captureAsync(
         rect: CGRect,
-        requestedDisplayID: CGDirectDisplayID?,
+        requestedDisplayID: CGDirectDisplayID,
         screenScale: CGFloat,
         excludingWindowNumbers: [CGWindowID]
     ) async throws -> NSImage? {
@@ -138,19 +120,7 @@ struct ScreenCapturer {
             ? []
             : content.windows.filter { excludingWindowNumbers.contains($0.windowID) }
 
-        // Find the matching SCDisplay for this screen
-        guard let display = content.displays.first(where: { display in
-            display.displayID == requestedDisplayID
-        }) else {
-            // Fallback: use first display
-            guard let display = content.displays.first else { return nil }
-            return try await captureDisplay(
-                display,
-                rect: rect,
-                scale: screenScale,
-                excludingWindows: excludedWindows
-            )
-        }
+        guard let display = content.displays.first(where: { $0.displayID == requestedDisplayID }) else { return nil }
 
         return try await captureDisplay(
             display,
@@ -294,7 +264,7 @@ struct ScreenCapturer {
     /// Crop a region from a pre-captured full-screen CGImage (e.g. from CGDisplayCreateImage).
     static func crop(from snapshot: CGImage, captureRect: CGRect, screen: NSScreen) -> NSImage? {
         guard captureRect.width > 0, captureRect.height > 0 else { return nil }
-        guard let displayID = screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? CGDirectDisplayID else {
+        guard let displayID = screen.captureDisplayID else {
             return nil
         }
         let displayBounds = CGDisplayBounds(displayID)

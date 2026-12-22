@@ -37,7 +37,6 @@ protocol Annotation {
     func withColor(_ color: NSColor) -> Annotation
     func withLineWidth(_ lineWidth: CGFloat) -> Annotation
     func withFontSize(_ fontSize: CGFloat) -> Annotation
-    func withFill(_ filled: Bool) -> Annotation
     func withShapeFillMode(_ fillMode: ShapeFillMode) -> Annotation
     func withShapeStrokeStyle(_ strokeStyle: ShapeStrokeStyle) -> Annotation
 }
@@ -49,7 +48,6 @@ extension Annotation {
     func withColor(_ color: NSColor) -> Annotation { self }
     func withLineWidth(_ lineWidth: CGFloat) -> Annotation { self }
     func withFontSize(_ fontSize: CGFloat) -> Annotation { self }
-    func withFill(_ filled: Bool) -> Annotation { self }
     func withShapeFillMode(_ fillMode: ShapeFillMode) -> Annotation { self }
     func withShapeStrokeStyle(_ strokeStyle: ShapeStrokeStyle) -> Annotation { self }
 
@@ -1247,8 +1245,7 @@ struct RectAnnotation: Annotation {
         rect: NSRect,
         color: NSColor,
         lineWidth: CGFloat,
-        filled: Bool = false,
-        fillMode: ShapeFillMode? = nil,
+        fillMode: ShapeFillMode,
         strokeStyle: ShapeStrokeStyle = .standard,
         roughStyle: RoughShapeStyle? = nil,
         rotation: CGFloat = 0
@@ -1256,7 +1253,7 @@ struct RectAnnotation: Annotation {
         self.rect = rect
         self.color = color
         self.lineWidth = lineWidth
-        self.fillMode = fillMode ?? (filled ? .opaque : .none)
+        self.fillMode = fillMode
         self.strokeStyle = strokeStyle
         self.roughStyle = roughStyle ?? RoughShapeStyle.make(rect: rect, lineWidth: lineWidth)
         self.rotation = rotation
@@ -1306,10 +1303,6 @@ struct RectAnnotation: Annotation {
         RectAnnotation(rect: rect, color: color, lineWidth: lineWidth, fillMode: fillMode, strokeStyle: strokeStyle, roughStyle: roughStyle.tuned(for: rect, lineWidth: lineWidth), rotation: rotation)
     }
 
-    func withFill(_ filled: Bool) -> Annotation {
-        RectAnnotation(rect: rect, color: color, lineWidth: lineWidth, filled: filled, strokeStyle: strokeStyle, roughStyle: roughStyle, rotation: rotation)
-    }
-
     func withShapeFillMode(_ fillMode: ShapeFillMode) -> Annotation {
         RectAnnotation(rect: rect, color: color, lineWidth: lineWidth, fillMode: fillMode, strokeStyle: strokeStyle, roughStyle: roughStyle, rotation: rotation)
     }
@@ -1334,8 +1327,7 @@ struct EllipseAnnotation: Annotation {
         rect: NSRect,
         color: NSColor,
         lineWidth: CGFloat,
-        filled: Bool = false,
-        fillMode: ShapeFillMode? = nil,
+        fillMode: ShapeFillMode,
         strokeStyle: ShapeStrokeStyle = .standard,
         roughStyle: RoughShapeStyle? = nil,
         rotation: CGFloat = 0
@@ -1343,7 +1335,7 @@ struct EllipseAnnotation: Annotation {
         self.rect = rect
         self.color = color
         self.lineWidth = lineWidth
-        self.fillMode = fillMode ?? (filled ? .opaque : .none)
+        self.fillMode = fillMode
         self.strokeStyle = strokeStyle
         self.roughStyle = roughStyle ?? RoughShapeStyle.make(rect: rect, lineWidth: lineWidth)
         self.rotation = rotation
@@ -1391,10 +1383,6 @@ struct EllipseAnnotation: Annotation {
 
     func withLineWidth(_ lineWidth: CGFloat) -> Annotation {
         EllipseAnnotation(rect: rect, color: color, lineWidth: lineWidth, fillMode: fillMode, strokeStyle: strokeStyle, roughStyle: roughStyle.tuned(for: rect, lineWidth: lineWidth), rotation: rotation)
-    }
-
-    func withFill(_ filled: Bool) -> Annotation {
-        EllipseAnnotation(rect: rect, color: color, lineWidth: lineWidth, filled: filled, strokeStyle: strokeStyle, roughStyle: roughStyle, rotation: rotation)
     }
 
     func withShapeFillMode(_ fillMode: ShapeFillMode) -> Annotation {

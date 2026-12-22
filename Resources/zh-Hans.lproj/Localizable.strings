@@ -1,5 +1,3 @@
-/* Capshe — 简体中文 */
-
 /* Settings */
 "settingsTitle" = "Capshe 设置";
 "showMenuBarIcon" = "显示菜单栏图标";
@@ -9,7 +7,6 @@
 "screenRecordingDescription" = "用于截图和录屏，授权后请按系统提示重新打开 Capshe";
 "microphonePermission" = "麦克风";
 "microphoneDescription" = "可选，录屏时可同时录制你的声音";
-"launchApp" = "启动应用";
 "launchAtLogin" = "开机自动启动";
 "pinAcrossSpaces" = "贴图跨桌面显示";
 "pinAcrossSpacesHint" = "开启后新贴图会出现在所有桌面与全屏空间";
@@ -25,7 +22,6 @@
 
 /* Screenshot shortcut */
 "shortcutHeader" = "截图";
-"shortcutHint" = "默认双击 ⌘ 触发；自定义后双击 ⌘ 失效，可点恢复回到默认";
 "shortcutDefaultDisplay" = "双击 ⌘";
 "shortcutSet" = "录制";
 "shortcutCancel" = "取消";
@@ -34,17 +30,10 @@
 "shortcutNeedsModifier" = "需要组合键：⌘/⌥/⇧/⌃ + 其他按键（如 ⌘⇧8），或单独按 F1–F12";
 "shortcutRestore" = "恢复默认";
 "quickPinShortcutHeader" = "快捷钉图";
-"quickPinShortcutDefaultDisplay" = "未设置";
-"quickPinShortcutClear" = "清除快捷钉图快捷键";
+"shortcutNotSet" = "未设置";
 "selectedImagePinShortcutHeader" = "钉起选中的图片";
-"selectedImagePinShortcutDefaultDisplay" = "未设置";
-"selectedImagePinShortcutClear" = "清除钉起选中图片快捷键";
 "clipboardImagePinShortcutHeader" = "钉起当前或剪贴板图片";
-"clipboardImagePinShortcutDefaultDisplay" = "未设置";
-"clipboardImagePinShortcutClear" = "清除钉起当前或剪贴板图片快捷键";
 "clipboardTextPinShortcutHeader" = "钉起剪贴板文本";
-"clipboardTextPinShortcutDefaultDisplay" = "未设置";
-"clipboardTextPinShortcutClear" = "清除钉起剪贴板文本快捷键";
 "selectedImagePinNoImage" = "未找到 Finder 中选中的图片";
 "clipboardImagePinNoImage" = "剪贴板里没有可钉起的图片";
 "clipboardTextPinNoText" = "剪贴板里没有文本";
@@ -59,24 +48,15 @@
 
 /* Image-edit shortcuts */
 "selectedImageEditShortcutHeader" = "编辑选中图片";
-"selectedImageEditShortcutHint" = "按下后直接编辑 Finder 中选中的单张图片。默认未设置";
-"selectedImageEditShortcutDefaultDisplay" = "未设置";
 "clipboardImageEditShortcutHeader" = "编辑剪贴板图片";
-"clipboardImageEditShortcutHint" = "按下后直接编辑当前剪贴板里的图片。默认未设置";
-"clipboardImageEditShortcutDefaultDisplay" = "未设置";
 "recordShortcutHeader" = "录制";
-"recordShortcutDefaultDisplay" = "未设置";
 "fullScreenScreenshotShortcutHeader" = "截全屏";
-"fullScreenScreenshotShortcutDefaultDisplay" = "未设置";
 
 /* Copy-to-clipboard shortcut (editor confirm) */
 "clipboardShortcutHeader" = "复制到剪贴板";
-"clipboardShortcutHint" = "在编辑器内按下以确认编辑并把截图复制到剪贴板。未设置时默认双击 ⌘";
-"clipboardShortcutDefaultDisplay" = "双击 ⌘";
 
 /* Save-to-file shortcut (editor save) */
 "fileSaveShortcutHeader" = "保存到文件";
-"fileSaveShortcutHint" = "在编辑器内按下后，把截图保存为 PNG 到设置的截图保存路径。默认 ⌘S";
 
 /* Shortcut conflict */
 "shortcutConflictTitle" = "快捷键已被占用";
@@ -125,7 +105,6 @@
 "recordingCancelled" = "录制已取消";
 "recordingExportingGIF" = "正在生成 GIF";
 "recordingFailed" = "录制失败: %@";
-"saveRecording" = "保存录制";
 "saveRecordingPrompt" = "保存";
 "recordingFormatLabel" = "格式";
 "recordingFormatManual" = "手动选择";
@@ -181,7 +160,6 @@
 "shapeFillNone" = "线框";
 "shapeFillOpaque" = "填充";
 "shapeFillTranslucent" = "半透明填充";
-"shapeStyleStandard" = "默认样式";
 "shapeStyleRounded" = "圆角矩形";
 "shapeStyleHandDrawn" = "手绘";
 "arrowStyleTapered" = "实心箭头";
@@ -209,7 +187,6 @@
 "settingsProviders" = "图床服务";
 "settingsShowSecret" = "显示密钥";
 "settingsHideSecret" = "隐藏密钥";
-"settingsQuit" = "退出应用";
 
 "toolbarSettingsPrimaryTitle" = "主工具栏";
 "toolbarSettingsPrimaryHint" = "工具会在选区上方或下方显示，拖拽调整位置，点击设置快捷键";
@@ -228,8 +205,6 @@
 "toolbarSettingsShortcutUnavailable" = "N/A";
 "toolbarSettingsAdditionalShortcuts" = "其他编辑操作";
 "toolbarSettingsReset" = "重置为默认";
-"toolbarSettingsCancel" = "取消";
-"toolbarSettingsApply" = "应用";
 "editorShortcutSelect" = "选择工具";
 "editorShortcutShapeFill" = "切换形状填充";
 "editorShortcutConflict" = "该快捷键已分配给“%@”";
@@ -239,32 +214,23 @@
 "aboutTagline" = "菜单栏截图工具";
 "aboutLicense" = "开源协议";
 "aboutSourceCode" = "源代码";
-"aboutStarOnGitHub" = "给 Capshe 点个 Star 🌟";
 "aboutFeatureRequest" = "提需求";
 "aboutBugReport" = "提 Bug";
 "aboutUpdateTitle" = "软件更新";
 "aboutErrorLog" = "错误日志";
 "aboutErrorLogNoCrash" = "暂无错误日志";
-"aboutErrorLogLastCrash" = "最近日志 · %@";
 "aboutErrorLogCopy" = "复制日志";
-"aboutErrorLogCopied" = "已复制";
 "aboutErrorLogReveal" = "在访达中显示";
 "aboutErrorLogRefresh" = "刷新日志";
 "aboutErrorLogClear" = "清除日志";
-"aboutErrorLogEmptyBody" = "Capshe 暂未记录到错误日志。如果遇到卡死、强制退出或闪退，请回到这里复制日志反馈给开发者";
 
 /* Sparkle */
 "releaseNotes" = "更新日志";
 "checkForUpdates" = "检查更新";
 "checkForUpdatesMenu" = "检查更新";
+"updateAvailableMenu" = "更新到 v%@";
 "automaticUpdateChecks" = "自动检查更新";
 "automaticUpdateDownloads" = "自动下载并安装更新";
-
-/* Quit confirmation dialog */
-"quitConfirmTitle" = "退出 Capshe";
-"quitConfirmMessage" = "退出后菜单栏图标和截图快捷键将不再可用，需要重新启动 Capshe";
-"quitConfirmAction" = "退出";
-"quitConfirmCancel" = "取消";
 
 /* Upload — toolbar / toast / progress */
 "tipUpload" = "上传到图床";
@@ -276,12 +242,10 @@
 "uploadFailedPrefix" = "上传失败";
 
 /* Upload — settings tab */
-"uploadDefaultProvider" = "默认图床";
 "uploadDefaultNone" = "未启用";
 "uploadSetDefaultButton" = "设为默认";
 "uploadSaveButton" = "保存";
 "uploadClearButton" = "清空";
-"uploadSavedToast" = "已保存配置";
 "uploadCurrentDefault" = "当前默认";
 "uploadMarkdownToggleTitle" = "复制为 Markdown 链接";
 "uploadMarkdownToggleSubtitle" = "开启后上传完成自动复制 Markdown 图片格式（![](链接)），关闭则复制普通 URL";
@@ -372,17 +336,14 @@
 
 /* Image Merge */
 "imageMergeShortcutHeader" = "合并图片";
-"imageMergeShortcutDefaultDisplay" = "未设置";
 "shortcutConflictImageMerge" = "该按键组合已被合并图片快捷键占用，请换一个";
 "mergeImages" = "合并图片";
 "mergeEditExitHint" = "正在编辑合并图片，按 X 退出编辑";
-"imageMergeNeedTwoImages" = "请选择至少两张 Finder 图片再合并";
 "imageMergeSomeImagesSkipped" = "部分图片无法载入，已跳过";
 "imageMergeNoClipboardImage" = "剪贴板里没有图片";
 "imageMergeFailed" = "图片合并失败";
 "imageMergeSaved" = "合并图片已保存";
 "imageMergeWindowTitle" = "合并图片";
-"imageMergeSources" = "图片来源";
 "imageMergeAddFiles" = "添加文件";
 "imageMergeAddFromClipboard" = "从剪贴板添加";
 "imageMergeImageList" = "图片";
@@ -398,7 +359,6 @@
 "imageMergeBackground" = "背景";
 "imageMergeTransparent" = "透明";
 "imageMergeSolid" = "纯色";
-"imageMergeOutput" = "输出";
 "imageMergeCopy" = "复制";
 "imageMergeSave" = "保存";
 "imageMergeContinueEditing" = "编辑";
@@ -409,7 +369,6 @@
 
 /* Screenshot quality */
 "screenshotQualityTitle" = "截图质量";
-"screenshotQualitySubtitle" = "上传、保存或复制前按所选档位处理截图，默认保留原图";
 "screenshotQualityUploadLabel" = "上传";
 "screenshotQualitySaveLabel" = "保存到文件";
 "screenshotQualityClipboardLabel" = "复制到剪贴板";
@@ -425,7 +384,6 @@
 
 /* Save paths */
 "savePathTitle" = "保存路径";
-"savePathSubtitle" = "配置截图和录制的默认保存位置";
 "askSaveLocationLabel" = "询问保存位置";
 "askSaveLocationHint" = "保存截图时弹出对话框选择位置，关闭后直接保存到截图路径";
 "autoRevealSavedFilesLabel" = "在 Finder 中显示";
@@ -455,12 +413,10 @@
 
 /* Magnifier lens panel */
 "magnifierLensPanelCoordinatesLabel" = "坐标";
-"magnifierLensPanelCoordinates" = "坐标: %@, %@";
 "magnifierLensPanelAspectFree" = "自由";
 "magnifierLensPanelAspectHint" = "切换比例(R)";
 /* 文件上传 */
 "fileUploadShortcutHeader" = "上传文件";
-"finderUploadShortcutDefaultDisplay" = "未设置";
 "shortcutConflictFileUpload" = "该按键组合已被上传文件快捷键占用，请换一个";
 "uploadFilesMenu" = "上传文件";
 "finderUploadDialogTitle" = "上传至图床";
@@ -478,7 +434,6 @@
 "finderUploadCompleted" = "已上传 %d 个文件并复制链接";
 
 /* General settings categories */
-"settingsGeneralBasic" = "基础";
 "settingsGeneralCapture" = "截图与贴图";
 "settingsGeneralRecording" = "录制";
 "settingsGeneralFiles" = "文件与输出";

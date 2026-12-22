@@ -1,5 +1,3 @@
-/* Capshe — 日本語 */
-
 /* Settings */
 "settingsTitle" = "Capshe 設定";
 "showMenuBarIcon" = "メニューバーアイコンを表示";
@@ -9,7 +7,6 @@
 "screenRecordingDescription" = "スクリーンショットと画面収録に必要です。許可後に案内が表示されたら Capshe を開き直してください";
 "microphonePermission" = "マイク";
 "microphoneDescription" = "任意で画面収録にマイクの音声を含められます";
-"launchApp" = "アプリを起動";
 "launchAtLogin" = "ログイン時に起動";
 "pinAcrossSpaces" = "ピン画像をすべてのデスクトップに表示";
 "pinAcrossSpacesHint" = "オンにすると新しいピン画像がすべてのデスクトップとフルスクリーン操作スペースに表示されます";
@@ -25,7 +22,6 @@
 
 /* Screenshot shortcut */
 "shortcutHeader" = "スクリーンショット";
-"shortcutHint" = "デフォルトは ⌘ のダブルタップ。カスタムショートカットを設定するとダブルタップは無効になります";
 "shortcutDefaultDisplay" = "⌘ をダブルタップ";
 "shortcutSet" = "記録";
 "shortcutCancel" = "キャンセル";
@@ -34,17 +30,10 @@
 "shortcutNeedsModifier" = "⌘・⌥・⇧・⌃ と他のキーの組み合わせ（例：⌘⇧8）、または F1–F12 単独";
 "shortcutRestore" = "デフォルトに戻す";
 "quickPinShortcutHeader" = "クイックピン留め";
-"quickPinShortcutDefaultDisplay" = "未設定";
-"quickPinShortcutClear" = "クイックピン留めのショートカットを消去";
+"shortcutNotSet" = "未設定";
 "selectedImagePinShortcutHeader" = "選択画像をピン留め";
-"selectedImagePinShortcutDefaultDisplay" = "未設定";
-"selectedImagePinShortcutClear" = "選択画像ピン留めショートカットを消去";
 "clipboardImagePinShortcutHeader" = "現在またはクリップボードの画像をピン留め";
-"clipboardImagePinShortcutDefaultDisplay" = "未設定";
-"clipboardImagePinShortcutClear" = "現在またはクリップボード画像のピン留めショートカットを消去";
 "clipboardTextPinShortcutHeader" = "クリップボードテキストをピン留め";
-"clipboardTextPinShortcutDefaultDisplay" = "未設定";
-"clipboardTextPinShortcutClear" = "クリップボードテキストピン留めショートカットを消去";
 "selectedImagePinNoImage" = "Finder で選択中の画像がありません";
 "clipboardImagePinNoImage" = "クリップボードにピン留めできる画像がありません";
 "clipboardTextPinNoText" = "クリップボードにテキストがありません";
@@ -59,24 +48,15 @@
 
 /* Image-edit shortcuts */
 "selectedImageEditShortcutHeader" = "選択画像を編集";
-"selectedImageEditShortcutHint" = "Finder で選択中の 1 枚の画像を直接編集します。デフォルトでは未設定です";
-"selectedImageEditShortcutDefaultDisplay" = "未設定";
 "clipboardImageEditShortcutHeader" = "クリップボード画像を編集";
-"clipboardImageEditShortcutHint" = "現在クリップボードにある画像を直接編集します。デフォルトでは未設定です";
-"clipboardImageEditShortcutDefaultDisplay" = "未設定";
 "recordShortcutHeader" = "録画";
-"recordShortcutDefaultDisplay" = "未設定";
 "fullScreenScreenshotShortcutHeader" = "フルスクリーンショット";
-"fullScreenScreenshotShortcutDefaultDisplay" = "未設定";
 
 /* Copy-to-clipboard shortcut (editor confirm) */
 "clipboardShortcutHeader" = "クリップボードへコピー";
-"clipboardShortcutHint" = "エディター内で押すと編集を確定し、スクリーンショットをクリップボードへコピーします。未設定の場合は ⌘ をダブルタップします";
-"clipboardShortcutDefaultDisplay" = "⌘ をダブルタップ";
 
 /* Save-to-file shortcut (editor save) */
 "fileSaveShortcutHeader" = "ファイルへ保存";
-"fileSaveShortcutHint" = "エディター内で押すと、設定したスクリーンショット保存先へ PNG として保存します。既定は ⌘S";
 
 /* Shortcut conflict */
 "shortcutConflictTitle" = "ショートカットは既に使用中です";
@@ -125,7 +105,6 @@
 "recordingCancelled" = "録画をキャンセルしました";
 "recordingExportingGIF" = "GIF を作成中";
 "recordingFailed" = "録画に失敗しました: %@";
-"saveRecording" = "録画を保存";
 "saveRecordingPrompt" = "保存";
 "recordingFormatLabel" = "形式";
 "recordingFormatManual" = "毎回選択";
@@ -181,7 +160,6 @@
 "shapeFillNone" = "枠線";
 "shapeFillOpaque" = "塗りつぶし";
 "shapeFillTranslucent" = "半透明の塗り";
-"shapeStyleStandard" = "標準スタイル";
 "shapeStyleRounded" = "角丸四角形スタイル";
 "shapeStyleHandDrawn" = "手描きスタイル";
 "arrowStyleTapered" = "先細り矢印";
@@ -209,7 +187,6 @@
 "settingsProviders" = "アップロード先";
 "settingsShowSecret" = "シークレットを表示";
 "settingsHideSecret" = "シークレットを隠す";
-"settingsQuit" = "アプリを終了";
 
 "toolbarSettingsPrimaryTitle" = "メインツールバー";
 "toolbarSettingsPrimaryHint" = "ツールは選択範囲の上または下に表示されます。ドラッグで位置を調整し、クリックでショートカットを設定します";
@@ -228,8 +205,6 @@
 "toolbarSettingsShortcutUnavailable" = "N/A";
 "toolbarSettingsAdditionalShortcuts" = "その他の編集操作";
 "toolbarSettingsReset" = "デフォルトに戻す";
-"toolbarSettingsCancel" = "キャンセル";
-"toolbarSettingsApply" = "適用";
 "editorShortcutSelect" = "選択ツール";
 "editorShortcutShapeFill" = "図形の塗りつぶしを切り替え";
 "editorShortcutConflict" = "このショートカットはすでに「%@」に割り当てられています";
@@ -239,32 +214,23 @@
 "aboutTagline" = "メニューバー スクリーンショットツール";
 "aboutLicense" = "ライセンス";
 "aboutSourceCode" = "ソースコード";
-"aboutStarOnGitHub" = "GitHub でスターを付ける 🌟";
 "aboutFeatureRequest" = "機能をリクエスト";
 "aboutBugReport" = "バグを報告";
 "aboutUpdateTitle" = "アップデート";
 "aboutErrorLog" = "エラーログ";
 "aboutErrorLogNoCrash" = "エラーログなし";
-"aboutErrorLogLastCrash" = "最新ログ · %@";
 "aboutErrorLogCopy" = "ログをコピー";
-"aboutErrorLogCopied" = "コピーしました";
 "aboutErrorLogReveal" = "Finder に表示";
 "aboutErrorLogRefresh" = "ログを更新";
 "aboutErrorLogClear" = "ログを消去";
-"aboutErrorLogEmptyBody" = "Capshe はまだエラーログを記録していません。フリーズやクラッシュが発生した場合は、ここに戻ってログをコピーし、バグ報告にご利用ください";
 
 /* Sparkle */
 "releaseNotes" = "リリースノート";
 "checkForUpdates" = "アップデートを確認";
 "checkForUpdatesMenu" = "アップデートを確認";
+"updateAvailableMenu" = "v%@ にアップデート";
 "automaticUpdateChecks" = "アップデートを自動的に確認";
 "automaticUpdateDownloads" = "アップデートを自動的にダウンロードしてインストール";
-
-/* Quit confirmation dialog */
-"quitConfirmTitle" = "Capshe を終了しますか";
-"quitConfirmMessage" = "終了するとメニューバーアイコンが消え、Capshe を再起動するまでスクリーンショットのショートカットが無効になります";
-"quitConfirmAction" = "終了";
-"quitConfirmCancel" = "キャンセル";
 
 /* Upload — toolbar / toast / progress */
 "tipUpload" = "画像ホストにアップロード";
@@ -276,12 +242,10 @@
 "uploadFailedPrefix" = "アップロードに失敗";
 
 /* Upload — settings tab */
-"uploadDefaultProvider" = "デフォルトの画像ホスト";
 "uploadDefaultNone" = "無効";
 "uploadSetDefaultButton" = "デフォルトに設定";
 "uploadSaveButton" = "保存";
 "uploadClearButton" = "クリア";
-"uploadSavedToast" = "設定を保存しました";
 "uploadCurrentDefault" = "現在のデフォルト";
 "uploadMarkdownToggleTitle" = "Markdown リンクとしてコピー";
 "uploadMarkdownToggleSubtitle" = "オンにすると、アップロード後に Markdown 画像タグ（![](url)）をコピーします。オフの場合は通常の URL をコピーします";
@@ -372,17 +336,14 @@
 
 /* Image Merge */
 "imageMergeShortcutHeader" = "画像を結合";
-"imageMergeShortcutDefaultDisplay" = "未設定";
 "shortcutConflictImageMerge" = "このキーの組み合わせは画像結合ショートカットで使用されています。別の組み合わせを選んでください";
 "mergeImages" = "画像を結合";
 "mergeEditExitHint" = "結合画像を編集中です。X で編集を終了";
-"imageMergeNeedTwoImages" = "結合するには Finder で画像を 2 枚以上選択してください";
 "imageMergeSomeImagesSkipped" = "一部の画像を読み込めなかったためスキップしました";
 "imageMergeNoClipboardImage" = "クリップボードに画像がありません";
 "imageMergeFailed" = "画像の結合に失敗しました";
 "imageMergeSaved" = "結合画像を保存しました";
 "imageMergeWindowTitle" = "画像を結合";
-"imageMergeSources" = "画像ソース";
 "imageMergeAddFiles" = "ファイルを追加";
 "imageMergeAddFromClipboard" = "クリップボードから追加";
 "imageMergeImageList" = "画像";
@@ -398,7 +359,6 @@
 "imageMergeBackground" = "背景";
 "imageMergeTransparent" = "透明";
 "imageMergeSolid" = "単色";
-"imageMergeOutput" = "出力";
 "imageMergeCopy" = "コピー";
 "imageMergeSave" = "保存";
 "imageMergeContinueEditing" = "編集";
@@ -409,7 +369,6 @@
 
 /* Screenshot quality */
 "screenshotQualityTitle" = "スクリーンショット品質";
-"screenshotQualitySubtitle" = "アップロード、保存、コピー前に選択した品質で処理します。既定は原寸";
 "screenshotQualityUploadLabel" = "アップロード";
 "screenshotQualitySaveLabel" = "ファイルに保存";
 "screenshotQualityClipboardLabel" = "クリップボードにコピー";
@@ -425,7 +384,6 @@
 
 /* Save paths */
 "savePathTitle" = "保存先";
-"savePathSubtitle" = "スクリーンショットと録画のデフォルト保存先";
 "askSaveLocationLabel" = "保存先を確認";
 "askSaveLocationHint" = "スクリーンショット保存時にダイアログで場所を選ぶ。オフにすると保存先へ直接保存";
 "autoRevealSavedFilesLabel" = "Finder に表示";
@@ -455,12 +413,10 @@
 
 /* Magnifier lens panel */
 "magnifierLensPanelCoordinatesLabel" = "座標";
-"magnifierLensPanelCoordinates" = "座標: %@, %@";
 "magnifierLensPanelAspectFree" = "自由";
 "magnifierLensPanelAspectHint" = "比率を切り替え(R)";
 /* ファイルのアップロード */
 "fileUploadShortcutHeader" = "ファイルをアップロード";
-"finderUploadShortcutDefaultDisplay" = "未設定";
 "shortcutConflictFileUpload" = "このキーの組み合わせはファイルをアップロードするショートカットで使用されています。別の組み合わせを選んでください";
 "uploadFilesMenu" = "ファイルをアップロード";
 "finderUploadDialogTitle" = "画像ホストへアップロード";
@@ -478,7 +434,6 @@
 "finderUploadCompleted" = "%d 個のファイルをアップロードしてリンクをコピーしました";
 
 /* General settings categories */
-"settingsGeneralBasic" = "基本";
 "settingsGeneralCapture" = "撮影とピン留め";
 "settingsGeneralRecording" = "録画";
 "settingsGeneralFiles" = "ファイルと出力";

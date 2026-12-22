@@ -16,13 +16,9 @@ enum ClipboardImageSource {
         // Finder puts the file's *icon* on the clipboard as TIFF data too, so
         // the raw-bitmap path below would decode that generic document icon
         // instead of the real image. Load from the file URL first.
-        if imageFileURLs.count == 1,
-           let data = try? Data(contentsOf: imageFileURLs[0]) {
-            return NSImage.imagePreservingPixelDimensions(from: data)
-        }
-
         if !imageFileURLs.isEmpty {
-            return nil
+            guard imageFileURLs.count == 1 else { return nil }
+            return NSImage.imagePreservingPixelDimensions(at: imageFileURLs[0])
         }
 
         // Otherwise fall back to raw bitmap data: a copied screenshot or web
@@ -54,7 +50,7 @@ enum ClipboardImageSource {
         ) as? [URL] else {
             return []
         }
-        return urls.filter(isImage)
+        return urls.filter(\.isImageFile)
     }
 
     private static let bitmapPasteboardTypes: [NSPasteboard.PasteboardType] = [
@@ -65,12 +61,6 @@ enum ClipboardImageSource {
         NSPasteboard.PasteboardType("public.heif"),
         NSPasteboard.PasteboardType("org.webmproject.webp"),
     ]
-
-    private static func isImage(_ url: URL) -> Bool {
-        let values = try? url.resourceValues(forKeys: [.contentTypeKey])
-        guard let type = values?.contentType else { return false }
-        return type.conforms(to: .image)
-    }
 }
 
 enum ClipboardTextSource {

@@ -224,7 +224,6 @@ class EditWindowController {
     private var selectionRect: NSRect
     private var selectionViewRect: NSRect
     private let onComplete: (NSImage?) -> Void
-    private let outputHandler: EditorOutput.Handler
     private var pendingOutputID: UUID?
     var isSubmittingOutput: Bool { pendingOutputID != nil }
     private let onRecordingSelection: ((NSRect, NSScreen) -> Void)?
@@ -347,7 +346,6 @@ class EditWindowController {
         onRecordingSelection: ((NSRect, NSScreen) -> Void)? = nil,
         onRequestFocusReturn: (() -> Void)? = nil,
         keepsHostWindowAcrossSpaces: Bool = false,
-        outputHandler: @escaping EditorOutput.Handler = EditorOutput.perform,
         onComplete: @escaping (NSImage?) -> Void
     ) {
         self.captureRect = captureRect
@@ -370,7 +368,6 @@ class EditWindowController {
         self.isWindowCapture = isWindowCapture
         self.onRecordingSelection = onRecordingSelection
         self.onRequestFocusReturn = onRequestFocusReturn
-        self.outputHandler = outputHandler
         self.onComplete = onComplete
     }
 
@@ -2165,7 +2162,7 @@ class EditWindowController {
         ToolTipWindow.hide()
         dismissEmojiPopover()
         hostSelectionView?.window?.orderOut(nil)
-        outputHandler(destination, image, screen) { [weak self] outcome in
+        EditorOutput.perform(destination, image: image, screen: screen) { [weak self] outcome in
             guard let self, self.pendingOutputID == id else { return }
             self.pendingOutputID = nil
             switch outcome {
@@ -3368,7 +3365,6 @@ private class ColorSizeSubToolbar: NSView {
     private var sizeSlider: HUDSlider?
     private var colorButtons: [NSView] = []
     private var arrowStyleButtons: [ArrowStyleButtonView] = []
-    private var shapeFillModeControl: ShapeFillModeSegmentedControl?
     private var shapeStrokeStyleButtons: [ShapeStrokeStyleButtonView] = []
 
     private let sizes: [CGFloat]
@@ -3597,7 +3593,6 @@ private class ColorSizeSubToolbar: NSView {
                 self?.onShapeFillModeChanged?(mode)
             }
             addSubview(control)
-            shapeFillModeControl = control
         }
     }
 
@@ -3643,10 +3638,6 @@ private class ColorSizeSubToolbar: NSView {
         for view in arrowStyleButtons {
             view.isSelected = view.style == currentArrowStyle
         }
-    }
-
-    private func updateShapeFillModeSelection() {
-        shapeFillModeControl?.selectedMode = currentShapeFillMode ?? .none
     }
 
     private func updateShapeStrokeStyleSelection() {

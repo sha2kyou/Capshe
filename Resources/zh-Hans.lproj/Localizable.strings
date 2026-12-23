@@ -14,6 +14,7 @@
 "showCopyToastHint" = "关闭后不再弹出已添加到剪贴板的提示，错误提示不受影响";
 "countdownLabel" = "倒计时秒数";
 "countdownHint" = "按住 ⌥ Option 后双击 ⌘ 或按截图快捷键，先弹出倒计时再截图，按 Esc 取消";
+"countdownNeedsShortcut" = "在快捷键设置中启用截图快捷键后，即可使用倒计时截图";
 "countdownSecondsSuffix" = "秒";
 "windowShadowToggleLabel" = "窗口截图阴影";
 "windowShadowToggleHint" = "点选窗口截图时自动裁出圆角，并加上 macOS 风格的投影";
@@ -45,6 +46,7 @@
 "pinToolbarDrag" = "拖拽钉图";
 "pinToolbarEdit" = "编辑钉图";
 "pinToolbarEditText" = "编辑文字";
+"pinToolbarCloseText" = "关闭";
 
 /* Image-edit shortcuts */
 "selectedImageEditShortcutHeader" = "编辑选中图片";
@@ -105,13 +107,13 @@
 "recordingCancelled" = "录制已取消";
 "recordingExportingGIF" = "正在生成 GIF";
 "recordingFailed" = "录制失败: %@";
-"saveRecordingPrompt" = "保存";
-"recordingFormatLabel" = "格式";
+"saveRecordingAs" = "保存为 %@";
+"discardRecording" = "不保存";
 "recordingFormatManual" = "手动选择";
 "recordingFormatMP4" = "MP4";
 "recordingFormatGIF" = "GIF";
 "recordingFormatChoiceTitle" = "选择录制格式";
-"recordingFormatChoiceMessage" = "录制会保存到设置里的录制保存路径";
+"recordingSaveLocation" = "保存到 %@";
 "screenshotSaved" = "截图已保存到 %@";
 "screenshotSaveFailed" = "截图保存失败: %@";
 "recordingStop" = "停止录制";
@@ -130,6 +132,7 @@
 "tipMosaic" = "马赛克";
 "mosaicGranularity" = "马赛克颗粒度";
 "mosaicBlur" = "模糊";
+"mosaicBlackout" = "纯黑覆盖";
 "mosaicBlurAmount" = "模糊程度";
 "tipEraser" = "橡皮擦";
 "tipMagnifier" = "放大镜";
@@ -242,7 +245,6 @@
 "uploadFailedPrefix" = "上传失败";
 
 /* Upload — settings tab */
-"uploadDefaultNone" = "未启用";
 "uploadSetDefaultButton" = "设为默认";
 "uploadSaveButton" = "保存";
 "uploadClearButton" = "清空";
@@ -334,39 +336,6 @@
 "requestPermission" = "请求授权";
 "openSystemSettings" = "打开系统设置";
 
-/* Image Merge */
-"imageMergeShortcutHeader" = "合并图片";
-"shortcutConflictImageMerge" = "该按键组合已被合并图片快捷键占用，请换一个";
-"mergeImages" = "合并图片";
-"mergeEditExitHint" = "正在编辑合并图片，按 X 退出编辑";
-"imageMergeSomeImagesSkipped" = "部分图片无法载入，已跳过";
-"imageMergeNoClipboardImage" = "剪贴板里没有图片";
-"imageMergeFailed" = "图片合并失败";
-"imageMergeSaved" = "合并图片已保存";
-"imageMergeWindowTitle" = "合并图片";
-"imageMergeAddFiles" = "添加文件";
-"imageMergeAddFromClipboard" = "从剪贴板添加";
-"imageMergeImageList" = "图片";
-"imageMergeTemplate" = "排列方式";
-"imageMergeTemplateHorizontal" = "横向排列";
-"imageMergeTemplateVertical" = "纵向排列";
-"imageMergeTemplateGrid" = "等宽网格";
-"imageMergeTemplateLongStitch" = "长图拼接";
-"imageMergeLayout" = "布局";
-"imageMergeSpacing" = "间距";
-"imageMergeMargin" = "外边距";
-"imageMergeCornerRadius" = "圆角";
-"imageMergeBackground" = "背景";
-"imageMergeTransparent" = "透明";
-"imageMergeSolid" = "纯色";
-"imageMergeCopy" = "复制";
-"imageMergeSave" = "保存";
-"imageMergeContinueEditing" = "编辑";
-"imageMergeClose" = "关闭";
-"imageMergeEmptyTitle" = "拖入图片开始合并";
-"imageMergeEmptyBody" = "添加文件、从剪贴板添加，或直接把图片拖到这里";
-"imageMergeClipboardSourceName" = "剪贴板图片";
-
 /* Screenshot quality */
 "screenshotQualityTitle" = "截图质量";
 "screenshotQualityUploadLabel" = "上传";
@@ -380,6 +349,7 @@
 "screenshotQualityCompressingSave" = "正在压缩后保存";
 "screenshotQualityCompressingClipboard" = "正在压缩后复制";
 "screenshotCompressionFailed" = "图片压缩失败";
+"screenshotCompositionFailed" = "图片合成失败，请重试";
 "screenshotCopyFailed" = "复制失败，请重试或保存图片";
 
 /* Save paths */
@@ -415,24 +385,6 @@
 "magnifierLensPanelCoordinatesLabel" = "坐标";
 "magnifierLensPanelAspectFree" = "自由";
 "magnifierLensPanelAspectHint" = "切换比例(R)";
-/* 文件上传 */
-"fileUploadShortcutHeader" = "上传文件";
-"shortcutConflictFileUpload" = "该按键组合已被上传文件快捷键占用，请换一个";
-"uploadFilesMenu" = "上传文件";
-"finderUploadDialogTitle" = "上传至图床";
-"finderUploadDialogHeading" = "将要上传的文件";
-"finderUploadSummary" = "已选择 %d 个文件 · %@";
-"finderUploadSelectAll" = "全选";
-"finderUploadAction" = "上传 %d 个文件";
-"finderUploadRetryAction" = "重试 %d 个文件";
-"finderUploadingProgress" = "上传中 %d/%d";
-"finderUploadSucceeded" = "上传成功";
-"finderUploadFailed" = "上传失败";
-"finderUploadErrorLogTitle" = "错误日志";
-"finderUploadUnknownSize" = "未知大小";
-"finderUploadReadFailed" = "无法读取文件 %@";
-"finderUploadCompleted" = "已上传 %d 个文件并复制链接";
-
 /* General settings categories */
 "settingsGeneralCapture" = "截图与贴图";
 "settingsGeneralRecording" = "录制";

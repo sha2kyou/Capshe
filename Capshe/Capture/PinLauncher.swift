@@ -2403,7 +2403,7 @@ private final class TextPinToolbarView: NSView {
     var onEditText: (() -> Void)?
     var onPointerEvent: ((NSEvent) -> Void)?
 
-    private let closeButton = PinToolbarIconButton(symbolName: "xmark", accessibilityLabel: L10n.imageMergeClose)
+    private let closeButton = PinToolbarIconButton(symbolName: "xmark", accessibilityLabel: L10n.pinToolbarCloseText)
     private let textEditButton = PinToolbarIconButton(symbolName: "textformat", accessibilityLabel: L10n.pinToolbarEditText)
     private let editButton = PinToolbarIconButton(symbolName: "pencil", accessibilityLabel: L10n.pinToolbarEdit)
     private var trackingArea: NSTrackingArea?
@@ -2421,7 +2421,7 @@ private final class TextPinToolbarView: NSView {
         wantsLayer = true
         layer?.masksToBounds = false
 
-        closeButton.toolTip = L10n.imageMergeClose
+        closeButton.toolTip = L10n.pinToolbarCloseText
         closeButton.target = self
         closeButton.action = #selector(closeTapped)
         textEditButton.toolTip = L10n.pinToolbarEditText

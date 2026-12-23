@@ -1151,7 +1151,7 @@ class EditWindowController {
     private func showMosaicSubToolbar() {
         guard let hostSelectionView, let toolbarFrame = subToolbarAnchorFrame else { return }
         let subRect = subToolbarRect(
-            width: MosaicSubToolbar.preferredWidth,
+            width: MosaicSubToolbar.expandedWidth,
             height: 36,
             toolbarFrame: toolbarFrame,
             in: hostSelectionView.bounds
@@ -1168,6 +1168,9 @@ class EditWindowController {
         }
         view.onSettingsChanged = { [weak self] style, blockSize, blurRadius in
             guard let self else { return }
+            if self.currentMosaicStyle != style {
+                self.updateSelectionChromePresentation()
+            }
             self.currentMosaicStyle = style
             self.currentMosaicBlockSize = blockSize
             self.currentMosaicBlurRadius = blurRadius
@@ -1278,7 +1281,6 @@ class EditWindowController {
         canvasView?.currentEmoji = nil
         (subToolbarView as? EmojiSubToolbar)?.selectedEmoji = nil
         dismissEmojiPopover()
-        NSCursor.arrow.set()
     }
 
     private func updateSubToolbarPosition() {
@@ -1288,12 +1290,14 @@ class EditWindowController {
             let toolbarFrame = subToolbarAnchorFrame
         else { return }
 
-        subToolbarView.frame = subToolbarRect(
-            width: subToolbarView.frame.width,
+        // 按展开宽度定位，纯黑模式只收起右侧滑块，保留三个按钮的位置
+        let width = subToolbarView is MosaicSubToolbar ? MosaicSubToolbar.expandedWidth : subToolbarView.frame.width
+        subToolbarView.setFrameOrigin(subToolbarRect(
+            width: width,
             height: subToolbarView.frame.height,
             toolbarFrame: toolbarFrame,
             in: hostSelectionView.bounds
-        )
+        ).origin)
     }
 
     private func repositionFloatingChrome() {
@@ -2151,10 +2155,7 @@ class EditWindowController {
         guard !isSubmittingOutput, !isWaitingForWindowCaptureOutput,
               !deferUntilWindowCaptureReady(destination == .clipboard ? .confirm : .upload) else { return }
         canvasView?.commitActiveTextEditing()
-        guard let image = currentCompositeImage() else {
-            ToastWindow.show(message: L10n.screenshotCompressionFailed, on: screen)
-            return
-        }
+        guard let image = currentCompositeImage() else { return }
 
         let id = UUID()
         pendingOutputID = id
@@ -2317,7 +2318,10 @@ class EditWindowController {
         guard let composite = canvasView?.compositeImage(
             fallbackBaseImage: fallbackBaseImage,
             annotationClipMask: annotationClipMask
-        ) else { return nil }
+        ) else {
+            ToastWindow.show(message: L10n.screenshotCompositionFailed, on: screen)
+            return nil
+        }
 
         guard isWindowCapture, canvasView?.hasPreviewImage != true else {
             return composite
@@ -2625,10 +2629,8 @@ class ToolbarView: NSView {
 
         let btn = ToolButton(
             frame: frame,
-            symbolName: id.symbolName,
             normalColor: id.normalColor,
             selectedColor: id.selectedColor,
-            symbolPointSize: Self.symbolPointSize,
             iconImage: id.iconImage(pointSize: Self.symbolPointSize)
         )
         btn.hoverTip = id.tooltip
@@ -2674,7 +2676,7 @@ class ToolButton: NSButton {
     private let selectedColor: NSColor
     private var hoverTrackingArea: NSTrackingArea?
 
-    init(frame: NSRect, symbolName: String, normalColor: NSColor, selectedColor: NSColor, symbolPointSize: CGFloat = 14, iconImage: NSImage? = nil) {
+    init(frame: NSRect, normalColor: NSColor, selectedColor: NSColor, iconImage: NSImage? = nil) {
         self.normalColor = normalColor
         self.selectedColor = selectedColor
         super.init(frame: frame)
@@ -2683,17 +2685,15 @@ class ToolButton: NSButton {
         isBordered = false
         setButtonType(.momentaryPushIn)
 
-        if let iconImage {
-            image = iconImage
-        } else if let img = NSImage(systemSymbolName: symbolName, accessibilityDescription: nil) {
-            let config = NSImage.SymbolConfiguration(pointSize: symbolPointSize, weight: .medium)
-            // Keep the text tool's Aa glyph independent of the system language.
-            let localizedImage = symbolName == "textformat" ? img.withLocale(Locale(identifier: "en")) : img
-            image = localizedImage.withSymbolConfiguration(config)
-        }
-
+        image = iconImage
         contentTintColor = normalColor
         wantsLayer = true
+    }
+
+    convenience init(frame: NSRect, symbolName: String, normalColor: NSColor, selectedColor: NSColor) {
+        let icon = NSImage(systemSymbolName: symbolName, accessibilityDescription: nil)?
+            .withSymbolConfiguration(.init(pointSize: 14, weight: .medium))
+        self.init(frame: frame, normalColor: normalColor, selectedColor: selectedColor, iconImage: icon)
     }
 
     required init?(coder: NSCoder) {
@@ -3698,7 +3698,44 @@ private final class SpotlightSubToolbar: NSView {
 
 // MARK: - Mosaic Sub-toolbar
 
-private class MosaicSubToolbar: NSView {
+private final class MosaicStyleButton: ToolButton {
+    let style: MosaicStyle
+
+    init(frame: NSRect, style: MosaicStyle) {
+        self.style = style
+        super.init(frame: frame, normalColor: .secondaryLabelColor, selectedColor: accentGreen)
+        switch style {
+        case .pixelate:
+            hoverTip = L10n.tipMosaic
+            image = ToolbarItemID.mosaic.iconImage(pointSize: 14)
+        case .blur:
+            hoverTip = L10n.mosaicBlur
+            image = NSImage(size: NSSize(width: 20, height: 20), flipped: false) { rect in
+                NSGradient(starting: .black, ending: NSColor.black.withAlphaComponent(0))?
+                    .draw(in: NSBezierPath(ovalIn: rect), relativeCenterPosition: .zero)
+                return true
+            }
+        case .blackout:
+            hoverTip = L10n.mosaicBlackout
+        }
+        setAccessibilityLabel(hoverTip)
+        setAccessibilityIdentifier("capshe.mosaic.\(style.rawValue)")
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+    override func draw(_ dirtyRect: NSRect) {
+        super.draw(dirtyRect)
+        guard style == .blackout else { return }
+        let rect = NSRect(x: bounds.midX - 9, y: bounds.midY - 6.5, width: 18, height: 13)
+        (isSelected ? accentGreen : NSColor.secondaryLabelColor).setFill()
+        NSBezierPath(roundedRect: rect, xRadius: 2.5, yRadius: 2.5).fill()
+        NSColor.black.setFill()
+        NSBezierPath(roundedRect: rect.insetBy(dx: 1.5, dy: 1.5), xRadius: 1.5, yRadius: 1.5).fill()
+    }
+}
+
+private final class MosaicSubToolbar: NSView {
     private var currentStyle: MosaicStyle
     private var currentBlockSize: CGFloat
     private var currentBlurRadius: CGFloat
@@ -3707,12 +3744,16 @@ private class MosaicSubToolbar: NSView {
     var onAdjustmentEnded: (() -> Void)?
 
     private var slider: HUDSlider!
-    private var styleButtons: [ToolButton] = []
+    private var styleButtons: [MosaicStyleButton] = []
+    private let separator = AdaptiveSeparatorView(frame: .zero)
 
-    static let preferredWidth: CGFloat = 252
     private static let leadingPad: CGFloat = 12
     private static let buttonSize: CGFloat = 28
     private static let sliderWidth: CGFloat = 154
+    private static let sliderSpacing: CGFloat = 18
+
+    private static let buttonsWidth = 2 * leadingPad + CGFloat(MosaicStyle.allCases.count) * buttonSize
+    static let expandedWidth = buttonsWidth + sliderSpacing + sliderWidth
 
     init(frame: NSRect, style: MosaicStyle, blockSize: CGFloat, blurRadius: CGFloat) {
         self.currentStyle = style
@@ -3732,26 +3773,11 @@ private class MosaicSubToolbar: NSView {
         var x = Self.leadingPad
         let midY = bounds.midY
 
-        for (index, style) in [MosaicStyle.pixelate, .blur].enumerated() {
-            let tip = style == .pixelate ? L10n.tipMosaic : L10n.mosaicBlur
-            let blurIcon: NSImage? = style == .blur ? NSImage(size: NSSize(width: 20, height: 20), flipped: false) { rect in
-                NSGradient(
-                    starting: NSColor.black,
-                    ending: NSColor.black.withAlphaComponent(0)
-                )?.draw(in: NSBezierPath(ovalIn: rect), relativeCenterPosition: .zero)
-                return true
-            } : nil
-            let button = ToolButton(
-                frame: NSRect(x: x, y: midY - Self.buttonSize / 2,
-                              width: Self.buttonSize, height: Self.buttonSize),
-                symbolName: "square.grid.3x3.fill",
-                normalColor: .secondaryLabelColor,
-                selectedColor: accentGreen,
-                iconImage: blurIcon
+        for style in MosaicStyle.allCases {
+            let button = MosaicStyleButton(
+                frame: NSRect(x: x, y: midY - Self.buttonSize / 2, width: Self.buttonSize, height: Self.buttonSize),
+                style: style
             )
-            button.tag = index
-            button.hoverTip = tip
-            button.setAccessibilityLabel(tip)
             button.target = self
             button.action = #selector(styleChanged(_:))
             addSubview(button)
@@ -3759,12 +3785,9 @@ private class MosaicSubToolbar: NSView {
             x += Self.buttonSize
         }
 
-        x += 8
-        let separator = NSView(frame: NSRect(x: x, y: midY - 9, width: 1, height: 18))
-        separator.wantsLayer = true
-        separator.layer?.backgroundColor = AdaptiveChrome.separator.cgColor
+        separator.frame = NSRect(x: x + 8, y: midY - 9, width: 1, height: 18)
         addSubview(separator)
-        x += 10
+        x += Self.sliderSpacing
 
         let s = HUDSlider(
             value: Double(currentBlockSize),
@@ -3787,8 +3810,8 @@ private class MosaicSubToolbar: NSView {
         updateControls()
     }
 
-    @objc private func styleChanged(_ sender: ToolButton) {
-        let style: MosaicStyle = sender.tag == 0 ? .pixelate : .blur
+    @objc private func styleChanged(_ sender: MosaicStyleButton) {
+        let style = sender.style
         guard style != currentStyle else { return }
         onAdjustmentBegan?()
         currentStyle = style
@@ -3798,11 +3821,15 @@ private class MosaicSubToolbar: NSView {
     }
 
     private func updateControls() {
-        let isBlur = currentStyle == .blur
-        for (index, button) in styleButtons.enumerated() {
-            button.isSelected = (index == 1) == isBlur
+        for button in styleButtons {
+            button.isSelected = button.style == currentStyle
             button.setAccessibilityValue(button.isSelected ? 1 : 0)
         }
+        slider.isHidden = currentStyle == .blackout
+        separator.isHidden = slider.isHidden
+        setFrameSize(NSSize(width: slider.isHidden ? Self.buttonsWidth : Self.expandedWidth, height: frame.height))
+        guard !slider.isHidden else { return }
+        let isBlur = currentStyle == .blur
         slider.minValue = isBlur ? Defaults.mosaicBlurRadiusMin : Defaults.mosaicBlockSizeMin
         slider.maxValue = isBlur ? Defaults.mosaicBlurRadiusMax : Defaults.mosaicBlockSizeMax
         slider.doubleValue = Double(isBlur ? currentBlurRadius : currentBlockSize)
@@ -3813,10 +3840,10 @@ private class MosaicSubToolbar: NSView {
 
     @objc private func sliderChanged(_ sender: HUDSlider) {
         let value = CGFloat(min(max(sender.doubleValue, sender.minValue), sender.maxValue))
-        if currentStyle == .blur {
-            currentBlurRadius = value
-        } else {
-            currentBlockSize = value
+        switch currentStyle {
+        case .pixelate: currentBlockSize = value
+        case .blur: currentBlurRadius = value
+        case .blackout: return
         }
         onSettingsChanged?(currentStyle, currentBlockSize, currentBlurRadius)
     }

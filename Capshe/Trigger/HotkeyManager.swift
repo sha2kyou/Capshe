@@ -1,19 +1,43 @@
 import AppKit
 import Carbon
 
+enum Hotkey: Equatable {
+    case disabled
+    case doubleTapCommand
+    case key(ShortcutBinding)
+
+    var binding: ShortcutBinding? {
+        guard case .key(let binding) = self else { return nil }
+        return binding
+    }
+
+    var displayString: String? {
+        switch self {
+        case .disabled: nil
+        case .doubleTapCommand: L10n.shortcutDefaultDisplay
+        case .key(let binding): binding.displayString
+        }
+    }
+}
+
 enum HotkeySlot: String, CaseIterable {
     case screenshot, fullScreenScreenshot, record
     case quickPin, selectedImagePin, clipboardImagePin, clipboardTextPin
-    case selectedImageEdit, clipboardImageEdit, finderUpload, imageMerge
+    case selectedImageEdit, clipboardImageEdit
     case clipboard, fileSave
 
     var isGlobal: Bool { self != .clipboard && self != .fileSave }
 
-    var binding: ShortcutBinding? {
-        if let custom = Defaults.hotkey(for: self) { return custom }
-        if self == .fileSave { return ShortcutBinding(keyCode: UInt32(kVK_ANSI_S), modifiers: UInt32(cmdKey)) }
-        return nil
+    var defaultHotkey: Hotkey {
+        switch self {
+        case .screenshot, .clipboard: .doubleTapCommand
+        case .fileSave: .key(ShortcutBinding(keyCode: UInt32(kVK_ANSI_S), modifiers: UInt32(cmdKey)))
+        default: .disabled
+        }
     }
+
+    var hotkey: Hotkey { Defaults.hotkey(for: self) }
+    var binding: ShortcutBinding? { hotkey.binding }
 
     private var conflictMessage: String {
         switch self {
@@ -26,19 +50,19 @@ enum HotkeySlot: String, CaseIterable {
         case .clipboardTextPin: L10n.shortcutConflictClipboardTextPin
         case .selectedImageEdit: L10n.shortcutConflictSelectedImageEdit
         case .clipboardImageEdit: L10n.shortcutConflictClipboardImageEdit
-        case .finderUpload: L10n.shortcutConflictFileUpload
-        case .imageMerge: L10n.shortcutConflictImageMerge
         case .clipboard: L10n.shortcutConflictClipboard
         case .fileSave: L10n.shortcutConflictFileSave
         }
     }
 
-    static func conflict(for candidate: ShortcutBinding, assigningTo slot: Self? = nil) -> String? {
+    static func conflict(
+        for candidate: ShortcutBinding, assigningTo slot: Self? = nil, globalsOnly: Bool = false
+    ) -> String? {
         if slot != .screenshot, candidate == screenshot.binding?.countdownVariant {
             return L10n.shortcutConflictCountdown
         }
         let countdown = slot == .screenshot ? candidate.countdownVariant : nil
-        for other in allCases where other != slot {
+        for other in allCases where other != slot && (!globalsOnly || other.isGlobal) {
             guard let key = other.binding else { continue }
             if key == candidate || key == countdown { return other.conflictMessage }
         }
@@ -203,10 +227,10 @@ final class HotkeyManager {
     // MARK: - NSMenuItem integration
 
     static func apply(_ slot: HotkeySlot, to item: NSMenuItem) {
-        guard let binding = slot.binding else {
-            // Show ⌘⌘ in the menu for the default double tap.
-            item.keyEquivalent = slot == .screenshot ? "⌘" : ""
-            item.keyEquivalentModifierMask = slot == .screenshot ? .command : []
+        let hotkey = slot.hotkey
+        guard let binding = hotkey.binding else {
+            item.keyEquivalent = hotkey == .doubleTapCommand ? "⌘" : ""
+            item.keyEquivalentModifierMask = hotkey == .doubleTapCommand ? .command : []
             return
         }
         let kc = binding.keyCode

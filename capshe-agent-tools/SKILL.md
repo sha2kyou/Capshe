@@ -129,7 +129,9 @@ components are rejected; annotation failures identify their zero-based index.
 - arrow/line: `from`, `to`; arrow supports `controlPoint` and style
 - text: `at`, `text`; optional fontSize, stroke, callout, tip, rotation
 - number: `center`; optional number, tip, controlPoint
-- mosaic: `rect`, optional blockSize; `blur` is **pixelation**, not Gaussian blur
+- Use `mosaic` for pixelation with `rect` and optional `blockSize`
+- Use `blur` for Gaussian blur with `rect` and optional `radius`
+- Use `blackout` with `rect` to cover an area in opaque black
 - magnifier: `center`; optional radius, zoom, source, lineWidth
 - spotlight: `rect`; multiple regions share one dimming overlay, applied last
 - pen/marker: nonempty `points`; marker's visible width is **6 × lineWidth**
@@ -157,7 +159,8 @@ the final PNG. Use `presentation.inputToOutputOffset` to convert coordinates.
 
 ## GUI operation when needed
 
-The CLI produces flattened PNGs. Use the app to upload files or record video. `open -a /Applications/Capshe.app image.png`
+The CLI produces flattened PNGs. Use the app to record video and the editor to
+upload images to a configured image host. `open -a /Applications/Capshe.app image.png`
 opens an image for editing, with the existing marks flattened into that image.
 
 Lock Computer Use to `/Applications/Capshe.app`. Editor controls expose stable

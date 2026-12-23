@@ -304,7 +304,7 @@ private struct AgentAnnotateOptions {
       ellipse, oval, circle
       arrow, line, text, label
       number, numbered, badge
-      mosaic, pixelate, blur
+      mosaic, pixelate, blur, blackout
       magnifier, loupe, spotlight
       pen, path
       marker, highlight, highlighter
@@ -569,30 +569,21 @@ private struct AgentAnnotationSpec: Decodable {
         case "spotlight":
             return SpotlightAnnotation(rect: try requireRect().canvasRect(using: mapper))
 
-        case "mosaic", "pixelate", "blur":
+        case "mosaic", "pixelate", "blur", "blackout":
             let canvasRect = try requireRect().canvasRect(using: mapper)
             let blockSize = try positive(blockSize, fallback: 12, name: "blockSize")
-            let mosaicStyle: MosaicStyle = normalizedType == "blur" ? .blur : .pixelate
-            let blurRadius = Defaults.normalizedMosaicBlurRadius(
-                try positive(radius, fallback: blockSize, name: "radius")
-            )
-            guard let region = MosaicTool.createMosaicRegion(
+            let style = MosaicStyle(rawValue: normalizedType) ?? .pixelate
+            guard let mosaic = try MosaicAnnotation(
                 rect: canvasRect,
                 imageSize: mapper.imageSize,
                 baseImage: baseImage,
                 blockSize: blockSize,
-                style: mosaicStyle,
-                blurRadius: blurRadius
+                style: style,
+                blurRadius: positive(radius, fallback: blockSize, name: "radius")
             ) else {
                 throw AgentCLIError.failure("Could not create mosaic annotation")
             }
-            return MosaicAnnotation(
-                rect: region.rect,
-                pixelatedImage: region.pixelatedImage,
-                blockSize: blockSize,
-                style: mosaicStyle,
-                blurRadius: blurRadius
-            )
+            return mosaic
 
         case "magnifier", "loupe":
             guard let center else {
@@ -891,15 +882,7 @@ private enum AgentAnnotationRenderer {
         NSGraphicsContext.saveGraphicsState()
         NSGraphicsContext.current = graphicsContext
 
-        var spotlightRects: [NSRect] = []
-        for annotation in annotations {
-            if let spotlight = annotation as? SpotlightAnnotation {
-                spotlightRects.append(spotlight.rect)
-            } else {
-                annotation.drawApplyingTransforms(in: context, bounds: imageBounds)
-            }
-        }
-        SpotlightAnnotation.drawDimmingOverlay(highlightRects: spotlightRects, in: context, bounds: imageBounds)
+        AnnotationRenderer(annotations).draw(in: context, bounds: imageBounds)
         graphicsContext.flushGraphics()
         NSGraphicsContext.restoreGraphicsState()
 

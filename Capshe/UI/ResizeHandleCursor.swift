@@ -5,10 +5,6 @@ enum ResizeHandleCursor {
         NSCursor.frameResize(position: position.systemPosition, directions: .all)
     }
 
-    static func setFrameResizeCursor(for position: FramePosition) {
-        frameResizeCursor(for: position).set()
-    }
-
     enum FramePosition {
         case topLeft, top, topRight, right, bottomRight, bottom, bottomLeft, left
 

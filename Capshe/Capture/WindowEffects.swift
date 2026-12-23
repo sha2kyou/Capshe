@@ -16,9 +16,10 @@ enum WindowEffects {
         let offset: CGSize
     }
 
-    private struct AlphaMaskAnalysis {
-        let mask: CGImage
-        let visibleBounds: CGRect?
+    struct AnnotationMasks {
+        let regular: CGImage
+        let blackout: CGImage?
+        fileprivate let visibleBounds: CGRect?
     }
 
     /// Pixels-per-point of the image's backing bitmap (2 on Retina displays).
@@ -52,23 +53,9 @@ enum WindowEffects {
         return applyMask(mask, to: image)
     }
 
-    /// Clip the supplied context to the alpha silhouette of `maskImage`.
-    /// The clip is scaled into `rect`, so callers can use an image whose pixel
-    /// dimensions differ from the current CGContext backing store.
-    @discardableResult
-    static func clip(_ context: CGContext, toAlphaOf maskImage: NSImage, in rect: CGRect) -> Bool {
-        guard let maskCG = maskImage.cgImagePreservingBacking(),
-              let alphaMask = alphaMaskAnalysis(
-                from: maskCG,
-                width: maskCG.width,
-                height: maskCG.height
-              )?.mask
-        else {
-            return false
-        }
-
-        context.clip(to: rect, mask: alphaMask)
-        return true
+    static func annotationMasks(for image: NSImage, includeBlackout: Bool) -> AnnotationMasks? {
+        guard let source = image.cgImagePreservingBacking() else { return nil }
+        return alphaMaskAnalysis(from: source, includeBlackout: includeBlackout)
     }
 
     /// Preserve the visible pixels from `image` while borrowing the real
@@ -76,11 +63,7 @@ enum WindowEffects {
     static func applyingAlphaMask(from maskImage: NSImage, to image: NSImage) -> NSImage? {
         guard let maskCG = maskImage.cgImagePreservingBacking(),
               hasAlpha(maskCG),
-              let maskAnalysis = alphaMaskAnalysis(
-                from: maskCG,
-                width: maskCG.width,
-                height: maskCG.height
-              ),
+              let maskAnalysis = alphaMaskAnalysis(from: maskCG),
               isReliableWindowAlphaMask(maskAnalysis),
               let cg = image.cgImagePreservingBacking()
         else {
@@ -130,12 +113,12 @@ enum WindowEffects {
     /// full-edge insets, while preserving real interior transparency and small
     /// antialiasing/rounding differences.
     private static func isReliableWindowAlphaMask(
-        _ analysis: AlphaMaskAnalysis
+        _ analysis: AnnotationMasks
     ) -> Bool {
         guard let visibleBounds = analysis.visibleBounds else { return false }
 
-        let width = CGFloat(analysis.mask.width)
-        let height = CGFloat(analysis.mask.height)
+        let width = CGFloat(analysis.regular.width)
+        let height = CGFloat(analysis.regular.height)
         let tolerance = max(4, ceil(min(width, height) * 0.01))
         let edgeInsets = [
             visibleBounds.minX,
@@ -283,9 +266,10 @@ enum WindowEffects {
 
     private static func alphaMaskAnalysis(
         from source: CGImage,
-        width: Int,
-        height: Int
-    ) -> AlphaMaskAnalysis? {
+        includeBlackout: Bool = false
+    ) -> AnnotationMasks? {
+        let width = source.width
+        let height = source.height
         guard width > 0, height > 0 else { return nil }
 
         let colorSpace = CGColorSpaceCreateDeviceRGB()
@@ -334,22 +318,23 @@ enum WindowEffects {
             }
         }
 
-        let data = Data(alpha)
-        guard let provider = CGDataProvider(data: data as CFData) else { return nil }
-        guard let mask = CGImage(
-            width: width,
-            height: height,
-            bitsPerComponent: 8,
-            bitsPerPixel: 8,
-            bytesPerRow: width,
-            space: CGColorSpaceCreateDeviceGray(),
-            bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.none.rawValue),
-            provider: provider,
-            decode: nil,
-            shouldInterpolate: true,
-            intent: .defaultIntent
-        ) else {
-            return nil
+        func makeMask(interpolate: Bool) -> CGImage? {
+            guard let provider = CGDataProvider(data: Data(alpha) as CFData) else { return nil }
+            return CGImage(
+                width: width, height: height, bitsPerComponent: 8, bitsPerPixel: 8, bytesPerRow: width,
+                space: CGColorSpaceCreateDeviceGray(),
+                bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.none.rawValue),
+                provider: provider, decode: nil, shouldInterpolate: interpolate, intent: .defaultIntent
+            )
+        }
+
+        guard let mask = makeMask(interpolate: true) else { return nil }
+        var blackoutMask: CGImage?
+        if includeBlackout {
+            // 只排除窗口外完全透明的像素，半透明像素也必须彻底覆盖
+            for index in alpha.indices where alpha[index] != 0 { alpha[index] = 255 }
+            guard let coverage = makeMask(interpolate: false) else { return nil }
+            blackoutMask = coverage
         }
 
         let visibleBounds: CGRect? = maxX >= minX && maxY >= minY
@@ -360,7 +345,7 @@ enum WindowEffects {
                 height: maxY - minY + 1
             )
             : nil
-        return AlphaMaskAnalysis(mask: mask, visibleBounds: visibleBounds)
+        return AnnotationMasks(regular: mask, blackout: blackoutMask, visibleBounds: visibleBounds)
     }
 
     private static func hasAlpha(_ image: CGImage) -> Bool {

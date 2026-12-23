@@ -14,6 +14,7 @@
 "showCopyToastHint" = "Désactivez pour masquer la notification de copie dans le presse-papiers";
 "countdownLabel" = "Secondes du compte à rebours";
 "countdownHint" = "Maintenez ⌥ Option puis double-appuyez sur ⌘ ou utilisez le raccourci de capture pour lancer un compte à rebours avant la capture, Échap pour annuler";
+"countdownNeedsShortcut" = "Définissez un raccourci de capture dans Raccourcis pour utiliser le compte à rebours";
 "countdownSecondsSuffix" = "s";
 "windowShadowToggleLabel" = "Ombre des captures de fenêtre";
 "windowShadowToggleHint" = "Arrondit les coins des captures de fenêtre et ajoute une ombre portée façon macOS";
@@ -45,6 +46,7 @@
 "pinToolbarDrag" = "Faire glisser l'image épinglée";
 "pinToolbarEdit" = "Modifier l'image épinglée";
 "pinToolbarEditText" = "Modifier le texte";
+"pinToolbarCloseText" = "Fermer";
 
 /* Image-edit shortcuts */
 "selectedImageEditShortcutHeader" = "Modifier l'image sélectionnée";
@@ -105,13 +107,13 @@
 "recordingCancelled" = "Enregistrement annulé";
 "recordingExportingGIF" = "Création du GIF";
 "recordingFailed" = "Échec de l'enregistrement : %@";
-"saveRecordingPrompt" = "Sauvegarder";
-"recordingFormatLabel" = "Format";
+"saveRecordingAs" = "Enregistrer en %@";
+"discardRecording" = "Ne pas enregistrer";
 "recordingFormatManual" = "Choisir à chaque fois";
 "recordingFormatMP4" = "MP4";
 "recordingFormatGIF" = "GIF";
 "recordingFormatChoiceTitle" = "Choisir le format d'enregistrement";
-"recordingFormatChoiceMessage" = "L'enregistrement sera sauvegardé dans le dossier d'enregistrement configuré";
+"recordingSaveLocation" = "Enregistrer dans %@";
 "screenshotSaved" = "Capture enregistrée dans %@";
 "screenshotSaveFailed" = "Échec de l'enregistrement de la capture : %@";
 "recordingStop" = "Arrêter l'enregistrement";
@@ -130,6 +132,7 @@
 "tipMosaic" = "Mosaïque";
 "mosaicGranularity" = "Granularité de la mosaïque";
 "mosaicBlur" = "Flou";
+"mosaicBlackout" = "Masquer en noir";
 "mosaicBlurAmount" = "Intensité du flou";
 "tipEraser" = "Gomme";
 "tipMagnifier" = "Loupe";
@@ -242,7 +245,6 @@
 "uploadFailedPrefix" = "Échec de l'envoi";
 
 /* Upload — settings tab */
-"uploadDefaultNone" = "Désactivé";
 "uploadSetDefaultButton" = "Définir par défaut";
 "uploadSaveButton" = "Enregistrer";
 "uploadClearButton" = "Effacer";
@@ -334,39 +336,6 @@
 "requestPermission" = "Demander l’accès";
 "openSystemSettings" = "Ouvrir les Réglages Système";
 
-/* Image Merge */
-"imageMergeShortcutHeader" = "Fusionner des images";
-"shortcutConflictImageMerge" = "Cette combinaison est déjà utilisée par le raccourci Fusionner des images. Choisissez-en une autre";
-"mergeImages" = "Fusionner des images";
-"mergeEditExitHint" = "Modification de l’image fusionnée. Appuyez sur X pour quitter";
-"imageMergeSomeImagesSkipped" = "Certaines images n’ont pas pu être chargées";
-"imageMergeNoClipboardImage" = "Aucune image dans le presse-papiers";
-"imageMergeFailed" = "Échec de la fusion d’images";
-"imageMergeSaved" = "Image fusionnée enregistrée";
-"imageMergeWindowTitle" = "Fusionner des images";
-"imageMergeAddFiles" = "Ajouter des fichiers";
-"imageMergeAddFromClipboard" = "Ajouter depuis le presse-papiers";
-"imageMergeImageList" = "Images";
-"imageMergeTemplate" = "Disposition";
-"imageMergeTemplateHorizontal" = "Horizontal";
-"imageMergeTemplateVertical" = "Vertical";
-"imageMergeTemplateGrid" = "Grille";
-"imageMergeTemplateLongStitch" = "Longue image";
-"imageMergeLayout" = "Mise en page";
-"imageMergeSpacing" = "Espacement";
-"imageMergeMargin" = "Marge externe";
-"imageMergeCornerRadius" = "Rayon des coins";
-"imageMergeBackground" = "Arrière-plan";
-"imageMergeTransparent" = "Transparent";
-"imageMergeSolid" = "Uni";
-"imageMergeCopy" = "Copier";
-"imageMergeSave" = "Enregistrer";
-"imageMergeContinueEditing" = "Modifier";
-"imageMergeClose" = "Fermer";
-"imageMergeEmptyTitle" = "Déposez des images à fusionner";
-"imageMergeEmptyBody" = "Ajoutez des fichiers, collez depuis le presse-papiers ou glissez des images ici";
-"imageMergeClipboardSourceName" = "Image du presse-papiers";
-
 /* Screenshot quality */
 "screenshotQualityTitle" = "Qualité des captures";
 "screenshotQualityUploadLabel" = "Envoi";
@@ -380,6 +349,7 @@
 "screenshotQualityCompressingSave" = "Compression avant l'enregistrement";
 "screenshotQualityCompressingClipboard" = "Compression avant la copie";
 "screenshotCompressionFailed" = "Échec de la compression de l'image";
+"screenshotCompositionFailed" = "Impossible de générer l’image, veuillez réessayer";
 "screenshotCopyFailed" = "Échec de la copie. Réessayez ou enregistrez l’image";
 
 /* Save paths */
@@ -415,24 +385,6 @@
 "magnifierLensPanelCoordinatesLabel" = "Coordonnées";
 "magnifierLensPanelAspectFree" = "Libre";
 "magnifierLensPanelAspectHint" = "Changer de ratio(R)";
-/* Téléversement de fichiers */
-"fileUploadShortcutHeader" = "Téléverser des fichiers";
-"shortcutConflictFileUpload" = "Cette combinaison est déjà utilisée par le raccourci de téléversement de fichiers. Choisissez-en une autre";
-"uploadFilesMenu" = "Téléverser des fichiers";
-"finderUploadDialogTitle" = "Téléverser vers l’hébergeur";
-"finderUploadDialogHeading" = "Fichiers à téléverser";
-"finderUploadSummary" = "%d fichiers sélectionnés · %@";
-"finderUploadSelectAll" = "Tout sélectionner";
-"finderUploadAction" = "Téléverser %d fichiers";
-"finderUploadRetryAction" = "Réessayer %d fichiers";
-"finderUploadingProgress" = "Téléversement %d/%d";
-"finderUploadSucceeded" = "Téléversé";
-"finderUploadFailed" = "Échec";
-"finderUploadErrorLogTitle" = "Journal des erreurs";
-"finderUploadUnknownSize" = "Taille inconnue";
-"finderUploadReadFailed" = "Impossible de lire le fichier %@";
-"finderUploadCompleted" = "%d fichiers téléversés et liens copiés";
-
 /* General settings categories */
 "settingsGeneralCapture" = "Capture et épingles";
 "settingsGeneralRecording" = "Enregistrement";

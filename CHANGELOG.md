@@ -6,6 +6,24 @@ Capshe uses calendar versions (year.month.day) with an optional same-day patch n
 
 ## [Unreleased]
 
+## [2026.12.23] - 2026-12-23
+
+### Added
+- Choose Blackout in the mosaic tool to cover an area with solid black. The command-line annotation tool also supports `blackout`.
+- Clear a shortcut with the clear button or by pressing Delete while recording a shortcut.
+
+### Changed
+- Choose MP4 or GIF directly in the native recording save dialog. Pressing Esc no longer discards the recording.
+- The mosaic tool has a new icon. Switching to Blackout hides the slider and keeps the mode buttons in place.
+- Editor cursors and brush previews stay inside the visible canvas. Emoji placement uses the standard pointer with a live preview.
+
+### Fixed
+- Blackouts cover translucent window pixels and hide the same content in magnified views.
+- Restoring shortcuts checks for conflicts before changing any bindings.
+
+### Removed
+- Removed Merge Images and Upload Files from the menu bar, along with their windows and shortcuts. The editor still uploads images to configured image hosts.
+
 ## [2026.12.22.1] - 2026-12-22
 
 ### Changed

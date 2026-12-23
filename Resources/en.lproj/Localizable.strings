@@ -14,6 +14,7 @@
 "showCopyToastHint" = "Show the toast after an image or file is copied to the clipboard";
 "countdownLabel" = "Countdown Seconds";
 "countdownHint" = "Hold ⌥ Option then double-tap ⌘ or press the screenshot shortcut to start a countdown before capture, Esc cancels";
+"countdownNeedsShortcut" = "Set a screenshot shortcut in Shortcuts to use the capture countdown";
 "countdownSecondsSuffix" = "s";
 "windowShadowToggleLabel" = "Window Capture Shadow";
 "windowShadowToggleHint" = "Round the corners of window captures and add a macOS-style drop shadow";
@@ -45,6 +46,7 @@
 "pinToolbarDrag" = "Drag pinned image";
 "pinToolbarEdit" = "Edit pinned image";
 "pinToolbarEditText" = "Edit text";
+"pinToolbarCloseText" = "Close";
 
 /* Image-edit shortcuts */
 "selectedImageEditShortcutHeader" = "Edit Selected Image";
@@ -105,13 +107,13 @@
 "recordingCancelled" = "Recording cancelled";
 "recordingExportingGIF" = "Creating GIF";
 "recordingFailed" = "Recording failed: %@";
-"saveRecordingPrompt" = "Save";
-"recordingFormatLabel" = "Format";
+"saveRecordingAs" = "Save as %@";
+"discardRecording" = "Don’t Save";
 "recordingFormatManual" = "Choose each time";
 "recordingFormatMP4" = "MP4";
 "recordingFormatGIF" = "GIF";
 "recordingFormatChoiceTitle" = "Choose Recording Format";
-"recordingFormatChoiceMessage" = "The recording will be saved to the configured recording folder";
+"recordingSaveLocation" = "Save to %@";
 "screenshotSaved" = "Screenshot saved to %@";
 "screenshotSaveFailed" = "Screenshot save failed: %@";
 "recordingStop" = "Stop Recording";
@@ -130,6 +132,7 @@
 "tipMosaic" = "Mosaic";
 "mosaicGranularity" = "Mosaic Granularity";
 "mosaicBlur" = "Blur";
+"mosaicBlackout" = "Blackout";
 "mosaicBlurAmount" = "Blur strength";
 "tipEraser" = "Eraser";
 "tipMagnifier" = "Magnifier";
@@ -242,7 +245,6 @@
 "uploadFailedPrefix" = "Upload failed";
 
 /* Upload — settings tab */
-"uploadDefaultNone" = "Disabled";
 "uploadSetDefaultButton" = "Set Default";
 "uploadSaveButton" = "Save";
 "uploadClearButton" = "Clear";
@@ -334,39 +336,6 @@
 "requestPermission" = "Request Access";
 "openSystemSettings" = "Open System Settings";
 
-/* Image Merge */
-"imageMergeShortcutHeader" = "Merge Images";
-"shortcutConflictImageMerge" = "This key combination is already used by the Merge Images shortcut. Please choose a different one";
-"mergeImages" = "Merge Images";
-"mergeEditExitHint" = "Editing merged image. Press X to exit editing";
-"imageMergeSomeImagesSkipped" = "Some images could not be loaded";
-"imageMergeNoClipboardImage" = "No image on the clipboard";
-"imageMergeFailed" = "Image merge failed";
-"imageMergeSaved" = "Merged image saved";
-"imageMergeWindowTitle" = "Merge Images";
-"imageMergeAddFiles" = "Add Files";
-"imageMergeAddFromClipboard" = "Add from Clipboard";
-"imageMergeImageList" = "Images";
-"imageMergeTemplate" = "Arrangement";
-"imageMergeTemplateHorizontal" = "Horizontal";
-"imageMergeTemplateVertical" = "Vertical";
-"imageMergeTemplateGrid" = "Grid";
-"imageMergeTemplateLongStitch" = "Long Stitch";
-"imageMergeLayout" = "Layout";
-"imageMergeSpacing" = "Spacing";
-"imageMergeMargin" = "Outer Margin";
-"imageMergeCornerRadius" = "Corner Radius";
-"imageMergeBackground" = "Background";
-"imageMergeTransparent" = "Transparent";
-"imageMergeSolid" = "Solid";
-"imageMergeCopy" = "Copy";
-"imageMergeSave" = "Save";
-"imageMergeContinueEditing" = "Edit";
-"imageMergeClose" = "Close";
-"imageMergeEmptyTitle" = "Drop images to merge";
-"imageMergeEmptyBody" = "Add files, paste from clipboard, or drag images here";
-"imageMergeClipboardSourceName" = "Clipboard Image";
-
 /* Screenshot quality */
 "screenshotQualityTitle" = "Screenshot quality";
 "screenshotQualityUploadLabel" = "Upload";
@@ -380,6 +349,7 @@
 "screenshotQualityCompressingSave" = "Compressing before save";
 "screenshotQualityCompressingClipboard" = "Compressing before copy";
 "screenshotCompressionFailed" = "Image compression failed";
+"screenshotCompositionFailed" = "Couldn’t render the image, please try again";
 "screenshotCopyFailed" = "Copy failed. Try again or save the image";
 
 /* Save paths */
@@ -415,24 +385,6 @@
 "magnifierLensPanelCoordinatesLabel" = "Coordinates";
 "magnifierLensPanelAspectFree" = "Free";
 "magnifierLensPanelAspectHint" = "Switch ratio(R)";
-/* File upload */
-"fileUploadShortcutHeader" = "Upload Files";
-"shortcutConflictFileUpload" = "This key combination is already used by the Upload Files shortcut. Please choose a different one";
-"uploadFilesMenu" = "Upload Files";
-"finderUploadDialogTitle" = "Upload to Image Host";
-"finderUploadDialogHeading" = "Files to Upload";
-"finderUploadSummary" = "%d files selected · %@";
-"finderUploadSelectAll" = "Select All";
-"finderUploadAction" = "Upload %d Files";
-"finderUploadRetryAction" = "Retry %d Files";
-"finderUploadingProgress" = "Uploading %d/%d";
-"finderUploadSucceeded" = "Uploaded";
-"finderUploadFailed" = "Failed";
-"finderUploadErrorLogTitle" = "Error Log";
-"finderUploadUnknownSize" = "Unknown size";
-"finderUploadReadFailed" = "Cannot read file %@";
-"finderUploadCompleted" = "Uploaded %d files and copied links";
-
 /* General settings categories */
 "settingsGeneralCapture" = "Capture & Pin";
 "settingsGeneralRecording" = "Recording";

@@ -77,6 +77,7 @@ enum L10n {
     static var showCopyToastHint: String { s("showCopyToastHint") }
     static var countdownLabel: String { s("countdownLabel") }
     static var countdownHint: String { s("countdownHint") }
+    static var countdownNeedsShortcut: String { s("countdownNeedsShortcut") }
     static var countdownSecondsSuffix: String { s("countdownSecondsSuffix") }
     static var windowShadowToggleLabel: String { s("windowShadowToggleLabel") }
     static var windowShadowToggleHint: String { s("windowShadowToggleHint") }
@@ -106,6 +107,7 @@ enum L10n {
     static var screenshotQualityCompressingSave: String { s("screenshotQualityCompressingSave") }
     static var screenshotQualityCompressingClipboard: String { s("screenshotQualityCompressingClipboard") }
     static var screenshotCompressionFailed: String { s("screenshotCompressionFailed") }
+    static var screenshotCompositionFailed: String { s("screenshotCompositionFailed") }
     static var screenshotCopyFailed: String { s("screenshotCopyFailed") }
 
     // Screenshot shortcut
@@ -135,13 +137,12 @@ enum L10n {
     static var pinToolbarDrag: String { s("pinToolbarDrag") }
     static var pinToolbarEdit: String { s("pinToolbarEdit") }
     static var pinToolbarEditText: String { s("pinToolbarEditText") }
+    static var pinToolbarCloseText: String { s("pinToolbarCloseText") }
 
     // Image-edit shortcuts
     static var selectedImageEditShortcutHeader: String { s("selectedImageEditShortcutHeader") }
     static var clipboardImageEditShortcutHeader: String { s("clipboardImageEditShortcutHeader") }
     static var recordShortcutHeader: String { s("recordShortcutHeader") }
-    static var imageMergeShortcutHeader: String { s("imageMergeShortcutHeader") }
-    static var fileUploadShortcutHeader: String { s("fileUploadShortcutHeader") }
     static var fullScreenScreenshotShortcutHeader: String { s("fullScreenScreenshotShortcutHeader") }
 
     // Magnifier lens panel (overlay magnifier lens panel)
@@ -168,16 +169,12 @@ enum L10n {
     static var shortcutConflictSelectedImageEdit: String { s("shortcutConflictSelectedImageEdit") }
     static var shortcutConflictClipboardImageEdit: String { s("shortcutConflictClipboardImageEdit") }
     static var shortcutConflictRecord: String { s("shortcutConflictRecord") }
-    static var shortcutConflictImageMerge: String { s("shortcutConflictImageMerge") }
-    static var shortcutConflictFileUpload: String { s("shortcutConflictFileUpload") }
     static var shortcutConflictFullScreenScreenshot: String { s("shortcutConflictFullScreenScreenshot") }
 
     // Menu bar
     static var takeScreenshot: String { s("takeScreenshot") }
     static var takeFullScreenScreenshot: String { s("takeFullScreenScreenshot") }
     static var record: String { s("record") }
-    static var mergeImages: String { s("mergeImages") }
-    static var uploadFilesMenu: String { s("uploadFilesMenu") }
     static var settings: String { s("settings") }
     static var quitApp: String { s("quitApp") }
 
@@ -206,23 +203,22 @@ enum L10n {
     static var openImageNoImage: String { s("openImageNoImage") }
     static var selectedImageEditNoImage: String { s("selectedImageEditNoImage") }
     static var clipboardImageEditNoImage: String { s("clipboardImageEditNoImage") }
-    static var mergeEditExitHint: String { s("mergeEditExitHint") }
-    static var imageMergeSomeImagesSkipped: String { s("imageMergeSomeImagesSkipped") }
-    static var imageMergeNoClipboardImage: String { s("imageMergeNoClipboardImage") }
-    static var imageMergeFailed: String { s("imageMergeFailed") }
-    static var imageMergeSaved: String { s("imageMergeSaved") }
     static func recordingSaved(to path: String) -> String {
         String(format: s("recordingSaved"), path)
     }
     static var recordingCancelled: String { s("recordingCancelled") }
     static var recordingExportingGIF: String { s("recordingExportingGIF") }
-    static var saveRecordingPrompt: String { s("saveRecordingPrompt") }
-    static var recordingFormatLabel: String { s("recordingFormatLabel") }
+    static func saveRecordingAs(_ format: ScreenRecordingFormat) -> String {
+        String(format: s("saveRecordingAs"), format.displayName)
+    }
+    static var discardRecording: String { s("discardRecording") }
     static var recordingFormatManual: String { s("recordingFormatManual") }
     static var recordingFormatMP4: String { s("recordingFormatMP4") }
     static var recordingFormatGIF: String { s("recordingFormatGIF") }
     static var recordingFormatChoiceTitle: String { s("recordingFormatChoiceTitle") }
-    static var recordingFormatChoiceMessage: String { s("recordingFormatChoiceMessage") }
+    static func recordingSaveLocation(_ path: String) -> String {
+        String(format: s("recordingSaveLocation"), path)
+    }
 
     // Recording audio
     static var recordingSystemAudioLabel: String { s("recordingSystemAudioLabel") }
@@ -269,6 +265,7 @@ enum L10n {
     static var tipMosaic: String { s("tipMosaic") }
     static var mosaicGranularity: String { s("mosaicGranularity") }
     static var mosaicBlur: String { s("mosaicBlur") }
+    static var mosaicBlackout: String { s("mosaicBlackout") }
     static var mosaicBlurAmount: String { s("mosaicBlurAmount") }
     static var tipEraser: String { s("tipEraser") }
     static var tipMagnifier: String { s("tipMagnifier") }
@@ -396,7 +393,6 @@ enum L10n {
     static var uploadFailedPrefix: String { s("uploadFailedPrefix") }
 
     // Upload — settings tab
-    static var uploadDefaultNone: String { s("uploadDefaultNone") }
     static var uploadSetDefaultButton: String { s("uploadSetDefaultButton") }
     static var uploadSaveButton: String { s("uploadSaveButton") }
     static var uploadClearButton: String { s("uploadClearButton") }
@@ -450,32 +446,6 @@ enum L10n {
     static var uploadFieldCustomResponsePathOptional: String { s("uploadFieldCustomResponsePathOptional") }
     static var uploadTestImageFailed: String { s("uploadTestImageFailed") }
 
-    // Upload — file dialog
-    static var finderUploadDialogTitle: String { s("finderUploadDialogTitle") }
-    static var finderUploadDialogHeading: String { s("finderUploadDialogHeading") }
-    static func finderUploadSummary(_ count: Int, _ provider: String) -> String {
-        String(format: s("finderUploadSummary"), count, provider)
-    }
-    static var finderUploadSelectAll: String { s("finderUploadSelectAll") }
-    static func finderUploadAction(_ count: Int) -> String {
-        String(format: s("finderUploadAction"), count)
-    }
-    static func finderUploadRetryAction(_ count: Int) -> String {
-        String(format: s("finderUploadRetryAction"), count)
-    }
-    static func finderUploadingProgress(_ current: Int, _ total: Int) -> String {
-        String(format: s("finderUploadingProgress"), current, total)
-    }
-    static var finderUploadSucceeded: String { s("finderUploadSucceeded") }
-    static var finderUploadFailed: String { s("finderUploadFailed") }
-    static var finderUploadErrorLogTitle: String { s("finderUploadErrorLogTitle") }
-    static var finderUploadUnknownSize: String { s("finderUploadUnknownSize") }
-    static func finderUploadReadFailed(_ message: String) -> String {
-        String(format: s("finderUploadReadFailed"), message)
-    }
-    static func finderUploadCompleted(_ count: Int) -> String {
-        String(format: s("finderUploadCompleted"), count)
-    }
     // Upload — provider names
     static var providerTencentCOS: String { s("providerTencentCOS") }
     static var providerQiniuKodo: String { s("providerQiniuKodo") }
@@ -525,31 +495,6 @@ enum L10n {
     static var permissionGranted: String { s("permissionGranted") }
     static var requestPermission: String { s("requestPermission") }
     static var openSystemSettings: String { s("openSystemSettings") }
-
-    // Image Merge workbench
-    static var imageMergeWindowTitle: String { s("imageMergeWindowTitle") }
-    static var imageMergeAddFiles: String { s("imageMergeAddFiles") }
-    static var imageMergeAddFromClipboard: String { s("imageMergeAddFromClipboard") }
-    static var imageMergeImageList: String { s("imageMergeImageList") }
-    static var imageMergeTemplate: String { s("imageMergeTemplate") }
-    static var imageMergeTemplateHorizontal: String { s("imageMergeTemplateHorizontal") }
-    static var imageMergeTemplateVertical: String { s("imageMergeTemplateVertical") }
-    static var imageMergeTemplateGrid: String { s("imageMergeTemplateGrid") }
-    static var imageMergeTemplateLongStitch: String { s("imageMergeTemplateLongStitch") }
-    static var imageMergeLayout: String { s("imageMergeLayout") }
-    static var imageMergeSpacing: String { s("imageMergeSpacing") }
-    static var imageMergeMargin: String { s("imageMergeMargin") }
-    static var imageMergeCornerRadius: String { s("imageMergeCornerRadius") }
-    static var imageMergeBackground: String { s("imageMergeBackground") }
-    static var imageMergeTransparent: String { s("imageMergeTransparent") }
-    static var imageMergeSolid: String { s("imageMergeSolid") }
-    static var imageMergeCopy: String { s("imageMergeCopy") }
-    static var imageMergeSave: String { s("imageMergeSave") }
-    static var imageMergeContinueEditing: String { s("imageMergeContinueEditing") }
-    static var imageMergeClose: String { s("imageMergeClose") }
-    static var imageMergeEmptyTitle: String { s("imageMergeEmptyTitle") }
-    static var imageMergeEmptyBody: String { s("imageMergeEmptyBody") }
-    static var imageMergeClipboardSourceName: String { s("imageMergeClipboardSourceName") }
 }
 
 struct Defaults {
@@ -562,18 +507,21 @@ struct Defaults {
         return interval > 0 ? interval : 0.3
     }
 
-    static func hotkey(for slot: HotkeySlot) -> ShortcutBinding? {
+    static func hotkey(for slot: HotkeySlot) -> Hotkey {
         let prefix = slot.rawValue + "Hotkey"
+        if defaults.bool(forKey: prefix + "Disabled") { return .disabled }
         // Key code zero is the A key.
         guard let code = defaults.object(forKey: prefix + "KeyCode") as? Int,
               let keyCode = UInt32(exactly: code),
-              let modifiers = UInt32(exactly: defaults.integer(forKey: prefix + "Modifiers")) else { return nil }
+              let modifiers = UInt32(exactly: defaults.integer(forKey: prefix + "Modifiers")) else { return slot.defaultHotkey }
         let binding = ShortcutBinding(keyCode: keyCode, modifiers: modifiers)
-        return !slot.isGlobal || binding.isValidGlobalHotkey ? binding : nil
+        return !slot.isGlobal || binding.isValidGlobalHotkey ? .key(binding) : slot.defaultHotkey
     }
 
-    static func setHotkey(_ binding: ShortcutBinding?, for slot: HotkeySlot) {
+    static func setHotkey(_ hotkey: Hotkey, for slot: HotkeySlot) {
         let prefix = slot.rawValue + "Hotkey"
+        let binding = hotkey == slot.defaultHotkey ? nil : hotkey.binding
+        defaults.set(hotkey == .disabled && slot.defaultHotkey != .disabled ? true : nil, forKey: prefix + "Disabled")
         defaults.set(binding.map { Int($0.keyCode) }, forKey: prefix + "KeyCode")
         defaults.set(binding.map { Int($0.modifiers) }, forKey: prefix + "Modifiers")
     }
@@ -609,66 +557,6 @@ struct Defaults {
 
     static func clearSelectionAspectRatio() {
         defaults.removeObject(forKey: "selectionAspectRatio")
-    }
-
-    static var imageMergeTemplate: ImageMergeTemplate {
-        get {
-            let rawValue = defaults.integer(forKey: "imageMergeTemplate")
-            return ImageMergeTemplate(rawValue: rawValue) ?? .horizontal
-        }
-        set {
-            defaults.set(newValue.rawValue, forKey: "imageMergeTemplate")
-        }
-    }
-
-    static var imageMergeSpacing: Double {
-        get {
-            if defaults.object(forKey: "imageMergeSpacing") == nil {
-                return 12
-            }
-            return min(max(defaults.double(forKey: "imageMergeSpacing"), 0), 80)
-        }
-        set {
-            defaults.set(min(max(newValue.rounded(), 0), 80), forKey: "imageMergeSpacing")
-        }
-    }
-
-    static var imageMergeMargin: Double {
-        get {
-            if defaults.object(forKey: "imageMergeMargin") == nil {
-                return 24
-            }
-            return min(max(defaults.double(forKey: "imageMergeMargin"), 0), 120)
-        }
-        set {
-            defaults.set(min(max(newValue.rounded(), 0), 120), forKey: "imageMergeMargin")
-        }
-    }
-
-    static var imageMergeCornerRadius: Double {
-        get {
-            if defaults.object(forKey: "imageMergeCornerRadius") == nil {
-                return 0
-            }
-            return min(max(defaults.double(forKey: "imageMergeCornerRadius"), 0), 80)
-        }
-        set {
-            defaults.set(min(max(newValue.rounded(), 0), 80), forKey: "imageMergeCornerRadius")
-        }
-    }
-
-    static var imageMergeBackgroundIsSolid: Bool {
-        get { defaults.bool(forKey: "imageMergeBackgroundIsSolid") }
-        set { defaults.set(newValue, forKey: "imageMergeBackgroundIsSolid") }
-    }
-
-    static var imageMergeBackgroundColorHex: String {
-        get {
-            normalizedHexColor(defaults.string(forKey: "imageMergeBackgroundColorHex")) ?? "#FFFFFF"
-        }
-        set {
-            defaults.set(normalizedHexColor(newValue) ?? "#FFFFFF", forKey: "imageMergeBackgroundColorHex")
-        }
     }
 
     static var recordingSaveFormat: ScreenRecordingFormat {
@@ -1174,7 +1062,7 @@ struct Defaults {
     }
 
     /// Whether the "copied to clipboard" toast is shown after a successful
-    /// image copy (screenshot confirmation, pin, and merge copies).
+    /// screenshot or pinned image copy.
     /// Error toasts are unaffected.
     static var showCopyToast: Bool {
         get {

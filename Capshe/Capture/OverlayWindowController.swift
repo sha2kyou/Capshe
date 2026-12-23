@@ -7,7 +7,6 @@ final class OverlayWindowController {
         case finder
         case clipboard
         case pin
-        case merge
         case fullScreen
     }
 
@@ -918,8 +917,6 @@ final class OverlayWindowController {
             hint = L10n.pinEditExitHint
         case .fullScreen:
             hint = L10n.fullScreenEditExitHint
-        case .merge:
-            hint = L10n.mergeEditExitHint
         case .finder, nil:
             hint = L10n.finderEditExitHint
         }

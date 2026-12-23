@@ -14,6 +14,7 @@
 "showCopyToastHint" = "オフにするとクリップボードへコピーした際の通知を表示しません";
 "countdownLabel" = "カウントダウン秒数";
 "countdownHint" = "⌥ Option を押しながら ⌘ をダブルタップするか、スクリーンショットのショートカットを押すと、撮影前にカウントダウンが始まります。Esc でキャンセル";
+"countdownNeedsShortcut" = "「ショートカット」でスクリーンショットのキーを設定すると、カウントダウン撮影が使えます";
 "countdownSecondsSuffix" = "秒";
 "windowShadowToggleLabel" = "ウインドウ撮影の影";
 "windowShadowToggleHint" = "ウインドウを選んで撮影すると角を丸め、macOS 風のドロップシャドウを追加します";
@@ -45,6 +46,7 @@
 "pinToolbarDrag" = "ピン留め画像をドラッグ";
 "pinToolbarEdit" = "ピン留め画像を編集";
 "pinToolbarEditText" = "テキストを編集";
+"pinToolbarCloseText" = "閉じる";
 
 /* Image-edit shortcuts */
 "selectedImageEditShortcutHeader" = "選択画像を編集";
@@ -105,13 +107,13 @@
 "recordingCancelled" = "録画をキャンセルしました";
 "recordingExportingGIF" = "GIF を作成中";
 "recordingFailed" = "録画に失敗しました: %@";
-"saveRecordingPrompt" = "保存";
-"recordingFormatLabel" = "形式";
+"saveRecordingAs" = "%@ で保存";
+"discardRecording" = "保存しない";
 "recordingFormatManual" = "毎回選択";
 "recordingFormatMP4" = "MP4";
 "recordingFormatGIF" = "GIF";
 "recordingFormatChoiceTitle" = "録画形式を選択";
-"recordingFormatChoiceMessage" = "録画は設定した録画保存先に保存されます";
+"recordingSaveLocation" = "「%@」に保存";
 "screenshotSaved" = "スクリーンショットを %@ に保存しました";
 "screenshotSaveFailed" = "スクリーンショットの保存に失敗しました: %@";
 "recordingStop" = "録画を停止";
@@ -130,6 +132,7 @@
 "tipMosaic" = "モザイク";
 "mosaicGranularity" = "モザイク粒度";
 "mosaicBlur" = "ぼかし";
+"mosaicBlackout" = "黒塗り";
 "mosaicBlurAmount" = "ぼかしの強さ";
 "tipEraser" = "消しゴム";
 "tipMagnifier" = "拡大鏡";
@@ -242,7 +245,6 @@
 "uploadFailedPrefix" = "アップロードに失敗";
 
 /* Upload — settings tab */
-"uploadDefaultNone" = "無効";
 "uploadSetDefaultButton" = "デフォルトに設定";
 "uploadSaveButton" = "保存";
 "uploadClearButton" = "クリア";
@@ -334,39 +336,6 @@
 "requestPermission" = "許可をリクエスト";
 "openSystemSettings" = "システム設定を開く";
 
-/* Image Merge */
-"imageMergeShortcutHeader" = "画像を結合";
-"shortcutConflictImageMerge" = "このキーの組み合わせは画像結合ショートカットで使用されています。別の組み合わせを選んでください";
-"mergeImages" = "画像を結合";
-"mergeEditExitHint" = "結合画像を編集中です。X で編集を終了";
-"imageMergeSomeImagesSkipped" = "一部の画像を読み込めなかったためスキップしました";
-"imageMergeNoClipboardImage" = "クリップボードに画像がありません";
-"imageMergeFailed" = "画像の結合に失敗しました";
-"imageMergeSaved" = "結合画像を保存しました";
-"imageMergeWindowTitle" = "画像を結合";
-"imageMergeAddFiles" = "ファイルを追加";
-"imageMergeAddFromClipboard" = "クリップボードから追加";
-"imageMergeImageList" = "画像";
-"imageMergeTemplate" = "配置";
-"imageMergeTemplateHorizontal" = "横方向";
-"imageMergeTemplateVertical" = "縦方向";
-"imageMergeTemplateGrid" = "グリッド";
-"imageMergeTemplateLongStitch" = "長画像結合";
-"imageMergeLayout" = "レイアウト";
-"imageMergeSpacing" = "間隔";
-"imageMergeMargin" = "外側余白";
-"imageMergeCornerRadius" = "角丸";
-"imageMergeBackground" = "背景";
-"imageMergeTransparent" = "透明";
-"imageMergeSolid" = "単色";
-"imageMergeCopy" = "コピー";
-"imageMergeSave" = "保存";
-"imageMergeContinueEditing" = "編集";
-"imageMergeClose" = "閉じる";
-"imageMergeEmptyTitle" = "結合する画像をドロップ";
-"imageMergeEmptyBody" = "ファイル追加、クリップボード追加、または画像をここにドラッグ";
-"imageMergeClipboardSourceName" = "クリップボード画像";
-
 /* Screenshot quality */
 "screenshotQualityTitle" = "スクリーンショット品質";
 "screenshotQualityUploadLabel" = "アップロード";
@@ -380,6 +349,7 @@
 "screenshotQualityCompressingSave" = "圧縮して保存中";
 "screenshotQualityCompressingClipboard" = "圧縮してコピー中";
 "screenshotCompressionFailed" = "画像の圧縮に失敗";
+"screenshotCompositionFailed" = "画像を合成できませんでした。もう一度お試しください";
 "screenshotCopyFailed" = "コピーできませんでした。再試行するか画像を保存してください";
 
 /* Save paths */
@@ -415,24 +385,6 @@
 "magnifierLensPanelCoordinatesLabel" = "座標";
 "magnifierLensPanelAspectFree" = "自由";
 "magnifierLensPanelAspectHint" = "比率を切り替え(R)";
-/* ファイルのアップロード */
-"fileUploadShortcutHeader" = "ファイルをアップロード";
-"shortcutConflictFileUpload" = "このキーの組み合わせはファイルをアップロードするショートカットで使用されています。別の組み合わせを選んでください";
-"uploadFilesMenu" = "ファイルをアップロード";
-"finderUploadDialogTitle" = "画像ホストへアップロード";
-"finderUploadDialogHeading" = "アップロードするファイル";
-"finderUploadSummary" = "%d 個のファイルを選択 · %@";
-"finderUploadSelectAll" = "すべて選択";
-"finderUploadAction" = "%d 個のファイルをアップロード";
-"finderUploadRetryAction" = "%d 個のファイルを再試行";
-"finderUploadingProgress" = "アップロード中 %d/%d";
-"finderUploadSucceeded" = "アップロード済み";
-"finderUploadFailed" = "失敗";
-"finderUploadErrorLogTitle" = "エラーログ";
-"finderUploadUnknownSize" = "サイズ不明";
-"finderUploadReadFailed" = "ファイルを読み込めません %@";
-"finderUploadCompleted" = "%d 個のファイルをアップロードしてリンクをコピーしました";
-
 /* General settings categories */
 "settingsGeneralCapture" = "撮影とピン留め";
 "settingsGeneralRecording" = "録画";

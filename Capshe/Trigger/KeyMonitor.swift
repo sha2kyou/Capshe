@@ -66,18 +66,8 @@ private struct DoubleTapCommandSequence {
 final class KeyMonitor {
     static let accessibilityDidChange = Notification.Name("capshe.accessibilityDidChange")
 
-    /// Master switch. When false, neither trigger fires (used during shortcut recording).
-    var isEnabled: Bool = true {
-        didSet {
-            if !isEnabled { sequence.reset() }
-        }
-    }
-
-    /// Plain double-tap ⌘ → regular screenshot. Disabled when a custom hotkey is registered.
-    var isRegularDoubleTapEnabled: Bool = true {
-        didSet { if !isRegularDoubleTapEnabled { sequence.reset() } }
-    }
-
+    private var regularEnabled = false
+    private var countdownEnabled = false
     private var permissionObserver: NSObjectProtocol?
     private var appActivationObserver: NSObjectProtocol?
     private var eventTap: CFMachPort?
@@ -95,6 +85,13 @@ final class KeyMonitor {
 
     deinit {
         stopMonitoring()
+    }
+
+    func setDoubleTapEnabled(regular: Bool, countdown: Bool) {
+        sequence.reset()
+        regularEnabled = regular
+        countdownEnabled = countdown
+        startKeyEventsIfPermitted()
     }
 
     private func startMonitoring() {
@@ -116,7 +113,6 @@ final class KeyMonitor {
         ) { [weak self] _ in
             self?.startKeyEventsIfPermitted()
         }
-        startKeyEventsIfPermitted()
     }
 
     private func stopMonitoring() {
@@ -138,7 +134,7 @@ final class KeyMonitor {
     }
 
     private func startKeyEventsIfPermitted() {
-        guard AppPermission.accessibility.isGranted else {
+        guard regularEnabled || countdownEnabled, AppPermission.accessibility.isGranted else {
             stopEventTap()
             return
         }
@@ -176,7 +172,6 @@ final class KeyMonitor {
         case .keyDown:
             sequence.registerInterruption()
         case .flagsChanged:
-            guard isEnabled else { return }
             let flags = event.flags
             handle(sequence.handle(
                 commandIsDown: flags.contains(.maskCommand),
@@ -193,9 +188,10 @@ final class KeyMonitor {
     private func handle(_ outcome: DoubleTapCommandSequence.Outcome) {
         switch outcome {
         case .doubleTap:
-            guard isRegularDoubleTapEnabled else { return }
+            guard regularEnabled else { return }
             MainRunLoopScheduler.perform { [weak self] in self?.onTrigger() }
         case .countdown:
+            guard countdownEnabled else { return }
             MainRunLoopScheduler.perform { [weak self] in self?.onCountdownTrigger() }
         case .idle:
             break

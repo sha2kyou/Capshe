@@ -6,23 +6,17 @@ final class StatusBarController: NSObject {
     private let onTakeScreenshot: () -> Void
     private let onTakeFullScreenScreenshot: () -> Void
     private let onRecord: () -> Void
-    private let onMergeImages: () -> Void
-    private let onUploadFiles: () -> Void
     private let onOpenSettings: () -> Void
 
     init(
         onTakeScreenshot: @escaping () -> Void,
         onTakeFullScreenScreenshot: @escaping () -> Void,
         onRecord: @escaping () -> Void,
-        onMergeImages: @escaping () -> Void,
-        onUploadFiles: @escaping () -> Void,
         onOpenSettings: @escaping () -> Void
     ) {
         self.onTakeScreenshot = onTakeScreenshot
         self.onTakeFullScreenScreenshot = onTakeFullScreenScreenshot
         self.onRecord = onRecord
-        self.onMergeImages = onMergeImages
-        self.onUploadFiles = onUploadFiles
         self.onOpenSettings = onOpenSettings
 
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
@@ -66,22 +60,6 @@ final class StatusBarController: NSObject {
         HotkeyManager.apply(.record, to: recordItem)
         menu.addItem(recordItem)
 
-        let mergeItem = NSMenuItem(title: L10n.mergeImages, action: #selector(mergeImages), keyEquivalent: "")
-        mergeItem.target = self
-        mergeItem.image = Self.menuIcon(systemName: "square.grid.2x2")
-        HotkeyManager.apply(.imageMerge, to: mergeItem)
-        menu.addItem(mergeItem)
-
-        let uploadItem = NSMenuItem(
-            title: L10n.uploadFilesMenu,
-            action: #selector(uploadFiles),
-            keyEquivalent: ""
-        )
-        uploadItem.target = self
-        uploadItem.image = Self.menuIcon(systemName: "icloud.and.arrow.up")
-        HotkeyManager.apply(.finderUpload, to: uploadItem)
-        menu.addItem(uploadItem)
-
         menu.addItem(NSMenuItem.separator())
 
         let settingsItem = NSMenuItem(title: L10n.settings, action: #selector(openSettings), keyEquivalent: ",")
@@ -118,14 +96,6 @@ final class StatusBarController: NSObject {
 
     @objc private func record() {
         onRecord()
-    }
-
-    @objc private func mergeImages() {
-        onMergeImages()
-    }
-
-    @objc private func uploadFiles() {
-        onUploadFiles()
     }
 
     @objc private func openSettings() {

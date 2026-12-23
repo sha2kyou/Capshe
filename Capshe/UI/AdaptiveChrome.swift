@@ -23,14 +23,6 @@ enum AdaptiveChrome {
             : NSColor(white: 0.97, alpha: 0.94)
     }
 
-    static let panelBackground = NSColor(
-        name: NSColor.Name("capshe.panelBackground")
-    ) { appearance in
-        isDark(appearance)
-            ? NSColor(calibratedRed: 0.13, green: 0.14, blue: 0.16, alpha: 0.98)
-            : NSColor(calibratedRed: 0.97, green: 0.975, blue: 0.985, alpha: 0.98)
-    }
-
     static let popoverBackground = NSColor(
         name: NSColor.Name("capshe.popoverBackground")
     ) { appearance in
@@ -83,7 +75,7 @@ enum AdaptiveChrome {
         appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
     }
 
-    static func resolvedColor(_ color: NSColor, for appearance: NSAppearance) -> NSColor {
+    private static func resolvedColor(_ color: NSColor, for appearance: NSAppearance) -> NSColor {
         var resolved = color
         appearance.performAsCurrentDrawingAppearance {
             resolved = color.usingColorSpace(.deviceRGB) ?? color
@@ -129,66 +121,6 @@ enum FloatingControlChrome {
             min(origin.y, visibleFrame.maxY - size.height - screenEdgeInset)
         )
         return origin
-    }
-}
-
-/// Layer-backed rounded surface whose colors continue to follow live system
-/// appearance changes
-final class AdaptiveChromeSurfaceView: NSView {
-    enum Style {
-        case floating
-        case toolbar
-        case panel
-        case popover
-        case card
-
-        var backgroundColor: NSColor {
-            switch self {
-            case .floating: return AdaptiveChrome.floatingBackground
-            case .toolbar: return AdaptiveChrome.toolbarBackground
-            case .panel: return AdaptiveChrome.panelBackground
-            case .popover: return AdaptiveChrome.popoverBackground
-            case .card: return AdaptiveChrome.cardBackground
-            }
-        }
-    }
-
-    var style: Style {
-        didSet { applyAppearance() }
-    }
-    var cornerRadius: CGFloat {
-        didSet { layer?.cornerRadius = cornerRadius }
-    }
-    var borderWidth: CGFloat {
-        didSet { layer?.borderWidth = borderWidth }
-    }
-
-    init(style: Style, cornerRadius: CGFloat = 0, borderWidth: CGFloat = 0) {
-        self.style = style
-        self.cornerRadius = cornerRadius
-        self.borderWidth = borderWidth
-        super.init(frame: .zero)
-        wantsLayer = true
-        layer?.cornerCurve = .continuous
-        layer?.masksToBounds = cornerRadius > 0
-        applyAppearance()
-    }
-
-    required init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
-    }
-
-    override func viewDidChangeEffectiveAppearance() {
-        super.viewDidChangeEffectiveAppearance()
-        applyAppearance()
-    }
-
-    private func applyAppearance() {
-        guard let layer else { return }
-        layer.cornerRadius = cornerRadius
-        layer.borderWidth = borderWidth
-        layer.backgroundColor = AdaptiveChrome.resolvedCGColor(style.backgroundColor, for: effectiveAppearance)
-        layer.borderColor = AdaptiveChrome.resolvedCGColor(AdaptiveChrome.border, for: effectiveAppearance)
     }
 }
 

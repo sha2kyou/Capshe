@@ -84,6 +84,53 @@ extension Annotation {
     }
 }
 
+struct AnnotationRenderer {
+    private let annotations: [Annotation]
+    let blackoutRects: [NSRect]
+
+    init(_ annotations: [Annotation]) {
+        self.annotations = annotations
+        blackoutRects = annotations.compactMap {
+            guard let mosaic = $0 as? MosaicAnnotation, mosaic.style == .blackout else { return nil }
+            return mosaic.rect
+        }
+    }
+
+    func draw(
+        in context: CGContext,
+        bounds: NSRect,
+        masks: WindowEffects.AnnotationMasks? = nil,
+        dimmingAlpha: CGFloat = SpotlightAnnotation.dimmingAlpha
+    ) {
+        context.saveGState()
+        if let masks { context.clip(to: bounds, mask: masks.regular) }
+        var spotlights: [NSRect] = []
+        for annotation in annotations {
+            if let spotlight = annotation as? SpotlightAnnotation {
+                spotlights.append(spotlight.rect)
+            } else if let lens = annotation as? MagnifierAnnotation {
+                lens.draw(in: context, bounds: bounds, blackoutRects: blackoutRects)
+            } else if (annotation as? MosaicAnnotation)?.style == .blackout {
+                continue
+            } else {
+                annotation.drawApplyingTransforms(in: context, bounds: bounds)
+            }
+        }
+        SpotlightAnnotation.drawDimmingOverlay(
+            highlightRects: spotlights, in: context, bounds: bounds, dimmingAlpha: dimmingAlpha
+        )
+        context.restoreGState()
+
+        guard !blackoutRects.isEmpty else { return }
+        context.saveGState()
+        if let mask = masks?.blackout { context.clip(to: bounds, mask: mask) }
+        for rect in blackoutRects {
+            MosaicAnnotation.drawBlackout(in: context, rect: rect)
+        }
+        context.restoreGState()
+    }
+}
+
 private let strokeHitTolerance: CGFloat = 8
 
 enum ShapeFillMode: String, CaseIterable {
@@ -856,25 +903,57 @@ struct MarkerAnnotation: Annotation {
 // MARK: - Mosaic Annotation
 
 struct MosaicAnnotation: Annotation {
-    let rect: NSRect
-    let pixelatedImage: NSImage
+    private(set) var rect: NSRect
     let blockSize: CGFloat
     let style: MosaicStyle
     let blurRadius: CGFloat
+    private let filteredImage: NSImage?
 
-    init(rect: NSRect, pixelatedImage: NSImage, blockSize: CGFloat,
-         style: MosaicStyle = .pixelate, blurRadius: CGFloat = 12) {
-        self.rect = rect
-        self.pixelatedImage = pixelatedImage
+    init?(rect: NSRect, imageSize: NSSize, baseImage: @autoclosure () -> NSImage?,
+          blockSize: CGFloat, style: MosaicStyle, blurRadius: CGFloat) {
+        let region = rect.intersection(NSRect(origin: .zero, size: imageSize))
+        guard !region.isEmpty else { return nil }
+        self.rect = region
         self.blockSize = blockSize
         self.style = style
         self.blurRadius = CGFloat(Defaults.normalizedMosaicBlurRadius(Double(blurRadius)))
+
+        switch style {
+        case .blackout:
+            filteredImage = nil
+        case .pixelate:
+            guard let image = baseImage()?.cgImagePreservingBacking(),
+                  let output = MosaicTool.pixelate(image, rect: region, imageSize: imageSize, blockSize: blockSize)
+            else { return nil }
+            filteredImage = output
+        case .blur:
+            guard let image = baseImage()?.cgImagePreservingBacking(),
+                  let output = MosaicTool.blur(image, rect: region, imageSize: imageSize, radius: self.blurRadius)
+            else { return nil }
+            filteredImage = output
+        }
     }
 
     var boundingRect: NSRect { rect }
 
     func draw(in context: CGContext, bounds: NSRect) {
-        pixelatedImage.draw(in: rect)
+        if let filteredImage {
+            filteredImage.draw(in: rect)
+        } else {
+            Self.drawBlackout(in: context, rect: rect)
+        }
+    }
+
+    static func drawBlackout(in context: CGContext, rect: NSRect) {
+        // Round outward in backing pixels so fractional edges never blend with the source.
+        let pixels = context.convertToDeviceSpace(rect).integral
+        context.saveGState()
+        context.setShouldAntialias(false)
+        context.setAlpha(1)
+        context.setBlendMode(.copy)
+        context.setFillColor(red: 0, green: 0, blue: 0, alpha: 1)
+        context.fill(context.convertToUserSpace(pixels))
+        context.restoreGState()
     }
 
     func containsPoint(_ point: NSPoint) -> Bool {
@@ -882,13 +961,9 @@ struct MosaicAnnotation: Annotation {
     }
 
     func translated(by delta: NSPoint) -> Annotation {
-        MosaicAnnotation(
-            rect: rect.offsetBy(dx: delta.x, dy: delta.y),
-            pixelatedImage: pixelatedImage,
-            blockSize: blockSize,
-            style: style,
-            blurRadius: blurRadius
-        )
+        var copy = self
+        copy.rect = rect.offsetBy(dx: delta.x, dy: delta.y)
+        return copy
     }
 }
 
@@ -1041,40 +1116,50 @@ struct MagnifierAnnotation: Annotation {
     }
 
     func draw(in context: CGContext, bounds: NSRect) {
+        draw(in: context, bounds: bounds, blackoutRects: [])
+    }
+
+    func draw(in context: CGContext, bounds: NSRect, blackoutRects: [NSRect]) {
         guard radius > 6, let nsContext = NSGraphicsContext.current else { return }
 
         let squareRect = boundingRect
         let circle = NSBezierPath(ovalIn: squareRect)
+        NSGraphicsContext.saveGraphicsState()
+        circle.addClip()
+        let sourceBounds = sourceCanvasBounds ?? NSRect(origin: .zero, size: bounds.size)
+        let scale = max(zoom, 1)
+        let srcSize = radius * 2 / scale
+        let sampleCenter = effectiveSourceCenter
+        let sample = NSRect(
+            x: sampleCenter.x - srcSize / 2, y: sampleCenter.y - srcSize / 2,
+            width: srcSize, height: srcSize
+        )
+        nsContext.imageInterpolation = .high
+        context.translateBy(x: center.x, y: center.y)
+        context.scaleBy(x: scale, y: scale)
+        context.translateBy(x: -sampleCenter.x, y: -sampleCenter.y)
+        if blackoutRects.isEmpty {
+            sourceImage.draw(in: sourceBounds)
+        } else if let pixels = sourceImage.cgImagePreservingBacking(),
+                  let result = MosaicTool.maskedSample(
+                    pixels, sourceBounds: sourceBounds, sample: sample, blackouts: blackoutRects
+                  ) {
+            context.draw(result.image, in: result.rect)
+        } else {
+            MosaicAnnotation.drawBlackout(in: context, rect: sample)
+        }
+        NSGraphicsContext.restoreGraphicsState()
 
+        drawFrame(in: context, color: color)
+    }
+
+    func drawFrame(in context: CGContext, color: NSColor) {
+        context.setStrokeColor(color.cgColor)
+        context.setLineWidth(lineWidth)
         if let geometry = detachedSourceGeometry {
             drawSourceConnector(geometry, in: context)
         }
-
-        // 1. Magnified content, clipped to the circle. The source region is
-        // `2·radius / zoom` wide in canvas coords, centered on the lens; map
-        // it into the source image's coordinate space and blow it up to fill.
-        NSGraphicsContext.saveGraphicsState()
-        circle.addClip()
-        let imgSize = sourceImage.size
-        let sourceBounds = sourceCanvasBounds ?? NSRect(origin: .zero, size: bounds.size)
-        let scaleX = sourceBounds.width > 0 ? imgSize.width / sourceBounds.width : 1
-        let scaleY = sourceBounds.height > 0 ? imgSize.height / sourceBounds.height : 1
-        let srcSize = (radius * 2) / max(zoom, 1)
-        let sampleCenter = effectiveSourceCenter
-        let fromRect = NSRect(
-            x: (sampleCenter.x - sourceBounds.minX - srcSize / 2) * scaleX,
-            y: (sampleCenter.y - sourceBounds.minY - srcSize / 2) * scaleY,
-            width: srcSize * scaleX,
-            height: srcSize * scaleY
-        )
-        nsContext.imageInterpolation = .high
-        sourceImage.draw(in: squareRect, from: fromRect, operation: .sourceOver, fraction: 1.0)
-        NSGraphicsContext.restoreGraphicsState()
-
-        // 2. Plain annotation stroke, matching rectangle / ellipse tools.
-        context.setStrokeColor(color.cgColor)
-        context.setLineWidth(lineWidth)
-        context.strokeEllipse(in: squareRect)
+        context.strokeEllipse(in: boundingRect)
 
         if let geometry = detachedSourceGeometry {
             drawSourceIndicator(geometry, in: context)
@@ -1086,8 +1171,6 @@ struct MagnifierAnnotation: Annotation {
         in context: CGContext
     ) {
         context.saveGState()
-        context.setStrokeColor(color.cgColor)
-        context.setLineWidth(lineWidth)
         context.setLineCap(.butt)
         context.move(to: geometry.start)
         context.addLine(to: geometry.end)
@@ -1105,11 +1188,7 @@ struct MagnifierAnnotation: Annotation {
             width: geometry.indicatorRadius * 2,
             height: geometry.indicatorRadius * 2
         )
-        context.saveGState()
-        context.setStrokeColor(color.cgColor)
-        context.setLineWidth(lineWidth)
         context.strokeEllipse(in: rect)
-        context.restoreGState()
     }
 
     func containsPoint(_ point: NSPoint) -> Bool {

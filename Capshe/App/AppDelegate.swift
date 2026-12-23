@@ -16,8 +16,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var recordingCancelLocalMonitor: Any?
     private var recordingCancelGlobalMonitor: Any?
     private var recordingCancelRequested = false
-    private var fileUploadWindowController: FinderUploadWindowController?
-    private var fileUploadOpenPanel: NSOpenPanel?
     private var countdownActive = false
     private var suspendedEditDraft: OverlayWindowController.SuspendedEditDraft?
     private var pendingReopenSettingsWorkItem: DispatchWorkItem?
@@ -82,16 +80,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if AppPermission.screenRecording.isGranted {
             ScreenSnapshotProvider.shared.prewarm()
         }
-        ImageMergeLauncher.shared.onContinueEditing = { [weak self] image in
-            self?.continueEditingMergedImage(image)
-        }
 
         statusBarController = StatusBarController(
             onTakeScreenshot: { [weak self] in self?.handleTrigger() },
             onTakeFullScreenScreenshot: { [weak self] in self?.handleFullScreenScreenshotTrigger() },
             onRecord: { [weak self] in self?.handleRecordingTrigger() },
-            onMergeImages: { [weak self] in self?.handleImageMergeMenuTrigger() },
-            onUploadFiles: { [weak self] in self?.handleFileUploadTrigger() },
             onOpenSettings: { [weak self] in self?.openSettings() }
         )
         statusBarController?.setMenuBarVisible(Defaults.showMenuBar)
@@ -114,11 +107,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func applyHotkeyState() {
         let hotkeys = HotkeyManager.shared
         hotkeys.unregisterAll()
-        keyMonitor?.isEnabled = !hotkeys.isRecording
-        guard !hotkeys.isRecording else { return }
+        guard !hotkeys.isRecording else {
+            keyMonitor?.setDoubleTapEnabled(regular: false, countdown: false)
+            return
+        }
 
-        let doubleTapCopy = recordingEngine == nil && overlayController != nil && HotkeySlot.clipboard.binding == nil
-        keyMonitor?.isRegularDoubleTapEnabled = HotkeySlot.screenshot.binding == nil || doubleTapCopy
+        let screenshot = HotkeySlot.screenshot.hotkey
+        let editing = overlayController != nil && recordingEngine == nil
+        keyMonitor?.setDoubleTapEnabled(
+            regular: (editing ? HotkeySlot.clipboard.hotkey : screenshot) == .doubleTapCommand,
+            countdown: overlayController == nil && recordingEngine == nil && screenshot != .disabled
+        )
         if recordingEngine != nil {
             hotkeys.register(.screenshot) { [weak self] in self?.stopRecordingAndSave() }
             return
@@ -133,8 +132,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         hotkeys.register(.selectedImageEdit) { [weak self] in self?.handleSelectedImageEditTrigger() }
         hotkeys.register(.clipboardImageEdit) { [weak self] in self?.handleClipboardImageEditTrigger() }
         hotkeys.register(.record) { [weak self] in self?.handleRecordingTrigger() }
-        hotkeys.register(.imageMerge) { [weak self] in self?.handleImageMergeShortcutTrigger() }
-        hotkeys.register(.finderUpload) { [weak self] in self?.handleFileUploadTrigger() }
         hotkeys.register(.fullScreenScreenshot) { [weak self] in self?.handleFullScreenScreenshotTrigger() }
     }
 
@@ -184,21 +181,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         return true
     }
 
-    /// KeyMonitor entry point for plain double-tap ⌘. While an overlay is
-    /// active this is the default copy-to-clipboard hotkey; otherwise it falls
-    /// through to the regular screenshot trigger.
     private func handleDoubleTapCommand() {
-        if recordingEngine != nil {
-            stopRecordingAndSave()
-            return
+        if let overlay = overlayController, recordingEngine == nil {
+            overlay.confirmFromKeyboard()
+        } else {
+            handleTrigger()
         }
-        if let overlay = overlayController {
-            if HotkeySlot.clipboard.binding == nil {
-                overlay.confirmFromKeyboard()
-            }
-            return
-        }
-        handleTrigger()
     }
 
     func handleTrigger() {
@@ -296,81 +284,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         return presentEditor(image, source: .pin, focus: nil)
     }
 
-    func handleImageMergeMenuTrigger() {
-        guard overlayController == nil, recordingEngine == nil, !countdownActive else { return }
-        ImageMergeLauncher.shared.openEmpty()
-    }
-
-    func handleImageMergeShortcutTrigger() {
-        guard overlayController == nil,
-              recordingEngine == nil,
-              !countdownActive,
-              !ImageMergeLauncher.shared.isWorkbenchActive
-        else { return }
-        ImageMergeLauncher.shared.openFromShortcutSources()
-    }
-
-    func handleFileUploadTrigger() {
-        guard overlayController == nil, recordingEngine == nil, !countdownActive else { return }
-
-        if let controller = fileUploadWindowController {
-            controller.show()
-            return
-        }
-
-        let urls = FinderSelection.currentFileURLs()
-        guard !urls.isEmpty else {
-            showFileUploadOpenPanel()
-            return
-        }
-
-        showFileUploadDialog(fileURLs: urls)
-    }
-
-    private func showFileUploadOpenPanel() {
-        if let panel = fileUploadOpenPanel {
-            NSApp.activate(ignoringOtherApps: true)
-            panel.makeKeyAndOrderFront(nil)
-            return
-        }
-
-        let focusRestorer = SourceAppFocusRestorer.captureFrontmostApplication()
-        let panel = NSOpenPanel()
-        panel.title = L10n.uploadFilesMenu
-        panel.canChooseFiles = true
-        panel.canChooseDirectories = false
-        panel.allowsMultipleSelection = true
-        panel.resolvesAliases = true
-        fileUploadOpenPanel = panel
-
-        NSApp.activate(ignoringOtherApps: true)
-        panel.begin { [weak self, weak panel] response in
-            guard let self, let panel else { return }
-            if self.fileUploadOpenPanel === panel {
-                self.fileUploadOpenPanel = nil
-            }
-            guard response == .OK else {
-                focusRestorer.restore()
-                return
-            }
-            self.showFileUploadDialog(fileURLs: panel.urls)
-        }
-    }
-
-    private func showFileUploadDialog(fileURLs: [URL]) {
-        let urls = fileURLs.filter { url in
-            let values = try? url.resourceValues(forKeys: [.isRegularFileKey])
-            return values?.isRegularFile == true
-        }
-        guard !urls.isEmpty else { return }
-
-        let controller = FinderUploadWindowController(fileURLs: urls) { [weak self] in
-            self?.fileUploadWindowController = nil
-        }
-        fileUploadWindowController = controller
-        controller.show()
-    }
-
     func handleFullScreenScreenshotTrigger() {
         guard overlayController == nil, recordingEngine == nil, !countdownActive else { return }
         guard hasScreenCaptureAccess() else { return }
@@ -459,13 +372,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             return screen
         }
         return NSScreen.screens.first(where: { $0.frame == draft.screenFrame }) ?? NSScreen.main
-    }
-
-    private func continueEditingMergedImage(_ image: NSImage) {
-        guard overlayController == nil, recordingEngine == nil, !countdownActive else { return }
-        if !presentEditor(image, source: .merge) {
-            ToastWindow.show(message: L10n.imageMergeFailed)
-        }
     }
 
     private func beginRecording(rect: NSRect, screen: NSScreen) {
@@ -734,20 +640,29 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func promptToChooseRecordingFormat(tmpURL: URL) {
-        var selectedFormat = Defaults.recordingSaveFormat
         let alert = NSAlert()
         alert.messageText = L10n.recordingFormatChoiceTitle
-        alert.informativeText = L10n.recordingFormatChoiceMessage
-        alert.alertStyle = .informational
-        alert.addButton(withTitle: L10n.saveRecordingPrompt)
-        alert.addButton(withTitle: L10n.shortcutCancel)
-        alert.accessoryView = RecordingSaveAccessoryView(initialFormat: selectedFormat) { format in
-            selectedFormat = format
+        alert.informativeText = L10n.recordingSaveLocation(SaveDestination.displayPath(Defaults.recordingSaveDirectory))
+        let mp4 = alert.addButton(withTitle: L10n.saveRecordingAs(.mp4))
+        let gif = alert.addButton(withTitle: L10n.saveRecordingAs(.gif))
+        let discard = alert.addButton(withTitle: L10n.discardRecording)
+        discard.hasDestructiveAction = true
+        discard.keyEquivalent = ""
+        if Defaults.recordingSaveFormat == .gif {
+            mp4.keyEquivalent = ""
+            gif.keyEquivalent = "\r"
         }
 
-        NSApp.activate(ignoringOtherApps: true)
-        guard alert.runModal() == .alertFirstButtonReturn else {
+        NSApp.activate()
+        let selectedFormat: ScreenRecordingFormat
+        switch alert.runModal() {
+        case .alertFirstButtonReturn: selectedFormat = .mp4
+        case .alertSecondButtonReturn: selectedFormat = .gif
+        case .alertThirdButtonReturn:
             try? FileManager.default.removeItem(at: tmpURL)
+            return
+        default:
+            NSWorkspace.shared.activateFileViewerSelecting([tmpURL])
             return
         }
 
@@ -860,54 +775,5 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
 
         return URL(fileURLWithPath: filePath)
-    }
-}
-
-private final class RecordingSaveAccessoryView: NSView {
-    private static let labelTrailingInset: CGFloat = 170
-    private let popup = NSPopUpButton(frame: .zero, pullsDown: false)
-    private let onFormatChanged: (ScreenRecordingFormat) -> Void
-
-    init(initialFormat: ScreenRecordingFormat, onFormatChanged: @escaping (ScreenRecordingFormat) -> Void) {
-        self.onFormatChanged = onFormatChanged
-        super.init(frame: NSRect(x: 0, y: 0, width: 460, height: 32))
-
-        let label = NSTextField(labelWithString: L10n.recordingFormatLabel)
-        label.translatesAutoresizingMaskIntoConstraints = false
-
-        popup.translatesAutoresizingMaskIntoConstraints = false
-        for format in ScreenRecordingFormat.allCases {
-            popup.addItem(withTitle: format.displayName)
-            popup.lastItem?.representedObject = format.rawValue
-        }
-        popup.selectItem(withTitle: initialFormat.displayName)
-        popup.target = self
-        popup.action = #selector(formatDidChange)
-
-        addSubview(label)
-        addSubview(popup)
-
-        NSLayoutConstraint.activate([
-            label.trailingAnchor.constraint(equalTo: leadingAnchor, constant: Self.labelTrailingInset),
-            label.centerYAnchor.constraint(equalTo: centerYAnchor),
-
-            popup.leadingAnchor.constraint(equalTo: label.trailingAnchor, constant: 8),
-            popup.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor),
-            popup.centerYAnchor.constraint(equalTo: centerYAnchor),
-            popup.widthAnchor.constraint(greaterThanOrEqualToConstant: 140),
-        ])
-    }
-
-    required init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
-    }
-
-    @objc private func formatDidChange() {
-        guard let raw = popup.selectedItem?.representedObject as? String,
-              let format = ScreenRecordingFormat(rawValue: raw)
-        else {
-            return
-        }
-        onFormatChanged(format)
     }
 }

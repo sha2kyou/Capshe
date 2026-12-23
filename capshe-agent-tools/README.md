@@ -254,7 +254,7 @@ tmpdir="$(mktemp -d)"
 - `rect`、`ellipse`
 - `arrow`、`line`
 - `text`、`number`
-- `mosaic`、`blur`
+- `mosaic` 像素化、`blur` 模糊、`blackout` 纯黑覆盖
 - `magnifier`
 - `pen`、`marker`
 

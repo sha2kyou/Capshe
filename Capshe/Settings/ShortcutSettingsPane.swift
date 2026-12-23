@@ -8,6 +8,13 @@ final class SettingsShortcutRecorder {
     enum Target: Equatable {
         case hotkey(HotkeySlot)
         case editor(EditorShortcutAction)
+
+        var defaultBinding: ShortcutBinding? {
+            switch self {
+            case .hotkey(let slot): slot.defaultHotkey.binding
+            case .editor(let action): action.defaultBinding
+            }
+        }
     }
 
     private(set) var target: Target?
@@ -25,6 +32,74 @@ final class SettingsShortcutRecorder {
         begin(.editor(action)) { EditorShortcutRegistry.setBinding($0, for: action) }
     }
 
+    func clear(_ target: Target) {
+        switch target {
+        case .hotkey(let slot):
+            Defaults.setHotkey(.disabled, for: slot)
+            if self.target == nil {
+                NotificationCenter.default.post(name: .hotkeyDidChange, object: nil)
+            }
+        case .editor(let action):
+            EditorShortcutRegistry.disable(action)
+        }
+        cancel()
+    }
+
+    func restore(_ target: Target) {
+        cancel()
+        if let key = target.defaultBinding, let issue = issue(for: key, target: target) {
+            showIssue(title: issue.title, message: issue.message)
+            return
+        }
+        switch target {
+        case .hotkey(let slot):
+            Defaults.setHotkey(slot.defaultHotkey, for: slot)
+            NotificationCenter.default.post(name: .hotkeyDidChange, object: nil)
+        case .editor(let action):
+            EditorShortcutRegistry.restoreDefault(for: action)
+        }
+    }
+
+    // 批量还原前只检查本次不会被重置的绑定，避免写到一半才发现冲突
+    func restoreAllHotkeys() {
+        cancel()
+        let editor = Defaults.editorShortcutConfiguration
+        for slot in HotkeySlot.allCases {
+            if let key = slot.defaultHotkey.binding,
+               let conflict = EditorShortcutAction.allCases.first(where: {
+                   $0.hotkeySlot == nil && editor.binding(for: $0) == key
+               }) {
+                showIssue(title: key.displayString + " " + L10n.shortcutConflictTitle,
+                          message: L10n.editorShortcutConflict(conflict.localizedTitle))
+                return
+            }
+        }
+        for slot in HotkeySlot.allCases { Defaults.setHotkey(slot.defaultHotkey, for: slot) }
+        NotificationCenter.default.post(name: .hotkeyDidChange, object: nil)
+    }
+
+    func restoreAllEditorShortcuts() {
+        cancel()
+        for action in EditorShortcutAction.allCases {
+            if let key = action.defaultBinding, let conflict = HotkeySlot.conflict(for: key, globalsOnly: true) {
+                showIssue(title: key.displayString + " " + L10n.shortcutConflictTitle, message: conflict)
+                return
+            }
+        }
+        EditorShortcutRegistry.restoreAllDefaults()
+    }
+
+    private func showIssue(title: String, message: String) {
+        let alert = NSAlert()
+        alert.messageText = title
+        alert.informativeText = message
+        if let window = NSApp.keyWindow {
+            alert.beginSheetModal(for: window)
+        } else {
+            alert.runModal()
+        }
+    }
+
     func begin(_ next: Target, assign: @escaping (ShortcutBinding) -> Void) {
         let stopping = target == next
         cancel()
@@ -38,12 +113,13 @@ final class SettingsShortcutRecorder {
                 self.cancel()
                 return nil
             }
+            if key.modifiers == 0, key.keyCode == UInt32(kVK_Delete) || key.keyCode == UInt32(kVK_ForwardDelete) {
+                self.clear(next)
+                return nil
+            }
             if let issue = self.issue(for: key, target: next) {
                 self.cancel()
-                let alert = NSAlert()
-                alert.messageText = issue.title
-                alert.informativeText = issue.message
-                alert.beginSheetModal(for: window)
+                self.showIssue(title: issue.title, message: issue.message)
             } else {
                 assign(key)
                 self.cancel()
@@ -108,9 +184,7 @@ struct ShortcutSettingsPane: View {
 
         Section {
             Button(L10n.toolbarSettingsReset) {
-                recorder.cancel()
-                for slot in HotkeySlot.allCases { Defaults.setHotkey(nil, for: slot) }
-                NotificationCenter.default.post(name: .hotkeyDidChange, object: nil)
+                recorder.restoreAllHotkeys()
             }
         }
     }
@@ -121,7 +195,7 @@ struct ShortcutSettingsPane: View {
             HStack(spacing: 10) {
                 Button {
                     recorder.begin(.hotkey(entry.slot)) { key in
-                        Defaults.setHotkey(key, for: entry.slot)
+                        Defaults.setHotkey(.key(key), for: entry.slot)
                     }
                 } label: {
                     Text(active ? L10n.shortcutWaiting : entry.value)
@@ -132,9 +206,16 @@ struct ShortcutSettingsPane: View {
                 .accessibilityLabel(entry.title)
                 .accessibilityValue(active ? L10n.shortcutWaiting : entry.value)
                 Button {
-                    recorder.cancel()
-                    Defaults.setHotkey(nil, for: entry.slot)
-                    NotificationCenter.default.post(name: .hotkeyDidChange, object: nil)
+                    recorder.clear(.hotkey(entry.slot))
+                } label: {
+                    Image(systemName: "xmark.circle")
+                }
+                .buttonStyle(.borderless)
+                .disabled(!entry.assigned)
+                .help(L10n.toolbarSettingsShortcutClear)
+                .accessibilityLabel(L10n.toolbarSettingsShortcutClear)
+                Button {
+                    recorder.restore(.hotkey(entry.slot))
                 } label: {
                     Image(systemName: "arrow.counterclockwise")
                 }
@@ -150,21 +231,23 @@ struct ShortcutSettingsPane: View {
         let slot: HotkeySlot
         let title: String
         let value: String
+        let assigned: Bool
         let customized: Bool
 
         init(_ slot: HotkeySlot, _ title: String) {
             self.slot = slot
             self.title = title
-            customized = Defaults.hotkey(for: slot) != nil
-            value = slot.binding?.displayString
-                ?? (slot == .screenshot || slot == .clipboard ? L10n.shortcutDefaultDisplay : L10n.shortcutNotSet)
+            let hotkey = slot.hotkey
+            assigned = hotkey != .disabled
+            customized = hotkey != slot.defaultHotkey
+            value = hotkey.displayString ?? L10n.shortcutNotSet
         }
 
         var group: Group {
             switch slot {
             case .screenshot, .fullScreenScreenshot, .record: .capture
             case .quickPin, .selectedImagePin, .clipboardImagePin, .clipboardTextPin: .pin
-            case .selectedImageEdit, .clipboardImageEdit, .finderUpload, .imageMerge: .images
+            case .selectedImageEdit, .clipboardImageEdit: .images
             case .clipboard, .fileSave: .editor
             }
         }
@@ -181,8 +264,6 @@ struct ShortcutSettingsPane: View {
             Entry(.clipboardTextPin, L10n.clipboardTextPinShortcutHeader),
             Entry(.selectedImageEdit, L10n.selectedImageEditShortcutHeader),
             Entry(.clipboardImageEdit, L10n.clipboardImageEditShortcutHeader),
-            Entry(.finderUpload, L10n.fileUploadShortcutHeader),
-            Entry(.imageMerge, L10n.imageMergeShortcutHeader),
             Entry(.clipboard, L10n.clipboardShortcutHeader),
             Entry(.fileSave, L10n.fileSaveShortcutHeader),
         ]

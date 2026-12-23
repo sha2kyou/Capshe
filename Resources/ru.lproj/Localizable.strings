@@ -14,6 +14,7 @@
 "showCopyToastHint" = "Отключите чтобы не показывать уведомление о копировании в буфер обмена";
 "countdownLabel" = "Секунды обратного отсчёта";
 "countdownHint" = "Удерживайте ⌥ Option, затем дважды нажмите ⌘ или сочетание для снимка, чтобы запустить обратный отсчёт перед захватом, Esc — отмена";
+"countdownNeedsShortcut" = "Чтобы использовать таймер, назначьте сочетание клавиш для снимка экрана";
 "countdownSecondsSuffix" = "с";
 "windowShadowToggleLabel" = "Тень при снимке окна";
 "windowShadowToggleHint" = "Скругляет углы снимков окон и добавляет тень в стиле macOS";
@@ -45,6 +46,7 @@
 "pinToolbarDrag" = "Перетащить закрепленное изображение";
 "pinToolbarEdit" = "Редактировать закрепленное изображение";
 "pinToolbarEditText" = "Редактировать текст";
+"pinToolbarCloseText" = "Закрыть";
 
 /* Image-edit shortcuts */
 "selectedImageEditShortcutHeader" = "Редактировать выбранное изображение";
@@ -105,13 +107,13 @@
 "recordingCancelled" = "Запись отменена";
 "recordingExportingGIF" = "Создание GIF";
 "recordingFailed" = "Не удалось записать: %@";
-"saveRecordingPrompt" = "Сохранить";
-"recordingFormatLabel" = "Формат";
+"saveRecordingAs" = "Сохранить как %@";
+"discardRecording" = "Не сохранять";
 "recordingFormatManual" = "Выбирать каждый раз";
 "recordingFormatMP4" = "MP4";
 "recordingFormatGIF" = "GIF";
 "recordingFormatChoiceTitle" = "Выберите формат записи";
-"recordingFormatChoiceMessage" = "Запись будет сохранена в заданную папку записей";
+"recordingSaveLocation" = "Сохранить в %@";
 "screenshotSaved" = "Снимок сохранён в %@";
 "screenshotSaveFailed" = "Не удалось сохранить снимок: %@";
 "recordingStop" = "Остановить запись";
@@ -130,6 +132,7 @@
 "tipMosaic" = "Мозаика";
 "mosaicGranularity" = "Зернистость мозаики";
 "mosaicBlur" = "Размытие";
+"mosaicBlackout" = "Закрыть чёрным";
 "mosaicBlurAmount" = "Степень размытия";
 "tipEraser" = "Ластик";
 "tipMagnifier" = "Лупа";
@@ -242,7 +245,6 @@
 "uploadFailedPrefix" = "Не удалось загрузить";
 
 /* Upload — settings tab */
-"uploadDefaultNone" = "Отключено";
 "uploadSetDefaultButton" = "Сделать основным";
 "uploadSaveButton" = "Сохранить";
 "uploadClearButton" = "Очистить";
@@ -334,39 +336,6 @@
 "requestPermission" = "Запросить доступ";
 "openSystemSettings" = "Открыть Системные настройки";
 
-/* Image Merge */
-"imageMergeShortcutHeader" = "Объединить изображения";
-"shortcutConflictImageMerge" = "Это сочетание уже используется для объединения изображений. Выберите другое";
-"mergeImages" = "Объединить изображения";
-"mergeEditExitHint" = "Редактируется объединенное изображение. Нажмите X, чтобы выйти";
-"imageMergeSomeImagesSkipped" = "Некоторые изображения не удалось загрузить";
-"imageMergeNoClipboardImage" = "В буфере обмена нет изображения";
-"imageMergeFailed" = "Не удалось объединить изображения";
-"imageMergeSaved" = "Объединенное изображение сохранено";
-"imageMergeWindowTitle" = "Объединить изображения";
-"imageMergeAddFiles" = "Добавить файлы";
-"imageMergeAddFromClipboard" = "Добавить из буфера";
-"imageMergeImageList" = "Изображения";
-"imageMergeTemplate" = "Расположение";
-"imageMergeTemplateHorizontal" = "Горизонтально";
-"imageMergeTemplateVertical" = "Вертикально";
-"imageMergeTemplateGrid" = "Сетка";
-"imageMergeTemplateLongStitch" = "Длинная склейка";
-"imageMergeLayout" = "Макет";
-"imageMergeSpacing" = "Интервал";
-"imageMergeMargin" = "Внешний отступ";
-"imageMergeCornerRadius" = "Скругление";
-"imageMergeBackground" = "Фон";
-"imageMergeTransparent" = "Прозрачный";
-"imageMergeSolid" = "Сплошной";
-"imageMergeCopy" = "Копировать";
-"imageMergeSave" = "Сохранить";
-"imageMergeContinueEditing" = "Редактировать";
-"imageMergeClose" = "Закрыть";
-"imageMergeEmptyTitle" = "Перетащите изображения для объединения";
-"imageMergeEmptyBody" = "Добавьте файлы, вставьте из буфера или перетащите изображения сюда";
-"imageMergeClipboardSourceName" = "Изображение из буфера";
-
 /* Screenshot quality */
 "screenshotQualityTitle" = "Качество снимков";
 "screenshotQualityUploadLabel" = "Загрузка";
@@ -380,6 +349,7 @@
 "screenshotQualityCompressingSave" = "Сжатие перед сохранением";
 "screenshotQualityCompressingClipboard" = "Сжатие перед копированием";
 "screenshotCompressionFailed" = "Не удалось сжать изображение";
+"screenshotCompositionFailed" = "Не удалось создать изображение. Повторите попытку";
 "screenshotCopyFailed" = "Не удалось скопировать. Повторите попытку или сохраните изображение";
 
 /* Save paths */
@@ -415,24 +385,6 @@
 "magnifierLensPanelCoordinatesLabel" = "Координаты";
 "magnifierLensPanelAspectFree" = "Свободно";
 "magnifierLensPanelAspectHint" = "Сменить пропорции(R)";
-/* Загрузка файлов */
-"fileUploadShortcutHeader" = "Загрузить файлы";
-"shortcutConflictFileUpload" = "Это сочетание уже используется для загрузки файлов. Выберите другое";
-"uploadFilesMenu" = "Загрузить файлы";
-"finderUploadDialogTitle" = "Загрузка на фотохостинг";
-"finderUploadDialogHeading" = "Файлы для загрузки";
-"finderUploadSummary" = "Выбрано файлов: %d · %@";
-"finderUploadSelectAll" = "Выбрать все";
-"finderUploadAction" = "Загрузить файлов: %d";
-"finderUploadRetryAction" = "Повторить для файлов: %d";
-"finderUploadingProgress" = "Загрузка %d/%d";
-"finderUploadSucceeded" = "Загружено";
-"finderUploadFailed" = "Ошибка";
-"finderUploadErrorLogTitle" = "Журнал ошибок";
-"finderUploadUnknownSize" = "Размер неизвестен";
-"finderUploadReadFailed" = "Не удалось прочитать файл %@";
-"finderUploadCompleted" = "Загружено файлов: %d, ссылки скопированы";
-
 /* General settings categories */
 "settingsGeneralCapture" = "Снимки и закрепление";
 "settingsGeneralRecording" = "Запись";

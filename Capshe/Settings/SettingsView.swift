@@ -163,7 +163,9 @@ private struct CaptureSettingsPane: View {
                     Text("\(seconds)\(L10n.countdownSecondsSuffix)").tag(seconds)
                 }
             } label: {
-                SettingLabel(L10n.countdownLabel, L10n.countdownHint)
+                SettingLabel(L10n.countdownLabel, HotkeySlot.screenshot.hotkey == .disabled
+                    ? L10n.countdownNeedsShortcut
+                    : L10n.countdownHint)
             }
         }
         Section {

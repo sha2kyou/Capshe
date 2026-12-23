@@ -80,7 +80,7 @@ extension ToolbarItemID {
         }
     }
 
-    var symbolName: String {
+    private var symbolName: String? {
         switch self {
         case .rectangle:     return "rectangle"
         case .ellipse:       return "circle"
@@ -89,7 +89,7 @@ extension ToolbarItemID {
         case .pen:           return "pencil.tip"
         case .marker:        return "highlighter"
         case .spotlight:     return "rectangle.inset.filled"
-        case .mosaic:        return "square.grid.3x3"
+        case .mosaic:        return nil
         case .eraser:        return "eraser"
         case .magnifier:     return "plus.magnifyingglass"
         case .numbered:      return "1.circle"
@@ -112,15 +112,38 @@ extension ToolbarItemID {
     }
 
     func iconImage(pointSize: CGFloat) -> NSImage? {
-        guard let base = NSImage(systemSymbolName: symbolName, accessibilityDescription: nil) else {
-            return nil
-        }
+        guard let symbolName else { return Self.mosaicIcon(pointSize: pointSize) }
+        guard let base = NSImage(systemSymbolName: symbolName, accessibilityDescription: nil) else { return nil }
         let config = NSImage.SymbolConfiguration(pointSize: pointSize, weight: .medium)
         let locale: Locale? = switch self {
         case .text: Locale(identifier: "en")
         default: nil
         }
         return (locale.map { base.withLocale($0) } ?? base).withSymbolConfiguration(config)
+    }
+
+    private static func mosaicIcon(pointSize: CGFloat) -> NSImage {
+        let cell = max(1, (pointSize / 4).rounded())
+        let side = cell * 4
+        return NSImage(size: NSSize(width: side, height: side), flipped: false) { bounds in
+            let opacity: [CGFloat] = [
+                0.98, 0.45, 0.76, 0.31,
+                0.55, 0.83, 0.33, 1.00,
+                0.87, 0.25, 1.00, 0.55,
+                0.37, 0.76, 0.51, 0.90,
+            ]
+            NSGraphicsContext.saveGraphicsState()
+            let radius = cell * 0.58
+            NSBezierPath(roundedRect: bounds, xRadius: radius, yRadius: radius).addClip()
+            NSGraphicsContext.current?.cgContext.setShouldAntialias(false)
+            for (index, alpha) in opacity.enumerated() {
+                NSColor.black.withAlphaComponent(alpha).setFill()
+                NSRect(x: CGFloat(index % 4) * cell, y: CGFloat(3 - index / 4) * cell,
+                       width: cell, height: cell).fill()
+            }
+            NSGraphicsContext.restoreGraphicsState()
+            return true
+        }
     }
 
     var localizedTitle: String {

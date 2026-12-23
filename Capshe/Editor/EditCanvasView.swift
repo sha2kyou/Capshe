@@ -71,12 +71,7 @@ class EditCanvasView: NSView {
     var isHoverTrackingEnabled = true {
         didSet {
             guard oldValue != isHoverTrackingEnabled else { return }
-            if !isHoverTrackingEnabled {
-                setHoveredAnnotationIndex(nil)
-                emojiPreviewPoint = nil
-                updateMarkerPreview(at: nil)
-                needsDisplay = true
-            }
+            if !isHoverTrackingEnabled { clearCanvasPointer() }
             updateTrackingAreas()
             if isHoverTrackingEnabled { refreshCursorAtCurrentLocation() }
         }
@@ -209,7 +204,7 @@ class EditCanvasView: NSView {
     private var pendingTextCreate: PendingTextCreate?
     private var emojiPreviewPoint: NSPoint?
     /// Hover position of the highlighter footprint indicator. Screen-only: it
-    /// is painted in `draw(_:)` and never by `drawCommittedAnnotations`, so it
+    /// is painted in `draw(_:)` and never by `AnnotationRenderer`, so it
     /// cannot leak into an exported or copied image.
     private var markerPreviewPoint: NSPoint?
     private var hoveredAnnotationIndex: Int?
@@ -267,7 +262,7 @@ class EditCanvasView: NSView {
         }
     }
 
-    private func setSelectedIndexes(_ indexes: Set<Int>, primary: Int? = nil) {
+    private func setSelectedIndexes(_ indexes: Set<Int>, primary: Int? = nil, refresh: Bool = false) {
         let wasMultiSelecting = selectedIndexes.count > 1
         let validIndexes = Set(indexes.filter { annotations.indices.contains($0) })
         let resolvedPrimary: Int?
@@ -282,7 +277,7 @@ class EditCanvasView: NSView {
         let changed = validIndexes != selectedIndexes || resolvedPrimary != primarySelectedIndex
         selectedIndexes = validIndexes
         primarySelectedIndex = resolvedPrimary
-        if changed {
+        if changed || refresh {
             needsDisplay = true
             let isMultiSelecting = validIndexes.count > 1
             if wasMultiSelecting != isMultiSelecting {
@@ -339,30 +334,15 @@ class EditCanvasView: NSView {
         return annotation.translated(by: delta)
     }
 
-    /// Move a mosaic by reapplying its effect to the image at the new frame
-    /// position. The mosaic is an edited region of the screenshot, not a
-    /// movable texture, so the frame itself decides what gets pixelated.
     private func translatedMosaic(_ mosaic: MosaicAnnotation, by delta: NSPoint) -> Annotation {
-        let newRect = mosaic.rect.offsetBy(dx: delta.x, dy: delta.y)
-        guard
-            let baseImage = resolveBaseImageForEditing(),
-            let region = MosaicTool.createMosaicRegion(
-                rect: newRect,
-                imageSize: bounds.size,
-                baseImage: baseImage,
-                blockSize: mosaic.blockSize,
-                style: mosaic.style,
-                blurRadius: mosaic.blurRadius
-            )
-        else {
-            return mosaic.translated(by: delta)
-        }
-        return MosaicAnnotation(
-            rect: region.rect,
-            pixelatedImage: region.pixelatedImage,
-            blockSize: mosaic.blockSize,
-            style: mosaic.style,
-            blurRadius: mosaic.blurRadius
+        let rect = mosaic.rect.offsetBy(dx: delta.x, dy: delta.y)
+        return reframedMosaic(mosaic, in: rect) ?? mosaic.translated(by: delta)
+    }
+
+    private func reframedMosaic(_ mosaic: MosaicAnnotation, in rect: NSRect) -> MosaicAnnotation? {
+        MosaicAnnotation(
+            rect: rect, imageSize: bounds.size, baseImage: resolveBaseImageForEditing(),
+            blockSize: mosaic.blockSize, style: mosaic.style, blurRadius: mosaic.blurRadius
         )
     }
 
@@ -453,6 +433,7 @@ class EditCanvasView: NSView {
     private static let selectionOutlineColor = NSColor(calibratedWhite: 0.36, alpha: 0.9)
 
     private var trackingArea: NSTrackingArea?
+    private var canvasCursor: NSCursor?
 
     var hasPreviewImage: Bool { previewImage != nil }
 
@@ -640,7 +621,8 @@ class EditCanvasView: NSView {
             setBoundsSize(snapshot.canvasSize)
             setPresentationScale(presentationScale)
         }
-        setSelectedIndexes(selectedIndexes, primary: primarySelectedIndex)
+        // Undo can change the mosaic mode without changing which annotation is selected.
+        setSelectedIndexes(selectedIndexes, primary: primarySelectedIndex, refresh: selectedAnnotation is MosaicAnnotation)
         if rotationChanged || imageChanged { onImageRotationChanged?() }
     }
 
@@ -942,30 +924,14 @@ class EditCanvasView: NSView {
     }
 
     func mutateSelectedMosaicLive(style: MosaicStyle, blockSize: CGFloat, blurRadius: CGFloat) {
-        guard let baseImage = resolveBaseImageForEditing() else { return }
-        let imageSize = bounds.size
         mutateSelectedAnnotationLive { annotation in
-            guard
-                let mosaic = annotation as? MosaicAnnotation,
-                mosaic.style != style || mosaic.blockSize != blockSize || mosaic.blurRadius != blurRadius,
-                let region = MosaicTool.createMosaicRegion(
-                    rect: mosaic.rect,
-                    imageSize: imageSize,
-                    baseImage: baseImage,
-                    blockSize: blockSize,
-                    style: style,
-                    blurRadius: blurRadius
-                )
-            else {
-                return annotation
-            }
+            guard let mosaic = annotation as? MosaicAnnotation,
+                  mosaic.style != style || mosaic.blockSize != blockSize || mosaic.blurRadius != blurRadius
+            else { return annotation }
             return MosaicAnnotation(
-                rect: region.rect,
-                pixelatedImage: region.pixelatedImage,
-                blockSize: blockSize,
-                style: style,
-                blurRadius: blurRadius
-            )
+                rect: mosaic.rect, imageSize: bounds.size, baseImage: resolveBaseImageForEditing(),
+                blockSize: blockSize, style: style, blurRadius: blurRadius
+            ) ?? annotation
         }
     }
 
@@ -1149,7 +1115,7 @@ class EditCanvasView: NSView {
             selectedIndex = nil
             eraserSelection = EraserSelection(start: point, current: point, didDelete: false)
             captureUndoForPending()
-            EditCanvasView.eraserCursor.set()
+            setCanvasCursor(Self.eraserCursor)
             needsDisplay = true
             return
         }
@@ -1173,7 +1139,7 @@ class EditCanvasView: NSView {
                 startRotation: original.rotation
             )
             captureUndoForPending()
-            NSCursor.closedHand.set()
+            setCanvasCursor(.closedHand)
             return
         }
 
@@ -1210,7 +1176,7 @@ class EditCanvasView: NSView {
                 didDrag: false
             )
             captureUndoForPending()
-            NSCursor.closedHand.set()
+            setCanvasCursor(.closedHand)
             return
         }
 
@@ -1279,9 +1245,7 @@ class EditCanvasView: NSView {
 
     override func mouseDragged(with event: NSEvent) {
         let point = convert(event.locationInWindow, from: nil)
-        setHoveredAnnotationIndex(nil)
-        // Keep the footprint under the brush tip while painting.
-        updateMarkerPreview(at: point)
+        updatePointer(at: point, dragging: true)
 
         if let state = handleDragState {
             // First mutation of the handle drag — commit the pre-drag snapshot
@@ -1364,12 +1328,12 @@ class EditCanvasView: NSView {
     }
 
     override func mouseUp(with event: NSEvent) {
+        defer { refreshCursorAtCurrentLocation() }
         if marqueeSelection != nil {
             updateMarqueeSelection(to: convert(event.locationInWindow, from: nil))
             marqueeSelection = nil
             notifySelectionChanged()
             needsDisplay = true
-            refreshCursorAtCurrentLocation()
             return
         }
 
@@ -1381,7 +1345,6 @@ class EditCanvasView: NSView {
             // so the undo stack doesn't grow no-op entries.
             discardPendingUndo()
             needsDisplay = true
-            refreshCursorAtCurrentLocation()
             return
         }
 
@@ -1397,7 +1360,6 @@ class EditCanvasView: NSView {
             } else {
                 selectedIndex = state.index
             }
-            refreshCursorAtCurrentLocation()
             return
         }
 
@@ -1407,7 +1369,6 @@ class EditCanvasView: NSView {
                 discardPendingUndo()
             }
             needsDisplay = true
-            refreshCursorAtCurrentLocation()
             return
         }
 
@@ -1433,7 +1394,6 @@ class EditCanvasView: NSView {
             ))
             numberCounter += 1
             needsDisplay = true
-            refreshCursorAtCurrentLocation()
             return
         }
 
@@ -1511,23 +1471,12 @@ class EditCanvasView: NSView {
             if let start = shapeStart, let end = shapeCurrent {
                 let rect = rectFromTwoPoints(start, end)
                 if rect.width > 2, rect.height > 2,
-                   let baseImage = resolveBaseImageForEditing(),
-                   let region = MosaicTool.createMosaicRegion(
-                       rect: rect,
-                       imageSize: bounds.size,
-                       baseImage: baseImage,
-                       blockSize: currentMosaicBlockSize,
-                       style: currentMosaicStyle,
-                       blurRadius: currentMosaicBlurRadius
+                   let mosaic = MosaicAnnotation(
+                       rect: rect, imageSize: bounds.size, baseImage: resolveBaseImageForEditing(),
+                       blockSize: currentMosaicBlockSize, style: currentMosaicStyle, blurRadius: currentMosaicBlurRadius
                    ) {
                     recordUndo()
-                    annotations.append(MosaicAnnotation(
-                        rect: region.rect,
-                        pixelatedImage: region.pixelatedImage,
-                        blockSize: currentMosaicBlockSize,
-                        style: currentMosaicStyle,
-                        blurRadius: currentMosaicBlurRadius
-                    ))
+                    annotations.append(mosaic)
                 }
             }
             shapeStart = nil
@@ -1548,7 +1497,8 @@ class EditCanvasView: NSView {
                         color: currentColor,
                         lineWidth: currentLineWidth,
                         zoom: MagnifierAnnotation.defaultZoom,
-                        sourceImage: baseImage
+                        sourceImage: baseImage,
+                        sourceCanvasBounds: bounds
                     ))
                 }
             }
@@ -1640,7 +1590,6 @@ class EditCanvasView: NSView {
 
         shapeRoughSeed = nil
         needsDisplay = true
-        refreshCursorAtCurrentLocation()
     }
 
     override func flagsChanged(with event: NSEvent) {
@@ -1691,20 +1640,31 @@ class EditCanvasView: NSView {
             image.draw(in: NSRect(origin: .zero, size: bounds.size))
         }
 
-        let liveSpotlightRect: NSRect? = {
-            guard
-                activeTool == .spotlight,
-                let start = shapeStart,
-                let current = shapeCurrent
-            else { return nil }
+        var displayed = annotations
+        if let start = shapeStart, let current = shapeCurrent {
             let rect = rectFromTwoPoints(start, current)
-            return rect.width > 0 && rect.height > 0 ? rect : nil
-        }()
-        drawCommittedAnnotations(
-            in: context,
-            bounds: bounds,
-            additionalSpotlightRect: liveSpotlightRect
-        )
+            switch activeTool {
+            case .spotlight where !rect.isEmpty:
+                displayed.append(SpotlightAnnotation(rect: rect))
+            case .mosaic where currentMosaicStyle == .blackout:
+                if let cover = MosaicAnnotation(
+                    rect: rect, imageSize: bounds.size, baseImage: nil,
+                    blockSize: currentMosaicBlockSize, style: .blackout, blurRadius: currentMosaicBlurRadius
+                ) {
+                    displayed.append(cover)
+                }
+            case .magnifier:
+                if let baseImage = magnifierBaseImage {
+                    displayed.append(MagnifierAnnotation(
+                        center: start, radius: hypot(current.x - start.x, current.y - start.y),
+                        color: currentColor, lineWidth: currentLineWidth, zoom: MagnifierAnnotation.defaultZoom,
+                        sourceImage: baseImage, sourceCanvasBounds: bounds
+                    ))
+                }
+            default: break
+            }
+        }
+        AnnotationRenderer(displayed).draw(in: context, bounds: bounds, dimmingAlpha: dimmingAlpha)
 
         drawActiveTextCalloutBackground(in: context)
 
@@ -1782,16 +1742,9 @@ class EditCanvasView: NSView {
                     strokeStyle: currentShapeStrokeStyle,
                     roughStyle: previewRoughStyle(for: rect)
                 ).draw(in: context, bounds: bounds)
-            case .mosaic:
-                // Mosaic preview: a semi-transparent gray fill marking the
-                // region that will be pixelated on mouseUp.
-                let rect = rectFromTwoPoints(start, current)
+            case .mosaic where currentMosaicStyle != .blackout:
                 context.setFillColor(NSColor.gray.withAlphaComponent(0.5).cgColor)
-                context.fill(rect)
-            case .spotlight:
-                // The preview is composited with committed spotlights above,
-                // so multiple highlight windows share one dimming layer.
-                break
+                context.fill(rectFromTwoPoints(start, current))
             case .line:
                 context.setLineCap(.round)
                 context.move(to: start)
@@ -1808,21 +1761,6 @@ class EditCanvasView: NSView {
                     lineWidth: currentLineWidth,
                     style: currentArrowStyle
                 ).draw(in: context, bounds: bounds)
-            case .magnifier:
-                // Live lens preview — centered on the press point, radius
-                // following the drag, sampling the base image cached when
-                // the drag began.
-                let radius = hypot(current.x - start.x, current.y - start.y)
-                if radius > 6, let baseImage = magnifierBaseImage {
-                    MagnifierAnnotation(
-                        center: start,
-                        radius: radius,
-                        color: currentColor,
-                        lineWidth: currentLineWidth,
-                        zoom: MagnifierAnnotation.defaultZoom,
-                        sourceImage: baseImage
-                    ).draw(in: context, bounds: bounds)
-                }
             default:
                 break
             }
@@ -1950,29 +1888,7 @@ class EditCanvasView: NSView {
         enclosingScrollView?.scrollWheel(with: event)
     }
 
-    private func drawCommittedAnnotations(
-        in context: CGContext,
-        bounds: NSRect,
-        additionalSpotlightRect: NSRect? = nil
-    ) {
-        var spotlightRects: [NSRect] = []
-        for annotation in annotations {
-            if let spotlight = annotation as? SpotlightAnnotation {
-                spotlightRects.append(spotlight.rect)
-            } else {
-                annotation.drawApplyingTransforms(in: context, bounds: bounds)
-            }
-        }
-        if let additionalSpotlightRect {
-            spotlightRects.append(additionalSpotlightRect)
-        }
-        SpotlightAnnotation.drawDimmingOverlay(
-            highlightRects: spotlightRects,
-            in: context,
-            bounds: bounds,
-            dimmingAlpha: CGFloat(1 - spotlightBackgroundBrightness / 100)
-        )
-    }
+    private var dimmingAlpha: CGFloat { CGFloat(1 - spotlightBackgroundBrightness / 100) }
 
     // MARK: - Composite
 
@@ -1991,6 +1907,16 @@ class EditCanvasView: NSView {
         {
             let imageBounds = NSRect(origin: .zero, size: baseImage.size)
             let annotationBounds = NSRect(origin: .zero, size: bounds.size)
+            let renderer = AnnotationRenderer(annotations)
+            let masks: WindowEffects.AnnotationMasks?
+            if let annotationClipMask {
+                guard let windowMasks = WindowEffects.annotationMasks(
+                    for: annotationClipMask, includeBlackout: !renderer.blackoutRects.isEmpty
+                ) else { return nil }
+                masks = windowMasks
+            } else {
+                masks = nil
+            }
 
             NSGraphicsContext.saveGraphicsState()
             NSGraphicsContext.current = graphicsContext
@@ -2003,16 +1929,13 @@ class EditCanvasView: NSView {
             )
 
             let context = graphicsContext.cgContext
-            if let annotationClipMask {
-                _ = WindowEffects.clip(context, toAlphaOf: annotationClipMask, in: imageBounds)
-            }
             context.saveGState()
             if annotationBounds.width > 0, annotationBounds.height > 0 {
                 let scaleX = imageBounds.width / annotationBounds.width
                 let scaleY = imageBounds.height / annotationBounds.height
                 context.scaleBy(x: scaleX, y: scaleY)
             }
-            drawCommittedAnnotations(in: context, bounds: annotationBounds)
+            renderer.draw(in: context, bounds: annotationBounds, masks: masks, dimmingAlpha: dimmingAlpha)
             context.restoreGState()
             graphicsContext.flushGraphics()
 
@@ -2022,7 +1945,7 @@ class EditCanvasView: NSView {
             merged.addRepresentation(compositeRep)
             innerImage = merged
         } else {
-            innerImage = baseImage
+            return nil
         }
 
         return imageRotation.render(innerImage)
@@ -2137,7 +2060,12 @@ class EditCanvasView: NSView {
         activeTextField?.commit()
 
         func translatedAnnotations(_ source: [Annotation]) -> [Annotation] {
-            source.map { $0.translated(by: delta) }
+            source.map { annotation in
+                if let lens = annotation as? MagnifierAnnotation {
+                    return lens.translatedForCrop(by: delta, originalCanvasBounds: bounds)
+                }
+                return annotation.translated(by: delta)
+            }
         }
 
         func translatedSnapshot(_ snapshot: EditorSnapshot) -> EditorSnapshot {
@@ -2237,12 +2165,13 @@ class EditCanvasView: NSView {
 
     /// Topmost annotation under `point` that the user can grab.
     private func hitTestAnnotation(at point: NSPoint) -> Int? {
-        for i in annotations.indices.reversed() {
-            if annotations[i].containsPoint(point) {
-                return i
-            }
+        if let blackout = annotations.lastIndex(where: {
+            guard let mosaic = $0 as? MosaicAnnotation, mosaic.style == .blackout else { return false }
+            return mosaic.containsPoint(point)
+        }) {
+            return blackout
         }
-        return nil
+        return annotations.lastIndex { $0.containsPoint(point) }
     }
 
     private var canShowHoverHighlight: Bool {
@@ -2780,9 +2709,12 @@ class EditCanvasView: NSView {
                 blur: 5,
                 color: EditCanvasView.hoverColor.withAlphaComponent(0.45).cgColor
             )
-            annotation
-                .withColor(EditCanvasView.hoverColor)
-                .drawApplyingTransforms(in: context, bounds: bounds)
+            if let lens = annotation as? MagnifierAnnotation {
+                lens.drawFrame(in: context, color: EditCanvasView.hoverColor)
+            } else {
+                annotation.withColor(EditCanvasView.hoverColor)
+                    .drawApplyingTransforms(in: context, bounds: bounds)
+            }
             context.restoreGState()
         } else {
             drawHoverFrame(for: annotation, in: context)
@@ -3437,27 +3369,8 @@ class EditCanvasView: NSView {
                     constraint: shiftIsDown ? .preserveAspectRatio : .none
                 )
                 guard newRect.width >= 4, newRect.height >= 4 else { return }
-                // Reapply the effect to the untouched base image so the mosaic
-                // always covers whatever content the new rect frames (rather
-                // than stretching the old pixels).
-                guard
-                    let baseImage = resolveBaseImageForEditing(),
-                    let region = MosaicTool.createMosaicRegion(
-                        rect: newRect,
-                        imageSize: bounds.size,
-                        baseImage: baseImage,
-                        blockSize: mosaic.blockSize,
-                        style: mosaic.style,
-                        blurRadius: mosaic.blurRadius
-                    )
-                else { return }
-                annotations[state.index] = MosaicAnnotation(
-                    rect: region.rect,
-                    pixelatedImage: region.pixelatedImage,
-                    blockSize: mosaic.blockSize,
-                    style: mosaic.style,
-                    blurRadius: mosaic.blurRadius
-                )
+                guard let updated = reframedMosaic(mosaic, in: newRect) else { return }
+                annotations[state.index] = updated
             } else if let rect = state.original as? RectAnnotation {
                 let newRect = resizedRotatedRect(
                     from: rect.rect,
@@ -3773,30 +3686,6 @@ class EditCanvasView: NSView {
         return NSCursor(image: image, hotSpot: NSPoint(x: center.x, y: size - center.y))
     }()
 
-    private static let plusCursor: NSCursor = {
-        let size: CGFloat = 28
-        let center = NSPoint(x: 14, y: 14)
-
-        let image = NSImage(size: NSSize(width: size, height: size), flipped: false) { _ in
-            let plus = NSBezierPath()
-            plus.lineCapStyle = .round
-            plus.move(to: NSPoint(x: center.x - 8, y: center.y))
-            plus.line(to: NSPoint(x: center.x + 8, y: center.y))
-            plus.move(to: NSPoint(x: center.x, y: center.y - 8))
-            plus.line(to: NSPoint(x: center.x, y: center.y + 8))
-
-            NSColor.black.withAlphaComponent(0.55).setStroke()
-            plus.lineWidth = 5
-            plus.stroke()
-
-            NSColor.white.setStroke()
-            plus.lineWidth = 2.5
-            plus.stroke()
-            return true
-        }
-        return NSCursor(image: image, hotSpot: NSPoint(x: center.x, y: size - center.y))
-    }()
-
     override func updateTrackingAreas() {
         super.updateTrackingAreas()
         if let trackingArea {
@@ -3814,37 +3703,40 @@ class EditCanvasView: NSView {
         trackingArea = area
     }
 
+    override func viewWillMove(toWindow newWindow: NSWindow?) {
+        if newWindow == nil { clearCanvasPointer() }
+        super.viewWillMove(toWindow: newWindow)
+    }
+
     override func mouseMoved(with event: NSEvent) {
-        guard isHoverTrackingEnabled else { return }
-        let point = convert(event.locationInWindow, from: nil)
-        updateHoverHighlight(at: point)
-        updateEmojiPreview(at: point)
-        updateMarkerPreview(at: point)
-        updateCursor(at: point)
+        updatePointer(at: convert(event.locationInWindow, from: nil))
     }
 
     override func mouseEntered(with event: NSEvent) {
-        guard isHoverTrackingEnabled else { return }
-        let point = convert(event.locationInWindow, from: nil)
-        updateHoverHighlight(at: point)
-        updateEmojiPreview(at: point)
-        updateMarkerPreview(at: point)
-        updateCursor(at: point)
+        updatePointer(at: convert(event.locationInWindow, from: nil))
     }
 
     override func mouseExited(with event: NSEvent) {
         guard isHoverTrackingEnabled else { return }
+        clearCanvasPointer()
+        hostSelectionView?.setFrameCursorIfNeeded(at: convert(event.locationInWindow, from: nil), from: self)
+    }
+
+    private func setCanvasCursor(_ cursor: NSCursor) {
+        canvasCursor = cursor
+        cursor.set()
+    }
+
+    private func clearCanvasPointer() {
         setHoveredAnnotationIndex(nil)
         if emojiPreviewPoint != nil {
             emojiPreviewPoint = nil
             needsDisplay = true
         }
         updateMarkerPreview(at: nil)
-        let point = convert(event.locationInWindow, from: nil)
-        if hostSelectionView?.setFrameCursorIfNeeded(at: point, from: self) != true {
-            // Let whatever's underneath manage its own cursor.
-            NSCursor.arrow.set()
-        }
+        // A control under the pointer may already have installed its own cursor.
+        if let canvasCursor, NSCursor.current === canvasCursor { NSCursor.arrow.set() }
+        canvasCursor = nil
     }
 
     private func updateEmojiPreview(at point: NSPoint) {
@@ -3945,89 +3837,65 @@ class EditCanvasView: NSView {
         capsule.stroke()
     }
 
-    private func updateCursor(at point: NSPoint) {
+    private func updatePointer(at point: NSPoint, dragging: Bool = false) {
         guard isHoverTrackingEnabled else { return }
-        // 移动或缩放选区时，避免标注的光标和预览盖住手掌或缩放箭头。
-        if hostSelectionView?.setFrameCursorIfNeeded(at: point, from: self) == true {
+        // The document may extend past its viewport or sit behind a floating toolbar.
+        guard visibleRect.contains(point),
+              let host = hostSelectionView,
+              host.hitTest(convert(point, to: host.superview)) === self else {
+            clearCanvasPointer()
+            if !dragging { hostSelectionView?.setFrameCursorIfNeeded(at: point, from: self) }
+            return
+        }
+
+        if dragging {
             setHoveredAnnotationIndex(nil)
-            if emojiPreviewPoint != nil {
-                emojiPreviewPoint = nil
-                needsDisplay = true
-            }
-            if currentMarkerPoints == nil {
-                updateMarkerPreview(at: nil)
-            }
+            updateMarkerPreview(at: point)
+            setCanvasCursor(dragState != nil || handleDragState != nil ? .closedHand : toolCursor)
             return
         }
-        // Don't fight the text field's I-beam while editing.
-        if activeTextField != nil { return }
-        if activeTool == .eraser {
-            EditCanvasView.eraserCursor.set()
-            return
-        }
-        // Action buttons on the selection chrome: pointing finger.
-        if hitTestSelectionAction(at: point) != nil {
-            NSCursor.pointingHand.set()
-            return
-        }
-        // Drag handles (rotate / curve / number tip / magnifier source /
-        // resize): resize grips get a directional cursor; the rest get an
-        // open hand.
-        if let kind = hitTestSelectionHandle(at: point) {
-            if case .resize(let anchor) = kind {
-                switch anchor {
-                case .topLeft: ResizeHandleCursor.setFrameResizeCursor(for: .topLeft)
-                case .top: ResizeHandleCursor.setFrameResizeCursor(for: .top)
-                case .topRight: ResizeHandleCursor.setFrameResizeCursor(for: .topRight)
-                case .right: ResizeHandleCursor.setFrameResizeCursor(for: .right)
-                case .bottomRight: ResizeHandleCursor.setFrameResizeCursor(for: .bottomRight)
-                case .bottom: ResizeHandleCursor.setFrameResizeCursor(for: .bottom)
-                case .bottomLeft: ResizeHandleCursor.setFrameResizeCursor(for: .bottomLeft)
-                case .left: ResizeHandleCursor.setFrameResizeCursor(for: .left)
-                }
-            } else {
-                NSCursor.openHand.set()
-            }
-            return
-        }
-        // Hovering over any draggable mark: open hand so the user knows it
-        // can be picked up regardless of the active tool.
-        if hitTestAnnotation(at: point) != nil {
-            NSCursor.openHand.set()
-            return
-        }
-        if activeTool == .emoji, currentEmoji != nil {
-            EditCanvasView.plusCursor.set()
-            return
-        }
-        // Magnifier tool over empty canvas: a loupe cursor signals that a
-        // drag here drops a lens.
-        if activeTool == .magnifier {
-            EditCanvasView.magnifierCursor.set()
-            return
-        }
-        NSCursor.arrow.set()
+        updateHoverHighlight(at: point)
+        updateEmojiPreview(at: point)
+        updateMarkerPreview(at: point)
+        setCanvasCursor(cursor(at: point))
     }
 
-    /// Convert the global mouse location into view coords and refresh the
-    /// cursor. Used after operations that change what's draggable (undo,
-    /// commit, tool change) so the cursor doesn't lie until the next move.
+    private var toolCursor: NSCursor {
+        switch activeTool {
+        case .eraser: Self.eraserCursor
+        case .magnifier: Self.magnifierCursor
+        default: .arrow
+        }
+    }
+
+    private func cursor(at point: NSPoint) -> NSCursor {
+        if activeTextField != nil { return .arrow }
+        if activeTool == .eraser { return Self.eraserCursor }
+        if hitTestSelectionAction(at: point) != nil { return .pointingHand }
+        if let kind = hitTestSelectionHandle(at: point) {
+            guard case .resize(let anchor) = kind else { return .openHand }
+            let position: ResizeHandleCursor.FramePosition = switch anchor {
+            case .topLeft: .topLeft
+            case .top: .top
+            case .topRight: .topRight
+            case .right: .right
+            case .bottomRight: .bottomRight
+            case .bottom: .bottom
+            case .bottomLeft: .bottomLeft
+            case .left: .left
+            }
+            return ResizeHandleCursor.frameResizeCursor(for: position)
+        }
+        if hitTestAnnotation(at: point) != nil { return .openHand }
+        return toolCursor
+    }
+
     func refreshCursorAtCurrentLocation() {
-        guard isHoverTrackingEnabled else { return }
-        guard let window else {
-            updateMarkerPreview(at: nil)
+        guard let point = currentMousePointInCanvas() else {
+            clearCanvasPointer()
             return
         }
-        let mouseInScreen = NSEvent.mouseLocation
-        let mouseInWindow = window.convertPoint(fromScreen: mouseInScreen)
-        let local = convert(mouseInWindow, from: nil)
-        updateMarkerPreview(at: local)
-        guard bounds.contains(local) else {
-            setHoveredAnnotationIndex(nil)
-            return
-        }
-        updateHoverHighlight(at: local)
-        updateCursor(at: local)
+        updatePointer(at: point)
     }
 
     override func keyDown(with event: NSEvent) {

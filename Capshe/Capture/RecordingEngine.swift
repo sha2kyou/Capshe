@@ -6,7 +6,7 @@ import CoreVideo
 import Foundation
 import ScreenCaptureKit
 
-enum ScreenRecordingFormat: String, CaseIterable {
+enum ScreenRecordingFormat: String {
     case mp4
     case gif
 

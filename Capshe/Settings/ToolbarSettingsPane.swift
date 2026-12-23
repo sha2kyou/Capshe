@@ -61,8 +61,7 @@ struct ToolbarSettingsPane: View {
         Section {
             HStack {
                 Button(L10n.toolbarSettingsShortcutResetAll) {
-                    recorder.cancel()
-                    EditorShortcutRegistry.restoreAllDefaults()
+                    recorder.restoreAllEditorShortcuts()
                 }
                 Spacer()
                 Button(L10n.toolbarSettingsReset) {
@@ -93,7 +92,7 @@ struct ToolbarSettingsPane: View {
             }
             .contextMenu {
                 Button(L10n.toolbarSettingsShortcutRecord) { recorder.record(action) }
-                if EditorShortcutRegistry.binding(for: action) != nil {
+                if EditorShortcutRegistry.displayString(for: action) != nil {
                     Button(L10n.toolbarSettingsShortcutClear) {
                         recorder.cancel()
                         EditorShortcutRegistry.disable(action)
@@ -101,8 +100,7 @@ struct ToolbarSettingsPane: View {
                 }
                 if EditorShortcutRegistry.hasOverride(for: action) {
                     Button(L10n.toolbarSettingsShortcutRestore) {
-                        recorder.cancel()
-                        EditorShortcutRegistry.restoreDefault(for: action)
+                        recorder.restore(.editor(action))
                     }
                 }
             }
@@ -218,16 +216,15 @@ private final class ToolbarEditor {
             self?.recorder.record(action)
         })
 
-        if EditorShortcutRegistry.canDisable(action),
-           EditorShortcutRegistry.binding(for: action) != nil {
+        if EditorShortcutRegistry.displayString(for: action) != nil {
             menu.addItem(ShortcutClosureMenuItem(title: L10n.toolbarSettingsShortcutClear) {
                 EditorShortcutRegistry.disable(action)
             })
         }
 
         if EditorShortcutRegistry.hasOverride(for: action) {
-            menu.addItem(ShortcutClosureMenuItem(title: L10n.toolbarSettingsShortcutRestore) {
-                EditorShortcutRegistry.restoreDefault(for: action)
+            menu.addItem(ShortcutClosureMenuItem(title: L10n.toolbarSettingsShortcutRestore) { [weak self] in
+                self?.recorder.restore(.editor(action))
             })
         }
 

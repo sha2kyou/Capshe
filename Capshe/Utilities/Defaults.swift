@@ -648,26 +648,27 @@ struct Defaults {
         return URL(fileURLWithPath: expanded, isDirectory: true).standardizedFileURL
     }
 
-    static func filenameSequenceValue(scope: String, dayStamp: String?, consume: Bool) -> Int {
-        if let dayStamp {
-            let counterKey = "filenameDailyCounter.\(scope)"
-            let dayKey = "filenameDailyCounterDay.\(scope)"
-            let currentDay = defaults.string(forKey: dayKey)
-            let currentValue = currentDay == dayStamp ? defaults.integer(forKey: counterKey) : 0
-            let nextValue = currentValue + 1
-            if consume {
-                defaults.set(dayStamp, forKey: dayKey)
-                defaults.set(nextValue, forKey: counterKey)
-            }
-            return nextValue
-        }
+    static func nextFilenameSequenceValue(scope: String, dayStamp: String?) -> Int {
+        filenameSequence(scope: scope, dayStamp: dayStamp).value + 1
+    }
 
-        let key = "filenameCounter.\(scope)"
-        let nextValue = defaults.integer(forKey: key) + 1
-        if consume {
-            defaults.set(nextValue, forKey: key)
+    static func commitFilenameSequenceValue(_ value: Int, scope: String, dayStamp: String?) {
+        let sequence = filenameSequence(scope: scope, dayStamp: dayStamp)
+        guard value > sequence.value else { return }
+        if let dayStamp {
+            defaults.set(dayStamp, forKey: "filenameDailyCounterDay.\(scope)")
         }
-        return nextValue
+        defaults.set(value, forKey: sequence.key)
+    }
+
+    private static func filenameSequence(scope: String, dayStamp: String?) -> (key: String, value: Int) {
+        if let dayStamp {
+            let key = "filenameDailyCounter.\(scope)"
+            let currentDay = defaults.string(forKey: "filenameDailyCounterDay.\(scope)")
+            return (key, currentDay == dayStamp ? defaults.integer(forKey: key) : 0)
+        }
+        let key = "filenameCounter.\(scope)"
+        return (key, defaults.integer(forKey: key))
     }
 
     static let editorLineWidthMin: Double = 1

@@ -43,7 +43,7 @@ enum RecordingSavePreference: String, CaseIterable {
 }
 
 typealias RecordingProgressCallback = (_ seconds: Int) -> Void
-typealias RecordingCompletionCallback = (_ url: URL?, _ error: Error?) -> Void
+typealias RecordingCompletionCallback = (_ output: RecordingEngine.Output?, _ error: Error?) -> Void
 
 /// Audio source options the engine can capture alongside video. Both audio
 /// tracks are always created so the HUD toggles work live mid-recording;
@@ -148,6 +148,11 @@ struct RecordingSystemAudioCaptureState {
 }
 
 final class RecordingEngine: NSObject {
+    struct Output {
+        let url: URL
+        let pixelSize: CGSize
+    }
+
     enum State {
         case idle
         case recording
@@ -165,7 +170,7 @@ final class RecordingEngine: NSObject {
     private var stream: SCStream?
     private var streamConfiguration: SCStreamConfiguration?
     private var streamOutput: RecordingStreamOutput?
-    private var outputURL: URL?
+    private var recordingOutput: Output?
 
     private var assetWriter: AVAssetWriter?
     private var videoInput: AVAssetWriterInput?
@@ -483,7 +488,7 @@ final class RecordingEngine: NSObject {
             config.colorSpaceName = CGColorSpace.sRGB
 
             let outputURL = Self.makeOutputURL()
-            self.outputURL = outputURL
+            recordingOutput = Output(url: outputURL, pixelSize: CGSize(width: pixelWidth, height: pixelHeight))
             try prepareWriter(
                 url: outputURL,
                 width: pixelWidth,
@@ -961,13 +966,13 @@ final class RecordingEngine: NSObject {
     }
 
     private func succeed() {
-        let url = outputURL
+        let output = recordingOutput
         DispatchQueue.main.async { [weak self] in
             guard let self else { return }
             self.captureActive.set(false)
             self.capturePaused.set(false)
             self.state = .idle
-            self.onCompletion?(url, nil)
+            self.onCompletion?(output, nil)
         }
     }
 
@@ -988,7 +993,7 @@ final class RecordingEngine: NSObject {
     }
 
     private func cleanupTemporaryOutput() {
-        let url = outputURL
+        let url = recordingOutput?.url
         assetWriter?.cancelWriting()
         assetWriter = nil
         videoInput = nil
@@ -997,7 +1002,7 @@ final class RecordingEngine: NSObject {
         microphoneInput = nil
         lastSystemAudioEndTime = nil
         lastMicrophoneEndTime = nil
-        outputURL = nil
+        recordingOutput = nil
         if let url {
             try? FileManager.default.removeItem(at: url)
         }

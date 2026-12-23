@@ -29,7 +29,7 @@ struct FileSettingsPane: View {
             quality(L10n.screenshotQualitySaveLabel, $saveQuality.saving { Defaults.screenshotSaveQuality = $0 })
             quality(L10n.screenshotQualityClipboardLabel, $copyQuality.saving { Defaults.screenshotClipboardQuality = $0 })
         }
-        FilenameRules()
+        FilenameRules(screenshotFileExtension: saveQuality.fileExtension)
     }
 
     private func quality(_ title: String, _ selection: Binding<ScreenshotImageQuality>) -> some View {
@@ -82,6 +82,8 @@ struct FileSettingsPane: View {
 }
 
 private struct FilenameRules: View {
+    let screenshotFileExtension: String
+
     private enum Preset: Int, CaseIterable {
         case custom
         case short
@@ -138,14 +140,17 @@ private struct FilenameRules: View {
             }
             template(.image, title: L10n.filenameRuleImageLabel, text: $image, selection: $imageSelection)
             template(.recording, title: L10n.filenameRuleRecordingLabel, text: $recording, selection: $recordingSelection)
-            Menu(L10n.filenameRuleVariablesLabel) {
-                Button(L10n.filenameRuleVariableDate) { insert("{date}") }
-                Button(L10n.filenameRuleVariableTime) { insert("{time}") }
-                Button(L10n.filenameRuleVariableDaily) { insert("{daily:3}") }
-                Button(L10n.filenameRuleVariableRandom) { insert("{rand:4}") }
-                Button(L10n.filenameRuleVariableSize) { insert("{width}x{height}") }
+            LabeledContent(L10n.filenameRuleVariablesLabel) {
+                HStack(spacing: 6) {
+                    Button(L10n.filenameRuleVariableDate) { insert("{date}") }
+                    Button(L10n.filenameRuleVariableTime) { insert("{time}") }
+                    Button(L10n.filenameRuleVariableDaily) { insert("{daily:3}") }
+                    Button(L10n.filenameRuleVariableRandom) { insert("{rand:4}") }
+                    Button(L10n.filenameRuleVariableSize) { insert("{width}x{height}") }
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
             }
-            .fixedSize()
         } header: {
             Text(L10n.filenameRuleTitle)
         } footer: {
@@ -176,8 +181,9 @@ private struct FilenameRules: View {
                           selection: Binding<TextSelection?>) -> some View {
         let preview = FilenameTemplate.previewFileName(
             kind: kind, template: text.wrappedValue,
-            fileExtension: kind == .image ? "png" : (Defaults.recordingSavePreference.format?.fileExtension ?? "mp4"),
-            imageSize: kind == .image ? CGSize(width: 1440, height: 900) : nil
+            fileExtension: kind == .image
+                ? screenshotFileExtension
+                : (Defaults.recordingSavePreference.format?.fileExtension ?? "mp4")
         )
         return LabeledContent(title) {
             VStack(alignment: .trailing, spacing: 4) {

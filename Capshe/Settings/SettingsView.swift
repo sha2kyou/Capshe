@@ -293,7 +293,9 @@ private struct PermissionSettingsPane: View {
             Label {
                 SettingLabel(title, hint)
             } icon: {
-                Image(systemName: symbol).foregroundStyle(.secondary)
+                Image(systemName: symbol)
+                    .foregroundStyle(.secondary)
+                    .frame(width: 20)
             }
         }
     }

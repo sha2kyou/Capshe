@@ -33,34 +33,38 @@ enum FilenameTemplate {
         var imageSize: CGSize?
     }
 
+    struct RenderedFileName {
+        let name: String
+        let commitCounters: () -> Void
+    }
+
     static func imageFileName(
         for image: NSImage?,
         fileExtension: String = "png",
         imageSize: CGSize? = nil,
-        date: Date = Date(),
-        consumeCounters: Bool = true
-    ) -> String {
+        date: Date = Date()
+    ) -> RenderedFileName {
         renderFileName(
             kind: .image,
             template: OutputKind.image.storedTemplate,
             fileExtension: fileExtension,
-            context: Context(date: date, imageSize: imageSize ?? pixelSize(from: image)),
-            consumeCounters: consumeCounters
+            context: Context(date: date, imageSize: imageSize ?? pixelSize(from: image))
         )
     }
 
     static func recordingFileName(
         fileExtension: String,
-        date: Date = Date(),
-        consumeCounters: Bool = true
+        pixelSize: CGSize,
+        date: Date = Date()
     ) -> String {
-        renderFileName(
+        let fileName = renderFileName(
             kind: .recording,
             template: OutputKind.recording.storedTemplate,
             fileExtension: fileExtension,
-            context: Context(date: date, imageSize: nil),
-            consumeCounters: consumeCounters
+            context: Context(date: date, imageSize: pixelSize)
         )
+        fileName.commitCounters()
+        return fileName.name
     }
 
     static func previewFileName(
@@ -74,40 +78,49 @@ enum FilenameTemplate {
             kind: kind,
             template: template,
             fileExtension: fileExtension,
-            context: Context(date: date, imageSize: imageSize),
-            consumeCounters: false
-        )
+            context: Context(date: date, imageSize: imageSize)
+        ).name
     }
 
     private static func renderFileName(
         kind: OutputKind,
         template: String,
         fileExtension: String,
-        context: Context,
-        consumeCounters: Bool
-    ) -> String {
+        context: Context
+    ) -> RenderedFileName {
+        let dayStamp = formatted(context.date, "yyyyMMdd")
+        var counter: Int?
+        var dailyCounter: Int?
         let rendered = renderBase(
             kind: kind,
             template: template,
             context: context,
-            consumeCounters: consumeCounters
+            dayStamp: dayStamp,
+            cachedCounter: &counter,
+            cachedDailyCounter: &dailyCounter
         )
         let withoutExtension = stripMatchingExtension(rendered, fileExtension: fileExtension)
         let safeBase = sanitizeBase(withoutExtension, fallback: kind.fallbackBase)
-        return "\(safeBase).\(fileExtension)"
+        return RenderedFileName(name: "\(safeBase).\(fileExtension)") { [counter, dailyCounter] in
+            if let counter {
+                Defaults.commitFilenameSequenceValue(counter, scope: kind.rawValue, dayStamp: nil)
+            }
+            if let dailyCounter, dayStamp == formatted(Date(), "yyyyMMdd") {
+                Defaults.commitFilenameSequenceValue(dailyCounter, scope: kind.rawValue, dayStamp: dayStamp)
+            }
+        }
     }
 
     private static func renderBase(
         kind: OutputKind,
         template: String,
         context: Context,
-        consumeCounters: Bool
+        dayStamp: String,
+        cachedCounter: inout Int?,
+        cachedDailyCounter: inout Int?
     ) -> String {
-        let dayStamp = formatted(context.date, "yyyyMMdd")
         var output = ""
         var index = template.startIndex
-        var cachedCounter: Int?
-        var cachedDailyCounter: Int?
 
         while index < template.endIndex {
             guard template[index] == "{" else {
@@ -129,7 +142,6 @@ enum FilenameTemplate {
                 kind: kind,
                 context: context,
                 dayStamp: dayStamp,
-                consumeCounters: consumeCounters,
                 cachedCounter: &cachedCounter,
                 cachedDailyCounter: &cachedDailyCounter
             )
@@ -144,7 +156,6 @@ enum FilenameTemplate {
         kind: OutputKind,
         context: Context,
         dayStamp: String,
-        consumeCounters: Bool,
         cachedCounter: inout Int?,
         cachedDailyCounter: inout Int?
     ) -> String {
@@ -164,20 +175,12 @@ enum FilenameTemplate {
         case "ss": return formatted(context.date, "ss")
         case "counter":
             if cachedCounter == nil {
-                cachedCounter = Defaults.filenameSequenceValue(
-                    scope: kind.rawValue,
-                    dayStamp: nil,
-                    consume: consumeCounters
-                )
+                cachedCounter = Defaults.nextFilenameSequenceValue(scope: kind.rawValue, dayStamp: nil)
             }
             return padded(cachedCounter ?? 1, width: width)
         case "daily":
             if cachedDailyCounter == nil {
-                cachedDailyCounter = Defaults.filenameSequenceValue(
-                    scope: kind.rawValue,
-                    dayStamp: dayStamp,
-                    consume: consumeCounters
-                )
+                cachedDailyCounter = Defaults.nextFilenameSequenceValue(scope: kind.rawValue, dayStamp: dayStamp)
             }
             return padded(cachedDailyCounter ?? 1, width: width)
         case "rand":

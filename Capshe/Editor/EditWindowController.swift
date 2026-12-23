@@ -1753,30 +1753,36 @@ class EditWindowController {
         if Defaults.askSaveLocation {
             let suggestedName = FilenameTemplate.imageFileName(
                 for: finalImage,
-                fileExtension: quality.fileExtension,
-                consumeCounters: false
+                fileExtension: quality.fileExtension
             )
-            promptForScreenshotSaveLocation(suggestedName: suggestedName) { [weak self] chosen in
+            promptForScreenshotSaveLocation(suggestedName: suggestedName.name) { [weak self] chosen in
                 guard let self else { return }
                 guard let chosen else {
                     self.bringEditorToFront()
                     return
                 }
-                self.finishSave(image: finalImage, destinationOverride: chosen)
+                self.finishSave(
+                    image: finalImage,
+                    quality: quality,
+                    destinationOverride: (url: chosen, fileName: suggestedName)
+                )
             }
             return
         }
 
-        finishSave(image: finalImage, destinationOverride: nil)
+        finishSave(image: finalImage, quality: quality, destinationOverride: nil)
     }
 
     /// Encode and write the screenshot. When `destinationOverride` is set (user
     /// picked a path in the save panel), write there; otherwise create a unique
     /// file under the configured screenshot directory.
-    private func finishSave(image finalImage: NSImage, destinationOverride: URL?) {
+    private func finishSave(
+        image finalImage: NSImage,
+        quality: ScreenshotImageQuality,
+        destinationOverride: (url: URL, fileName: FilenameTemplate.RenderedFileName)?
+    ) {
         let targetScreen = screen
         let focusReturn = onRequestFocusReturn
-        let quality = Defaults.screenshotSaveQuality
 
         tearDown()
         onComplete(nil)
@@ -1797,24 +1803,27 @@ class EditWindowController {
             case .success(let output):
                 do {
                     let destination: URL
+                    let fileName: FilenameTemplate.RenderedFileName
                     if let destinationOverride {
-                        destination = destinationOverride
+                        destination = destinationOverride.url
+                        fileName = destinationOverride.fileName
                         try FileManager.default.createDirectory(
                             at: destination.deletingLastPathComponent(),
                             withIntermediateDirectories: true
                         )
                     } else {
-                        let filename = FilenameTemplate.imageFileName(
+                        fileName = FilenameTemplate.imageFileName(
                             for: finalImage,
                             fileExtension: output.fileExtension,
                             imageSize: output.pixelSize
                         )
                         destination = try SaveDestination.uniqueFile(
                             in: Defaults.screenshotSaveDirectory,
-                            fileName: filename
+                            fileName: fileName.name
                         )
                     }
                     try output.data.write(to: destination, options: .atomic)
+                    fileName.commitCounters()
                     let directoryPath = SaveDestination.displayPath(destination.deletingLastPathComponent())
                     ToastWindow.show(message: L10n.screenshotSaved(to: directoryPath), on: targetScreen)
                     if Defaults.autoRevealSavedFiles {

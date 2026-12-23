@@ -425,8 +425,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         engine.onPauseChanged = { [weak self] paused in
             self?.recordingHUDPanel?.setPaused(paused)
         }
-        engine.onCompletion = { [weak self] url, error in
-            self?.finishRecording(url: url, error: error)
+        engine.onCompletion = { [weak self] output, error in
+            self?.finishRecording(output: output, error: error)
         }
         engine.onSystemAudioConfigurationFailed = { [weak self] appliedEnabled in
             Defaults.recordingSystemAudioEnabled = appliedEnabled
@@ -543,14 +543,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    private func finishRecording(url: URL?, error: Error?) {
+    private func finishRecording(output: RecordingEngine.Output?, error: Error?) {
         let wasCancelled = recordingCancelRequested
         recordingCancelRequested = false
         stopRecordingUI()
 
         if wasCancelled {
-            if let url {
-                try? FileManager.default.removeItem(at: url)
+            if let output {
+                try? FileManager.default.removeItem(at: output.url)
             }
             ToastWindow.show(message: L10n.recordingCancelled)
             return
@@ -561,12 +561,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             return
         }
 
-        guard let url else {
+        guard let output else {
             ToastWindow.show(message: L10n.recordingFailed(RecordingEngine.RecordingError.noFrames.localizedDescription), duration: 3.5)
             return
         }
 
-        promptToSaveRecording(tmpURL: url)
+        promptToSaveRecording(output)
     }
 
     private func stopRecordingUI() {
@@ -630,16 +630,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         return event.keyCode == 53 && activeModifiers.isEmpty
     }
 
-    private func promptToSaveRecording(tmpURL: URL) {
+    private func promptToSaveRecording(_ output: RecordingEngine.Output) {
         if let format = Defaults.recordingSavePreference.format {
-            saveRecordingToConfiguredDirectory(tmpURL: tmpURL, format: format)
+            saveRecordingToConfiguredDirectory(output, format: format)
             return
         }
 
-        promptToChooseRecordingFormat(tmpURL: tmpURL)
+        promptToChooseRecordingFormat(output)
     }
 
-    private func promptToChooseRecordingFormat(tmpURL: URL) {
+    private func promptToChooseRecordingFormat(_ output: RecordingEngine.Output) {
         let alert = NSAlert()
         alert.messageText = L10n.recordingFormatChoiceTitle
         alert.informativeText = L10n.recordingSaveLocation(SaveDestination.displayPath(Defaults.recordingSaveDirectory))
@@ -659,24 +659,27 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         case .alertFirstButtonReturn: selectedFormat = .mp4
         case .alertSecondButtonReturn: selectedFormat = .gif
         case .alertThirdButtonReturn:
-            try? FileManager.default.removeItem(at: tmpURL)
+            try? FileManager.default.removeItem(at: output.url)
             return
         default:
-            NSWorkspace.shared.activateFileViewerSelecting([tmpURL])
+            NSWorkspace.shared.activateFileViewerSelecting([output.url])
             return
         }
 
         Defaults.recordingSaveFormat = selectedFormat
-        saveRecordingToConfiguredDirectory(tmpURL: tmpURL, format: selectedFormat)
+        saveRecordingToConfiguredDirectory(output, format: selectedFormat)
     }
 
-    private func saveRecordingToConfiguredDirectory(tmpURL: URL, format: ScreenRecordingFormat) {
+    private func saveRecordingToConfiguredDirectory(_ output: RecordingEngine.Output, format: ScreenRecordingFormat) {
         do {
-            let filename = FilenameTemplate.recordingFileName(fileExtension: format.fileExtension)
+            let filename = FilenameTemplate.recordingFileName(
+                fileExtension: format.fileExtension,
+                pixelSize: output.pixelSize
+            )
             let destination = try SaveDestination.uniqueFile(in: Defaults.recordingSaveDirectory, fileName: filename)
-            saveRecording(tmpURL: tmpURL, destination: destination, format: format)
+            saveRecording(tmpURL: output.url, destination: destination, format: format)
         } catch {
-            try? FileManager.default.removeItem(at: tmpURL)
+            try? FileManager.default.removeItem(at: output.url)
             ToastWindow.show(message: L10n.recordingFailed(error.localizedDescription), duration: 3.5)
         }
     }

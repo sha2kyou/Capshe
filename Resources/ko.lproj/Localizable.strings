@@ -177,7 +177,6 @@
 "settingsTabGeneral" = "일반";
 "settingsTabShortcuts" = "단축키";
 "settingsTabPermissions" = "권한";
-"settingsTabUpload" = "이미지 호스트";
 "settingsTabAbout" = "정보";
 "settingsTabToolbar" = "도구 모음";
 "settingsAudio" = "오디오";
@@ -187,9 +186,6 @@
 "settingsPinShortcuts" = "고정";
 "settingsImageShortcuts" = "이미지 및 파일";
 "settingsEditorShortcuts" = "편집기에서";
-"settingsProviders" = "업로드 서비스";
-"settingsShowSecret" = "비밀 키 보기";
-"settingsHideSecret" = "비밀 키 가리기";
 
 "toolbarSettingsPrimaryTitle" = "기본 도구 모음";
 "toolbarSettingsPrimaryHint" = "도구가 선택 영역 위 또는 아래에 표시됩니다. 드래그하여 위치를 조정하고 클릭하여 단축키를 설정합니다";
@@ -235,28 +231,13 @@
 "automaticUpdateChecks" = "자동으로 업데이트 확인";
 "automaticUpdateDownloads" = "업데이트 자동 다운로드 및 설치";
 
-/* Upload — toolbar / toast / progress */
-"tipUpload" = "이미지 호스트에 업로드";
-"uploadingTitle" = "업로드 중";
-"uploadCopied" = "이미지 URL이 복사됨";
-"uploadCopiedMarkdown" = "Markdown 링크가 복사됨";
-"uploadLinkCopyFailed" = "이미지를 업로드했지만 링크를 복사하지 못했습니다";
-"uploadNoProvider" = "먼저 설정에서 이미지 호스트를 구성하세요";
-"uploadFailedPrefix" = "업로드 실패";
-
-/* Upload — settings tab */
-"uploadSetDefaultButton" = "기본값으로 설정";
-"uploadSaveButton" = "저장";
-"uploadClearButton" = "지우기";
-"uploadCurrentDefault" = "현재 기본값";
-"uploadMarkdownToggleTitle" = "Markdown 링크로 복사";
-"uploadMarkdownToggleSubtitle" = "켜면 업로드 후 Markdown 이미지 태그(![](url))를 복사하고, 끄면 일반 URL을 복사합니다";
+/* Filename rules */
 "filenameRuleTitle" = "파일 이름 규칙";
-"filenameRuleSubtitle" = "이미지 업로드, 이미지 저장 기본 이름, 녹화 저장 기본 이름을 제어합니다. 확장자는 자동으로 추가됩니다";
+"filenameRuleSubtitle" = "이미지와 녹화의 기본 저장 파일 이름을 설정합니다. 확장자는 자동으로 추가됩니다";
 "filenameRulePresetLabel" = "프리셋";
 "filenameRulePresetCustom" = "사용자 지정";
 "filenameRulePresetShort" = "짧게";
-"filenameRulePresetCompact" = "짧은 링크";
+"filenameRulePresetCompact" = "간결한 이름";
 "filenameRulePresetUnique" = "중복 방지";
 "filenameRulePresetCounter" = "일일 카운터";
 "filenameRulePresetRestore" = "기본값 복원";
@@ -270,67 +251,6 @@
 "filenameRuleVariableSize" = "크기";
 "filenameRulePreview" = "%@";
 
-/* Upload — provider field labels */
-"uploadFieldBucket" = "버킷";
-"uploadFieldBucketSpace" = "버킷";
-"uploadFieldRegion" = "리전";
-"uploadFieldRegionOptional" = "선택 리전";
-"uploadFieldPathOptional" = "선택 경로";
-"uploadFieldCustomUrlOptional" = "선택 사용자 도메인";
-"uploadFieldPublicDomain" = "공개 도메인";
-"uploadFieldEndpointArea" = "엔드포인트";
-"uploadFieldEndpointOptional" = "선택 엔드포인트";
-"uploadPresetLabel" = "이미지 호스트 유형";
-"uploadPresetEasyImages" = "EasyImages";
-"uploadPresetOther" = "기타 이미지 호스트";
-"uploadFieldCustomSiteURL" = "사이트 URL";
-"uploadFieldCustomToken" = "토큰";
-"uploadFieldCustomFormFields" = "추가 폼 필드";
-"uploadCustomOtherHint" = "모든 필드를 비워 저장할 수 있으며 업로드할 때 설정을 확인합니다";
-"uploadCustomPresetHint" = "사이트 URL과 토큰을 입력하면 프리셋이 업로드 설정을 처리합니다";
-"uploadTestUploadButton" = "업로드 테스트";
-"uploadFieldCustomEndpoint" = "업로드 엔드포인트";
-"uploadFieldCustomFileField" = "파일 필드 이름";
-"uploadFieldCustomHeadersOptional" = "헤더";
-"uploadFieldCustomResponsePathOptional" = "응답 URL 경로";
-"uploadFieldAccountId" = "계정 ID";
-"uploadTestImageFailed" = "테스트 이미지를 생성할 수 없습니다";
-
-/* Upload — provider names */
-"providerTencentCOS" = "Tencent COS";
-"providerQiniuKodo" = "Qiniu Kodo";
-"providerCustomHTTP" = "사용자 지정 이미지 호스트";
-"providerAliyunOSS" = "Aliyun OSS";
-
-/* Upload — errors */
-"uploadErrMissingConfig" = "업로드 호스트가 설정되지 않음";
-"uploadErrInvalidConfigPrefix" = "잘못된 설정";
-"uploadErrNetworkPrefix" = "네트워크 오류";
-"uploadErrServerPrefix" = "업로드 실패 코드 %d";
-"uploadCustomInvalidEndpoint" = "HTTPS 또는 로컬 HTTP 엔드포인트를 입력하세요";
-"uploadCustomInvalidFileField" = "파일 필드 이름에 잘못된 문자가 있습니다";
-"uploadCustomInvalidHeader" = "헤더는 Header: Value 형식이어야 합니다";
-"uploadCustomInvalidToken" = "줄바꿈이 없는 유효한 토큰을 입력하세요";
-"uploadCustomInvalidFormFields" = "한 줄에 key=value 하나를 입력하고 필드 이름에 따옴표나 줄바꿈을 넣지 마세요";
-"uploadCustomResponseURLMissing" = "응답에서 유효한 이미지 URL을 찾지 못했습니다";
-"uploadErrUnexpectedResponsePrefix" = "예기치 않은 응답";
-"missingField" = "%@ 누락됨";
-
-/* Upload — test/validation pill */
-"uploadStatusUntested" = "테스트 안 됨";
-"uploadStatusTesting" = "테스트 중";
-"uploadStatusValid" = "활성";
-"uploadStatusInvalid" = "잘못된 설정";
-
-/* Upload — log lines */
-"uploadLogStartingTest" = "테스트 업로드 시작";
-"uploadLogConfigSaved" = "설정이 저장됨";
-"uploadLogMissingFields" = "필수 항목 누락: %@";
-"uploadLogTestSucceeded" = "테스트 업로드 성공: %@";
-"uploadLogTestFailed" = "테스트 업로드 실패: %@";
-"uploadLogProviderDisabled" = "이 이미지 호스트가 비활성화됨";
-"uploadLogConfigCleared" = "설정이 지워짐";
-
 /* Permissions */
 "permissionGranted" = "허용됨";
 "requestPermission" = "권한 요청";
@@ -338,14 +258,12 @@
 
 /* Screenshot quality */
 "screenshotQualityTitle" = "스크린샷 품질";
-"screenshotQualityUploadLabel" = "업로드";
 "screenshotQualitySaveLabel" = "파일로 저장";
 "screenshotQualityClipboardLabel" = "클립보드에 복사";
 "screenshotQualityOriginal" = "원본";
 "screenshotQualityOriginalHint" = "PNG 원본 크기와 무손실 품질, 가장 큰 파일";
 "screenshotQualityCompressed" = "압축";
 "screenshotQualityCompressedHint" = "원본 크기를 유지하고 로컬에서 PNG 압축";
-"screenshotQualityCompressingUpload" = "압축 후 업로드 중";
 "screenshotQualityCompressingSave" = "압축 후 저장 중";
 "screenshotQualityCompressingClipboard" = "압축 후 복사 중";
 "screenshotCompressionFailed" = "이미지 압축 실패";

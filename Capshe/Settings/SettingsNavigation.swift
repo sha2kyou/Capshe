@@ -3,7 +3,7 @@ import SwiftUI
 enum SettingsTab: Hashable {
     case general, shortcuts, permissions
     case capture, recording, toolbar
-    case files, upload, about
+    case files, about
 
     var title: String {
         switch self {
@@ -13,7 +13,6 @@ enum SettingsTab: Hashable {
         case .recording: L10n.settingsGeneralRecording
         case .files: L10n.settingsGeneralFiles
         case .toolbar: L10n.settingsTabToolbar
-        case .upload: L10n.settingsTabUpload
         case .permissions: L10n.settingsTabPermissions
         case .about: L10n.settingsTabAbout
         }
@@ -28,7 +27,6 @@ enum SettingsTab: Hashable {
         case .recording: ("video.fill", .red)
         case .toolbar: ("slider.horizontal.3", .orange)
         case .files: ("folder.fill", .blue)
-        case .upload: ("icloud.and.arrow.up.fill", .teal)
         case .about: ("info.circle.fill", .gray)
         }
     }
@@ -41,7 +39,7 @@ struct SettingsSidebar: View {
         List(selection: Binding<SettingsTab?>(get: { tab }, set: { if let next = $0 { tab = next } })) {
             categories([.general, .shortcuts, .permissions])
             categories([.capture, .recording, .toolbar])
-            categories([.files, .upload])
+            categories([.files])
             categories([.about])
         }
         .listStyle(.sidebar)

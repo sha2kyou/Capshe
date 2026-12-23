@@ -27,10 +27,6 @@ enum ScreenshotImageQuality: String, CaseIterable {
         }
     }
 
-    var contentType: String {
-        "image/png"
-    }
-
     var usesLossyCompression: Bool {
         self == .compressed
     }

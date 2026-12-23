@@ -26,7 +26,6 @@ enum ToolbarItemID: String, Codable, CaseIterable {
 
     // Output actions
     case save
-    case upload
     case pin
     case record
     case close
@@ -55,7 +54,7 @@ extension ToolbarItemID {
             return .toggleAction
         case .moveSelection:
             return .dragHandle
-        case .undo, .redo, .save, .upload, .pin, .record, .close, .confirm:
+        case .undo, .redo, .save, .pin, .record, .close, .confirm:
             return .momentary
         }
     }
@@ -103,7 +102,6 @@ extension ToolbarItemID {
         case .rotate:        return "rotate.left"
 
         case .save:          return "square.and.arrow.down"
-        case .upload:        return "icloud.and.arrow.up"
         case .pin:           return "pin"
         case .record:        return "record.circle"
         case .close:         return "xmark"
@@ -169,7 +167,6 @@ extension ToolbarItemID {
         case .rotate:        return L10n.tipRotate
 
         case .save:          return L10n.tipSave
-        case .upload:        return L10n.tipUpload
         case .pin:           return L10n.tipPin
         case .record:        return L10n.tipRecord
         case .close:         return L10n.tipCancel
@@ -229,7 +226,7 @@ struct ToolbarLayout: Codable, Equatable {
                 .rectangle, .ellipse, .line, .arrow, .pen, .marker, .spotlight, .mosaic, .eraser, .numbered, .text, .emoji,
                 .magnifier, .crop, .rotate, .undo, .redo, .moveSelection,
             ],
-            side: [.upload, .save, .pin, .record, .close, .confirm],
+            side: [.save, .pin, .record, .close, .confirm],
             hidden: []
         )
     }

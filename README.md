@@ -66,8 +66,6 @@ open build/Capshe.app
 - **编辑已有图片**　在设置里为「编辑选中图片」单独指定快捷键。在 Finder 中选中一张图片，按这个快捷键即可编辑。
 - **钉图**　把截图固定在其他窗口上方，方便对照。
 
-使用图床时，Capshe 会把图片上传到你选择的服务。
-
 ---
 
 [反馈问题](https://github.com/sha2kyou/Capshe/issues) · [更新日志](CHANGELOG.md) · [Agent Tools](capshe-agent-tools/README.md) · [发布与签名](RELEASING.md)

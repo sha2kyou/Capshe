@@ -66,8 +66,6 @@ Capshe는 열면 바로 실행되며 설정 창을 닫아도 계속 실행됩니
 - **기존 이미지 편집**　설정에서 **선택 이미지 편집**에 별도의 단축키를 지정하세요. Finder에서 이미지 한 장을 선택하고 해당 단축키를 누르면 편집기가 열립니다.
 - **이미지 고정**　스크린샷을 다른 창 위에 고정해 두고 참고할 수 있습니다.
 
-이미지를 업로드하면 선택한 서비스로 전송됩니다.
-
 ---
 
 [문제 신고](https://github.com/sha2kyou/Capshe/issues) · [변경 내역](CHANGELOG.md) · [Agent Tools](capshe-agent-tools/README.md) · [릴리스 및 서명](RELEASING.md)

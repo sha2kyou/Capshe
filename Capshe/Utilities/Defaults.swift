@@ -96,14 +96,12 @@ enum L10n {
     static var chooseRecordingSavePathTitle: String { s("chooseRecordingSavePathTitle") }
     static var chooseScreenshotSavePathTitle: String { s("chooseScreenshotSavePathTitle") }
     static var screenshotQualityTitle: String { s("screenshotQualityTitle") }
-    static var screenshotQualityUploadLabel: String { s("screenshotQualityUploadLabel") }
     static var screenshotQualitySaveLabel: String { s("screenshotQualitySaveLabel") }
     static var screenshotQualityClipboardLabel: String { s("screenshotQualityClipboardLabel") }
     static var screenshotQualityOriginal: String { s("screenshotQualityOriginal") }
     static var screenshotQualityOriginalHint: String { s("screenshotQualityOriginalHint") }
     static var screenshotQualityCompressed: String { s("screenshotQualityCompressed") }
     static var screenshotQualityCompressedHint: String { s("screenshotQualityCompressedHint") }
-    static var screenshotQualityCompressingUpload: String { s("screenshotQualityCompressingUpload") }
     static var screenshotQualityCompressingSave: String { s("screenshotQualityCompressingSave") }
     static var screenshotQualityCompressingClipboard: String { s("screenshotQualityCompressingClipboard") }
     static var screenshotCompressionFailed: String { s("screenshotCompressionFailed") }
@@ -316,7 +314,6 @@ enum L10n {
     static var settingsGeneralFiles: String { s("settingsGeneralFiles") }
     static var settingsTabShortcuts: String { s("settingsTabShortcuts") }
     static var settingsTabPermissions: String { s("settingsTabPermissions") }
-    static var settingsTabUpload: String { s("settingsTabUpload") }
     static var settingsTabAbout: String { s("settingsTabAbout") }
     static var settingsTabToolbar: String { s("settingsTabToolbar") }
     static var settingsAudio: String { s("settingsAudio") }
@@ -326,9 +323,6 @@ enum L10n {
     static var settingsPinShortcuts: String { s("settingsPinShortcuts") }
     static var settingsImageShortcuts: String { s("settingsImageShortcuts") }
     static var settingsEditorShortcuts: String { s("settingsEditorShortcuts") }
-    static var settingsProviders: String { s("settingsProviders") }
-    static var settingsShowSecret: String { s("settingsShowSecret") }
-    static var settingsHideSecret: String { s("settingsHideSecret") }
 
     // Toolbar settings
     static var toolbarSettingsPrimaryTitle: String { s("toolbarSettingsPrimaryTitle") }
@@ -383,22 +377,7 @@ enum L10n {
     static var automaticUpdateChecks: String { s("automaticUpdateChecks") }
     static var automaticUpdateDownloads: String { s("automaticUpdateDownloads") }
 
-    // Upload — toolbar / toast / progress
-    static var tipUpload: String { s("tipUpload") }
-    static var uploadingTitle: String { s("uploadingTitle") }
-    static var uploadCopied: String { s("uploadCopied") }
-    static var uploadCopiedMarkdown: String { s("uploadCopiedMarkdown") }
-    static var uploadLinkCopyFailed: String { s("uploadLinkCopyFailed") }
-    static var uploadNoProvider: String { s("uploadNoProvider") }
-    static var uploadFailedPrefix: String { s("uploadFailedPrefix") }
-
-    // Upload — settings tab
-    static var uploadSetDefaultButton: String { s("uploadSetDefaultButton") }
-    static var uploadSaveButton: String { s("uploadSaveButton") }
-    static var uploadClearButton: String { s("uploadClearButton") }
-    static var uploadCurrentDefault: String { s("uploadCurrentDefault") }
-    static var uploadMarkdownToggleTitle: String { s("uploadMarkdownToggleTitle") }
-    static var uploadMarkdownToggleSubtitle: String { s("uploadMarkdownToggleSubtitle") }
+    // Filename rules
     static var filenameRuleTitle: String { s("filenameRuleTitle") }
     static var filenameRuleSubtitle: String { s("filenameRuleSubtitle") }
     static var filenameRulePresetLabel: String { s("filenameRulePresetLabel") }
@@ -419,77 +398,6 @@ enum L10n {
     static func filenameRulePreview(_ value: String) -> String {
         String(format: s("filenameRulePreview"), value)
     }
-
-    // Upload — provider field labels
-    static var uploadFieldBucket: String { s("uploadFieldBucket") }
-    static var uploadFieldBucketSpace: String { s("uploadFieldBucketSpace") }
-    static var uploadFieldRegion: String { s("uploadFieldRegion") }
-    static var uploadFieldRegionOptional: String { s("uploadFieldRegionOptional") }
-    static var uploadFieldPathOptional: String { s("uploadFieldPathOptional") }
-    static var uploadFieldCustomUrlOptional: String { s("uploadFieldCustomUrlOptional") }
-    static var uploadFieldPublicDomain: String { s("uploadFieldPublicDomain") }
-    static var uploadFieldEndpointArea: String { s("uploadFieldEndpointArea") }
-    static var uploadFieldEndpointOptional: String { s("uploadFieldEndpointOptional") }
-    static var uploadFieldAccountId: String { s("uploadFieldAccountId") }
-    static var uploadPresetLabel: String { s("uploadPresetLabel") }
-    static var uploadPresetEasyImages: String { s("uploadPresetEasyImages") }
-    static var uploadPresetOther: String { s("uploadPresetOther") }
-    static var uploadFieldCustomSiteURL: String { s("uploadFieldCustomSiteURL") }
-    static var uploadFieldCustomToken: String { s("uploadFieldCustomToken") }
-    static var uploadFieldCustomFormFields: String { s("uploadFieldCustomFormFields") }
-    static var uploadCustomOtherHint: String { s("uploadCustomOtherHint") }
-    static var uploadCustomPresetHint: String { s("uploadCustomPresetHint") }
-    static var uploadTestUploadButton: String { s("uploadTestUploadButton") }
-    static var uploadFieldCustomEndpoint: String { s("uploadFieldCustomEndpoint") }
-    static var uploadFieldCustomFileField: String { s("uploadFieldCustomFileField") }
-    static var uploadFieldCustomHeadersOptional: String { s("uploadFieldCustomHeadersOptional") }
-    static var uploadFieldCustomResponsePathOptional: String { s("uploadFieldCustomResponsePathOptional") }
-    static var uploadTestImageFailed: String { s("uploadTestImageFailed") }
-
-    // Upload — provider names
-    static var providerTencentCOS: String { s("providerTencentCOS") }
-    static var providerQiniuKodo: String { s("providerQiniuKodo") }
-    static var providerAliyunOSS: String { s("providerAliyunOSS") }
-    static var providerCustomHTTP: String { s("providerCustomHTTP") }
-
-    // Upload — errors
-    static var uploadErrMissingConfig: String { s("uploadErrMissingConfig") }
-    static var uploadErrInvalidConfigPrefix: String { s("uploadErrInvalidConfigPrefix") }
-    static var uploadErrNetworkPrefix: String { s("uploadErrNetworkPrefix") }
-    static func uploadErrServerPrefix(_ code: Int) -> String {
-        String(format: s("uploadErrServerPrefix"), code)
-    }
-    static var uploadErrUnexpectedResponsePrefix: String { s("uploadErrUnexpectedResponsePrefix") }
-    static var uploadCustomInvalidEndpoint: String { s("uploadCustomInvalidEndpoint") }
-    static var uploadCustomInvalidFileField: String { s("uploadCustomInvalidFileField") }
-    static var uploadCustomInvalidHeader: String { s("uploadCustomInvalidHeader") }
-    static var uploadCustomInvalidToken: String { s("uploadCustomInvalidToken") }
-    static var uploadCustomInvalidFormFields: String { s("uploadCustomInvalidFormFields") }
-    static var uploadCustomResponseURLMissing: String { s("uploadCustomResponseURLMissing") }
-    static func missingField(_ key: String) -> String {
-        String(format: s("missingField"), key)
-    }
-
-    // Upload — test/validation pill
-    static var uploadStatusUntested: String { s("uploadStatusUntested") }
-    static var uploadStatusTesting: String { s("uploadStatusTesting") }
-    static var uploadStatusValid: String { s("uploadStatusValid") }
-    static var uploadStatusInvalid: String { s("uploadStatusInvalid") }
-
-    // Upload — log lines
-    static var uploadLogStartingTest: String { s("uploadLogStartingTest") }
-    static var uploadLogConfigSaved: String { s("uploadLogConfigSaved") }
-    static func uploadLogMissingFields(_ keys: [String]) -> String {
-        String(format: s("uploadLogMissingFields"), keys.joined(separator: ", "))
-    }
-    static func uploadLogTestSucceeded(_ url: String) -> String {
-        String(format: s("uploadLogTestSucceeded"), url)
-    }
-    static func uploadLogTestFailed(_ message: String) -> String {
-        String(format: s("uploadLogTestFailed"), message)
-    }
-    static var uploadLogProviderDisabled: String { s("uploadLogProviderDisabled") }
-    static var uploadLogConfigCleared: String { s("uploadLogConfigCleared") }
 
     // Permissions
     static var permissionGranted: String { s("permissionGranted") }
@@ -668,11 +576,6 @@ struct Defaults {
         set {
             defaults.set(newValue.standardizedFileURL.path, forKey: "screenshotSaveDirectory")
         }
-    }
-
-    static var screenshotUploadQuality: ScreenshotImageQuality {
-        get { screenshotQuality(forKey: "screenshotUploadQuality") }
-        set { defaults.set(newValue.rawValue, forKey: "screenshotUploadQuality") }
     }
 
     static var screenshotSaveQuality: ScreenshotImageQuality {

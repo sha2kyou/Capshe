@@ -104,7 +104,7 @@
 	<key>SURequireFeedBundleIdentifier</key>
 	<true/>
 	<key>NSAppleEventsUsageDescription</key>
-	<string>Capshe reads the current Finder selection when you use edit, pin, or upload shortcuts</string>
+	<string>Capshe reads the current Finder selection when you use the edit or pin shortcuts</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
 	<key>NSMicrophoneUsageDescription</key>

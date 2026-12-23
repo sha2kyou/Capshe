@@ -177,7 +177,6 @@
 "settingsTabGeneral" = "Chung";
 "settingsTabShortcuts" = "Phím tắt";
 "settingsTabPermissions" = "Quyền";
-"settingsTabUpload" = "Tải lên";
 "settingsTabAbout" = "Giới thiệu";
 "settingsTabToolbar" = "Thanh công cụ";
 "settingsAudio" = "Âm thanh";
@@ -187,9 +186,6 @@
 "settingsPinShortcuts" = "Ghim";
 "settingsImageShortcuts" = "Hình ảnh và tệp";
 "settingsEditorShortcuts" = "Trong trình chỉnh sửa";
-"settingsProviders" = "Dịch vụ tải lên";
-"settingsShowSecret" = "Hiện khóa bí mật";
-"settingsHideSecret" = "Ẩn khóa bí mật";
 
 "toolbarSettingsPrimaryTitle" = "Thanh công cụ chính";
 "toolbarSettingsPrimaryHint" = "Công cụ xuất hiện phía trên hoặc dưới vùng chọn, kéo để điều chỉnh vị trí và nhấp để đặt phím tắt";
@@ -235,28 +231,13 @@
 "automaticUpdateChecks" = "Tự động kiểm tra bản cập nhật";
 "automaticUpdateDownloads" = "Tự động tải về và cài đặt bản cập nhật";
 
-/* Upload — toolbar / toast / progress */
-"tipUpload" = "Tải lên dịch vụ lưu trữ ảnh";
-"uploadingTitle" = "Đang tải lên";
-"uploadCopied" = "Đã sao chép URL ảnh";
-"uploadCopiedMarkdown" = "Đã sao chép liên kết Markdown";
-"uploadLinkCopyFailed" = "Đã tải ảnh lên nhưng không thể sao chép liên kết";
-"uploadNoProvider" = "Hãy cấu hình dịch vụ tải lên trong Cài đặt trước";
-"uploadFailedPrefix" = "Tải lên thất bại";
-
-/* Upload — settings tab */
-"uploadSetDefaultButton" = "Đặt mặc định";
-"uploadSaveButton" = "Lưu";
-"uploadClearButton" = "Xóa";
-"uploadCurrentDefault" = "Mặc định hiện tại";
-"uploadMarkdownToggleTitle" = "Sao chép dưới dạng liên kết Markdown";
-"uploadMarkdownToggleSubtitle" = "Khi bật, sau khi tải lên sẽ sao chép thẻ ảnh Markdown (![](url)); khi tắt, sao chép URL thuần";
+/* Filename rules */
 "filenameRuleTitle" = "Quy tắc tên tệp";
-"filenameRuleSubtitle" = "Điều khiển tên khi tải ảnh lên, tên mặc định khi lưu ảnh và khi lưu bản ghi. Phần mở rộng được tự động thêm";
+"filenameRuleSubtitle" = "Đặt tên tệp mặc định khi lưu ảnh và bản ghi. Phần mở rộng được tự động thêm";
 "filenameRulePresetLabel" = "Mẫu";
 "filenameRulePresetCustom" = "Tùy chỉnh";
 "filenameRulePresetShort" = "Ngắn";
-"filenameRulePresetCompact" = "Liên kết ngắn";
+"filenameRulePresetCompact" = "Tên gọn";
 "filenameRulePresetUnique" = "Tránh trùng";
 "filenameRulePresetCounter" = "Đếm theo ngày";
 "filenameRulePresetRestore" = "Khôi phục";
@@ -270,67 +251,6 @@
 "filenameRuleVariableSize" = "Kích thước";
 "filenameRulePreview" = "%@";
 
-/* Upload — provider field labels */
-"uploadFieldBucket" = "Bucket";
-"uploadFieldBucketSpace" = "Bucket";
-"uploadFieldRegion" = "Vùng";
-"uploadFieldRegionOptional" = "Vùng tùy chọn";
-"uploadFieldPathOptional" = "Đường dẫn tùy chọn";
-"uploadFieldCustomUrlOptional" = "URL tùy chỉnh không bắt buộc";
-"uploadFieldPublicDomain" = "Tên miền công khai";
-"uploadFieldEndpointArea" = "Endpoint";
-"uploadFieldEndpointOptional" = "Endpoint tùy chọn";
-"uploadPresetLabel" = "Loại host ảnh";
-"uploadPresetEasyImages" = "EasyImages";
-"uploadPresetOther" = "Host ảnh khác";
-"uploadFieldCustomSiteURL" = "URL trang web";
-"uploadFieldCustomToken" = "Token";
-"uploadFieldCustomFormFields" = "Trường biểu mẫu bổ sung";
-"uploadCustomOtherHint" = "Có thể lưu mọi trường trống và kiểm tra cấu hình khi tải lên";
-"uploadCustomPresetHint" = "Nhập URL trang web và token, cấu hình đặt sẵn sẽ xử lý các tham số tải lên";
-"uploadTestUploadButton" = "Thử tải lên";
-"uploadFieldCustomEndpoint" = "Endpoint tải lên";
-"uploadFieldCustomFileField" = "Tên trường tệp";
-"uploadFieldCustomHeadersOptional" = "Header";
-"uploadFieldCustomResponsePathOptional" = "Đường dẫn URL phản hồi";
-"uploadFieldAccountId" = "ID tài khoản";
-"uploadTestImageFailed" = "Không thể tạo ảnh thử nghiệm";
-
-/* Upload — provider names */
-"providerTencentCOS" = "Tencent COS";
-"providerQiniuKodo" = "Qiniu Kodo";
-"providerCustomHTTP" = "Host ảnh tùy chỉnh";
-"providerAliyunOSS" = "Aliyun OSS";
-
-/* Upload — errors */
-"uploadErrMissingConfig" = "Chưa cấu hình dịch vụ tải lên";
-"uploadErrInvalidConfigPrefix" = "Cấu hình không hợp lệ";
-"uploadErrNetworkPrefix" = "Lỗi mạng";
-"uploadErrServerPrefix" = "Tải lên thất bại mã %d";
-"uploadCustomInvalidEndpoint" = "Dùng endpoint HTTPS hoặc HTTP cục bộ";
-"uploadCustomInvalidFileField" = "Tên trường tệp chứa ký tự không hợp lệ";
-"uploadCustomInvalidHeader" = "Header phải có dạng Header: Value";
-"uploadCustomInvalidToken" = "Nhập token hợp lệ không chứa ký tự xuống dòng";
-"uploadCustomInvalidFormFields" = "Mỗi dòng dùng một key=value, tên trường không được chứa dấu ngoặc kép hoặc ký tự xuống dòng";
-"uploadCustomResponseURLMissing" = "Không tìm thấy URL ảnh hợp lệ trong phản hồi";
-"uploadErrUnexpectedResponsePrefix" = "Phản hồi không mong đợi";
-"missingField" = "Thiếu %@";
-
-/* Upload — test/validation pill */
-"uploadStatusUntested" = "Chưa kiểm tra";
-"uploadStatusTesting" = "Đang kiểm tra";
-"uploadStatusValid" = "Đang hoạt động";
-"uploadStatusInvalid" = "Cấu hình không hợp lệ";
-
-/* Upload — log lines */
-"uploadLogStartingTest" = "Đang bắt đầu tải lên thử nghiệm";
-"uploadLogConfigSaved" = "Đã lưu cấu hình";
-"uploadLogMissingFields" = "Thiếu trường bắt buộc: %@";
-"uploadLogTestSucceeded" = "Tải lên thử nghiệm thành công: %@";
-"uploadLogTestFailed" = "Tải lên thử nghiệm thất bại: %@";
-"uploadLogProviderDisabled" = "Đã tắt nhà cung cấp";
-"uploadLogConfigCleared" = "Đã xóa cấu hình";
-
 /* Permissions */
 "permissionGranted" = "Đã cấp";
 "requestPermission" = "Yêu cầu quyền truy cập";
@@ -338,14 +258,12 @@
 
 /* Screenshot quality */
 "screenshotQualityTitle" = "Chất lượng ảnh chụp";
-"screenshotQualityUploadLabel" = "Tải lên";
 "screenshotQualitySaveLabel" = "Lưu vào tệp";
 "screenshotQualityClipboardLabel" = "Sao chép vào clipboard";
 "screenshotQualityOriginal" = "Bản gốc";
 "screenshotQualityOriginalHint" = "PNG kích thước đầy đủ và không mất chất lượng, tệp lớn nhất";
 "screenshotQualityCompressed" = "Đã nén";
 "screenshotQualityCompressedHint" = "Giữ nguyên kích thước và nén PNG cục bộ";
-"screenshotQualityCompressingUpload" = "Đang nén trước khi tải lên";
 "screenshotQualityCompressingSave" = "Đang nén trước khi lưu";
 "screenshotQualityCompressingClipboard" = "Đang nén trước khi sao chép";
 "screenshotCompressionFailed" = "Nén ảnh thất bại";

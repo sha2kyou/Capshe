@@ -66,8 +66,6 @@ open build/Capshe.app
 - **編輯現有圖片**　在設定中為「編輯所選圖片」指定獨立的快速鍵。在 Finder 中選取一張圖片，按下這組快速鍵即可編輯。
 - **釘選截圖**　將截圖釘選在其他視窗上方，方便對照。
 
-使用圖床時，Capshe 會把圖片上傳到你選擇的服務。
-
 ---
 
 [回報問題](https://github.com/sha2kyou/Capshe/issues) · [更新記錄](CHANGELOG.md) · [Agent Tools](capshe-agent-tools/README.md) · [發佈與簽署](RELEASING.md)

@@ -177,7 +177,6 @@
 "settingsTabGeneral" = "Основные";
 "settingsTabShortcuts" = "Сочетания";
 "settingsTabPermissions" = "Разрешения";
-"settingsTabUpload" = "Хостинг";
 "settingsTabAbout" = "О программе";
 "settingsTabToolbar" = "Панель инструментов";
 "settingsAudio" = "Аудио";
@@ -187,9 +186,6 @@
 "settingsPinShortcuts" = "Закрепление";
 "settingsImageShortcuts" = "Изображения и файлы";
 "settingsEditorShortcuts" = "В редакторе";
-"settingsProviders" = "Сервисы загрузки";
-"settingsShowSecret" = "Показать секрет";
-"settingsHideSecret" = "Скрыть секрет";
 
 "toolbarSettingsPrimaryTitle" = "Основная панель";
 "toolbarSettingsPrimaryHint" = "Инструменты появляются над или под выделением, перетащите для изменения положения и нажмите для настройки сочетания клавиш";
@@ -235,28 +231,13 @@
 "automaticUpdateChecks" = "Автоматически проверять обновления";
 "automaticUpdateDownloads" = "Автоматически загружать и устанавливать обновления";
 
-/* Upload — toolbar / toast / progress */
-"tipUpload" = "Загрузить на хостинг изображений";
-"uploadingTitle" = "Загрузка";
-"uploadCopied" = "URL изображения скопирован";
-"uploadCopiedMarkdown" = "Ссылка Markdown скопирована";
-"uploadLinkCopyFailed" = "Изображение загружено, но скопировать ссылку не удалось";
-"uploadNoProvider" = "Сначала настройте хостинг в настройках";
-"uploadFailedPrefix" = "Не удалось загрузить";
-
-/* Upload — settings tab */
-"uploadSetDefaultButton" = "Сделать основным";
-"uploadSaveButton" = "Сохранить";
-"uploadClearButton" = "Очистить";
-"uploadCurrentDefault" = "Текущий по умолчанию";
-"uploadMarkdownToggleTitle" = "Копировать как ссылку Markdown";
-"uploadMarkdownToggleSubtitle" = "Если включено, после загрузки копируется тег изображения Markdown (![](url)); если выключено — обычный URL";
+/* Filename rules */
 "filenameRuleTitle" = "Правила имени файла";
-"filenameRuleSubtitle" = "Управляет именами для загрузки изображений, сохранения изображений и сохранения записей. Расширения добавляются автоматически";
+"filenameRuleSubtitle" = "Задаёт имена файлов по умолчанию для изображений и записей. Расширения добавляются автоматически";
 "filenameRulePresetLabel" = "Шаблон";
 "filenameRulePresetCustom" = "Свой";
 "filenameRulePresetShort" = "Короткий";
-"filenameRulePresetCompact" = "Короткая ссылка";
+"filenameRulePresetCompact" = "Краткое имя";
 "filenameRulePresetUnique" = "Без дублей";
 "filenameRulePresetCounter" = "Счётчик дня";
 "filenameRulePresetRestore" = "Сбросить";
@@ -270,67 +251,6 @@
 "filenameRuleVariableSize" = "Размер";
 "filenameRulePreview" = "%@";
 
-/* Upload — provider field labels */
-"uploadFieldBucket" = "Бакет";
-"uploadFieldBucketSpace" = "Бакет";
-"uploadFieldRegion" = "Регион";
-"uploadFieldRegionOptional" = "Необязательный регион";
-"uploadFieldPathOptional" = "Необязательный путь";
-"uploadFieldCustomUrlOptional" = "Необязательный домен";
-"uploadFieldPublicDomain" = "Публичный домен";
-"uploadFieldEndpointArea" = "Эндпоинт";
-"uploadFieldEndpointOptional" = "Необязательный эндпоинт";
-"uploadPresetLabel" = "Тип хостинга";
-"uploadPresetEasyImages" = "EasyImages";
-"uploadPresetOther" = "Другой хостинг изображений";
-"uploadFieldCustomSiteURL" = "URL сайта";
-"uploadFieldCustomToken" = "Токен";
-"uploadFieldCustomFormFields" = "Дополнительные поля формы";
-"uploadCustomOtherHint" = "Все поля можно сохранить пустыми, проверка выполняется при загрузке";
-"uploadCustomPresetHint" = "Введите URL сайта и токен, остальные параметры загрузки задаёт шаблон";
-"uploadTestUploadButton" = "Проверить загрузку";
-"uploadFieldCustomEndpoint" = "Адрес загрузки";
-"uploadFieldCustomFileField" = "Имя поля файла";
-"uploadFieldCustomHeadersOptional" = "Заголовки";
-"uploadFieldCustomResponsePathOptional" = "Путь URL в ответе";
-"uploadFieldAccountId" = "ID аккаунта";
-"uploadTestImageFailed" = "Не удалось создать тестовое изображение";
-
-/* Upload — provider names */
-"providerTencentCOS" = "Tencent COS";
-"providerQiniuKodo" = "Qiniu Kodo";
-"providerCustomHTTP" = "Свой хостинг изображений";
-"providerAliyunOSS" = "Aliyun OSS";
-
-/* Upload — errors */
-"uploadErrMissingConfig" = "Хостинг не настроен";
-"uploadErrInvalidConfigPrefix" = "Неверная конфигурация";
-"uploadErrNetworkPrefix" = "Ошибка сети";
-"uploadErrServerPrefix" = "Не удалось загрузить код %d";
-"uploadCustomInvalidEndpoint" = "Укажите HTTPS или локальный HTTP адрес";
-"uploadCustomInvalidFileField" = "Имя поля файла содержит недопустимые символы";
-"uploadCustomInvalidHeader" = "Заголовки должны иметь формат Header: Value";
-"uploadCustomInvalidToken" = "Введите действительный токен без переносов строк";
-"uploadCustomInvalidFormFields" = "Используйте по одной паре key=value на строку, без кавычек и переносов строк в именах полей";
-"uploadCustomResponseURLMissing" = "В ответе не найден действительный URL изображения";
-"uploadErrUnexpectedResponsePrefix" = "Неожиданный ответ";
-"missingField" = "Отсутствует %@";
-
-/* Upload — test/validation pill */
-"uploadStatusUntested" = "Не проверено";
-"uploadStatusTesting" = "Проверка";
-"uploadStatusValid" = "Активно";
-"uploadStatusInvalid" = "Неверная конфигурация";
-
-/* Upload — log lines */
-"uploadLogStartingTest" = "Запуск тестовой загрузки";
-"uploadLogConfigSaved" = "Конфигурация сохранена";
-"uploadLogMissingFields" = "Отсутствуют обязательные поля: %@";
-"uploadLogTestSucceeded" = "Тестовая загрузка успешна: %@";
-"uploadLogTestFailed" = "Тестовая загрузка не удалась: %@";
-"uploadLogProviderDisabled" = "Хостинг отключён";
-"uploadLogConfigCleared" = "Конфигурация очищена";
-
 /* Permissions */
 "permissionGranted" = "Предоставлено";
 "requestPermission" = "Запросить доступ";
@@ -338,14 +258,12 @@
 
 /* Screenshot quality */
 "screenshotQualityTitle" = "Качество снимков";
-"screenshotQualityUploadLabel" = "Загрузка";
 "screenshotQualitySaveLabel" = "Сохранить в файл";
 "screenshotQualityClipboardLabel" = "Копировать в буфер";
 "screenshotQualityOriginal" = "Оригинал";
 "screenshotQualityOriginalHint" = "PNG в полном размере и без потерь, самый большой файл";
 "screenshotQualityCompressed" = "Сжатый";
 "screenshotQualityCompressedHint" = "Сохраняет исходные размеры и применяет локальное PNG сжатие";
-"screenshotQualityCompressingUpload" = "Сжатие перед загрузкой";
 "screenshotQualityCompressingSave" = "Сжатие перед сохранением";
 "screenshotQualityCompressingClipboard" = "Сжатие перед копированием";
 "screenshotCompressionFailed" = "Не удалось сжать изображение";

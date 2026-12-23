@@ -6,7 +6,6 @@ import zlib
 struct EncodedImageOutput {
     let data: Data
     let fileExtension: String
-    let contentType: String
     let pasteboardType: NSPasteboard.PasteboardType
     let pixelSize: CGSize
 }
@@ -89,7 +88,6 @@ enum ImageOutputEncoder {
         return EncodedImageOutput(
             data: data,
             fileExtension: quality.fileExtension,
-            contentType: quality.contentType,
             pasteboardType: .png,
             pixelSize: CGSize(width: source.cgImage.width, height: source.cgImage.height)
         )

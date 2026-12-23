@@ -561,9 +561,6 @@ class EditWindowController {
             showRotationSubToolbar()
         case .save:
             save()
-        case .upload:
-            guard Defaults.hasUsableUploadProvider else { return false }
-            submit(.upload)
         case .pin:
             pin()
         case .record:
@@ -572,7 +569,7 @@ class EditWindowController {
         case .close:
             close()
         case .confirm:
-            submit(.clipboard)
+            copyToClipboard()
         case .moveSelection:
             return false
         case .rectangle, .ellipse, .arrow, .line, .pen, .marker, .spotlight,
@@ -1995,7 +1992,7 @@ class EditWindowController {
         if isCropping {
             guard confirmCrop() else { return }
         }
-        submit(.clipboard)
+        copyToClipboard()
     }
 
     @discardableResult
@@ -2149,31 +2146,33 @@ class EditWindowController {
         return true
     }
 
-    /// Keep the live canvas, crop and undo stack until the requested output succeeds.
-    /// The window is hidden while the encoder or uploader is running.
-    func submit(_ destination: EditorOutput) {
+    /// Keep the live canvas, crop and undo stack until the clipboard accepts the image.
+    private func copyToClipboard() {
         guard !isSubmittingOutput, !isWaitingForWindowCaptureOutput,
-              !deferUntilWindowCaptureReady(destination == .clipboard ? .confirm : .upload) else { return }
+              !deferUntilWindowCaptureReady(.confirm) else { return }
         canvasView?.commitActiveTextEditing()
         guard let image = currentCompositeImage() else { return }
 
         let id = UUID()
         pendingOutputID = id
-        let copiedImage = destination == .clipboard ? image : nil
         ToolTipWindow.hide()
         dismissEmojiPopover()
         hostSelectionView?.window?.orderOut(nil)
-        EditorOutput.perform(destination, image: image, screen: screen) { [weak self] outcome in
+        let quality = Defaults.screenshotClipboardQuality
+        if quality.usesLossyCompression {
+            ToastWindow.show(message: L10n.screenshotQualityCompressingClipboard, on: screen, duration: 600)
+        }
+        ClipboardManager.copyScreenshot(image, quality: quality) { [weak self] copied in
+            if quality.usesLossyCompression { ToastWindow.dismiss() }
             guard let self, self.pendingOutputID == id else { return }
             self.pendingOutputID = nil
-            switch outcome {
-            case .success:
+            if copied {
                 self.tearDown()
-                self.onComplete(copiedImage)
-                if copiedImage != nil { self.requestFocusReturn() }
-            case .failure(let message):
+                self.onComplete(image)
+                self.requestFocusReturn()
+            } else {
                 self.bringEditorToFront()
-                ToastWindow.show(message: message, on: self.screen, duration: 3.0)
+                ToastWindow.show(message: L10n.screenshotCopyFailed, on: self.screen, duration: 3.0)
             }
         }
     }
@@ -2639,12 +2638,6 @@ class ToolbarView: NSView {
         btn.target = self
         btn.action = #selector(buttonTapped(_:))
         btn.tag = index
-        // Upload is unavailable until an upload provider is configured.
-        if id == .upload {
-            let hasProvider = Defaults.hasUsableUploadProvider
-            btn.isEnabled = hasProvider
-            btn.alphaValue = hasProvider ? 1.0 : 0.35
-        }
         return btn
     }
 

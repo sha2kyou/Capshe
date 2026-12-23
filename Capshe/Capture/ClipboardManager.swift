@@ -51,11 +51,4 @@ struct ClipboardManager {
             }
         }
     }
-
-    @discardableResult
-    static func copyToClipboard(text: String) -> Bool {
-        let pasteboard = NSPasteboard.general
-        pasteboard.clearContents()
-        return pasteboard.setString(text, forType: .string)
-    }
 }

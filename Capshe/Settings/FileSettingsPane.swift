@@ -9,7 +9,6 @@ struct FileSettingsPane: View {
     @State private var recordings = Defaults.recordingSaveDirectory
     @State private var saveQuality = Defaults.screenshotSaveQuality
     @State private var copyQuality = Defaults.screenshotClipboardQuality
-    @State private var uploadQuality = Defaults.screenshotUploadQuality
 
     var body: some View {
         Section {
@@ -29,7 +28,6 @@ struct FileSettingsPane: View {
         Section(L10n.screenshotQualityTitle) {
             quality(L10n.screenshotQualitySaveLabel, $saveQuality.saving { Defaults.screenshotSaveQuality = $0 })
             quality(L10n.screenshotQualityClipboardLabel, $copyQuality.saving { Defaults.screenshotClipboardQuality = $0 })
-            quality(L10n.screenshotQualityUploadLabel, $uploadQuality.saving { Defaults.screenshotUploadQuality = $0 })
         }
         FilenameRules()
     }

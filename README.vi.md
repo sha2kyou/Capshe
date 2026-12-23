@@ -66,8 +66,6 @@ Chỉ cần quyền truy cập mic khi ghi âm từ mic. macOS có thể yêu c�
 - **Chỉnh sửa ảnh có sẵn.** Trong phần cài đặt, gán phím tắt riêng cho mục **Chỉnh sửa ảnh đã chọn**. Chọn một ảnh trong Finder rồi nhấn phím tắt đó để mở trình chỉnh sửa.
 - **Ghim ảnh chụp.** Giữ ảnh chụp phía trên các cửa sổ khác để tiện đối chiếu.
 
-Khi bạn tải ảnh lên, Capshe gửi ảnh đến dịch vụ bạn chọn.
-
 ---
 
 [Báo lỗi](https://github.com/sha2kyou/Capshe/issues) · [Nhật ký thay đổi](CHANGELOG.md) · [Agent Tools](capshe-agent-tools/README.md) · [Phát hành và ký ứng dụng](RELEASING.md)

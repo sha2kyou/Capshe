@@ -18,7 +18,7 @@ The inventory below covers the remaining controls outside the settings window.
 | Editor chrome | Primary toolbar, side toolbar, color and size sub-toolbar, mosaic sub-toolbar, text sub-toolbar and emoji sub-toolbar | 6 | Adaptive backgrounds, borders, icons, separators, sliders, checkboxes, and selected states |
 | Editor popups | Emoji picker | 1 | Adaptive popover background, border, hover, and selected states |
 | Pin toolbars | Image pin toolbar, text pin toolbar | 2 | Adaptive capsule backgrounds, borders, labels, and icons |
-| Transient HUDs | Toast, tooltip, cursor chip, countdown, update progress, upload progress, recording HUD | 7 | Adaptive floating surfaces, borders, text, indicators, and live appearance refresh |
+| Transient HUDs | Toast, tooltip, cursor chip, countdown, update progress, recording HUD | 6 | Adaptive floating surfaces, borders, text, indicators, and live appearance refresh |
 | Native AppKit dialogs | `NSAlert` and system file panels | — | Inherit the system appearance from the parent window |
 
 ## Root causes

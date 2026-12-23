@@ -66,8 +66,6 @@ Microphone access is only needed to record microphone audio. The first time you 
 - **Edit an existing image.** Assign a separate shortcut to **Edit Selected Image** in Settings. Select one image in Finder and press that shortcut to open it in the editor.
 - **Pin a screenshot.** Keep it above other windows for easy reference.
 
-When you upload an image, Capshe sends it to the service you choose.
-
 ---
 
 [Report an issue](https://github.com/sha2kyou/Capshe/issues) · [Changelog](CHANGELOG.md) · [Agent Tools](capshe-agent-tools/README.md) · [Releases and signing](RELEASING.md)

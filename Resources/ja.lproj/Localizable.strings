@@ -177,7 +177,6 @@
 "settingsTabGeneral" = "一般";
 "settingsTabShortcuts" = "ショートカット";
 "settingsTabPermissions" = "権限";
-"settingsTabUpload" = "画像ホスト";
 "settingsTabAbout" = "情報";
 "settingsTabToolbar" = "ツールバー";
 "settingsAudio" = "オーディオ";
@@ -187,9 +186,6 @@
 "settingsPinShortcuts" = "ピン留め";
 "settingsImageShortcuts" = "画像とファイル";
 "settingsEditorShortcuts" = "エディタ内";
-"settingsProviders" = "アップロード先";
-"settingsShowSecret" = "シークレットを表示";
-"settingsHideSecret" = "シークレットを隠す";
 
 "toolbarSettingsPrimaryTitle" = "メインツールバー";
 "toolbarSettingsPrimaryHint" = "ツールは選択範囲の上または下に表示されます。ドラッグで位置を調整し、クリックでショートカットを設定します";
@@ -235,28 +231,13 @@
 "automaticUpdateChecks" = "アップデートを自動的に確認";
 "automaticUpdateDownloads" = "アップデートを自動的にダウンロードしてインストール";
 
-/* Upload — toolbar / toast / progress */
-"tipUpload" = "画像ホストにアップロード";
-"uploadingTitle" = "アップロード中";
-"uploadCopied" = "画像 URL をコピーしました";
-"uploadCopiedMarkdown" = "Markdown リンクをコピーしました";
-"uploadLinkCopyFailed" = "画像をアップロードしましたが、リンクをコピーできませんでした";
-"uploadNoProvider" = "先に設定で画像ホストを構成してください";
-"uploadFailedPrefix" = "アップロードに失敗";
-
-/* Upload — settings tab */
-"uploadSetDefaultButton" = "デフォルトに設定";
-"uploadSaveButton" = "保存";
-"uploadClearButton" = "クリア";
-"uploadCurrentDefault" = "現在のデフォルト";
-"uploadMarkdownToggleTitle" = "Markdown リンクとしてコピー";
-"uploadMarkdownToggleSubtitle" = "オンにすると、アップロード後に Markdown 画像タグ（![](url)）をコピーします。オフの場合は通常の URL をコピーします";
+/* Filename rules */
 "filenameRuleTitle" = "ファイル名ルール";
-"filenameRuleSubtitle" = "画像アップロード、画像保存の既定名、録画保存の既定名を制御します。拡張子は自動で追加されます";
+"filenameRuleSubtitle" = "画像と録画の保存時に使う既定のファイル名を設定します。拡張子は自動で追加されます";
 "filenameRulePresetLabel" = "プリセット";
 "filenameRulePresetCustom" = "カスタム";
 "filenameRulePresetShort" = "短め";
-"filenameRulePresetCompact" = "短いリンク";
+"filenameRulePresetCompact" = "短縮";
 "filenameRulePresetUnique" = "重複を避ける";
 "filenameRulePresetCounter" = "日次カウンター";
 "filenameRulePresetRestore" = "既定に戻す";
@@ -270,67 +251,6 @@
 "filenameRuleVariableSize" = "サイズ";
 "filenameRulePreview" = "%@";
 
-/* Upload — provider field labels */
-"uploadFieldBucket" = "バケット";
-"uploadFieldBucketSpace" = "バケット";
-"uploadFieldRegion" = "リージョン";
-"uploadFieldRegionOptional" = "任意のリージョン";
-"uploadFieldPathOptional" = "任意のパス";
-"uploadFieldCustomUrlOptional" = "任意のカスタムドメイン";
-"uploadFieldPublicDomain" = "公開ドメイン";
-"uploadFieldEndpointArea" = "エンドポイント";
-"uploadFieldEndpointOptional" = "任意のエンドポイント";
-"uploadPresetLabel" = "画像ホストの種類";
-"uploadPresetEasyImages" = "EasyImages";
-"uploadPresetOther" = "その他の画像ホスト";
-"uploadFieldCustomSiteURL" = "サイト URL";
-"uploadFieldCustomToken" = "トークン";
-"uploadFieldCustomFormFields" = "追加フォーム項目";
-"uploadCustomOtherHint" = "すべての項目を空欄で保存でき、アップロード時に設定を確認します";
-"uploadCustomPresetHint" = "サイト URL とトークンを入力すると、プリセットがアップロード設定を処理します";
-"uploadTestUploadButton" = "アップロードをテスト";
-"uploadFieldCustomEndpoint" = "アップロード先";
-"uploadFieldCustomFileField" = "ファイルフィールド名";
-"uploadFieldCustomHeadersOptional" = "ヘッダー";
-"uploadFieldCustomResponsePathOptional" = "応答 URL のパス";
-"uploadFieldAccountId" = "アカウント ID";
-"uploadTestImageFailed" = "テスト画像を生成できませんでした";
-
-/* Upload — provider names */
-"providerTencentCOS" = "Tencent COS";
-"providerQiniuKodo" = "Qiniu Kodo";
-"providerCustomHTTP" = "カスタム画像ホスト";
-"providerAliyunOSS" = "Aliyun OSS";
-
-/* Upload — errors */
-"uploadErrMissingConfig" = "アップロード先が設定されていません";
-"uploadErrInvalidConfigPrefix" = "設定が無効です";
-"uploadErrNetworkPrefix" = "ネットワークエラー";
-"uploadErrServerPrefix" = "アップロードに失敗 コード %d";
-"uploadCustomInvalidEndpoint" = "HTTPS またはローカル HTTP のエンドポイントを入力してください";
-"uploadCustomInvalidFileField" = "ファイルフィールド名に無効な文字が含まれています";
-"uploadCustomInvalidHeader" = "ヘッダーは Header: Value 形式で入力してください";
-"uploadCustomInvalidToken" = "改行を含まない有効なトークンを入力してください";
-"uploadCustomInvalidFormFields" = "1 行に key=value を 1 つ入力し、項目名に引用符や改行を含めないでください";
-"uploadCustomResponseURLMissing" = "レスポンスに有効な画像 URL がありません";
-"uploadErrUnexpectedResponsePrefix" = "予期しない応答";
-"missingField" = "%@ がありません";
-
-/* Upload — test/validation pill */
-"uploadStatusUntested" = "未テスト";
-"uploadStatusTesting" = "テスト中";
-"uploadStatusValid" = "有効";
-"uploadStatusInvalid" = "無効な設定";
-
-/* Upload — log lines */
-"uploadLogStartingTest" = "テストアップロードを開始";
-"uploadLogConfigSaved" = "設定を保存しました";
-"uploadLogMissingFields" = "必須項目が不足しています: %@";
-"uploadLogTestSucceeded" = "テストアップロード成功: %@";
-"uploadLogTestFailed" = "テストアップロード失敗: %@";
-"uploadLogProviderDisabled" = "この画像ホストを無効にしました";
-"uploadLogConfigCleared" = "設定をクリアしました";
-
 /* Permissions */
 "permissionGranted" = "許可済み";
 "requestPermission" = "許可をリクエスト";
@@ -338,14 +258,12 @@
 
 /* Screenshot quality */
 "screenshotQualityTitle" = "スクリーンショット品質";
-"screenshotQualityUploadLabel" = "アップロード";
 "screenshotQualitySaveLabel" = "ファイルに保存";
 "screenshotQualityClipboardLabel" = "クリップボードにコピー";
 "screenshotQualityOriginal" = "原寸";
 "screenshotQualityOriginalHint" = "PNG 原寸の無劣化画質でファイルは最大";
 "screenshotQualityCompressed" = "圧縮";
 "screenshotQualityCompressedHint" = "原寸を保ち、ローカルで PNG を圧縮";
-"screenshotQualityCompressingUpload" = "圧縮してアップロード中";
 "screenshotQualityCompressingSave" = "圧縮して保存中";
 "screenshotQualityCompressingClipboard" = "圧縮してコピー中";
 "screenshotCompressionFailed" = "画像の圧縮に失敗";

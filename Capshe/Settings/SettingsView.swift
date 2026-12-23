@@ -6,7 +6,6 @@ import SwiftUI
 @MainActor @Observable
 final class SettingsSession {
     @ObservationIgnored weak var window: NSWindow?
-    @ObservationIgnored lazy var uploads = UploadSettingsModel()
     let recorder = SettingsShortcutRecorder()
     var tab: SettingsTab {
         didSet {
@@ -84,7 +83,6 @@ struct SettingsView: View {
         case .recording: RecordingSettingsPane()
         case .toolbar: ToolbarSettingsPane(recorder: session.recorder)
         case .files: FileSettingsPane(session: session)
-        case .upload: UploadSettingsPane(model: session.uploads)
         case .about: AboutSettingsPane()
         }
     }

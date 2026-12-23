@@ -177,7 +177,6 @@
 "settingsTabGeneral" = "Général";
 "settingsTabShortcuts" = "Raccourcis";
 "settingsTabPermissions" = "Autorisations";
-"settingsTabUpload" = "Hébergement";
 "settingsTabAbout" = "À propos";
 "settingsTabToolbar" = "Barre d'outils";
 "settingsAudio" = "Audio";
@@ -187,9 +186,6 @@
 "settingsPinShortcuts" = "Épinglage";
 "settingsImageShortcuts" = "Images et fichiers";
 "settingsEditorShortcuts" = "Dans l’éditeur";
-"settingsProviders" = "Services d’hébergement";
-"settingsShowSecret" = "Afficher le secret";
-"settingsHideSecret" = "Masquer le secret";
 
 "toolbarSettingsPrimaryTitle" = "Barre principale";
 "toolbarSettingsPrimaryHint" = "Les outils apparaissent au-dessus ou en dessous de la sélection, faites glisser pour ajuster la position et cliquez pour définir un raccourci";
@@ -235,28 +231,13 @@
 "automaticUpdateChecks" = "Rechercher automatiquement les mises à jour";
 "automaticUpdateDownloads" = "Télécharger et installer automatiquement les mises à jour";
 
-/* Upload — toolbar / toast / progress */
-"tipUpload" = "Envoyer vers l'hébergeur d'images";
-"uploadingTitle" = "Envoi en cours";
-"uploadCopied" = "URL de l'image copiée";
-"uploadCopiedMarkdown" = "Lien Markdown copié";
-"uploadLinkCopyFailed" = "Image envoyée, mais impossible de copier le lien";
-"uploadNoProvider" = "Configurez d'abord un hébergeur dans les réglages";
-"uploadFailedPrefix" = "Échec de l'envoi";
-
-/* Upload — settings tab */
-"uploadSetDefaultButton" = "Définir par défaut";
-"uploadSaveButton" = "Enregistrer";
-"uploadClearButton" = "Effacer";
-"uploadCurrentDefault" = "Défaut actuel";
-"uploadMarkdownToggleTitle" = "Copier en lien Markdown";
-"uploadMarkdownToggleSubtitle" = "Si activé, copie une balise d'image Markdown (![](url)) après l'envoi ; sinon, copie une URL simple";
+/* Filename rules */
 "filenameRuleTitle" = "Règles de nom de fichier";
-"filenameRuleSubtitle" = "Contrôle les téléversements d'image, les noms par défaut des images enregistrées et ceux des enregistrements. Les extensions sont ajoutées automatiquement";
+"filenameRuleSubtitle" = "Définit les noms par défaut des images et des enregistrements sauvegardés. Les extensions sont ajoutées automatiquement";
 "filenameRulePresetLabel" = "Préréglage";
 "filenameRulePresetCustom" = "Personnalisé";
 "filenameRulePresetShort" = "Court";
-"filenameRulePresetCompact" = "Lien très court";
+"filenameRulePresetCompact" = "Compact";
 "filenameRulePresetUnique" = "Éviter les doublons";
 "filenameRulePresetCounter" = "Compteur quotidien";
 "filenameRulePresetRestore" = "Restaurer";
@@ -270,67 +251,6 @@
 "filenameRuleVariableSize" = "Taille";
 "filenameRulePreview" = "%@";
 
-/* Upload — provider field labels */
-"uploadFieldBucket" = "Bucket";
-"uploadFieldBucketSpace" = "Bucket";
-"uploadFieldRegion" = "Région";
-"uploadFieldRegionOptional" = "Région facultative";
-"uploadFieldPathOptional" = "Chemin facultatif";
-"uploadFieldCustomUrlOptional" = "Domaine personnalisé facultatif";
-"uploadFieldPublicDomain" = "Domaine public";
-"uploadFieldEndpointArea" = "Point de terminaison";
-"uploadFieldEndpointOptional" = "Point de terminaison facultatif";
-"uploadPresetLabel" = "Type d’hébergement";
-"uploadPresetEasyImages" = "EasyImages";
-"uploadPresetOther" = "Autre hébergement d’images";
-"uploadFieldCustomSiteURL" = "URL du site";
-"uploadFieldCustomToken" = "Jeton";
-"uploadFieldCustomFormFields" = "Champs de formulaire";
-"uploadCustomOtherHint" = "Tous les champs peuvent être enregistrés vides et sont vérifiés lors du téléversement";
-"uploadCustomPresetHint" = "Saisissez l’URL du site et le jeton, le préréglage gère les paramètres de téléversement";
-"uploadTestUploadButton" = "Tester le téléversement";
-"uploadFieldCustomEndpoint" = "Point de téléversement";
-"uploadFieldCustomFileField" = "Nom du champ fichier";
-"uploadFieldCustomHeadersOptional" = "En-têtes";
-"uploadFieldCustomResponsePathOptional" = "Chemin URL de la réponse";
-"uploadFieldAccountId" = "ID de compte";
-"uploadTestImageFailed" = "Impossible de générer l'image de test";
-
-/* Upload — provider names */
-"providerTencentCOS" = "Tencent COS";
-"providerQiniuKodo" = "Qiniu Kodo";
-"providerCustomHTTP" = "Hébergement d’images personnalisé";
-"providerAliyunOSS" = "Aliyun OSS";
-
-/* Upload — errors */
-"uploadErrMissingConfig" = "Aucun hébergeur configuré";
-"uploadErrInvalidConfigPrefix" = "Configuration invalide";
-"uploadErrNetworkPrefix" = "Erreur réseau";
-"uploadErrServerPrefix" = "Échec de l'envoi code %d";
-"uploadCustomInvalidEndpoint" = "Utilisez un endpoint HTTPS ou HTTP local";
-"uploadCustomInvalidFileField" = "Le nom du champ fichier contient des caractères invalides";
-"uploadCustomInvalidHeader" = "Les en-têtes doivent utiliser le format Header: Value";
-"uploadCustomInvalidToken" = "Saisissez un jeton valide sans saut de ligne";
-"uploadCustomInvalidFormFields" = "Utilisez un key=value par ligne, sans guillemets ni sauts de ligne dans les noms de champs";
-"uploadCustomResponseURLMissing" = "Aucune URL d’image valide dans la réponse";
-"uploadErrUnexpectedResponsePrefix" = "Réponse inattendue";
-"missingField" = "%@ manquant";
-
-/* Upload — test/validation pill */
-"uploadStatusUntested" = "Non testé";
-"uploadStatusTesting" = "Test";
-"uploadStatusValid" = "Actif";
-"uploadStatusInvalid" = "Configuration invalide";
-
-/* Upload — log lines */
-"uploadLogStartingTest" = "Démarrage de l'envoi de test";
-"uploadLogConfigSaved" = "Configuration enregistrée";
-"uploadLogMissingFields" = "Champs obligatoires manquants : %@";
-"uploadLogTestSucceeded" = "Envoi de test réussi : %@";
-"uploadLogTestFailed" = "Échec de l'envoi de test : %@";
-"uploadLogProviderDisabled" = "Hébergeur désactivé";
-"uploadLogConfigCleared" = "Configuration effacée";
-
 /* Permissions */
 "permissionGranted" = "Accordée";
 "requestPermission" = "Demander l’accès";
@@ -338,14 +258,12 @@
 
 /* Screenshot quality */
 "screenshotQualityTitle" = "Qualité des captures";
-"screenshotQualityUploadLabel" = "Envoi";
 "screenshotQualitySaveLabel" = "Enregistrer dans un fichier";
 "screenshotQualityClipboardLabel" = "Copier dans le presse-papiers";
 "screenshotQualityOriginal" = "Original";
 "screenshotQualityOriginalHint" = "PNG taille complète et qualité sans perte, fichier le plus grand";
 "screenshotQualityCompressed" = "Compressé";
 "screenshotQualityCompressedHint" = "Conserve les dimensions et applique une compression PNG locale";
-"screenshotQualityCompressingUpload" = "Compression avant l'envoi";
 "screenshotQualityCompressingSave" = "Compression avant l'enregistrement";
 "screenshotQualityCompressingClipboard" = "Compression avant la copie";
 "screenshotCompressionFailed" = "Échec de la compression de l'image";

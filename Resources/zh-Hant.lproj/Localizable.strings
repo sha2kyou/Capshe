@@ -177,7 +177,6 @@
 "settingsTabGeneral" = "一般";
 "settingsTabShortcuts" = "快捷鍵";
 "settingsTabPermissions" = "權限";
-"settingsTabUpload" = "上傳";
 "settingsTabAbout" = "關於";
 "settingsTabToolbar" = "工具列";
 "settingsAudio" = "音訊";
@@ -187,9 +186,6 @@
 "settingsPinShortcuts" = "貼圖";
 "settingsImageShortcuts" = "圖片與檔案";
 "settingsEditorShortcuts" = "編輯器內";
-"settingsProviders" = "圖床服務";
-"settingsShowSecret" = "顯示密鑰";
-"settingsHideSecret" = "隱藏密鑰";
 
 "toolbarSettingsPrimaryTitle" = "主要工具列";
 "toolbarSettingsPrimaryHint" = "工具會顯示在選取範圍的上方或下方，拖曳調整位置，點擊設定快捷鍵";
@@ -235,28 +231,13 @@
 "automaticUpdateChecks" = "自動檢查更新";
 "automaticUpdateDownloads" = "自動下載並安裝更新";
 
-/* Upload — toolbar / toast / progress */
-"tipUpload" = "上傳到圖床";
-"uploadingTitle" = "上傳中";
-"uploadCopied" = "已複製圖片網址";
-"uploadCopiedMarkdown" = "已複製 Markdown 連結";
-"uploadLinkCopyFailed" = "圖片已上傳，但連結複製失敗";
-"uploadNoProvider" = "請先在設定中設定上傳服務";
-"uploadFailedPrefix" = "上傳失敗";
-
-/* Upload — settings tab */
-"uploadSetDefaultButton" = "設為預設";
-"uploadSaveButton" = "儲存";
-"uploadClearButton" = "清除";
-"uploadCurrentDefault" = "目前預設";
-"uploadMarkdownToggleTitle" = "複製為 Markdown 連結";
-"uploadMarkdownToggleSubtitle" = "開啟後，上傳完成會複製 Markdown 圖片標籤（![](url)）；關閉則複製純網址";
+/* Filename rules */
 "filenameRuleTitle" = "檔名規則";
-"filenameRuleSubtitle" = "控制圖片上傳、圖片儲存預設檔名和錄製儲存預設檔名。副檔名會自動加入";
+"filenameRuleSubtitle" = "設定圖片和錄影的預設儲存檔名，副檔名會自動加入";
 "filenameRulePresetLabel" = "預設";
 "filenameRulePresetCustom" = "自訂";
 "filenameRulePresetShort" = "簡短";
-"filenameRulePresetCompact" = "超短連結";
+"filenameRulePresetCompact" = "極簡";
 "filenameRulePresetUnique" = "避免重名";
 "filenameRulePresetCounter" = "每日計數";
 "filenameRulePresetRestore" = "還原預設";
@@ -270,67 +251,6 @@
 "filenameRuleVariableSize" = "尺寸";
 "filenameRulePreview" = "%@";
 
-/* Upload — provider field labels */
-"uploadFieldBucket" = "Bucket";
-"uploadFieldBucketSpace" = "儲存空間";
-"uploadFieldRegion" = "區域";
-"uploadFieldRegionOptional" = "選填區域";
-"uploadFieldPathOptional" = "選填路徑";
-"uploadFieldCustomUrlOptional" = "選填自訂網址";
-"uploadFieldPublicDomain" = "公開網域";
-"uploadFieldEndpointArea" = "Endpoint 區域";
-"uploadFieldEndpointOptional" = "選填 Endpoint";
-"uploadPresetLabel" = "圖床類型";
-"uploadPresetEasyImages" = "簡單圖床 EasyImages";
-"uploadPresetOther" = "其他圖床";
-"uploadFieldCustomSiteURL" = "網站位址";
-"uploadFieldCustomToken" = "Token";
-"uploadFieldCustomFormFields" = "額外表單參數";
-"uploadCustomOtherHint" = "所有欄位均可留空儲存，上傳時檢查設定";
-"uploadCustomPresetHint" = "填寫網站位址和 Token，上傳參數由預設自動處理";
-"uploadTestUploadButton" = "測試上傳";
-"uploadFieldCustomEndpoint" = "上傳接口";
-"uploadFieldCustomFileField" = "檔案欄位名稱";
-"uploadFieldCustomHeadersOptional" = "請求標頭";
-"uploadFieldCustomResponsePathOptional" = "回傳 URL 路徑";
-"uploadFieldAccountId" = "帳號 ID";
-"uploadTestImageFailed" = "無法建立測試圖片";
-
-/* Upload — provider names */
-"providerTencentCOS" = "騰訊雲 COS";
-"providerQiniuKodo" = "七牛雲 Kodo";
-"providerCustomHTTP" = "自訂圖床";
-"providerAliyunOSS" = "阿里雲 OSS";
-
-/* Upload — errors */
-"uploadErrMissingConfig" = "尚未設定上傳服務";
-"uploadErrInvalidConfigPrefix" = "設定無效";
-"uploadErrNetworkPrefix" = "網路錯誤";
-"uploadErrServerPrefix" = "上傳失敗 代碼 %d";
-"uploadCustomInvalidEndpoint" = "請輸入 HTTPS 接口或本機 HTTP 接口";
-"uploadCustomInvalidFileField" = "檔案欄位名稱含有無效字元";
-"uploadCustomInvalidHeader" = "請求標頭格式應為 Header: Value";
-"uploadCustomInvalidToken" = "請輸入有效 Token，不能包含換行";
-"uploadCustomInvalidFormFields" = "額外表單參數應為每行一個 key=value，參數名稱不能包含引號或換行";
-"uploadCustomResponseURLMissing" = "回應中找不到有效圖片 URL";
-"uploadErrUnexpectedResponsePrefix" = "非預期的回應";
-"missingField" = "缺少 %@";
-
-/* Upload — test/validation pill */
-"uploadStatusUntested" = "尚未測試";
-"uploadStatusTesting" = "測試中";
-"uploadStatusValid" = "可用";
-"uploadStatusInvalid" = "設定無效";
-
-/* Upload — log lines */
-"uploadLogStartingTest" = "開始測試上傳";
-"uploadLogConfigSaved" = "設定已儲存";
-"uploadLogMissingFields" = "缺少必要欄位：%@";
-"uploadLogTestSucceeded" = "測試上傳成功：%@";
-"uploadLogTestFailed" = "測試上傳失敗：%@";
-"uploadLogProviderDisabled" = "上傳服務已停用";
-"uploadLogConfigCleared" = "設定已清除";
-
 /* Permissions */
 "permissionGranted" = "已允許";
 "requestPermission" = "要求授權";
@@ -338,14 +258,12 @@
 
 /* Screenshot quality */
 "screenshotQualityTitle" = "截圖品質";
-"screenshotQualityUploadLabel" = "上傳";
 "screenshotQualitySaveLabel" = "儲存到檔案";
 "screenshotQualityClipboardLabel" = "複製到剪貼簿";
 "screenshotQualityOriginal" = "原圖";
 "screenshotQualityOriginalHint" = "PNG 原尺寸無損畫質，檔案最大";
 "screenshotQualityCompressed" = "壓縮";
 "screenshotQualityCompressedHint" = "保留原尺寸，做本地 PNG 壓縮";
-"screenshotQualityCompressingUpload" = "正在壓縮後上傳";
 "screenshotQualityCompressingSave" = "正在壓縮後儲存";
 "screenshotQualityCompressingClipboard" = "正在壓縮後複製";
 "screenshotCompressionFailed" = "圖片壓縮失敗";

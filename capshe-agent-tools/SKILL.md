@@ -19,8 +19,7 @@ or from a host that disclaims responsibility for its child processes, is refused
 with exit 77 and `error.code` `launch_refused`.
 `schema` is the installed version's machine-readable contract: supported types,
 fields, aliases, formats, style enums, presentation presets, and a working example.
-For a development checkout, run `bash scripts/rebuild-and-open.sh` before
-testing the installed app. For a local build without installing, run
+For a local build, run
 `bash scripts/bundle.sh --debug` and use `build/Capshe.app/Contents/MacOS/Capshe`.
 Its permission identity may differ from the installed app.
 
@@ -159,8 +158,8 @@ the final PNG. Use `presentation.inputToOutputOffset` to convert coordinates.
 
 ## GUI operation when needed
 
-The CLI produces flattened PNGs. Use the app to record video and the editor to
-upload images to a configured image host. `open -a /Applications/Capshe.app image.png`
+The CLI produces flattened PNGs. Use the app to record video.
+`open -a /Applications/Capshe.app image.png`
 opens an image for editing, with the existing marks flattened into that image.
 
 Lock Computer Use to `/Applications/Capshe.app`. Editor controls expose stable

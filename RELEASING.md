@@ -32,7 +32,6 @@ build/DerivedData/SourcePackages/artifacts/sparkle/Sparkle/bin/generate_keys --a
 
 用 Xcode 打开 `Capshe.xcodeproj`，选择共享的 `Capshe` 方案和「我的 Mac」。运行用 Debug，归档用 Release。主应用负责嵌入分享扩展和 Sparkle，扩展无需链接 Sparkle。
 
-- `bash scripts/rebuild-and-open.sh` 构建 Debug，替换并启动 `/Applications/Capshe.app`。
 - `bash scripts/bundle.sh --release` 导出 `build/Capshe.app`，检查架构、签名和资源。
 - `OPEN_DMG_ON_SUCCESS=0 bash scripts/package-dmg.sh` 在 `dist/` 下生成 DMG 及其 SHA-256 文件。
 

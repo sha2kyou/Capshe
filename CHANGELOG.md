@@ -6,6 +6,9 @@ Capshe uses calendar versions (year.month.day) with an optional same-day patch n
 
 ## [Unreleased]
 
+### Removed
+- Removed image uploads from the editor and removed image host settings.
+
 ## [2026.12.23] - 2026-12-23
 
 ### Added

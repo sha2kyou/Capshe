@@ -66,8 +66,6 @@ Le microphone est facultatif et sert à enregistrer votre voix. Au premier usage
 - **Modifier une image existante.** Dans les réglages, attribuez un raccourci distinct à « Modifier l'image sélectionnée ». Sélectionnez une seule image dans le Finder et utilisez ce raccourci pour ouvrir l’éditeur.
 - **Épingler une capture.** Gardez une capture au-dessus des autres fenêtres pour la consulter facilement.
 
-Lorsque vous téléversez une image, Capshe l’envoie au service de votre choix.
-
 ---
 
 [Signaler un problème](https://github.com/sha2kyou/Capshe/issues) · [Historique des modifications](CHANGELOG.md) · [Agent Tools](capshe-agent-tools/README.md) · [Publication et signature](RELEASING.md)

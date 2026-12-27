@@ -210,23 +210,28 @@ extension ToolbarItemID {
 /// inlined in `ToolbarView.setupButtons()`.
 let toolbarDangerRed = NSColor(red: 1.0, green: 0.35, blue: 0.35, alpha: 1.0)
 
-/// User-customizable assignment of every toolbar item to the primary
-/// (horizontal) toolbar, the side (vertical) toolbar, or hidden.
 struct ToolbarLayout: Codable, Equatable {
-    var primary: [ToolbarItemID]
-    var side: [ToolbarItemID]
+    var left: [ToolbarItemID]
+    var right: [ToolbarItemID]
     var hidden: [ToolbarItemID]
 
-    /// Default layout: annotation tools + edit actions on the primary
-    /// (horizontal) toolbar; capture/output actions on the side (vertical)
-    /// toolbar.
+    // Reuse the saved order of each former toolbar without rewriting user preferences.
+    private enum CodingKeys: String, CodingKey {
+        case left = "primary"
+        case right = "side"
+        case hidden
+    }
+
+    var visibleItems: [ToolbarItemID] { left + right }
+    var dividerIndex: Int? { left.isEmpty || right.isEmpty ? nil : left.count }
+
     static var `default`: ToolbarLayout {
         ToolbarLayout(
-            primary: [
+            left: [
                 .rectangle, .ellipse, .line, .arrow, .pen, .marker, .spotlight, .mosaic, .eraser, .numbered, .text, .emoji,
                 .magnifier, .crop, .rotate, .undo, .redo, .moveSelection,
             ],
-            side: [.save, .pin, .record, .close, .confirm],
+            right: [.save, .pin, .record, .close, .confirm],
             hidden: []
         )
     }

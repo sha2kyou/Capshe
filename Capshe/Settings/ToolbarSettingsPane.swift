@@ -1,12 +1,26 @@
 import AppKit
 import SwiftUI
 
-enum ToolbarSection {
-    case primary, side, hidden
+enum ToolbarSection: CaseIterable {
+    case left, right, hidden
+
+    var title: String {
+        switch self {
+        case .left: L10n.toolbarSettingsLeftTitle
+        case .right: L10n.toolbarSettingsRightTitle
+        case .hidden: L10n.toolbarSettingsHiddenTitle
+        }
+    }
+
+    var moveTitle: String {
+        switch self {
+        case .left: L10n.toolbarSettingsMoveLeft
+        case .right: L10n.toolbarSettingsMoveRight
+        case .hidden: L10n.toolbarSettingsHide
+        }
+    }
 }
 
-/// SwiftUI owns the form. The preview and drag surfaces use the editor's
-/// icons, coordinate system and existing cross-grid drag handling.
 struct ToolbarSettingsPane: View {
     let recorder: SettingsShortcutRecorder
     @State private var editor: ToolbarEditor
@@ -30,16 +44,31 @@ struct ToolbarSettingsPane: View {
 
     var body: some View {
         Section {
-            ToolbarPreview(layout: editor.layout)
-                .frame(maxWidth: .infinity)
-        } footer: {
-            Text(L10n.toolbarSettingsFootnote)
-        }
+            VStack(spacing: 10) {
+                HStack {
+                    Text(L10n.toolbarSettingsPreview).font(.headline)
+                    Spacer()
+                    Button(L10n.toolbarSettingsResetLayout) {
+                        recorder.cancel()
+                        editor.reset()
+                    }
+                    .controlSize(.small)
+                    .disabled(editor.layout == .default)
+                }
+                ToolbarPreview(layout: editor.layout)
+            }
+            .padding(.vertical, 4)
 
-        Section {
-            grid(.primary, L10n.toolbarSettingsPrimaryTitle, L10n.toolbarSettingsPrimaryHint)
-            grid(.side, L10n.toolbarSettingsSideTitle, L10n.toolbarSettingsSideHint)
-            grid(.hidden, L10n.toolbarSettingsHiddenTitle, L10n.toolbarSettingsHiddenHint)
+            HStack(alignment: .top, spacing: 12) {
+                grid(.left)
+                Divider()
+                grid(.right)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.vertical, 4)
+
+            grid(.hidden)
+                .padding(.vertical, 4)
         } footer: {
             if let recording {
                 Text(L10n.toolbarSettingsShortcutRecording(recording.localizedTitle)).foregroundStyle(.tint)
@@ -59,27 +88,38 @@ struct ToolbarSettingsPane: View {
             shortcut(.shapeFill)
         }
         Section {
-            HStack {
-                Button(L10n.toolbarSettingsShortcutResetAll) {
-                    recorder.restoreAllEditorShortcuts()
-                }
-                Spacer()
-                Button(L10n.toolbarSettingsReset) {
-                    recorder.cancel()
-                    editor.reset()
-                }
+            Button(L10n.toolbarSettingsShortcutResetAll) {
+                recorder.restoreAllEditorShortcuts()
             }
         }
     }
 
-    private func grid(_ section: ToolbarSection, _ title: String, _ hint: String) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            SettingLabel(title, hint)
-            ToolbarGrid(grid: editor.grid(section), items: editor.items(section),
+    private func grid(_ section: ToolbarSection) -> some View {
+        let items = editor.items(section)
+        let smallerGroup = section != .hidden && items.count < editor.items(section == .left ? .right : .left).count
+        // Keep the smaller group near two rows and leave room for an empty drop target.
+        let columns = max(3, (items.count + 1) / 2)
+        let width = ToolbarSlotGridView.width(forColumns: columns)
+        return VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 6) {
+                Text(section.title)
+                Text(items.count, format: .number)
+                    .monospacedDigit()
+                    .foregroundStyle(.secondary)
+            }
+            ToolbarGrid(grid: editor.grid(section), items: items,
                         recording: recording, shortcuts: shortcuts)
                 .frame(maxWidth: .infinity)
+                .overlay {
+                    if items.isEmpty {
+                        Text(section == .hidden ? L10n.toolbarSettingsHiddenHint : L10n.toolbarSettingsDropHint)
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .allowsHitTesting(false)
+                    }
+                }
         }
-        .padding(.vertical, 4)
+        .frame(maxWidth: smallerGroup ? width : .infinity, alignment: .leading)
     }
 
     private func shortcut(_ action: EditorShortcutAction) -> some View {
@@ -108,20 +148,43 @@ struct ToolbarSettingsPane: View {
     }
 }
 
-private struct ToolbarPreview: NSViewRepresentable {
+private struct ToolbarPreview: View {
     let layout: ToolbarLayout
 
-    func makeNSView(context: Context) -> ToolbarLayoutPreviewView {
-        ToolbarLayoutPreviewView(frame: .zero)
-    }
-
-    func updateNSView(_ view: ToolbarLayoutPreviewView, context: Context) {
-        if view.layout != layout { view.layout = layout }
-    }
-
-    func sizeThatFits(_ proposal: ProposedViewSize, nsView: ToolbarLayoutPreviewView, context: Context) -> CGSize? {
-        let width = proposal.width ?? 480
-        return CGSize(width: width.isFinite ? width : 480, height: nsView.preferredHeight)
+    var body: some View {
+        GeometryReader { proxy in
+            let items = layout.visibleItems
+            let dividerWidth: CGFloat = layout.dividerIndex == nil ? 0 : 11
+            let slot = max(1, min(28, (proxy.size.width - 16 - dividerWidth) / CGFloat(max(1, items.count))))
+            HStack(spacing: 0) {
+                if items.isEmpty {
+                    Text(L10n.toolbarSettingsEmpty)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+                ForEach(Array(items.enumerated()), id: \.element) { index, item in
+                    if index == layout.dividerIndex {
+                        Rectangle()
+                            .fill(Color(nsColor: AdaptiveChrome.separator))
+                            .frame(width: 1, height: 20)
+                            .frame(width: dividerWidth)
+                    }
+                    if let icon = item.iconImage(pointSize: min(14, floor(slot * 0.55))) {
+                        Image(nsImage: icon)
+                            .renderingMode(.template)
+                            .foregroundStyle(Color(nsColor: item.normalColor))
+                            .frame(width: slot)
+                    }
+                }
+            }
+            .padding(.horizontal, 8)
+            .frame(height: 36)
+            .background(Color(nsColor: .controlBackgroundColor), in: .rect(cornerRadius: 8))
+            .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(.separator))
+            .frame(maxWidth: .infinity)
+        }
+        .frame(height: 36)
+        .accessibilityHidden(true)
     }
 }
 
@@ -154,24 +217,24 @@ private struct ToolbarGrid: NSViewRepresentable {
 private final class ToolbarEditor {
     let recorder: SettingsShortcutRecorder
     private(set) var layout = Defaults.toolbarLayout
-    @ObservationIgnored private lazy var primary: ToolbarSlotGridView = makeGrid(.primary)
-    @ObservationIgnored private lazy var side: ToolbarSlotGridView = makeGrid(.side)
-    @ObservationIgnored private lazy var hidden: ToolbarSlotGridView = makeGrid(.hidden)
+    @ObservationIgnored private lazy var left = makeGrid(.left)
+    @ObservationIgnored private lazy var right = makeGrid(.right)
+    @ObservationIgnored private lazy var hidden = makeGrid(.hidden)
 
     init(recorder: SettingsShortcutRecorder) { self.recorder = recorder }
 
     func grid(_ section: ToolbarSection) -> ToolbarSlotGridView {
         switch section {
-        case .primary: primary
-        case .side: side
+        case .left: left
+        case .right: right
         case .hidden: hidden
         }
     }
 
     func items(_ section: ToolbarSection) -> [ToolbarItemID] {
         switch section {
-        case .primary: layout.primary
-        case .side: layout.side
+        case .left: layout.left
+        case .right: layout.right
         case .hidden: layout.hidden
         }
     }
@@ -179,7 +242,12 @@ private final class ToolbarEditor {
     func reset() {
         layout = .default
         Defaults.toolbarLayout = layout
-        for grid in [primary, side, hidden] { grid.setItems(items(grid.section)) }
+        for grid in [left, right, hidden] { grid.setItems(items(grid.section)) }
+    }
+
+    private func saveLayout() {
+        layout = ToolbarLayout(left: left.items, right: right.items, hidden: hidden.items)
+        Defaults.toolbarLayout = layout
     }
 
     private func makeGrid(_ section: ToolbarSection) -> ToolbarSlotGridView {
@@ -187,31 +255,45 @@ private final class ToolbarEditor {
         grid.setItems(items(section))
         grid.gridProvider = { [weak self] in
             guard let self else { return [] }
-            return [self.primary, self.side, self.hidden].filter { $0.window != nil }
+            return [self.left, self.right, self.hidden].filter { $0.window != nil }
         }
-        grid.onLayoutChanged = { [weak self] in
-            guard let self else { return }
-            self.layout = ToolbarLayout(primary: self.primary.items, side: self.side.items, hidden: self.hidden.items)
-            Defaults.toolbarLayout = self.layout
-        }
+        grid.onLayoutChanged = { [weak self] in self?.saveLayout() }
         grid.onShortcutEdit = { [weak self] item in
             if item.supportsEditorShortcut { self?.recorder.record(.toolbar(item)) }
         }
-        grid.onShortcutContextMenu = { [weak self] item, view, event in
-            guard item.supportsEditorShortcut else { return }
-            self?.showShortcutContextMenu(for: .toolbar(item), from: view, event: event)
+        grid.onItemContextMenu = { [weak self] item, view, event in
+            self?.showItemMenu(for: item, in: section, from: view, event: event)
         }
         return grid
     }
 
-    func showShortcutContextMenu(
-        for action: EditorShortcutAction,
+    private func showItemMenu(
+        for item: ToolbarItemID,
+        in section: ToolbarSection,
         from view: NSView,
         event: NSEvent
     ) {
         recorder.cancel()
         let menu = NSMenu()
         menu.autoenablesItems = false
+        for destination in ToolbarSection.allCases where destination != section {
+            menu.addItem(ShortcutClosureMenuItem(title: destination.moveTitle) { [weak self] in
+                guard let self else { return }
+                let source = self.grid(section)
+                let target = self.grid(destination)
+                source.setItems(source.items.filter { $0 != item })
+                target.setItems(target.items + [item])
+                self.saveLayout()
+            })
+        }
+        if item.supportsEditorShortcut {
+            menu.addItem(.separator())
+            addShortcutItems(to: menu, for: .toolbar(item))
+        }
+        NSMenu.popUpContextMenu(menu, with: event, for: view)
+    }
+
+    private func addShortcutItems(to menu: NSMenu, for action: EditorShortcutAction) {
         menu.addItem(ShortcutClosureMenuItem(title: L10n.toolbarSettingsShortcutRecord) { [weak self] in
             self?.recorder.record(action)
         })
@@ -227,8 +309,6 @@ private final class ToolbarEditor {
                 self?.recorder.restore(.editor(action))
             })
         }
-
-        NSMenu.popUpContextMenu(menu, with: event, for: view)
     }
 }
 

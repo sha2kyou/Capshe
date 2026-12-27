@@ -12,96 +12,27 @@ enum EditorToolbarPlacement {
                width: rect.width, height: rect.height)
     }
 
-    static func primaryToolbarRect(
+    static func toolbarRect(
         referenceRect: NSRect,
         in bounds: NSRect,
-        size: NSSize,
+        preferredSize: NSSize,
         topSafeInset: CGFloat
     ) -> NSRect {
-        let width = size.width
-        let height = size.height
         let margin = edgeMargin
-        let minimumX = bounds.minX + margin
-        let maximumX = bounds.maxX - width - margin
-        let x = max(minimumX, min(maximumX, referenceRect.maxX - width))
-
-        let minimumY = bounds.minY + margin
-        let maximumY = bounds.maxY - max(0, topSafeInset) - height - margin
-        var y = referenceRect.minY - height - margin
-        if y < minimumY {
-            y = min(referenceRect.maxY + margin, maximumY)
-        }
-        y = max(minimumY, min(maximumY, y))
-
         var available = bounds.insetBy(dx: margin, dy: margin)
         available.size.height -= max(0, topSafeInset)
-        return aligned(NSRect(x: x, y: y, width: width, height: height), in: available)
+        let size = fittedToolbarSize(preferredSize, in: available)
+        let below = referenceRect.minY - size.height - margin
+        let y = below >= available.minY ? below : referenceRect.maxY + margin
+        return aligned(NSRect(x: referenceRect.midX - size.width / 2, y: y,
+                              width: size.width, height: size.height), in: available)
     }
 
-    static func sideToolbarRect(
-        referenceRect: NSRect,
-        in bounds: NSRect,
-        size: NSSize,
-        avoiding primaryFrame: NSRect? = nil
-    ) -> NSRect {
-        let width = size.width
-        let height = size.height
-        let margin = edgeMargin
-
-        let minimumX = bounds.minX + margin
-        let maximumX = bounds.maxX - width - margin
-        var x = referenceRect.maxX + margin
-        if x + width > bounds.maxX - margin {
-            x = referenceRect.minX - width - margin
-        }
-        x = max(minimumX, min(maximumX, x))
-
-        let minimumY = bounds.minY + margin
-        let maximumY = bounds.maxY - height - margin
-        var y = max(minimumY, min(maximumY, referenceRect.minY))
-
-        let available = bounds.insetBy(dx: margin, dy: margin)
-        var rect = aligned(NSRect(x: x, y: y, width: width, height: height), in: available)
-
-        if let primary = primaryFrame, rect.intersects(primary) {
-            // Try to sit fully above the primary toolbar's band; fall back
-            // to below it when there isn't enough headroom.
-            let above = primary.maxY + margin
-            if above + height <= bounds.maxY - margin {
-                y = above
-            } else {
-                y = max(minimumY, primary.minY - margin - height)
-            }
-            rect.origin.y = y
-            rect = aligned(rect, in: available)
-        }
-
-        return rect
-    }
-
-    static func fullScreenToolbarFrames(
-        in bounds: NSRect,
-        primarySize: NSSize?,
-        sideSize: NSSize?
-    ) -> (primary: NSRect?, side: NSRect?) {
-        let inset: CGFloat = 16
-        let area = bounds.insetBy(dx: inset, dy: inset)
-        let primary = primarySize.map { preferredSize in
-            let size = fittedToolbarSize(preferredSize, in: area)
-            return aligned(NSRect(x: area.midX - size.width / 2, y: area.minY,
-                                  width: size.width, height: size.height), in: area)
-        }
-        let side = sideSize.map { preferredSize in
-            var sideArea = area
-            if let primary {
-                sideArea.origin.y = primary.maxY + inset
-                sideArea.size.height = area.maxY - sideArea.minY
-            }
-            let size = fittedToolbarSize(preferredSize, in: sideArea)
-            return aligned(NSRect(x: area.maxX - size.width, y: area.midY - size.height / 2,
-                                  width: size.width, height: size.height), in: sideArea)
-        }
-        return (primary, side)
+    static func fullScreenToolbarFrame(in bounds: NSRect, preferredSize: NSSize) -> NSRect {
+        let area = bounds.insetBy(dx: 16, dy: 16)
+        let size = fittedToolbarSize(preferredSize, in: area)
+        return aligned(NSRect(x: area.midX - size.width / 2, y: area.minY,
+                              width: size.width, height: size.height), in: area)
     }
 
     private static func fittedToolbarSize(_ size: NSSize, in bounds: NSRect) -> NSSize {
@@ -111,18 +42,13 @@ enum EditorToolbarPlacement {
         return NSSize(width: size.width * scale, height: size.height * scale)
     }
 
-    /// 为固定工具栏、两行属性控件和侧栏留出空间，长图不覆盖操作区
-    static func fullScreenWorkspaceRect(
-        in bounds: NSRect,
-        primaryToolbarHeight: CGFloat,
-        sideToolbarWidth: CGFloat
-    ) -> NSRect {
-        let rightInset: CGFloat = sideToolbarWidth > 0 ? sideToolbarWidth + 16 : 0
-        return NSRect(
+    /// 为底部工具栏和属性控件留出空间，长图不覆盖操作区
+    static func fullScreenWorkspaceRect(in bounds: NSRect, toolbarHeight: CGFloat) -> NSRect {
+        NSRect(
             x: bounds.minX + 16,
-            y: bounds.minY + primaryToolbarHeight + 108,
-            width: max(1, bounds.width - 32 - rightInset),
-            height: max(1, bounds.height - primaryToolbarHeight - 124)
+            y: bounds.minY + toolbarHeight + 108,
+            width: max(1, bounds.width - 32),
+            height: max(1, bounds.height - toolbarHeight - 124)
         )
     }
 
@@ -213,9 +139,6 @@ class EditWindowController {
     private var selectionChromeOverlay: SelectionChromeOverlay?
     private weak var hostSelectionView: SelectionView?
     private var toolbarView: ToolbarView?
-    /// Optional vertical toolbar on the left/right of the selection. Created
-    /// only when the user has assigned tools to it in settings.
-    private var sideToolbarView: ToolbarView?
     private var subToolbarView: NSView? {
         didSet { updateSelectionChromePresentation() }
     }
@@ -494,36 +417,19 @@ class EditWindowController {
         guard let hostSelectionView else { return }
         let layout = Defaults.toolbarLayout
 
-        // Each toolbar exists only when the user has assigned tools to it.
-        if !layout.primary.isEmpty {
-            let tv = ToolbarView(items: layout.primary, orientation: .horizontal)
-            wireToolbarCallbacks(tv)
-            styleFloatingHUD(tv)
-            self.toolbarView = tv
-            hostSelectionView.addSubview(tv)
-        }
+        guard !layout.visibleItems.isEmpty else { return }
 
-        if !layout.side.isEmpty {
-            let sv = ToolbarView(items: layout.side, orientation: .vertical)
-            wireToolbarCallbacks(sv)
-            styleFloatingHUD(sv)
-            self.sideToolbarView = sv
-            hostSelectionView.addSubview(sv)
-        }
-
-        updateCaptureActionAvailability()
-    }
-
-    /// Injects the controller's action callbacks into a toolbar. Both the
-    /// primary and the side toolbar share the same wiring — a tool behaves
-    /// identically regardless of which bar it was dragged to.
-    private func wireToolbarCallbacks(_ tv: ToolbarView) {
-        tv.onItemTriggered = { [weak self] item in
+        let toolbar = ToolbarView(layout: layout)
+        toolbar.onItemTriggered = { [weak self] item in
             _ = self?.performToolbarItem(item, togglesSelectedTool: true)
         }
-        tv.onMoveSelectionStart = { [weak self] in self?.handleMoveSelectionStart() }
-        tv.onMoveSelectionDrag = { [weak self] delta in self?.handleMoveSelectionDrag(delta: delta) }
-        tv.onMoveSelectionEnd = { [weak self] in self?.handleMoveSelectionEnd() }
+        toolbar.onMoveSelectionStart = { [weak self] in self?.handleMoveSelectionStart() }
+        toolbar.onMoveSelectionDrag = { [weak self] delta in self?.handleMoveSelectionDrag(delta: delta) }
+        toolbar.onMoveSelectionEnd = { [weak self] in self?.handleMoveSelectionEnd() }
+        styleFloatingHUD(toolbar)
+        toolbarView = toolbar
+        hostSelectionView.addSubview(toolbar)
+        updateCaptureActionAvailability()
     }
 
     @discardableResult
@@ -626,16 +532,9 @@ class EditWindowController {
         return true
     }
 
-    /// Primary + side toolbars currently on screen.
-    private var toolbars: [ToolbarView] {
-        [toolbarView, sideToolbarView].compactMap { $0 }
-    }
-
     private func updateUndoRedoButtons(canUndo: Bool, canRedo: Bool) {
-        toolbars.forEach {
-            $0.setUndoEnabled(canUndo)
-            $0.setRedoEnabled(canRedo)
-        }
+        toolbarView?.setUndoEnabled(canUndo)
+        toolbarView?.setRedoEnabled(canRedo)
         if let view = subToolbarView as? SpotlightSubToolbar, let canvasView {
             view.slider.doubleValue = canvasView.spotlightBackgroundBrightness
         }
@@ -643,15 +542,8 @@ class EditWindowController {
 
     private func updateCaptureActionAvailability() {
         let recordingEnabled = isLiveScreenCaptureSession && !isFullScreenImageEditor
-        toolbars.forEach {
-            $0.setEnabled(!isFullScreenImageEditor, for: .moveSelection)
-            $0.setRecordingEnabled(recordingEnabled)
-        }
-    }
-
-    /// Anchor tool options to the side toolbar when the primary bar is empty.
-    private var subToolbarAnchorFrame: NSRect? {
-        toolbarView?.frame ?? sideToolbarView?.frame
+        toolbarView?.setEnabled(!isFullScreenImageEditor, for: .moveSelection)
+        toolbarView?.setRecordingEnabled(recordingEnabled)
     }
 
     func updateLayout(selectionRect: NSRect, selectionViewRect: NSRect, captureRect: CGRect) {
@@ -748,7 +640,7 @@ class EditWindowController {
         canvasView?.activeTool = tool
         normalizeShapeStrokeStyle(for: tool)
         pushCurrentStyleToCanvas()
-        toolbars.forEach { $0.updateSelection(tool: tool) }
+        toolbarView?.updateSelection(tool: tool)
         updateEditorInteractionState()
 
         showSubToolbar(for: tool)
@@ -880,7 +772,7 @@ class EditWindowController {
         dismissEmojiPopover()
         subToolbarView?.removeFromSuperview()
         subToolbarView = nil
-        toolbars.forEach { $0.setActive(false, for: .rotate) }
+        toolbarView?.setActive(false, for: .rotate)
 
         switch tool {
         case .pen, .line:
@@ -995,7 +887,7 @@ class EditWindowController {
         arrowStyle: ArrowStyle? = nil,
         onArrowStyle: ((ArrowStyle) -> Void)? = nil
     ) {
-        guard let hostSelectionView, let toolbarFrame = subToolbarAnchorFrame else { return }
+        guard let hostSelectionView, let toolbarFrame = toolbarView?.frame else { return }
         let resolvedWidth = width ?? ColorSizeSubToolbar.preferredWidth(
             sizes: sizes,
             showsShapeFillModes: shapeFillMode != nil,
@@ -1053,7 +945,7 @@ class EditWindowController {
     }
 
     private func showTextSubToolbar() {
-        guard let hostSelectionView, let toolbarFrame = subToolbarAnchorFrame else { return }
+        guard let hostSelectionView, let toolbarFrame = toolbarView?.frame else { return }
         let subRect = subToolbarRect(
             width: TextSubToolbar.preferredWidth(),
             height: 36,
@@ -1120,7 +1012,7 @@ class EditWindowController {
     }
 
     private func showSpotlightSubToolbar() {
-        guard let hostSelectionView, let toolbarFrame = subToolbarAnchorFrame, let canvasView else { return }
+        guard let hostSelectionView, let toolbarFrame = toolbarView?.frame, let canvasView else { return }
         let view = SpotlightSubToolbar(brightness: canvasView.spotlightBackgroundBrightness)
         view.frame = subToolbarRect(
             width: view.frame.width,
@@ -1146,7 +1038,7 @@ class EditWindowController {
     }
 
     private func showMosaicSubToolbar() {
-        guard let hostSelectionView, let toolbarFrame = subToolbarAnchorFrame else { return }
+        guard let hostSelectionView, let toolbarFrame = toolbarView?.frame else { return }
         let subRect = subToolbarRect(
             width: MosaicSubToolbar.expandedWidth,
             height: 36,
@@ -1191,7 +1083,7 @@ class EditWindowController {
     }
 
     private func showEmojiSubToolbar() {
-        guard let hostSelectionView, let toolbarFrame = subToolbarAnchorFrame else { return }
+        guard let hostSelectionView, let toolbarFrame = toolbarView?.frame else { return }
         let width = min(
             EmojiSubToolbar.preferredVisibleWidth,
             max(EmojiSubToolbar.minimumVisibleWidth, hostSelectionView.bounds.width - 16)
@@ -1284,7 +1176,7 @@ class EditWindowController {
         guard
             let hostSelectionView,
             let subToolbarView,
-            let toolbarFrame = subToolbarAnchorFrame
+            let toolbarFrame = toolbarView?.frame
         else { return }
 
         // 按展开宽度定位，纯黑模式只收起右侧滑块，保留三个按钮的位置
@@ -1299,27 +1191,15 @@ class EditWindowController {
 
     private func repositionFloatingChrome() {
         guard let hostSelectionView else { return }
-        let frames: (primary: NSRect?, side: NSRect?)
-        if isFullScreenImageEditor {
-            frames = fullScreenToolbarFrames
-        } else {
-            let bounds = hostSelectionView.bounds
-            let referenceRect = selectionViewRect
-            let primary = toolbarView.map {
-                EditorToolbarPlacement.primaryToolbarRect(
-                    referenceRect: referenceRect, in: bounds, size: $0.preferredSize,
-                    topSafeInset: screen.safeAreaInsets.top
+        if let toolbarView {
+            let frame = isFullScreenImageEditor
+                ? EditorToolbarPlacement.fullScreenToolbarFrame(in: fullScreenEditorBounds, preferredSize: toolbarView.preferredSize)
+                : EditorToolbarPlacement.toolbarRect(
+                    referenceRect: selectionViewRect, in: hostSelectionView.bounds,
+                    preferredSize: toolbarView.preferredSize, topSafeInset: screen.safeAreaInsets.top
                 )
-            }
-            let side = sideToolbarView.map {
-                EditorToolbarPlacement.sideToolbarRect(
-                    referenceRect: referenceRect, in: bounds, size: $0.preferredSize, avoiding: primary
-                )
-            }
-            frames = (primary, side)
+            toolbarView.setPresentationFrame(frame)
         }
-        if let primary = frames.primary { toolbarView?.setPresentationFrame(primary) }
-        if let side = frames.side { sideToolbarView?.setPresentationFrame(side) }
         updateSubToolbarPosition()
         updateSelectionChromePresentation()
     }
@@ -1328,8 +1208,7 @@ class EditWindowController {
         let isVisible = shouldShowSelectionChrome
         hostSelectionView?.allowsFrameMove = isVisible && overrideBaseImage == nil
         // 提示显示在按钮上方 6 点、固定高 22 点，提前留白可避免悬停时遮住尺寸
-        hostSelectionView?.sizeLabelAvoidanceRects = [toolbarView, sideToolbarView,
-                                                      subToolbarView]
+        hostSelectionView?.sizeLabelAvoidanceRects = [toolbarView, subToolbarView]
             .compactMap { view in
                 guard let view, !view.isHidden else { return nil }
                 return NSRect(x: view.frame.minX, y: view.frame.minY,
@@ -1399,7 +1278,7 @@ class EditWindowController {
 
     private func showRotationSubToolbar() {
         guard !isCropping,
-              let hostSelectionView, let toolbarFrame = subToolbarAnchorFrame else { return }
+              let hostSelectionView, let toolbarFrame = toolbarView?.frame else { return }
         if subToolbarView is RotationSubToolbar {
             showSubToolbar(for: activeTool)
             return
@@ -1413,7 +1292,7 @@ class EditWindowController {
         styleFloatingHUD(view)
         subToolbarView = view
         hostSelectionView.addSubview(view)
-        toolbars.forEach { $0.setActive(true, for: .rotate) }
+        toolbarView?.setActive(true, for: .rotate)
     }
 
     private func rotateImage(clockwise: Bool) {
@@ -1496,14 +1375,6 @@ class EditWindowController {
         )
     }
 
-    private var fullScreenToolbarFrames: (primary: NSRect?, side: NSRect?) {
-        EditorToolbarPlacement.fullScreenToolbarFrames(
-            in: fullScreenEditorBounds,
-            primarySize: toolbarView?.preferredSize,
-            sideSize: sideToolbarView?.preferredSize
-        )
-    }
-
     /// 全屏布局只改变呈现比例，底图和标注仍保留原始逻辑坐标
     private func layoutFullScreenImageEditor(preservingScrollOrigin scrollOrigin: NSPoint? = nil) {
         guard let canvasView, let image = canvasView.previewImage,
@@ -1519,12 +1390,11 @@ class EditWindowController {
             fullScreenBackgroundView = background
         }
 
-        let toolbarFrames = fullScreenToolbarFrames
-        let workspace = EditorToolbarPlacement.fullScreenWorkspaceRect(
-            in: fullScreenEditorBounds,
-            primaryToolbarHeight: toolbarFrames.primary?.height ?? 0,
-            sideToolbarWidth: toolbarFrames.side?.width ?? 0
-        )
+        let bounds = fullScreenEditorBounds
+        let toolbarHeight = toolbarView.map {
+            EditorToolbarPlacement.fullScreenToolbarFrame(in: bounds, preferredSize: $0.preferredSize).height
+        } ?? 0
+        let workspace = EditorToolbarPlacement.fullScreenWorkspaceRect(in: bounds, toolbarHeight: toolbarHeight)
         let layout = EditorToolbarPlacement.fullScreenImageLayout(
             imageSize: canvasView.imageRotation.orientedSize(image.size),
             in: workspace,
@@ -1645,7 +1515,7 @@ class EditWindowController {
         selectTool(.none)
         scrollOriginBeforeCrop = scrollView.contentView.bounds.origin
         isCropping = true
-        toolbars.forEach { $0.setActive(true, for: .crop) }
+        toolbarView?.setActive(true, for: .crop)
         // 裁剪时显示完整图像，四角和四边的控制点才能同时留在可视区
         layoutFullScreenImageEditor()
 
@@ -1708,7 +1578,7 @@ class EditWindowController {
             subToolbarView?.removeFromSuperview()
             subToolbarView = nil
         }
-        toolbars.forEach { $0.setActive(false, for: .crop) }
+        toolbarView?.setActive(false, for: .crop)
         if restoringScrollPosition, let previous = stateBeforeCrop {
             stateBeforeCrop = nil
             restoreState(previous)
@@ -1732,7 +1602,7 @@ class EditWindowController {
     }
 
     private func showCropControl() {
-        guard let hostSelectionView, let toolbarFrame = subToolbarAnchorFrame else { return }
+        guard let hostSelectionView, let toolbarFrame = toolbarView?.frame else { return }
         let control = ImageCropControlView(
             frame: subToolbarRect(width: 96, height: 44, toolbarFrame: toolbarFrame, in: hostSelectionView.bounds),
             onConfirm: { [weak self] in _ = self?.confirmCrop() },
@@ -2217,9 +2087,8 @@ class EditWindowController {
         hostSelectionView?.sizeLabelAvoidanceRects = []
         hostSelectionView?.annotationToolActive = false
         hostSelectionView?.selectionInteractionEnabled = true
-        toolbars.forEach { $0.isHidden = false; $0.removeFromSuperview() }
+        toolbarView?.removeFromSuperview()
         toolbarView = nil
-        sideToolbarView = nil
         dismissEmojiPopover()
         subToolbarView?.removeFromSuperview()
         subToolbarView = nil
@@ -2500,9 +2369,6 @@ private extension NSView {
     }
 }
 
-/// A row (horizontal) or column (vertical) of editor buttons built from a
-/// `[ToolbarItemID]`. Both the primary toolbar and the side toolbar are
-/// instances of this class — only `orientation` and the item list differ.
 class ToolbarView: NSView {
     override func viewDidChangeBackingProperties() {
         super.viewDidChangeBackingProperties()
@@ -2514,32 +2380,22 @@ class ToolbarView: NSView {
         refreshToolbarBackingScale()
     }
 
-    enum Orientation { case horizontal, vertical }
-
-    /// Button run geometry. `preferredSize` derives the capsule size from
-    /// these so the dark background always wraps the buttons exactly.
     static let buttonSize: CGFloat = 40
     static let symbolPointSize: CGFloat = 18
     static let buttonSpacing: CGFloat = 6
-    /// Inset along the main axis at both ends of the run.
-    static let endPadding: CGFloat = 15
-    /// Inset on the cross axis — keeps a 52pt-thick capsule around 40pt buttons.
-    static let crossPadding: CGFloat = 6
+    private static let endPadding: CGFloat = 15
+    private static let crossPadding: CGFloat = 6
+    private static let dividerPadding: CGFloat = 9
+    private static let dividerSpacing = 2 * dividerPadding + 1
 
-    let orientation: Orientation
     private let items: [ToolbarItemID]
+    private let dividerIndex: Int?
 
-    /// Size that fits the current items in the current orientation.
     var preferredSize: NSSize {
-        let n = items.count
-        let run = CGFloat(n) * Self.buttonSize
-            + CGFloat(max(0, n - 1)) * Self.buttonSpacing
-            + Self.endPadding * 2
-        let thickness = Self.buttonSize + Self.crossPadding * 2
-        switch orientation {
-        case .horizontal: return NSSize(width: max(run, thickness), height: thickness)
-        case .vertical:   return NSSize(width: thickness, height: max(run, thickness))
-        }
+        let run = CGFloat(items.count) * Self.buttonSize
+            + CGFloat(max(0, items.count - 1)) * Self.buttonSpacing
+            + (dividerIndex == nil ? 0 : Self.dividerSpacing - Self.buttonSpacing)
+        return NSSize(width: run + 2 * Self.endPadding, height: Self.buttonSize + 2 * Self.crossPadding)
     }
 
     var onItemTriggered: ((ToolbarItemID) -> Void)?
@@ -2554,9 +2410,10 @@ class ToolbarView: NSView {
     /// Every button keyed by its id — drives selection state, enable/disable,
     /// and frame lookups. `MoveSelectionDragHandle` values are not `ToolButton`s.
     private var buttons: [ToolbarItemID: NSView] = [:]
-    init(items: [ToolbarItemID], orientation: Orientation) {
-        self.items = items
-        self.orientation = orientation
+
+    init(layout: ToolbarLayout) {
+        items = layout.visibleItems
+        dividerIndex = layout.dividerIndex
         super.init(frame: NSRect(origin: .zero, size: .zero))
         setFrameSize(preferredSize)
         setupButtons()
@@ -2592,11 +2449,6 @@ class ToolbarView: NSView {
         view.alphaValue = enabled ? 1.0 : 0.35
     }
 
-    /// `true` if this toolbar holds the given item.
-    func contains(_ id: ToolbarItemID) -> Bool { buttons[id] != nil }
-
-    /// Frame of an item's button in this toolbar's coordinate space.
-
     // Convenience wrappers so callers don't repeat the id literals.
     func setUndoEnabled(_ enabled: Bool) { setEnabled(enabled, for: .undo) }
     func setRedoEnabled(_ enabled: Bool) { setEnabled(enabled, for: .redo) }
@@ -2606,21 +2458,16 @@ class ToolbarView: NSView {
 
     private func setupButtons() {
         let size = Self.buttonSize
-        let step = size + Self.buttonSpacing
+        var x = Self.endPadding
         for (index, id) in items.enumerated() {
-            let along = Self.endPadding + CGFloat(index) * step
-            let frame: NSRect
-            switch orientation {
-            case .horizontal:
-                frame = NSRect(x: along, y: Self.crossPadding, width: size, height: size)
-            case .vertical:
-                // AppKit y grows upward, so the first item sits at the top.
-                let y = bounds.height - Self.endPadding - size - CGFloat(index) * step
-                frame = NSRect(x: Self.crossPadding, y: y, width: size, height: size)
+            if index > 0 {
+                x += index == dividerIndex ? Self.dividerSpacing : Self.buttonSpacing
             }
+            let frame = NSRect(x: x, y: Self.crossPadding, width: size, height: size)
             let view = makeButton(for: id, index: index, frame: frame)
             buttons[id] = view
             addSubview(view)
+            x += size
         }
     }
 
@@ -2654,6 +2501,12 @@ class ToolbarView: NSView {
         let path = NSBezierPath(roundedRect: bounds.insetBy(dx: 2, dy: 2), xRadius: 8, yRadius: 8)
         AdaptiveChrome.toolbarBackground.setFill()
         path.fill()
+
+        if let dividerIndex, let firstRight = buttons[items[dividerIndex]] {
+            AdaptiveChrome.separator.setFill()
+            NSRect(x: firstRight.frame.minX - Self.dividerPadding - 1,
+                   y: bounds.midY - 13, width: 1, height: 26).fill()
+        }
     }
 
     @objc private func buttonTapped(_ sender: ToolButton) {

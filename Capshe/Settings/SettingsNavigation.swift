@@ -54,7 +54,7 @@ struct SettingsSidebar: View {
                     Text(item.title)
                 } icon: {
                     Image(systemName: item.symbol.name)
-                        .font(.system(size: 12, weight: .semibold))
+                        .font(.system(size: 10, weight: .medium))
                         .foregroundStyle(.white)
                         .frame(width: 22, height: 22)
                         .background(item.symbol.color.gradient, in: .rect(cornerRadius: 5))

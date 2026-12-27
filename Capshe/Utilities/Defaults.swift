@@ -325,13 +325,17 @@ enum L10n {
     static var settingsEditorShortcuts: String { s("settingsEditorShortcuts") }
 
     // Toolbar settings
-    static var toolbarSettingsPrimaryTitle: String { s("toolbarSettingsPrimaryTitle") }
-    static var toolbarSettingsPrimaryHint: String { s("toolbarSettingsPrimaryHint") }
-    static var toolbarSettingsSideTitle: String { s("toolbarSettingsSideTitle") }
-    static var toolbarSettingsSideHint: String { s("toolbarSettingsSideHint") }
+    static var toolbarSettingsPreview: String { s("toolbarSettingsPreview") }
+    static var toolbarSettingsResetLayout: String { s("toolbarSettingsResetLayout") }
+    static var toolbarSettingsLeftTitle: String { s("toolbarSettingsLeftTitle") }
+    static var toolbarSettingsRightTitle: String { s("toolbarSettingsRightTitle") }
     static var toolbarSettingsHiddenTitle: String { s("toolbarSettingsHiddenTitle") }
     static var toolbarSettingsHiddenHint: String { s("toolbarSettingsHiddenHint") }
-    static var toolbarSettingsFootnote: String { s("toolbarSettingsFootnote") }
+    static var toolbarSettingsDropHint: String { s("toolbarSettingsDropHint") }
+    static var toolbarSettingsEmpty: String { s("toolbarSettingsEmpty") }
+    static var toolbarSettingsMoveLeft: String { s("toolbarSettingsMoveLeft") }
+    static var toolbarSettingsMoveRight: String { s("toolbarSettingsMoveRight") }
+    static var toolbarSettingsHide: String { s("toolbarSettingsHide") }
     static var toolbarSettingsShortcutHint: String { s("toolbarSettingsShortcutHint") }
     static func toolbarSettingsShortcutRecording(_ action: String) -> String {
         String(format: s("toolbarSettingsShortcutRecording"), action)
@@ -341,7 +345,6 @@ enum L10n {
     static var toolbarSettingsShortcutRestore: String { s("toolbarSettingsShortcutRestore") }
     static var toolbarSettingsShortcutResetAll: String { s("toolbarSettingsShortcutResetAll") }
     static var toolbarSettingsShortcutNone: String { s("toolbarSettingsShortcutNone") }
-    static var toolbarSettingsShortcutUnavailable: String { s("toolbarSettingsShortcutUnavailable") }
     static var toolbarSettingsAdditionalShortcuts: String { s("toolbarSettingsAdditionalShortcuts") }
     static var toolbarSettingsReset: String { s("toolbarSettingsReset") }
     static var editorShortcutSelect: String { s("editorShortcutSelect") }

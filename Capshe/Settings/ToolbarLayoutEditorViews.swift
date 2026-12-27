@@ -117,20 +117,12 @@ final class ToolbarItemTile: NSView {
 
     override func rightMouseDown(with event: NSEvent) {
         dismissTooltip()
-        grid?.showShortcutMenu(for: self, event: event)
+        grid?.showItemMenu(for: self, event: event)
     }
 
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
         if window == nil { dismissTooltip() }
-    }
-
-    private var iconColor: NSColor {
-        switch itemID {
-        case .close:   return toolbarDangerRed
-        case .confirm: return accentGreen
-        default:       return NSColor.labelColor
-        }
     }
 
     override func draw(_ dirtyRect: NSRect) {
@@ -141,12 +133,9 @@ final class ToolbarItemTile: NSView {
         body.lineWidth = isRecordingShortcut ? 2 : 1
         body.stroke()
 
-        let shortcutDisplay = isRecordingShortcut
-            ? "…"
-            : itemID.editorShortcutDisplay ?? L10n.toolbarSettingsShortcutUnavailable
-        if let icon = tintedToolbarIcon(itemID, pointSize: 15, color: iconColor) {
+        if let icon = tintedToolbarIcon(itemID, pointSize: 15, color: itemID.normalColor) {
             let size = icon.size
-            let centerY = bounds.maxY - 13.5
+            let centerY = itemID.supportsEditorShortcut ? bounds.maxY - 13.5 : bounds.midY
             icon.draw(in: NSRect(
                 x: bounds.midX - size.width / 2,
                 y: centerY - size.height / 2,
@@ -155,7 +144,14 @@ final class ToolbarItemTile: NSView {
             ))
         }
 
-        drawShortcutBadge(shortcutDisplay)
+        guard itemID.supportsEditorShortcut else { return }
+        if isRecordingShortcut {
+            drawShortcutBadge("…")
+        } else if EditorShortcutAction.toolbar(itemID).hotkeySlot?.hotkey == .doubleTapCommand {
+            drawShortcutBadge("⌘⌘")
+        } else {
+            drawShortcutBadge(itemID.editorShortcutDisplay ?? "—")
+        }
     }
 
     private func drawShortcutBadge(_ display: String) {
@@ -226,13 +222,17 @@ final class ToolbarSlotGridView: NSView {
     static let tileHeight: CGFloat = 44
     static let gap: CGFloat = 8
 
+    static func width(forColumns columns: Int) -> CGFloat {
+        CGFloat(columns) * (tileWidth + gap) - gap
+    }
+
     let section: ToolbarSection
     private(set) var items: [ToolbarItemID] = []
 
     /// Fired after a drag-and-drop edit changes any grid's contents.
     var onLayoutChanged: (() -> Void)?
     var onShortcutEdit: ((ToolbarItemID) -> Void)?
-    var onShortcutContextMenu: ((ToolbarItemID, NSView, NSEvent) -> Void)?
+    var onItemContextMenu: ((ToolbarItemID, NSView, NSEvent) -> Void)?
     /// Supplies all sibling grids so a drag can move tiles across sections.
     var gridProvider: (() -> [ToolbarSlotGridView])?
 
@@ -366,15 +366,19 @@ final class ToolbarSlotGridView: NSView {
     func insertionIndex(at point: NSPoint) -> Int {
         let horizontalCell = Self.tileWidth + Self.gap
         let verticalCell = Self.tileHeight + Self.gap
-        let col = Int((point.x + Self.tileWidth / 2) / horizontalCell)
+        let col = Int((point.x + Self.tileWidth / 2 + Self.gap) / horizontalCell)
         let row = max(0, Int(point.y / verticalCell))
         let index = row * columns + min(max(0, col), columns)
         return min(max(0, index), items.count)
     }
 
     override func draw(_ dirtyRect: NSRect) {
+        if dropIndicator != nil {
+            NSColor.controlAccentColor.withAlphaComponent(0.08).setFill()
+            NSBezierPath(roundedRect: bounds, xRadius: 7, yRadius: 7).fill()
+        }
         if items.isEmpty {
-            NSColor.separatorColor.setStroke()
+            (dropIndicator == nil ? NSColor.separatorColor : .controlAccentColor).setStroke()
             let path = NSBezierPath(roundedRect: bounds.insetBy(dx: 1, dy: 1), xRadius: 7, yRadius: 7)
             path.setLineDash([3, 3], count: 2, phase: 0)
             path.stroke()
@@ -432,7 +436,7 @@ final class ToolbarSlotGridView: NSView {
 
         func positionGhost(_ event: NSEvent) {
             guard let ghost else { return }
-            let point = event.locationInWindow
+            let point = contentView.convert(event.locationInWindow, from: nil)
             ghost.setFrameOrigin(NSPoint(
                 x: point.x - ghost.frame.width / 2,
                 y: point.y - ghost.frame.height / 2
@@ -486,8 +490,8 @@ final class ToolbarSlotGridView: NSView {
         onLayoutChanged?()
     }
 
-    func showShortcutMenu(for tile: ToolbarItemTile, event: NSEvent) {
-        onShortcutContextMenu?(tile.itemID, tile, event)
+    func showItemMenu(for tile: ToolbarItemTile, event: NSEvent) {
+        onItemContextMenu?(tile.itemID, tile, event)
     }
 
     /// Finds the grid (and insertion index) under a window-space point.
@@ -519,279 +523,4 @@ final class ToolbarSlotGridView: NSView {
         }()
         return ghost
     }
-}
-
-// MARK: - Layout preview
-
-/// A non-interactive miniature of the editor showing where the current
-/// layout places the primary and side toolbars around a selection.
-final class ToolbarLayoutPreviewView: NSView {
-    var layout: ToolbarLayout = .default {
-        didSet {
-            invalidateIntrinsicContentSize()
-            updateToolbarPreviews()
-            needsDisplay = true
-        }
-    }
-
-    private let primaryScrollView = ToolbarPreviewScrollView(orientation: .horizontal)
-    private let primaryStripView = ToolbarPreviewStripView(orientation: .horizontal)
-    private let sideScrollView = ToolbarPreviewScrollView(orientation: .vertical)
-    private let sideStripView = ToolbarPreviewStripView(orientation: .vertical)
-
-    override init(frame frameRect: NSRect) {
-        super.init(frame: frameRect)
-        wantsLayer = true
-        layer?.masksToBounds = true
-        layer?.cornerRadius = 8
-        primaryScrollView.documentView = primaryStripView
-        sideScrollView.documentView = sideStripView
-        addSubview(primaryScrollView)
-        addSubview(sideScrollView)
-    }
-
-    required init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
-    }
-
-    private let miniButton: CGFloat = 15
-    private let miniGap: CGFloat = 3
-    private let miniPad: CGFloat = 6
-    private let minimumHeight: CGFloat = 188
-    private let minimumSelectionHeight: CGFloat = 116
-    private let topInset: CGFloat = 22
-    private let previewMargin: CGFloat = 14
-    private let emptyPrimaryBottomInset: CGFloat = 20
-
-    var preferredHeight: CGFloat {
-        let sideRun = layout.side.isEmpty ? 0 : capsuleRun(layout.side.count)
-        // 按侧栏全部按钮撑高预览，避免工具增加后在预览内部滚动。
-        let contentHeight = max(minimumSelectionHeight, sideRun)
-        return max(minimumHeight, bottomInset + topInset + contentHeight)
-    }
-
-    override var intrinsicContentSize: NSSize {
-        NSSize(width: NSView.noIntrinsicMetric, height: preferredHeight)
-    }
-
-    /// Length of a toolbar capsule holding `count` mini buttons.
-    private func capsuleRun(_ count: Int) -> CGFloat {
-        guard count > 0 else { return 0 }
-        return CGFloat(count) * miniButton
-            + CGFloat(count - 1) * miniGap
-            + miniPad * 2
-    }
-
-    private var capsuleThickness: CGFloat { miniButton + miniPad * 2 }
-    private var bottomInset: CGFloat {
-        layout.primary.isEmpty ? emptyPrimaryBottomInset : capsuleThickness + 16
-    }
-
-    override func setFrameSize(_ newSize: NSSize) {
-        super.setFrameSize(newSize)
-        updateToolbarPreviews()
-    }
-
-    override func setBoundsSize(_ newSize: NSSize) {
-        super.setBoundsSize(newSize)
-        updateToolbarPreviews()
-    }
-
-    override func draw(_ dirtyRect: NSRect) {
-        let b = bounds
-
-        NSColor.controlBackgroundColor.setFill()
-        b.fill()
-
-        let selection = selectionRect(in: b)
-        guard selection.width > 20, selection.height > 20 else { return }
-
-        let dashed = NSBezierPath(rect: selection)
-        NSColor.controlAccentColor.withAlphaComponent(0.08).setFill()
-        dashed.fill()
-        dashed.lineWidth = 1.5
-        dashed.setLineDash([5, 3], count: 2, phase: 0)
-        NSColor.controlAccentColor.setStroke()
-        dashed.stroke()
-        drawHandles(around: selection)
-    }
-
-    /// Selection rect leaves room below for the primary toolbar and to the
-    /// right for the side toolbar.
-    private func selectionRect(in bounds: NSRect) -> NSRect {
-        NSRect(
-            x: bounds.minX + 44,
-            y: bounds.minY + bottomInset,
-            width: bounds.width - 44 - 70,
-            height: bounds.height - bottomInset - topInset
-        )
-    }
-
-    private func updateToolbarPreviews() {
-        guard bounds.width > 0, bounds.height > 0 else { return }
-        let selection = selectionRect(in: bounds)
-
-        updatePrimaryPreview(selection: selection)
-        updateSidePreview(selection: selection)
-    }
-
-    private func updatePrimaryPreview(selection: NSRect) {
-        primaryScrollView.isHidden = layout.primary.isEmpty
-        primaryStripView.items = layout.primary
-        guard !layout.primary.isEmpty else { return }
-
-        let run = capsuleRun(layout.primary.count)
-        let maxWidth = max(capsuleThickness, bounds.width - previewMargin * 2)
-        let width = min(run, maxWidth)
-        let proposedX = selection.maxX - width
-        let x = max(previewMargin, min(bounds.maxX - previewMargin - width, proposedX))
-        primaryScrollView.frame = NSRect(
-            x: x,
-            y: selection.minY - 10 - capsuleThickness,
-            width: width,
-            height: capsuleThickness
-        )
-        primaryStripView.setFrameSize(NSSize(width: run, height: capsuleThickness))
-        primaryScrollView.clampScrollOffset()
-    }
-
-    private func updateSidePreview(selection: NSRect) {
-        sideScrollView.isHidden = layout.side.isEmpty
-        sideStripView.items = layout.side
-        guard !layout.side.isEmpty else { return }
-
-        let run = capsuleRun(layout.side.count)
-        let height = min(run, max(capsuleThickness, selection.height))
-        sideScrollView.frame = NSRect(
-            x: selection.maxX + 10,
-            y: selection.minY,
-            width: capsuleThickness,
-            height: height
-        )
-        sideStripView.setFrameSize(NSSize(width: capsuleThickness, height: run))
-        sideScrollView.clampScrollOffset()
-    }
-
-    private func drawHandles(around rect: NSRect) {
-        let points = [
-            NSPoint(x: rect.minX, y: rect.minY), NSPoint(x: rect.midX, y: rect.minY),
-            NSPoint(x: rect.maxX, y: rect.minY), NSPoint(x: rect.minX, y: rect.midY),
-            NSPoint(x: rect.maxX, y: rect.midY), NSPoint(x: rect.minX, y: rect.maxY),
-            NSPoint(x: rect.midX, y: rect.maxY), NSPoint(x: rect.maxX, y: rect.maxY),
-        ]
-        NSColor.controlAccentColor.setFill()
-        for point in points {
-            let dot = NSRect(x: point.x - 2.5, y: point.y - 2.5, width: 5, height: 5)
-            NSBezierPath(ovalIn: dot).fill()
-        }
-    }
-}
-
-private final class ToolbarPreviewScrollView: NSScrollView {
-    private let orientation: ToolbarView.Orientation
-
-    init(orientation: ToolbarView.Orientation) {
-        self.orientation = orientation
-        super.init(frame: .zero)
-        borderType = .noBorder
-        drawsBackground = false
-        autohidesScrollers = true
-        scrollerStyle = .overlay
-        hasHorizontalScroller = orientation.isHorizontal
-        hasVerticalScroller = orientation.isVertical
-        horizontalScrollElasticity = orientation.isHorizontal ? .allowed : .none
-        verticalScrollElasticity = orientation.isVertical ? .allowed : .none
-        usesPredominantAxisScrolling = false
-        wantsLayer = true
-        layer?.cornerRadius = 7
-        layer?.masksToBounds = true
-    }
-
-    required init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
-    }
-
-    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
-
-    func clampScrollOffset() {
-        guard let documentView else { return }
-        let maxX = max(0, documentView.frame.width - contentView.bounds.width)
-        let maxY = max(0, documentView.frame.height - contentView.bounds.height)
-        var origin = contentView.bounds.origin
-        origin.x = max(0, min(maxX, origin.x))
-        origin.y = max(0, min(maxY, origin.y))
-        contentView.scroll(to: origin)
-        reflectScrolledClipView(contentView)
-    }
-}
-
-private final class ToolbarPreviewStripView: NSView {
-    let orientation: ToolbarView.Orientation
-    var items: [ToolbarItemID] = [] {
-        didSet { needsDisplay = true }
-    }
-
-    private let miniButton: CGFloat = 15
-    private let miniGap: CGFloat = 3
-    private let miniPad: CGFloat = 6
-
-    init(orientation: ToolbarView.Orientation) {
-        self.orientation = orientation
-        super.init(frame: .zero)
-        wantsLayer = true
-    }
-
-    required init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
-    }
-
-    override var isFlipped: Bool { true }
-
-    override func draw(_ dirtyRect: NSRect) {
-        let body = NSBezierPath(roundedRect: bounds, xRadius: 7, yRadius: 7)
-        NSColor.windowBackgroundColor.setFill()
-        body.fill()
-
-        for (index, id) in items.enumerated() {
-            let slot: NSRect
-            switch orientation {
-            case .horizontal:
-                slot = NSRect(
-                    x: miniPad + CGFloat(index) * (miniButton + miniGap),
-                    y: miniPad,
-                    width: miniButton, height: miniButton
-                )
-            case .vertical:
-                slot = NSRect(
-                    x: miniPad,
-                    y: miniPad + CGFloat(index) * (miniButton + miniGap),
-                    width: miniButton, height: miniButton
-                )
-            }
-            let color: NSColor
-            switch id {
-            case .close:   color = toolbarDangerRed
-            case .confirm: color = accentGreen
-            default:       color = .labelColor
-            }
-            if let icon = tintedToolbarIcon(id, pointSize: 9, color: color) {
-                let size = icon.size
-                icon.draw(in: NSRect(
-                    x: slot.midX - size.width / 2,
-                    y: slot.midY - size.height / 2,
-                    width: size.width,
-                    height: size.height
-                ))
-            }
-        }
-    }
-}
-
-private extension ToolbarView.Orientation {
-    var isHorizontal: Bool {
-        if case .horizontal = self { return true }
-        return false
-    }
-
-    var isVertical: Bool { !isHorizontal }
 }

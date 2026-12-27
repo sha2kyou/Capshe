@@ -6,6 +6,13 @@ Capshe uses calendar versions (year.month.day) with an optional same-day patch n
 
 ## [Unreleased]
 
+## [2026.12.27] - 2026-12-27
+
+### Changed
+- The screenshot editor now centers a single horizontal toolbar above or below the selection. Tools from the former side toolbar appear on the right, with your saved order preserved in each group.
+- In Settings → Toolbar, preview the combined toolbar, move tools between the left and right groups, or hide tools you rarely use.
+- The Settings sidebar now uses smaller icons.
+
 ## [2026.12.23] - 2026-12-26
 
 ### Added
